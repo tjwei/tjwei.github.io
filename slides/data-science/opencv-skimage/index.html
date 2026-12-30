@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCV and scikit-image｜Data Science 2024</title>
+<meta name="deck" content="Data Science 2024 · OpenCV and scikit-image">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2024</p>
+  <h1>OpenCV and scikit-image</h1>
+  <p class="sub">Classical computer vision in Python</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Intro</p>
+  <h2>Class repo</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.3fr;gap:56px">
+      <div class="stack">
+        <p class="big">The notebooks behind these slides:</p>
+        <p class="big"><a href="https://github.com/tjwei/ComputerVisionWorkshop">tjwei / ComputerVisionWorkshop</a></p>
+      </div>
+      <table>
+        <tr><th>Notebook</th><th>What it covers</th></tr>
+        <tr><td><code>tutorial-classics.ipynb</code></td><td>channels, blur, edges, keypoints</td></tr>
+        <tr><td><code>old_photo.ipynb</code></td><td>old photo restoration</td></tr>
+        <tr><td><code>perspective_transform.ipynb</code></td><td>straighten a slanted sign</td></tr>
+        <tr><td><code>face-shape.ipynb</code></td><td>face landmarks and the eye sticker</td></tr>
+        <tr><td><code>tutorial-remap.ipynb</code></td><td>enlarge heads with <code>remap</code></td></tr>
+        <tr><td><code>segmentation.ipynb</code></td><td>thresholds and watershed</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 1</p>
+  <h1>What computer vision does</h1>
+  <div class="rule"></div>
+  <p class="sub">From blocks world in 1963 to optical flow, edges, super resolution, and inpainting</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What computer vision does</p>
+  <h2>1963: Blocks World</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:44px">
+      <figure><img src="img/blocks-input.webp" alt="input image" style="width:415px"><figcaption>input image</figcaption></figure>
+      <figure><img src="img/blocks-gradient.webp" alt="2×2 gradient operator" style="width:415px"><figcaption>2×2 gradient operator</figcaption></figure>
+      <figure>
+        <svg viewBox="-17 -60 444 444" style="width:415px" role="img" aria-label="wireframe of the same blocks from another viewpoint">
+          <rect x="-17" y="-60" width="444" height="444" fill="#142b28"/>
+          <g stroke="#bfe0d3" stroke-width="2.6" stroke-linecap="round">
+            <line x1="277" y1="226" x2="353" y2="242"/>
+            <line x1="277" y1="226" x2="295" y2="198"/>
+            <line x1="277" y1="226" x2="285" y2="104"/>
+            <line x1="353" y1="242" x2="367" y2="212"/>
+            <line x1="353" y1="242" x2="369" y2="115"/>
+            <line x1="295" y1="198" x2="367" y2="212"/>
+            <line x1="295" y1="198" x2="304" y2="83"/>
+            <line x1="367" y1="212" x2="382" y2="93"/>
+            <line x1="285" y1="104" x2="369" y2="115"/>
+            <line x1="285" y1="104" x2="304" y2="83"/>
+            <line x1="369" y1="115" x2="382" y2="93"/>
+            <line x1="304" y1="83" x2="382" y2="93"/>
+            <line x1="28" y1="217" x2="172" y2="238"/>
+            <line x1="28" y1="217" x2="65" y2="180"/>
+            <line x1="28" y1="217" x2="42" y2="132"/>
+            <line x1="172" y1="238" x2="195" y2="197"/>
+            <line x1="172" y1="238" x2="184" y2="147"/>
+            <line x1="195" y1="197" x2="65" y2="180"/>
+            <line x1="195" y1="197" x2="184" y2="147"/>
+            <line x1="65" y1="180" x2="42" y2="132"/>
+            <line x1="42" y1="132" x2="184" y2="147"/>
+          </g>
+        </svg>
+        <figcaption>computed 3D model, seen from a new viewpoint</figcaption>
+      </figure>
+    </div>
+    <div class="callout">Larry Roberts, PhD thesis, MIT, 1963: <em>Machine Perception of Three-Dimensional Solids</em>. He is called the “Father of Computer Vision” and the “Father of ARPANET”.</div>
+    <p class="src">Pictures: a new rendering in the spirit of the figures in the thesis</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What computer vision does</p>
+  <h2>1970s: Optical Flow</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:720px 1fr;gap:70px">
+      <figure><img src="img/optical-flow.webp" alt="Cars on a bridge with colored tracks that follow their corners" style="width:720px"></figure>
+      <div class="stack">
+        <p class="big">Follow points from frame to frame.</p>
+        <p class="big">Each colored curve is the <em>track</em> of one point.</p>
+      </div>
+    </div>
+    <p class="src">Lucas-Kanade example from the OpenCV documentation, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What computer vision does</p>
+  <h2>1970s: Edge Detection</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:48px">
+      <figure><img src="img/camera.webp" alt="original image" style="width:640px"><figcaption>original image</figcaption></figure>
+      <figure><img src="img/camera-canny.webp" alt="edges" style="width:640px"><figcaption>edges</figcaption></figure>
+    </div>
+    <p class="src">Test image: <span class="mono">skimage.data.camera()</span>. Edges computed with the Canny steps: blur, gradient, thinning, two thresholds.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What computer vision does</p>
+  <h2>The toolbox</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;gap:32px">
+      <div class="card green"><h3>OpenCV</h3><p>The large C++ library, with Python bindings</p></div>
+      <div class="card blue"><h3>skimage</h3><p>scikit-image: image processing on NumPy arrays</p></div>
+      <div class="card amber"><h3>dlib</h3><p>C++ toolkit; we use its face detector and landmarks</p></div>
+      <div class="card violet"><h3>kornia</h3><p>Differentiable computer vision on PyTorch</p></div>
+      <div class="card rose"><h3>SimpleCV</h3><p>A simpler Python layer on top of OpenCV</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What computer vision does</p>
+  <h2>Super resolution: from one image</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:360px 1fr 1fr;gap:44px">
+      <figure><img src="img/sr-low.webp" alt="low resolution, 100×99 pixels" style="width:160px;image-rendering:pixelated"><figcaption>low resolution, 100×99 pixels</figcaption></figure>
+      <figure><img src="img/sr-bicubic.webp" alt="×3, bicubic interpolation" style="width:430px"><figcaption>×3, bicubic interpolation</figcaption></figure>
+      <figure><img src="img/sr-learned.webp" alt="×3, learned from example patches" style="width:430px"><figcaption>×3, learned from example patches</figcaption></figure>
+    </div>
+    <div class="callout">Interpolation only fills in between pixels. A model that has seen other images can guess <em>sharper edges</em>.</div>
+    <p class="src">Input: <span class="mono">skimage.data.chelsea()</span>, reduced 3×. Right: patch regression trained on other sample images.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What computer vision does</p>
+  <h2>Super resolution: from many images</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:760px 150px 1fr;gap:40px">
+      <div style="position:relative;height:660px">
+        <img src="img/multi-0.webp" alt="low resolution frame" style="position:absolute;left:0;top:0;width:500px;border:5px solid #c62f45">
+        <img src="img/multi-1.webp" alt="low resolution frame" style="position:absolute;left:60px;top:38px;width:500px;border:5px solid #c62f45">
+        <img src="img/multi-2.webp" alt="low resolution frame" style="position:absolute;left:120px;top:76px;width:500px;border:5px solid #c62f45">
+        <img src="img/multi-3.webp" alt="low resolution frame" style="position:absolute;left:180px;top:114px;width:500px;border:5px solid #c62f45">
+        <img src="img/multi-4.webp" alt="low resolution frame" style="position:absolute;left:240px;top:152px;width:500px;border:5px solid #c62f45">
+      </div>
+      <svg viewBox="0 0 150 110" role="img" aria-label="becomes" style="width:150px"><path d="M8 62h92V34l44 42-44 42V90H8z" transform="translate(0 -14)" fill="#087d66"/></svg>
+      <figure><img src="img/multi-result.webp" alt="reconstructed image" style="width:510px;border:5px solid #087d66"><figcaption>one sharp image from 24 blurry, slightly shifted frames</figcaption></figure>
+    </div>
+    <p class="src">Simulation on <span class="mono">skimage.data.camera()</span>: each frame is 80×80 pixels with a known sub-pixel shift, blur, and noise.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What computer vision does</p>
+  <h2>Image Completion</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:3;gap:36px">
+      <figure><img src="img/parrot.webp" alt="original image" style="width:536px"><figcaption>original image</figcaption></figure>
+      <figure><img src="img/parrot-mask.webp" alt="mask: the pixels to replace" style="width:536px"><figcaption>mask: the pixels to replace</figcaption></figure>
+      <figure><img src="img/parrot-inpaint.webp" alt="inpainted image" style="width:536px"><figcaption>inpainted image</figcaption></figure>
+    </div>
+    <p class="center">Mark the cage, then fill it from the surrounding pixels.</p>
+    <p class="src">Parrot and mask: sample images of <a href="https://github.com/GreycLab/CImg">CImg</a> (GREYC). Filled here with patches copied from the rest of the photo.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 2</p>
+  <h1>Tutorial Classics</h1>
+  <div class="rule"></div>
+  <p class="sub">Read an image, take it apart, find edges, match keypoints</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tutorial Classics</p>
+  <h2>Read an image</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 860px;gap:48px">
+      <div class="stack">
+        <pre><code class="language-python"># Read an image first
+img = Image.open("img/flowers.jpg")
+img</code></pre>
+        <p>In a notebook, the last expression in a cell is displayed, so the image appears right under it.</p>
+      </div>
+      <figure><img src="img/flowers.webp" alt="Dahlias in many colors" style="width:860px"></figure>
+    </div>
+    <p class="src">Photo: hollyhilldahlias on <a href="https://www.flickr.com/photos/hollyhilldahlias/31930790370/">Flickr</a>, CC0. Notebook: <a href="https://github.com/tjwei/ComputerVisionWorkshop/blob/master/tutorial-classics.ipynb">tutorial-classics.ipynb</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tutorial Classics</p>
+  <h2>An image is a stack of layers</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:430px 1fr;gap:80px">
+      <figure><img src="img/plate.webp" alt="A picture on a clear plate. Photo: @physicsfun" style="width:420px"><figcaption>A picture on a clear plate. Photo: @physicsfun</figcaption></figure>
+      <div style="position:relative;height:640px">
+        <img src="img/flowers-b.webp" alt="blue layer" style="position:absolute;left:0;top:0;width:640px;box-shadow:0 10px 34px #142b2833">
+        <img src="img/flowers-g.webp" alt="green layer" style="position:absolute;left:200px;top:90px;width:640px;box-shadow:0 10px 34px #142b2844">
+        <img src="img/flowers-r.webp" alt="red layer" style="position:absolute;left:400px;top:180px;width:640px;box-shadow:0 10px 34px #142b2855">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tutorial Classics</p>
+  <h2>Split into three primary colors</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:640px 1fr;gap:48px">
+      <figure><img src="img/flowers.webp" alt="original flowers" style="width:520px"></figure>
+      <pre><code class="language-python">img = np.array(img)
+img.shape                # height x width x 3
+
+img_r = img * np.uint8([1,0,0])
+img_g = img * np.uint8([0,1,0])
+img_b = img * np.uint8([0,0,1])</code></pre>
+    </div>
+    <div class="cols mid" style="--n:3;gap:20px">
+      <figure><img style="width:445px" src="img/flowers-r.webp" alt="R"><figcaption>R</figcaption></figure>
+      <figure><img style="width:445px" src="img/flowers-g.webp" alt="G"><figcaption>G</figcaption></figure>
+      <figure><img style="width:445px" src="img/flowers-b.webp" alt="B"><figcaption>B</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tutorial Classics</p>
+  <h2>Pick out the red flowers</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 150px 1fr;gap:40px">
+      <figure><img src="img/flowers.webp" alt="original" style="width:640px"><figcaption>original</figcaption></figure>
+      <svg viewBox="0 0 150 110" role="img" aria-label="becomes" style="width:150px"><path d="M8 62h92V34l44 42-44 42V90H8z" transform="translate(0 -14)" fill="#087d66"/></svg>
+      <figure><img src="img/flowers-red.webp" alt="red at least twice as strong as green and blue" style="width:640px"><figcaption>red at least twice as strong as green and blue</figcaption></figure>
+    </div>
+    <pre><code class="language-python">blur = cv2.medianBlur(img_noise, 15)
+mask = (blur[..., 0] > blur[..., 1:].max(axis=2)*2.)
+Image.fromarray(blur*mask[..., None])</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tutorial Classics</p>
+  <h2>From pixels to edges to lines</h2>
+  <div class="body">
+    <div class="cols" style="--n:4;gap:24px">
+      <figure><img src="img/cards.webp" alt="1. photo"><figcaption>1. photo</figcaption></figure>
+      <figure><img src="img/cards-canny.webp" alt="2. cv2.Canny"><figcaption>2. <code>cv2.Canny</code></figcaption></figure>
+      <figure><img src="img/cards-canny-overlay.webp" alt="3. edges drawn on the photo"><figcaption>3. edges drawn on the photo</figcaption></figure>
+      <figure><img src="img/cards-lines.webp" alt="4. cv2.HoughLinesP"><figcaption>4. <code>cv2.HoughLinesP</code></figcaption></figure>
+    </div>
+    <pre><code class="language-python">gray  = cv2.medianBlur(gray, 9)          # remove small detail first
+edges = cv2.Canny(gray, 100, 100)
+lines = cv2.HoughLinesP(edges, 1, np.pi/180, 50, minLineLength=10, maxLineGap=5)</code></pre>
+    <p class="src">Notebook: <a href="https://github.com/tjwei/ComputerVisionWorkshop/blob/master/tutorial-classics.ipynb">tutorial-classics.ipynb</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tutorial Classics</p>
+  <h2>Find a card in the photo</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:960px 1fr;gap:52px">
+      <figure>
+        <svg viewBox="0 0 1231 900" style="width:960px" role="img" aria-label="Keypoints of the ace of spades matched to the photo of ten cards">
+          <image href="img/card-match.webp" width="1231" height="900"/>
+          <g stroke="#00e05a" stroke-width="1.6">
+            <line x1="54" y1="408" x2="414" y2="467"/>
+            <line x1="54" y1="408" x2="414" y2="467"/>
+            <line x1="34" y1="434" x2="387" y2="488"/>
+            <line x1="88" y1="500" x2="427" y2="566"/>
+            <line x1="88" y1="500" x2="427" y2="566"/>
+            <line x1="98" y1="415" x2="455" y2="485"/>
+            <line x1="74" y1="412" x2="432" y2="476"/>
+            <line x1="100" y1="413" x2="459" y2="482"/>
+            <line x1="119" y1="410" x2="478" y2="484"/>
+            <line x1="96" y1="404" x2="456" y2="473"/>
+            <line x1="78" y1="416" x2="436" y2="481"/>
+            <line x1="112" y1="479" x2="456" y2="552"/>
+            <line x1="96" y1="507" x2="433" y2="575"/>
+            <line x1="79" y1="507" x2="416" y2="571"/>
+            <line x1="111" y1="431" x2="466" y2="503"/>
+            <line x1="53" y1="417" x2="411" y2="476"/>
+            <line x1="67" y1="403" x2="427" y2="465"/>
+            <line x1="61" y1="405" x2="421" y2="466"/>
+            <line x1="61" y1="405" x2="421" y2="466"/>
+            <line x1="107" y1="404" x2="468" y2="475"/>
+            <line x1="122" y1="418" x2="480" y2="493"/>
+            <line x1="113" y1="406" x2="473" y2="479"/>
+            <line x1="113" y1="406" x2="473" y2="479"/>
+            <line x1="53" y1="465" x2="399" y2="523"/>
+            <line x1="104" y1="477" x2="449" y2="547"/>
+            <line x1="80" y1="487" x2="422" y2="551"/>
+            <line x1="80" y1="487" x2="422" y2="551"/>
+            <line x1="79" y1="500" x2="417" y2="564"/>
+            <line x1="59" y1="462" x2="406" y2="521"/>
+            <line x1="83" y1="391" x2="446" y2="457"/>
+            <line x1="36" y1="437" x2="389" y2="491"/>
+            <line x1="61" y1="480" x2="405" y2="540"/>
+            <line x1="106" y1="420" x2="459" y2="490"/>
+            <line x1="108" y1="444" x2="460" y2="515"/>
+            <line x1="102" y1="420" x2="459" y2="490"/>
+            <line x1="73" y1="421" x2="425" y2="482"/>
+            <line x1="116" y1="463" x2="464" y2="535"/>
+            <line x1="68" y1="420" x2="425" y2="482"/>
+            <line x1="88" y1="427" x2="443" y2="494"/>
+            <line x1="88" y1="427" x2="443" y2="494"/>
+            <line x1="67" y1="443" x2="419" y2="505"/>
+            <line x1="47" y1="477" x2="391" y2="534"/>
+            <line x1="128" y1="478" x2="472" y2="554"/>
+            <line x1="128" y1="478" x2="472" y2="554"/>
+            <line x1="113" y1="468" x2="461" y2="539"/>
+            <line x1="88" y1="423" x2="444" y2="490"/>
+            <line x1="88" y1="423" x2="444" y2="490"/>
+            <line x1="121" y1="487" x2="463" y2="561"/>
+            <line x1="128" y1="467" x2="474" y2="543"/>
+            <line x1="71" y1="440" x2="423" y2="502"/>
+            <line x1="62" y1="499" x2="400" y2="559"/>
+            <line x1="39" y1="454" x2="388" y2="509"/>
+            <line x1="53" y1="487" x2="394" y2="545"/>
+            <line x1="124" y1="435" x2="478" y2="511"/>
+            <line x1="28" y1="438" x2="381" y2="490"/>
+            <line x1="52" y1="491" x2="393" y2="548"/>
+            <line x1="58" y1="498" x2="397" y2="557"/>
+            <line x1="34" y1="422" x2="391" y2="476"/>
+            <line x1="142" y1="423" x2="498" y2="502"/>
+            <line x1="145" y1="463" x2="492" y2="543"/>
+            <line x1="88" y1="476" x2="432" y2="543"/>
+            <line x1="115" y1="388" x2="479" y2="462"/>
+            <line x1="59" y1="386" x2="423" y2="447"/>
+          </g>
+          <polygon points="379,378 553,416 503,666 321,618" fill="none" stroke="#00e05a" stroke-width="6"/>
+        </svg>
+      </figure>
+      <div class="stack">
+        <p class="big">With <em>keypoints</em> we can find the same object again, rotated and rescaled.</p>
+        <ol>
+          <li>Find keypoints in both images</li>
+          <li>Describe each one by its neighborhood</li>
+          <li>Match the descriptions</li>
+          <li>Fit one transform to all matches</li>
+        </ol>
+        <p class="muted">Here 63 of 65 matches agree on one position.</p>
+      </div>
+    </div>
+    <p class="src">Cards from the class repo. <span class="mono">match_cards</span> in <a href="https://github.com/tjwei/ComputerVisionWorkshop/blob/master/tutorial-classics.ipynb">tutorial-classics.ipynb</a> does this with SIFT.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 3</p>
+  <h1>OpenCV Hands-on Labs</h1>
+  <div class="rule"></div>
+  <p class="sub">Photo restoration, perspective, stickers, big heads, segmentation</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Hands-on Labs</p>
+  <h2>Old Photo Restoration</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 150px 1fr;gap:36px">
+      <div class="stack"><figure><img src="img/photo-faded.webp" alt="faded, reddish photo" style="width:540px"></figure><figure><img src="img/photo-faded-hist.svg" alt="colors squeezed into narrow ranges" style="width:540px"><figcaption>colors squeezed into narrow ranges</figcaption></figure></div>
+      <svg viewBox="0 0 150 110" role="img" aria-label="becomes" style="width:150px"><path d="M8 62h92V34l44 42-44 42V90H8z" transform="translate(0 -14)" fill="#087d66"/></svg>
+      <div class="stack"><figure><img src="img/photo-restored.webp" alt="restored photo" style="width:540px"></figure><figure><img src="img/photo-restored-hist.svg" alt="each channel spread over the full range" style="width:540px"><figcaption>each channel spread over the full range</figcaption></figure></div>
+    </div>
+    <pre class="s"><code class="language-python">for c in range(3):
+    b[..., c] = cv.equalizeHist(a[..., c])
+b = cv.fastNlMeansDenoisingColored(b, None, 7)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Hands-on Labs</p>
+  <h2>Perspective Transform</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:600px 150px 1fr;gap:36px">
+      <figure><img src="img/cards-quad.webp" alt="four corners in the photo" style="width:600px"><figcaption>four corners in the photo</figcaption></figure>
+      <svg viewBox="0 0 150 110" role="img" aria-label="becomes" style="width:150px"><path d="M8 62h92V34l44 42-44 42V90H8z" transform="translate(0 -14)" fill="#087d66"/></svg>
+      <figure><img src="img/card-rectified.webp" alt="four corners of a rectangle" style="width:360px"><figcaption>four corners of a rectangle</figcaption></figure>
+    </div>
+    <pre><code class="language-python">P = cv.getPerspectiveTransform(src, dst)      # src, dst: 4 points each, float32
+result = cv.warpPerspective(arr, P, (W, H))</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Hands-on Labs</p>
+  <h2>Eye sticker</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:480px 1fr 480px;gap:44px">
+      <figure>
+        <svg viewBox="30 0 320 376" style="width:440px" role="img" aria-label="Drawn face with landmark points">
+          <path d="M60 150c0-90 50-130 130-130s130 40 130 130v60c0 90-60 150-130 150S60 300 60 210z" fill="#f4cfae"/>
+          <path d="M50 170C40 70 100 10 190 10s150 60 140 160c-14-50-40-80-70-88-50 24-130 24-160 0-20 20-40 50-50 88z" fill="#3a2a25"/>
+          <path d="M105 150q30-18 60-4M215 146q30-14 60 4" fill="none" stroke="#3a2a25" stroke-width="8" stroke-linecap="round"/>
+          <path d="M190 190c-6 30-16 40-14 50 8 8 22 8 30 0" fill="none" stroke="#c98f66" stroke-width="5" stroke-linecap="round"/>
+          <path d="M150 290q40 30 80 0" fill="none" stroke="#b3364a" stroke-width="8" stroke-linecap="round"/>
+          <g><path d="M104 188q30-26 60 0-30 22-60 0z" fill="#fff" stroke="#3a2a25" stroke-width="4"/><circle cx="134" cy="187" r="10" fill="#3a2a25"/></g>
+          <path d="M216 188q30-26 60 0-30 22-60 0z" fill="#fff" stroke="#3a2a25" stroke-width="4"/><circle cx="246" cy="187" r="10" fill="#3a2a25"/>
+          <circle cx="62" cy="196" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="64" cy="228" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="72" cy="258" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="84" cy="286" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="99" cy="311" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="119" cy="331" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="141" cy="346" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="165" cy="355" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="190" cy="358" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="215" cy="355" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="239" cy="346" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="261" cy="331" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="281" cy="311" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="296" cy="286" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="308" cy="258" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="316" cy="228" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="318" cy="196" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+          <circle cx="104" cy="188" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="120" cy="176" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="148" cy="176" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="164" cy="188" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="148" cy="199" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="120" cy="199" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+          <circle cx="216" cy="188" r="7" fill="#c62f45" stroke="#fff" stroke-width="2"/> <circle cx="232" cy="176" r="7" fill="#c62f45" stroke="#fff" stroke-width="2"/> <circle cx="276" cy="188" r="7" fill="#c62f45" stroke="#fff" stroke-width="2"/> <circle cx="260" cy="199" r="7" fill="#c62f45" stroke="#fff" stroke-width="2"/>
+          <circle cx="260" cy="176" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/> <circle cx="232" cy="199" r="6" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <figcaption>1. face landmarks (dlib)</figcaption>
+      </figure>
+      <div class="stack">
+        <figure>
+          <svg viewBox="-10 -10 330 140" style="width:470px" role="img" aria-label="Eye sticker with four marked corners">
+            <image href="img/eye.webp" width="300" height="120"/>
+            <circle cx="36" cy="86" r="7" fill="#c62f45" stroke="#fff" stroke-width="2"/> <circle cx="83" cy="34" r="7" fill="#c62f45" stroke="#fff" stroke-width="2"/> <circle cx="250" cy="68" r="7" fill="#c62f45" stroke="#fff" stroke-width="2"/> <circle cx="191" cy="94" r="7" fill="#c62f45" stroke="#fff" stroke-width="2"/>
+          </svg>
+          <figcaption>2. sticker with the same four points</figcaption>
+        </figure>
+        <pre class="s"><code class="language-python">M = cv2.getPerspectiveTransform(
+      eye_shape[[0,1,3,4]],
+      poly[[42,43,45,46]])
+paste = cv2.warpPerspective(
+      img_eye, M, img.shape[1::-1])</code></pre>
+      </div>
+      <figure>
+        <svg viewBox="30 0 320 376" style="width:440px" role="img" aria-label="Drawn face wearing the eye sticker">
+          <path d="M60 150c0-90 50-130 130-130s130 40 130 130v60c0 90-60 150-130 150S60 300 60 210z" fill="#f4cfae"/>
+          <path d="M50 170C40 70 100 10 190 10s150 60 140 160c-14-50-40-80-70-88-50 24-130 24-160 0-20 20-40 50-50 88z" fill="#3a2a25"/>
+          <path d="M105 150q30-18 60-4M215 146q30-14 60 4" fill="none" stroke="#3a2a25" stroke-width="8" stroke-linecap="round"/>
+          <path d="M190 190c-6 30-16 40-14 50 8 8 22 8 30 0" fill="none" stroke="#c98f66" stroke-width="5" stroke-linecap="round"/>
+          <path d="M150 290q40 30 80 0" fill="none" stroke="#b3364a" stroke-width="8" stroke-linecap="round"/>
+          <g><path d="M104 188q30-26 60 0-30 22-60 0z" fill="#fff" stroke="#3a2a25" stroke-width="4"/><circle cx="134" cy="187" r="10" fill="#3a2a25"/></g>
+          <image href="img/eye.webp" x="202" y="158" width="92" height="42" preserveAspectRatio="none"/>
+        </svg>
+        <figcaption>3. warped and pasted</figcaption>
+      </figure>
+    </div>
+    <p class="src">Notebook: <a href="https://github.com/tjwei/ComputerVisionWorkshop/blob/master/face-shape.ipynb">face-shape.ipynb</a>. Eye: secretlondon, Openclipart.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Hands-on Labs</p>
+  <h2>Enlarge heads</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 150px 1fr;gap:36px">
+      <figure>
+        <svg viewBox="0 0 520 390" style="width:640px" role="img" aria-label="three people">
+          <rect width="520" height="390" rx="16" fill="#f1e7ea"/><rect y="300" width="520" height="90" fill="#dfc3c9"/>
+            <g transform="translate(110 40)"><path d="M-44 104q44-26 88 0l6 116h-24v114H4V230h-8v104h-22V220h-24z" fill="#1d5fae"/><path d="M-8 94h16l-8 60z" fill="#fff"/><g transform="translate(0 92) scale(1) translate(0 -92)"><rect x="-10" y="72" width="20" height="24" fill="#f0c39c"/><ellipse cx="0" cy="46" rx="30" ry="36" fill="#f0c39c"/><path d="M-32 44C-36 0 36 0 32 44 20 30-20 30-32 44z" fill="#2a211e"/><circle cx="-11" cy="48" r="4" fill="#142b28"/><circle cx="11" cy="48" r="4" fill="#142b28"/><path d="M-10 62q10 8 20 0" fill="none" stroke="#b3364a" stroke-width="4" stroke-linecap="round"/></g></g>
+            <g transform="translate(260 40)"><path d="M-34 100q34-22 68 0l30 190H-64z" fill="#d9b8e8"/><path d="M-24 290h18v44h-18zM6 290h18v44H6z" fill="#f6d3b5"/><g transform="translate(0 92) scale(1) translate(0 -92)"><rect x="-10" y="72" width="20" height="24" fill="#f6d3b5"/><ellipse cx="0" cy="46" rx="30" ry="36" fill="#f6d3b5"/><path d="M-32 44C-36 0 36 0 32 44 20 30-20 30-32 44z" fill="#6b3f24"/><circle cx="-11" cy="48" r="4" fill="#142b28"/><circle cx="11" cy="48" r="4" fill="#142b28"/><path d="M-10 62q10 8 20 0" fill="none" stroke="#b3364a" stroke-width="4" stroke-linecap="round"/></g></g>
+            <g transform="translate(410 40)"><path d="M-44 104q44-26 88 0l6 116h-24v114H4V230h-8v104h-22V220h-24z" fill="#2f4a45"/><path d="M-8 94h16l-8 60z" fill="#fff"/><g transform="translate(0 92) scale(1) translate(0 -92)"><rect x="-10" y="72" width="20" height="24" fill="#e3b088"/><ellipse cx="0" cy="46" rx="30" ry="36" fill="#e3b088"/><path d="M-32 44C-36 0 36 0 32 44 20 30-20 30-32 44z" fill="#4a4a4a"/><circle cx="-11" cy="48" r="4" fill="#142b28"/><circle cx="11" cy="48" r="4" fill="#142b28"/><path d="M-10 62q10 8 20 0" fill="none" stroke="#b3364a" stroke-width="4" stroke-linecap="round"/></g></g>
+        </svg>
+      </figure>
+      <svg viewBox="0 0 150 110" role="img" aria-label="becomes" style="width:150px"><path d="M8 62h92V34l44 42-44 42V90H8z" transform="translate(0 -14)" fill="#087d66"/></svg>
+      <figure>
+        <svg viewBox="0 0 520 390" style="width:640px" role="img" aria-label="the same people with bigger heads">
+          <rect width="520" height="390" rx="16" fill="#f1e7ea"/><rect y="300" width="520" height="90" fill="#dfc3c9"/>
+            <g transform="translate(110 40)"><path d="M-44 104q44-26 88 0l6 116h-24v114H4V230h-8v104h-22V220h-24z" fill="#1d5fae"/><path d="M-8 94h16l-8 60z" fill="#fff"/><g transform="translate(0 92) scale(1.5) translate(0 -92)"><rect x="-10" y="72" width="20" height="24" fill="#f0c39c"/><ellipse cx="0" cy="46" rx="30" ry="36" fill="#f0c39c"/><path d="M-32 44C-36 0 36 0 32 44 20 30-20 30-32 44z" fill="#2a211e"/><circle cx="-11" cy="48" r="4" fill="#142b28"/><circle cx="11" cy="48" r="4" fill="#142b28"/><path d="M-10 62q10 8 20 0" fill="none" stroke="#b3364a" stroke-width="4" stroke-linecap="round"/></g></g>
+            <g transform="translate(260 40)"><path d="M-34 100q34-22 68 0l30 190H-64z" fill="#d9b8e8"/><path d="M-24 290h18v44h-18zM6 290h18v44H6z" fill="#f6d3b5"/><g transform="translate(0 92) scale(1.5) translate(0 -92)"><rect x="-10" y="72" width="20" height="24" fill="#f6d3b5"/><ellipse cx="0" cy="46" rx="30" ry="36" fill="#f6d3b5"/><path d="M-32 44C-36 0 36 0 32 44 20 30-20 30-32 44z" fill="#6b3f24"/><circle cx="-11" cy="48" r="4" fill="#142b28"/><circle cx="11" cy="48" r="4" fill="#142b28"/><path d="M-10 62q10 8 20 0" fill="none" stroke="#b3364a" stroke-width="4" stroke-linecap="round"/></g></g>
+            <g transform="translate(410 40)"><path d="M-44 104q44-26 88 0l6 116h-24v114H4V230h-8v104h-22V220h-24z" fill="#2f4a45"/><path d="M-8 94h16l-8 60z" fill="#fff"/><g transform="translate(0 92) scale(1.5) translate(0 -92)"><rect x="-10" y="72" width="20" height="24" fill="#e3b088"/><ellipse cx="0" cy="46" rx="30" ry="36" fill="#e3b088"/><path d="M-32 44C-36 0 36 0 32 44 20 30-20 30-32 44z" fill="#4a4a4a"/><circle cx="-11" cy="48" r="4" fill="#142b28"/><circle cx="11" cy="48" r="4" fill="#142b28"/><path d="M-10 62q10 8 20 0" fill="none" stroke="#b3364a" stroke-width="4" stroke-linecap="round"/></g></g>
+        </svg>
+      </figure>
+    </div>
+    <div class="callout">Find each face, then <em>remap</em>: every output pixel near a face looks up its color closer to the center of that face.</div>
+    <p class="src">Notebook: <a href="https://github.com/tjwei/ComputerVisionWorkshop/blob/master/tutorial-remap.ipynb">tutorial-remap.ipynb</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Hands-on Labs</p>
+  <h2>How remap enlarges a region</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 150px 1fr;gap:36px">
+      <figure><img src="img/flowers.webp" alt="flowers" style="width:470px"></figure>
+      <svg viewBox="0 0 150 110" role="img" aria-label="becomes" style="width:150px"><path d="M8 62h92V34l44 42-44 42V90H8z" transform="translate(0 -14)" fill="#087d66"/></svg>
+      <figure><img src="img/flowers-magnify.webp" alt="flowers with one region enlarged" style="width:470px"></figure>
+    </div>
+    <pre class="s"><code class="language-python">cx, cy, r = 200, 200, 50
+xy_map = np.transpose(np.mgrid[0:640, 0:455], [2,1,0]).astype('float32')
+dist = np.sqrt(np.sum((xy_map-(cx,cy))**2, axis=2))
+area = dist &lt; 2*r                       # inner disk: magnify x2
+area2 = (dist &lt; 3*r) &amp; (~area)          # ring: blend back to normal
+xy_map[area] = (xy_map[area]-(cx,cy))/2 + (cx, cy)
+unit_ratio = r/dist[area2][:, None]
+xy_map[area2] = (xy_map[area2]-(cx,cy)) * (2-3*unit_ratio) + (cx, cy)
+img_array_remap = cv2.remap(img_array, xy_map, None, cv2.INTER_LINEAR)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Hands-on Labs</p>
+  <h2>Segmentation</h2>
+  <div class="body fill">
+    <figure><img src="img/lab-objects.webp" alt="seven objects on a white background" style="width:1400px"></figure>
+    <p class="center" style="line-height:0"><svg viewBox="0 0 110 60" style="width:120px" role="img" aria-label="becomes"><path d="M35 2h40v26h30L55 58 5 28h30z" fill="#087d66"/></svg></p>
+    <figure><img src="img/lab-segments.webp" alt="Give every object its own color." style="width:1190px"><figcaption>Give every object its own color.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 4</p>
+  <h1>OpenCV Tutorials</h1>
+  <div class="rule"></div>
+  <p class="sub"><a href="https://docs.opencv.org/4.x/d9/df8/tutorial_root.html">docs.opencv.org/4.x/d9/df8/tutorial_root.html</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>What the official tutorials cover</h2>
+  <div class="body fill">
+    <table class="tight" style="font-size:27px">
+      <tr><th>Tutorial (module)</th><th>Topic</th></tr>
+      <tr><td><b>Introduction to OpenCV</b></td><td>build and install OpenCV on your computer</td></tr>
+      <tr><td><b>The Core Functionality</b> <code>core</code></td><td>basic building blocks of the library</td></tr>
+      <tr class="hl"><td><b>Image Processing</b> <code>imgproc</code></td><td>image processing functions</td></tr>
+      <tr><td><b>Application utils</b> <code>highgui, imgcodecs, videoio</code></td><td>application utils (GUI, image/video input/output)</td></tr>
+      <tr class="hl"><td><b>Camera calibration and 3D reconstruction</b> <code>calib3d</code></td><td>extract 3D world information from 2D images</td></tr>
+      <tr><td><b>2D Features framework</b> <code>feature2d</code></td><td>feature detectors, descriptors and matching framework</td></tr>
+      <tr><td><b>Deep Neural Networks</b> <code>dnn</code></td><td>infer neural networks using built-in <em>dnn</em> module</td></tr>
+      <tr><td><b>Graph API</b> <code>gapi</code></td><td>graph-based approach to computer vision algorithms building</td></tr>
+      <tr class="hl"><td><b>Other tutorials</b> <code>ml, objdetect, photo, stitching, video</code></td><td>other modules</td></tr>
+      <tr><td><b>OpenCV iOS</b></td><td>running OpenCV on an iDevice</td></tr>
+      <tr><td><b>GPU-Accelerated Computer Vision</b> <code>cuda</code></td><td>utilizing power of video card to run CV algorithms</td></tr>
+    </table>
+    <p class="src">List as shown in the 4.6.0-dev documentation. Highlighted: where the examples on the next slides come from.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Segmentation</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:3;gap:36px">
+      <figure><img src="img/dt-source.webp" alt="overlapping cards" style="width:540px"><figcaption>overlapping cards</figcaption></figure>
+      <figure><img src="img/dt-distance.webp" alt="distance to the nearest edge" style="width:540px"><figcaption>distance to the nearest edge</figcaption></figure>
+      <figure><img src="img/dt-final.webp" alt="one color per card" style="width:540px"><figcaption>one color per card</figcaption></figure>
+    </div>
+    <div class="callout">The brightest spots of the <em>distance transform</em> sit near the card centers. <em>Watershed</em> grows one region from each of them.</div>
+    <p class="src">OpenCV tutorial “Image Segmentation with Distance Transform and Watershed Algorithm”, recomputed on its <span class="mono">cards.png</span>, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Dilation and erosion</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 260px 1fr 260px 1fr;gap:26px">
+      <figure><img src="img/j-erode.webp" alt="handwritten letter j, thinner" style="width:390px"><figcaption>thinner</figcaption></figure>
+      <div class="center"><svg viewBox="0 0 150 80" style="width:150px" role="img" aria-label="erosion"><path d="M142 48H50V76L6 40 50 4v28h92z" fill="#1d5fae"/></svg><p class="big"><b class="blue">Erosion</b></p></div>
+      <figure><img src="img/j.webp" alt="handwritten letter j, original" style="width:390px"><figcaption>original</figcaption></figure>
+      <div class="center"><svg viewBox="0 0 150 80" style="width:150px" role="img" aria-label="dilation"><path d="M8 32h92V4l44 36-44 36V48H8z" fill="#a85a00"/></svg><p class="big"><b class="amber">Dilation</b></p></div>
+      <figure><img src="img/j-dilate.webp" alt="handwritten letter j, thicker" style="width:390px"><figcaption>thicker</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Dilation</h2>
+  <div class="body fill">
+    <div class="callout center" style="border-left:0;border-radius:18px;padding:18px 30px">\[ \mathtt{dst}(x,y)=\max_{(x',y'):\,\mathtt{element}(x',y')\neq 0}\mathtt{src}(x+x',\,y+y') \]</div>
+    <div class="cols mid" style="grid-template-columns:360px 160px 360px 1fr;gap:56px">
+      <figure><img src="img/j.webp" alt="handwritten letter j, src" style="width:340px"><figcaption>src</figcaption></figure>
+      <div class="center"><svg viewBox="0 0 150 110" role="img" aria-label="becomes" style="width:150px"><path d="M8 62h92V34l44 42-44 42V90H8z" transform="translate(0 -14)" fill="#087d66"/></svg></div>
+      <figure><img src="img/j-dilate.webp" alt="handwritten letter j, dst" style="width:340px"><figcaption>dst</figcaption></figure>
+      <p class="big">Each pixel takes the <em>maximum</em> under the element, so white areas grow.</p>
+    </div>
+    <p class="src">Computed with a 5×5 square element on <span class="mono">j.png</span> from the OpenCV documentation, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Erosion</h2>
+  <div class="body fill">
+    <div class="callout center" style="border-left:0;border-radius:18px;padding:18px 30px">\[ \mathtt{dst}(x,y)=\min_{(x',y'):\,\mathtt{element}(x',y')\neq 0}\mathtt{src}(x+x',\,y+y') \]</div>
+    <div class="cols mid" style="grid-template-columns:360px 160px 360px 1fr;gap:56px">
+      <figure><img src="img/j.webp" alt="handwritten letter j, src" style="width:340px"><figcaption>src</figcaption></figure>
+      <div class="center"><svg viewBox="0 0 150 110" role="img" aria-label="becomes" style="width:150px"><path d="M8 62h92V34l44 42-44 42V90H8z" transform="translate(0 -14)" fill="#087d66"/></svg></div>
+      <figure><img src="img/j-erode.webp" alt="handwritten letter j, dst" style="width:340px"><figcaption>dst</figcaption></figure>
+      <p class="big">Each pixel takes the <em>minimum</em> under the element, so white areas shrink.</p>
+    </div>
+    <p class="src">Computed with a 5×5 square element on <span class="mono">j.png</span> from the OpenCV documentation, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Opening</h2>
+  <div class="body fill">
+    <div class="callout center" style="border-left:0;border-radius:18px;padding:18px 30px">\[ \mathrm{dst}=\mathrm{open}(\mathrm{src},\mathrm{element})=\mathrm{dilate}(\mathrm{erode}(\mathrm{src},\mathrm{element})) \]</div>
+    <div class="cols mid" style="grid-template-columns:360px 160px 360px 1fr;gap:56px">
+      <figure><img src="img/j-specks.webp" alt="handwritten letter j, src" style="width:340px"><figcaption>src</figcaption></figure>
+      <div class="center"><svg viewBox="0 0 150 110" role="img" aria-label="becomes" style="width:150px"><path d="M8 62h92V34l44 42-44 42V90H8z" transform="translate(0 -14)" fill="#087d66"/></svg></div>
+      <figure><img src="img/j-open.webp" alt="handwritten letter j, dst" style="width:340px"><figcaption>dst</figcaption></figure>
+      <p class="big">Erode first, then dilate: <em>small white specks</em> disappear.</p>
+    </div>
+    <p class="src">Computed with a 5×5 square element on <span class="mono">j.png</span> from the OpenCV documentation, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Closing</h2>
+  <div class="body fill">
+    <div class="callout center" style="border-left:0;border-radius:18px;padding:18px 30px">\[ \mathrm{dst}=\mathrm{close}(\mathrm{src},\mathrm{element})=\mathrm{erode}(\mathrm{dilate}(\mathrm{src},\mathrm{element})) \]</div>
+    <div class="cols mid" style="grid-template-columns:360px 160px 360px 1fr;gap:56px">
+      <figure><img src="img/j-holes.webp" alt="handwritten letter j, src" style="width:340px"><figcaption>src</figcaption></figure>
+      <div class="center"><svg viewBox="0 0 150 110" role="img" aria-label="becomes" style="width:150px"><path d="M8 62h92V34l44 42-44 42V90H8z" transform="translate(0 -14)" fill="#087d66"/></svg></div>
+      <figure><img src="img/j-close.webp" alt="handwritten letter j, dst" style="width:340px"><figcaption>dst</figcaption></figure>
+      <p class="big">Dilate first, then erode: <em>small black holes</em> are filled.</p>
+    </div>
+    <p class="src">Computed with a 5×5 square element on <span class="mono">j.png</span> from the OpenCV documentation, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Morphological gradient</h2>
+  <div class="body fill">
+    <div class="callout center" style="border-left:0;border-radius:18px;padding:18px 30px">\[ \mathrm{dst}=\mathrm{morph}_{\mathrm{grad}}(\mathrm{src},\mathrm{element})=\mathrm{dilate}(\mathrm{src},\mathrm{element})-\mathrm{erode}(\mathrm{src},\mathrm{element}) \]</div>
+    <div class="cols mid" style="grid-template-columns:360px 160px 360px 1fr;gap:56px">
+      <figure><img src="img/j.webp" alt="handwritten letter j, src" style="width:340px"><figcaption>src</figcaption></figure>
+      <div class="center"><svg viewBox="0 0 150 110" role="img" aria-label="becomes" style="width:150px"><path d="M8 62h92V34l44 42-44 42V90H8z" transform="translate(0 -14)" fill="#087d66"/></svg></div>
+      <figure><img src="img/j-gradient.webp" alt="handwritten letter j, dst" style="width:340px"><figcaption>dst</figcaption></figure>
+      <p class="big">Thick minus thin leaves the <em>outline</em>.</p>
+    </div>
+    <p class="src">Computed with a 5×5 square element on <span class="mono">j.png</span> from the OpenCV documentation, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Morphology on a color photo</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:3;gap:36px">
+      <figure><img src="img/baboon.webp" alt="original" style="width:540px"><figcaption>original</figcaption></figure>
+      <figure><img src="img/baboon-open.webp" alt="opening, cross element" style="width:540px"><figcaption>opening, cross element</figcaption></figure>
+      <figure><img src="img/baboon-blackhat.webp" alt="black hat, ellipse element" style="width:540px"><figcaption>black hat, ellipse element</figcaption></figure>
+    </div>
+    <p class="center">Black hat = closing − original: it keeps the thin dark details.</p>
+    <p class="src">After the OpenCV tutorial “More Morphology Transformations”, recomputed on its <span class="mono">baboon.jpg</span>, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Extract the horizontal lines</h2>
+  <div class="body fill">
+    <figure><img src="img/music-src.webp" alt="a line of sheet music" style="width:1600px"></figure>
+    <div class="row" style="justify-content:center;gap:40px;flex-wrap:nowrap">
+      <svg viewBox="0 0 454 78" style="width:560px;flex:none" role="img" aria-label="horizontal structuring element of seven ones, origin in the middle">
+            <rect x="10" y="8" width="62" height="62" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="41" y="50" font-size="32" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="72" y="8" width="62" height="62" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="103" y="50" font-size="32" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="134" y="8" width="62" height="62" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="165" y="50" font-size="32" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="196" y="8" width="62" height="62" fill="#dff2ea" stroke="#142b28" stroke-width="3"/><text x="227" y="50" font-size="32" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="258" y="8" width="62" height="62" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="289" y="50" font-size="32" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="320" y="8" width="62" height="62" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="351" y="50" font-size="32" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="382" y="8" width="62" height="62" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="413" y="50" font-size="32" text-anchor="middle" fill="#142b28">1</text>
+      </svg>
+      <p>Structuring element: a <em>flat row</em>.<br><span class="muted">The origin is the shaded cell.</span></p>
+    </div>
+    <figure><img src="img/music-horiz.webp" alt="Opening with this element keeps the staff lines." style="width:1600px"><figcaption>Opening with this element keeps the staff lines.</figcaption></figure>
+    <p class="src"><a href="https://docs.opencv.org/4.x/dd/dd7/tutorial_morph_lines_detection.html">docs.opencv.org/4.x/dd/dd7/tutorial_morph_lines_detection.html</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Extract the notes</h2>
+  <div class="body fill">
+    <figure><img src="img/music-src.webp" alt="a line of sheet music" style="width:1600px"></figure>
+    <div class="row" style="justify-content:center;gap:40px;flex-wrap:nowrap">
+      <svg viewBox="0 0 76 250" style="width:76px;flex:none" role="img" aria-label="vertical structuring element of seven ones, origin in the middle">
+            <rect x="8" y="6" width="60" height="34" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="38" y="32" font-size="26" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="8" y="40" width="60" height="34" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="38" y="66" font-size="26" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="8" y="74" width="60" height="34" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="38" y="100" font-size="26" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="8" y="108" width="60" height="34" fill="#dff2ea" stroke="#142b28" stroke-width="3"/><text x="38" y="134" font-size="26" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="8" y="142" width="60" height="34" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="38" y="168" font-size="26" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="8" y="176" width="60" height="34" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="38" y="202" font-size="26" text-anchor="middle" fill="#142b28">1</text>
+            <rect x="8" y="210" width="60" height="34" fill="#fff" stroke="#142b28" stroke-width="3"/><text x="38" y="236" font-size="26" text-anchor="middle" fill="#142b28">1</text>
+      </svg>
+      <p>Structuring element: a <em>tall column</em>.<br><span class="muted">The origin is the shaded cell.</span></p>
+    </div>
+    <figure><img src="img/music-vert.webp" alt="Opening with this element removes the staff lines and keeps the notes." style="width:1600px"><figcaption>Opening with this element removes the staff lines and keeps the notes.</figcaption></figure>
+    <p class="src"><a href="https://docs.opencv.org/4.x/dd/dd7/tutorial_morph_lines_detection.html">docs.opencv.org/4.x/dd/dd7/tutorial_morph_lines_detection.html</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Edge detection: Laplacian</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:36px">
+      <figure><img src="img/flowers-gray.webp" alt="grayscale" style="width:740px"><figcaption>grayscale</figcaption></figure>
+      <figure><img src="img/flowers-laplacian.webp" alt="Laplacian × 5" style="width:740px"><figcaption>Laplacian × 5</figcaption></figure>
+    </div>
+    <pre><code class="language-python">gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
+laplacian = cv2.Laplacian(gray/255, cv2.CV_64F)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Circle detection</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:730px 1fr;gap:60px">
+      <figure><img src="img/radish-circles.webp" alt="Cut radish on a chopping board with green detected circles" style="width:730px"></figure>
+      <div class="stack">
+        <p class="big">The Hough transform lets edge pixels <em>vote</em> for circles.</p>
+        <p class="big">On real photos it also reports circles that are not there, so the parameters need tuning.</p>
+      </div>
+    </div>
+    <p class="src">Picture from the 2024 slides</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Line detection</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:auto auto 1fr;gap:36px">
+      <figure><img src="img/sudoku.webp" alt="photo" style="width:500px"><figcaption>photo</figcaption></figure>
+      <figure><img src="img/sudoku-lines.webp" alt="detected lines" style="width:500px"><figcaption>detected lines</figcaption></figure>
+      <pre class="s"><code class="language-python">edges = cv2.Canny(gray, 30, 100)
+lines = cv2.HoughLinesP(
+    edges, 1, np.pi/180, 150,
+    minLineLength=50,
+    maxLineGap=100)
+for line in lines:
+    x1,y1,x2,y2 = line[0]
+    cv2.line(img, (x1,y1), (x2,y2),
+             (0,255,0), 2)</code></pre>
+    </div>
+    <p class="src">Notebook: <a href="https://github.com/tjwei/ComputerVisionWorkshop/blob/master/tutorial-classics.ipynb">tutorial-classics.ipynb</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Finding contours</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:48px">
+      <figure><img src="img/fish.webp" alt="source" style="width:780px"><figcaption>source</figcaption></figure>
+      <figure><img src="img/fish-contours.webp" alt="contours, one color each" style="width:780px"><figcaption>contours, one color each</figcaption></figure>
+    </div>
+    <p class="src">After the OpenCV tutorial “Finding contours in your image”, recomputed on its <span class="mono">HappyFish.jpg</span>, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>From contours to shapes</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:30px">
+      <figure><img src="img/balloons.webp" alt="source" style="width:440px"><figcaption>source</figcaption></figure>
+      <figure><img src="img/balloons-rects.webp" alt="bounding boxes and circles" style="width:440px"><figcaption>bounding boxes and circles</figcaption></figure>
+      <figure><img src="img/balloons-ellipses.webp" alt="rotated boxes and ellipses" style="width:440px"><figcaption>rotated boxes and ellipses</figcaption></figure>
+    </div>
+    <div class="cols mid" style="grid-template-columns:200px 210px 1fr;gap:40px">
+      <figure><img src="img/hand.webp" alt="source" style="width:165px"><figcaption>source</figcaption></figure>
+      <figure><img src="img/hand-hull.webp" alt="convex hull" style="width:170px"><figcaption>convex hull</figcaption></figure>
+      <p class="big">Once we have a contour, we can fit simple shapes around it.</p>
+    </div>
+    <p class="src">Figures from the OpenCV tutorials on shape descriptors, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Out-of-focus deblur filter</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:40px">
+      <figure><img src="img/defocus.webp" alt="out of focus" style="width:810px"><figcaption>out of focus</figcaption></figure>
+      <figure><img src="img/defocus-recovered.webp" alt="recovered" style="width:810px"><figcaption>recovered</figcaption></figure>
+    </div>
+    <p class="src">Figures from the OpenCV tutorial “Out-of-focus Deblur Filter”, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Motion deblur</h2>
+  <div class="body fill">
+    <figure><img src="img/white-car.webp" alt="blurred license plate becomes partly readable" style="width:1380px"></figure>
+    <div class="cols mid" style="grid-template-columns:560px 1fr;gap:56px">
+      <figure><img src="img/motion-original.webp" alt="street photo with two moving cars marked by red boxes" style="width:560px"></figure>
+      <p class="big">The blur comes from the car moving while the shutter was open. With the right direction and length, part of the <em>license plate</em> comes back.</p>
+    </div>
+    <p class="src">Figures from the OpenCV tutorial “Motion Deblur Filter”, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>High Dynamic Range Imaging</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:48px">
+      <figure><img src="img/hdr-exposures.webp" alt="several exposures of the same scene" style="width:740px"><figcaption>several exposures of the same scene</figcaption></figure>
+      <figure><img src="img/hdr-fusion.webp" alt="fused into one image" style="width:740px"><figcaption>fused into one image</figcaption></figure>
+    </div>
+    <p class="center">Bright parts come from the short exposures, dark parts from the long ones.</p>
+    <p class="src">Figures from the OpenCV-Python tutorial “High Dynamic Range”, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Stitching</h2>
+  <div class="body">
+    <figure><img src="img/panorama.webp" alt="wide panorama of a harbor with clouds reflected in the water" style="width:1600px"></figure>
+    <p class="big center">Overlapping photos are matched, warped, and blended into one panorama.</p>
+    <p class="src">Figure from the OpenCV tutorial “High level stitching API”, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Real-time pose estimation of a textured object</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:505px 1fr;gap:60px">
+      <figure><img src="img/pose-box.webp" alt="997 inliers (green), 3 outliers (red)" style="width:505px"><figcaption>997 inliers (green), 3 outliers (red)</figcaption></figure>
+      <svg viewBox="0 0 1100 520" role="img" aria-label="Known 3D points and matched image points give rotation and translation">
+        <g font-size="30" text-anchor="middle">
+          <rect x="20" y="30" width="360" height="170" rx="20" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="3"/>
+          <text x="200" y="98" font-weight="700" fill="#087d66">3D model points</text>
+          <text x="200" y="146" fill="#2b423e">on the box surface</text>
+          <rect x="20" y="310" width="360" height="170" rx="20" fill="#edf4fc" stroke="#c6dcf3" stroke-width="3"/>
+          <text x="200" y="378" font-weight="700" fill="#1d5fae">2D keypoints</text>
+          <text x="200" y="426" fill="#2b423e">in the camera image</text>
+          <path d="M385 115C470 115 470 235 520 242M385 395C470 395 470 275 520 268" fill="none" stroke="#56716a" stroke-width="6"/>
+          <path d="M512 236l24 19-24 19z" fill="#56716a"/>
+          <rect x="540" y="165" width="250" height="180" rx="20" fill="#fff7e6" stroke="#f3dba8" stroke-width="3"/>
+          <text x="665" y="245" font-weight="700" fill="#a85a00">PnP</text>
+          <text x="665" y="292" fill="#2b423e">+ RANSAC</text>
+          <path d="M795 255h62" stroke="#56716a" stroke-width="6"/>
+          <path d="M852 236l24 19-24 19z" fill="#56716a"/>
+          <text x="985" y="240" font-size="40" font-weight="700" fill="#142b28">pose</text>
+          <text x="985" y="290" fill="#2b423e">rotation R</text>
+          <text x="985" y="330" fill="#2b423e">translation t</text>
+        </g>
+      </svg>
+    </div>
+    <p class="src">Photo from the OpenCV tutorial “Real Time pose estimation of a textured object”, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">OpenCV Tutorials</p>
+  <h2>Camera calibration</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:900px 1fr;gap:56px">
+      <figure><img src="img/calibration.webp" alt="printed circle grid with detected centers joined by colored lines" style="width:900px"></figure>
+      <div class="stack">
+        <p class="big">Show the camera a pattern whose size we know.</p>
+        <p class="big">The detected points tell us the <em>camera matrix</em> and the <em>lens distortion</em>.</p>
+      </div>
+    </div>
+    <p class="src">Figure from the OpenCV tutorial “Camera calibration With OpenCV”, <a href="https://github.com/opencv/opencv">opencv/opencv</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 5</p>
+  <h1>skimage</h1>
+  <div class="rule"></div>
+  <p class="sub">A tour of the scikit-image gallery: <a href="https://scikit-image.org/docs/stable/auto_examples/">scikit-image.org</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Histogram matching</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:3;gap:36px">
+      <figure><img src="img/chelsea.webp" alt="source" style="width:540px"><figcaption>source</figcaption></figure>
+      <figure><img src="img/coffee.webp" alt="reference" style="width:540px"><figcaption>reference</figcaption></figure>
+      <figure><img src="img/chelsea-matched.webp" alt="matched" style="width:540px"><figcaption>matched</figcaption></figure>
+    </div>
+    <div class="callout">Change the colors of the source so that each channel has the <em>same histogram</em> as the reference.</div>
+    <p class="center"><code>skimage.exposure.match_histograms(image, reference, channel_axis=-1)</code></p>
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/color_exposure/plot_histogram_matching.html">Histogram matching</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Histogram equalization</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:40px">
+      <div class="stack" style="gap:14px"><figure><img src="img/moon.webp" alt="low contrast image" style="width:390px"><figcaption>low contrast image</figcaption></figure><figure><img src="img/moon-src-hist.svg" alt="histogram and cumulative distribution" style="width:430px"></figure></div>
+      <div class="stack" style="gap:14px"><figure><img src="img/moon-global.webp" alt="global equalization" style="width:390px"><figcaption>global equalization</figcaption></figure><figure><img src="img/moon-global-hist.svg" alt="histogram and cumulative distribution" style="width:430px"></figure></div>
+      <div class="stack" style="gap:14px"><figure><img src="img/moon-local.webp" alt="local equalization, disk of radius 30" style="width:390px"><figcaption>local equalization, disk of radius 30</figcaption></figure><figure><img src="img/moon-local-hist.svg" alt="histogram and cumulative distribution" style="width:430px"></figure></div>
+    </div>
+    <p class="src"><span style="color:#1d5fae">■</span> number of pixels per intensity &nbsp; <span style="color:#c62f45">■</span> cumulative fraction, 0 to 1. scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/color_exposure/plot_local_equalize.html">Local Histogram Equalization</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Active Contour Model</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:640px 1fr;gap:60px">
+      <svg viewBox="0 0 512 512" style="width:640px" role="img" aria-label="A circle shrinks onto the outline of the head">
+        <image href="img/astronaut-gray.webp" width="512" height="512"/>
+        <circle cx="220" cy="100" r="98" fill="none" stroke="#ff3b3b" stroke-width="3.5" stroke-dasharray="12 8"/>
+        <polygon points="299,101 297,105 296,109 293,113 290,117 286,121 282,126 279,130 275,134 271,139 267,145 264,151 262,157 260,163 258,168 255,174 253,178 250,182 246,185 242,188 238,189 234,189 230,189 225,189 221,188 217,187 213,187 209,186 206,185 203,185 200,184 198,184 196,183 194,182 192,182 191,181 190,180 189,179 188,177 187,175 187,173 187,171 186,168 186,165 186,162 185,158 184,154 182,149 180,144 178,138 175,132 171,126 168,120 165,115 161,110 159,104 156,99 154,93 153,88 153,82 152,76 153,70 154,65 157,59 160,54 164,50 169,45 174,41 180,37 185,33 191,29 197,25 203,22 209,19 216,17 223,16 229,15 236,15 243,16 250,18 256,20 262,23 267,26 273,29 278,32 282,36 286,40 289,44 292,48 294,53 296,57 297,61 298,66 299,70 300,74 301,79 301,83 301,87 301,92 300,96" fill="none" stroke="#2f7bff" stroke-width="4.5"/>
+      </svg>
+      <div class="stack">
+        <p class="big"><span class="rose">Dashed red</span>: where we start.<br><span class="blue">Blue</span>: where the “snake” settles, pulled by the image edges and kept smooth.</p>
+        <svg viewBox="0 0 448 172" style="width:84%" role="img" aria-label="A straight line bends to follow a line of handwriting">
+          <image href="img/text.webp" width="448" height="172"/>
+          <path d="M5 136L424 50" fill="none" stroke="#ff3b3b" stroke-width="3" stroke-dasharray="10 7"/>
+          <polyline points="5,136 9,135 13,134 17,133 22,132 26,130 30,129 34,127 38,126 42,124 47,123 51,122 55,120 59,119 63,118 67,117 71,115 75,114 78,113 82,111 86,110 89,109 93,107 97,106 101,105 105,104 109,102 113,101 118,100 122,99 127,97 131,96 136,95 141,94 146,92 151,91 156,90 161,89 166,88 171,88 177,87 182,87 187,87 192,88 196,88 201,89 206,90 210,90 215,90 219,89 224,89 228,88 232,87 235,85 239,84 242,82 246,81 249,80 252,79 256,79 260,79 264,79 268,79 272,78 276,77 279,75 283,74 287,73 292,72 296,72 300,72 305,73 309,74 314,74 318,74 323,74 328,73 332,73 337,72 341,71 346,70 350,69 354,67 358,65 362,64 366,63 370,61 374,60 378,59 382,57 386,56 390,55 394,54 398,53 403,52 407,52 411,51 415,51 420,51 424,50" fill="none" stroke="#2f7bff" stroke-width="4"/>
+        </svg>
+        <p>It also works with an open curve and two fixed ends.</p>
+        <p><code>skimage.segmentation.active_contour</code></p>
+      </div>
+    </div>
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/edges/plot_active_contours.html">Active Contour Model</a>. Portrait: NASA.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Skeletonize</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:48px">
+      <figure><img src="img/horse.webp" alt="original" style="width:640px"><figcaption>original</figcaption></figure>
+      <figure><img src="img/horse-skeleton.webp" alt="skeleton, drawn thicker over the original shape" style="width:640px"><figcaption>skeleton, drawn thicker over the original shape</figcaption></figure>
+    </div>
+    <p class="center"><code>skimage.morphology.skeletonize(image)</code></p>
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/edges/plot_skeleton.html">Skeletonize</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Piecewise Affine Transformation</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:620px 1fr;gap:50px">
+      <figure><img src="img/coffee.webp" alt="before" style="width:620px"><figcaption>before</figcaption></figure>
+      <figure><img src="img/piecewise.webp" alt="after, with the mesh points" style="width:880px"><figcaption>after, with the mesh points</figcaption></figure>
+    </div>
+    <p class="center">Move a grid of points; every triangle between them gets its own affine map.</p>
+    <p class="center"><code>skimage.transform.PiecewiseAffineTransform</code></p>
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/transform/plot_piecewise_affine.html">Piecewise Affine Transformation</a>, recomputed on the coffee sample</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Types of homographies</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="stack"><figure><img src="img/warp-euclidean.webp" alt="cat, rotated and moved" style="width:400px"></figure><div class="card green" style="padding:22px 26px"><h4>Euclidean</h4><p class="small">rotation and translation; keeps distances</p></div></div>
+      <div class="stack"><figure><img src="img/warp-similarity.webp" alt="cat, smaller and rotated" style="width:400px"></figure><div class="card blue" style="padding:22px 26px"><h4>Similarity</h4><p class="small">plus scaling; keeps shapes</p></div></div>
+      <div class="stack"><figure><img src="img/warp-affine.webp" alt="cat, sheared" style="width:400px"></figure><div class="card amber" style="padding:22px 26px"><h4>Affine</h4><p class="small">plus shear; keeps parallel lines</p></div></div>
+      <div class="stack"><figure><img src="img/warp-projective.webp" alt="cat, seen in perspective" style="width:400px"></figure><div class="card rose" style="padding:22px 26px"><h4>Projective</h4><p class="small">keeps straight lines straight</p></div></div>
+    </div>
+    \[ \begin{pmatrix} x' \\ y' \\ w \end{pmatrix} = H_{3\times 3} \begin{pmatrix} x \\ y \\ 1 \end{pmatrix} \]
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/transform/plot_transform_types.html">Types of homographies</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Registration</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:32px">
+      <figure><img src="img/reg-before.webp" alt="unregistered" style="width:545px"><figcaption>unregistered</figcaption></figure>
+      <figure><img src="img/reg-after.webp" alt="registered" style="width:545px"><figcaption>registered</figcaption></figure>
+      <figure><img src="img/reg-target.webp" alt="target" style="width:545px"><figcaption>target</figcaption></figure>
+    </div>
+    <div class="callout">One image goes into the red channel, the target into green and blue. <em>Gray</em> means they agree; <span class="rose">color</span> means they do not.</div>
+    <p class="center"><code>skimage.registration.optical_flow_tvl1(reference, moving)</code></p>
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/registration/plot_opticalflow.html">Registration using optical flow</a>. Flow computed here with iterative Lucas-Kanade.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Inpainting</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:4;gap:24px">
+      <figure><img src="img/coffee.webp" alt="original" style="width:395px"><figcaption>original</figcaption></figure>
+      <figure><img src="img/inpaint-mask.webp" alt="mask" style="width:395px"><figcaption>mask</figcaption></figure>
+      <figure><img src="img/inpaint-defect.webp" alt="damaged" style="width:395px"><figcaption>damaged</figcaption></figure>
+      <figure><img src="img/inpaint-result.webp" alt="inpainted" style="width:395px"><figcaption>inpainted</figcaption></figure>
+    </div>
+    <div class="cols mid" style="--n:2;gap:40px">
+      <div class="callout">Fill the holes so that the surface stays as smooth as possible (biharmonic equation).</div>
+      <pre><code class="language-python">inpaint_biharmonic(image_defect, mask,
+                   channel_axis=-1)</code></pre>
+    </div>
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/filters/plot_inpaint.html">Fill in defects with inpainting</a>, recomputed on the coffee sample</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>HOG: Histogram of Oriented Gradients</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:48px">
+      <figure><img src="img/astronaut.webp" alt="input image" style="width:570px"><figcaption>input image</figcaption></figure>
+      <figure><img src="img/hog.webp" alt="the main edge directions in every 16×16 cell" style="width:570px"><figcaption>the main edge directions in every 16×16 cell</figcaption></figure>
+    </div>
+    <p class="center"><code>skimage.feature.hog(image, orientations=8, pixels_per_cell=(16, 16), visualize=True, …)</code></p>
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_hog.html">Histogram of Oriented Gradients</a>. Portrait: NASA.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Blob Detection</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:3;gap:36px">
+      <figure><img src="img/blob-log.webp" alt="Laplacian of Gaussianblob_log" style="width:530px"><figcaption>Laplacian of Gaussian<br><code>blob_log</code></figcaption></figure>
+      <figure><img src="img/blob-dog.webp" alt="Difference of Gaussianblob_dog" style="width:530px"><figcaption>Difference of Gaussian<br><code>blob_dog</code></figcaption></figure>
+      <figure><img src="img/blob-doh.webp" alt="Determinant of Hessianblob_doh" style="width:530px"><figcaption>Determinant of Hessian<br><code>blob_doh</code></figcaption></figure>
+    </div>
+    <p class="center">Each circle is one detected bright spot: a star or a galaxy.</p>
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_blob.html">Blob Detection</a>. Image: Hubble eXtreme Deep Field, NASA.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Segmentation into superpixels</h2>
+  <div class="body">
+    <div class="cols" style="--n:4;gap:24px">
+      <figure><img src="img/seg-felzenszwalb.webp" alt="Felzenszwalbfelzenszwalb" style="width:406px"><figcaption><b>Felzenszwalb</b><br><code>felzenszwalb</code></figcaption></figure>
+      <figure><img src="img/seg-slic.webp" alt="SLICslic" style="width:406px"><figcaption><b>SLIC</b><br><code>slic</code></figcaption></figure>
+      <figure><img src="img/seg-quickshift.webp" alt="Quickshiftquickshift" style="width:406px"><figcaption><b>Quickshift</b><br><code>quickshift</code></figcaption></figure>
+      <figure><img src="img/seg-watershed.webp" alt="Compact watershedwatershed" style="width:406px"><figcaption><b>Compact watershed</b><br><code>watershed</code></figcaption></figure>
+    </div>
+    <p class="big center">Four ways to group similar neighboring pixels, all in <code>skimage.segmentation</code>.</p>
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/segmentation/plot_segmentations.html">Comparison of segmentation and superpixel algorithms</a>. Portrait: NASA.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Approximate and subdivide polygons</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:560px 620px 1fr;gap:40px">
+      <figure><img src="img/polygon-hand.svg" alt="hand outline as three polygons" style="width:560px"></figure>
+      <figure><img src="img/polygon-ellipses.svg" alt="two ellipses approximated by polygons" style="width:610px"></figure>
+      <div class="stack" style="font-size:30px">
+        <p><b>Hand</b><br><span class="blue">■</span> original, 22 points<br><span style="color:#e08a00">■</span> subdivided, 704<br><span class="green">■</span> simplified again, 26</p>
+        <p><b>Ellipses</b><br><span class="rose">■</span> small tolerance<br><span class="green">■</span> large tolerance</p>
+        <p class="small"><code>subdivide_polygon</code><br><code>approximate_polygon</code></p>
+      </div>
+    </div>
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/edges/plot_polygon.html">Approximate and subdivide polygons</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">scikit-image</p>
+  <h2>Marching Cubes</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:690px 1fr;gap:60px">
+      <figure><img src="img/marching-cubes.webp" alt="triangle mesh of two overlapping ellipsoids" style="width:690px"></figure>
+      <div class="stack">
+        <div class="callout">Marching cubes is an algorithm to extract a <em>2D surface mesh</em> from a 3D volume.</div>
+        <p>Here: two ellipsoids given as numbers on a voxel grid, turned into triangles.</p>
+        <pre><code class="language-python">verts, faces, normals, values = \
+    measure.marching_cubes(volume, 0)</code></pre>
+      </div>
+    </div>
+    <p class="src">scikit-image gallery, <a href="https://scikit-image.org/docs/stable/auto_examples/edges/plot_marching_cubes.html">Marching Cubes</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+</body>
+</html>

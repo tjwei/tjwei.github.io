@@ -103,8 +103,40 @@ svg text{font-family:var(--sans)}
 .video::before{content:"▶";flex:none;width:84px;height:84px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:36px;padding-left:6px}
 
 /* step-by-step reveal: add data-step to anything */
-[data-step]{transition:opacity .25s}
-.slide:not(.all) [data-step]:not(.shown){opacity:0}
+[data-step]{transition:opacity .35s,translate .35s}
+.slide:not(.all) [data-step]:not(.shown){opacity:0;translate:0 14px}
+
+/* ---------- motion ----------
+   Runs when the slide opens. In print, in the overview and with "reduce motion" the finished slide is simply there.
+   --d is the delay: <path class="a-draw" style="--d:.4s" pathLength="1">. a-stagger lets the children come in one by one. */
+@media screen and (prefers-reduced-motion:no-preference){
+  .slide.on:not(.all)>.body,.slide.section.on:not(.all)>h1,.slide.cover.on:not(.all)>h1{animation:a-in .35s ease-out both}
+  .slide.on:not(.all) .a-draw{stroke-dasharray:1;animation:a-draw var(--t,.8s) ease-in-out both var(--d,0s)}      /* line draws itself; needs pathLength="1" */
+  .slide.on:not(.all) .a-pop{transform-box:fill-box;transform-origin:center;animation:a-pop .45s cubic-bezier(.2,1.4,.4,1) both var(--d,0s)}
+  .slide.on:not(.all) .a-fade{animation:a-fade var(--t,.5s) ease both var(--d,0s)}
+  .slide.on:not(.all) .a-up{animation:a-up .5s ease both var(--d,0s)}
+  .slide.on:not(.all) .a-grow{transform-box:fill-box;transform-origin:left center;animation:a-grow .7s ease both var(--d,0s)}   /* bars, left to right */
+  .slide.on:not(.all) .a-rise{transform-box:fill-box;transform-origin:center bottom;animation:a-rise .7s ease both var(--d,0s)} /* columns, bottom up */
+  .slide.on:not(.all) .a-bob{transform-box:fill-box;transform-origin:center;animation:a-bob 3s ease-in-out infinite var(--d,0s)}
+  .slide.on:not(.all) .a-stagger>*{animation:a-up .5s ease both calc(var(--d,.1s) + var(--k,0)*.12s)}
+  .slide.on:not(.all) .a-flow{stroke-dasharray:14 12;animation:a-flow 1s linear infinite}
+}
+@keyframes a-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes a-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes a-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes a-fade{from{opacity:0}to{opacity:1}}
+@keyframes a-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes a-grow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes a-rise{from{transform:scaleY(0)}to{transform:none}}
+@keyframes a-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes a-flow{to{stroke-dashoffset:-26}}
+canvas[data-demo]{display:block;max-width:100%;border-radius:14px}
+
+.a-stagger>:nth-child(2){--k:1}.a-stagger>:nth-child(3){--k:2}.a-stagger>:nth-child(4){--k:3}.a-stagger>:nth-child(5){--k:4}.a-stagger>:nth-child(6){--k:5}.a-stagger>:nth-child(n+7){--k:6}
+
+/* illustration on a cover or section page: <svg class="art" ...> or <figure class="art"> */
+.slide.cover>.art,.slide.section>.art{position:absolute;right:96px;top:50%;translate:0 -50%;width:640px;height:auto;max-height:800px}
+.slide.cover:has(>.art)>h1,.slide.cover:has(>.art)>.sub,.slide.section:has(>.art)>h1,.slide.section:has(>.art)>.sub{max-width:1000px}
 
 /* ---------- controls ---------- */
 .bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;background:#fffffff2;border:1px solid var(--line);border-radius:12px;padding:5px 8px;font:500 14px/1 var(--sans);color:var(--muted);box-shadow:0 6px 24px #142b2818;transition:opacity .25s;z-index:20;white-space:nowrap}

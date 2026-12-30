@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einstein Notation｜Data Science 2024</title>
+<meta name="deck" content="Data Science 2024 · Einstein Notation">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* Only for this deck. table.mx = matrix; cell colors: g green, b blue, v violet, am amber, r rose */
+table.mx{width:auto;font-family:var(--mono);font-size:34px;border-left:6px solid var(--ink);border-right:6px solid var(--ink);border-radius:14px;border-collapse:separate;border-spacing:8px;padding:4px}
+table.mx td{border:0;border-radius:10px;width:82px;height:72px;padding:0;text-align:center;vertical-align:middle;background:var(--gray-bg);color:var(--ink)}
+table.mx + figcaption{font-size:30px}
+table.mx .g{background:#cdeadf;color:#065a4a;font-weight:700}
+table.mx .b{background:#cfe2f8;color:#164a89;font-weight:700}
+table.mx .v{background:#e0d4f5;color:#523488;font-weight:700}
+table.mx .am{background:#ffe6b0;color:#7a4200;font-weight:700}
+table.mx .r{background:#f7d3d9;color:#8c2438;font-weight:700}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2024</p>
+  <h1>Einstein Notation</h1>
+  <p class="sub">An introduction, with <code>np.einsum</code></p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The notation</p>
+  <h2>What is Einstein notation?</h2>
+  <div class="body">
+    <p class="big">Also known as the <em>Einstein summation convention</em>.</p>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h3>A powerful shorthand</h3><p>used in mathematics and physics</p></div>
+      <div class="card blue"><h3>Simpler expressions</h3><p>particularly in linear algebra and tensor calculus</p></div>
+    </div>
+    <p class="src">Source: <a href="https://en.wikipedia.org/wiki/Einstein_notation">en.wikipedia.org/wiki/Einstein_notation</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The notation</p>
+  <h2>Historical Context</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:560px 1fr;gap:70px">
+      <div class="card green center"><div class="num" style="font-size:190px">1916</div><h3>Introduced by Albert Einstein</h3></div>
+      <div class="stack" style="gap:40px">
+        <p class="big">First used in his paper on <em>General Relativity</em>.</p>
+        <p class="big">Quickly adopted in physics and mathematics for its <em>elegance and efficiency</em>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The notation</p>
+  <h2>Statement of convention</h2>
+  <div class="body">
+    <div class="card" style="font-size:42px;padding:14px 38px">\[ y=\sum_{i=1}^{3} c_i x^i = c_1x^1+c_2x^2+c_3x^3 \]</div>
+    <p class="center"><svg viewBox="0 0 110 74" style="width:84px" role="img" aria-label="becomes"><path d="M35 2h40v36h30L55 72 5 38h30z" fill="#087d66"/></svg></p>
+    <div class="card green" style="font-size:66px;padding:14px 38px">\[ y = c_{\color{#a85a00}i}\, x^{\color{#a85a00}i} \]</div>
+    <p class="big center">An index that appears <em>twice</em> is summed over.<br>The upper \(i\) is an index, not a power.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The notation</p>
+  <h2>Which index is summed?</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 120px 1fr;gap:30px">
+      <div class="card" style="font-size:54px">\[ v_i=\sum\nolimits_{j}\left(a_i b_j x^j\right) \]</div>
+      <svg viewBox="0 0 110 90" role="img" aria-label="becomes"><path d="M4 30h60V6l42 39-42 39V60H4z" fill="#087d66"/></svg>
+      <div class="card green" style="font-size:60px">\[ v_{\color{#1d5fae}i} = a_{\color{#1d5fae}i}\, b_{\color{#a85a00}j}\, x^{\color{#a85a00}j} \]</div>
+    </div>
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h4>\(i\) is free</h4><p>It appears once in the product and stays on the left side.</p></div>
+      <div class="card amber"><h4>\(j\) is summed</h4><p>It appears twice in the product and disappears from the result.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The notation</p>
+  <h2>Vectors: row times column</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green" style="padding:32px 20px;font-size:38px">\[ v = v^i e_i = \begin{bmatrix} e_1 & e_2 & \cdots & e_n \end{bmatrix} \begin{bmatrix} v^1 \\ v^2 \\ \vdots \\ v^n \end{bmatrix} \]</div>
+      <div class="card blue" style="padding:32px 20px;font-size:38px">\[ w = w_i e^i = \begin{bmatrix} w_1 & w_2 & \cdots & w_n \end{bmatrix} \begin{bmatrix} e^1 \\ e^2 \\ \vdots \\ e^n \end{bmatrix} \]</div>
+    </div>
+    <div class="callout">Here <em>lower</em> indices are laid out as rows and <em>upper</em> indices as columns.</div>
+    <p class="src">Source: <a href="https://en.wikipedia.org/wiki/Einstein_notation">en.wikipedia.org/wiki/Einstein_notation</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The notation</p>
+  <h2>Matrix multiplication</h2>
+  <div class="body">
+    <div class="card" style="font-size:42px;padding:14px 38px">\[ \mathbf{C}_{ik} = (\mathbf{A}\mathbf{B})_{ik} = \sum_{j=1}^{N} A_{ij}B_{jk} \]</div>
+    <p class="center"><svg viewBox="0 0 110 74" style="width:84px" role="img" aria-label="becomes"><path d="M35 2h40v36h30L55 72 5 38h30z" fill="#087d66"/></svg></p>
+    <div class="card green" style="font-size:62px;padding:14px 38px">\[ {C^i}_k = {A^i}_{\color{#a85a00}j}\, {B^{\color{#a85a00}j}}_k \]</div>
+    <p class="big center">The inner index \(j\) appears twice, so it is summed.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">In code</p>
+  <h1>np.einsum</h1>
+  <div class="rule"></div>
+  <p class="sub">The same idea in NumPy: write the indices as a string</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">np.einsum</p>
+  <h2>Example arrays</h2>
+  <div class="body fill">
+    <pre><code class="language-python">&gt;&gt;&gt; a = np.arange(25).reshape(5,5)
+&gt;&gt;&gt; b = np.arange(5)
+&gt;&gt;&gt; c = np.arange(6).reshape(2,3)</code></pre>
+    <div class="cols mid" style="--n:3;grid-template-columns:auto auto auto;justify-content:space-between">
+      <figure>
+        <table class="mx">
+          <tr><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+          <tr><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+          <tr><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td></tr>
+          <tr><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td></tr>
+          <tr><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td></tr>
+        </table>
+        <figcaption><code>a</code></figcaption>
+      </figure>
+      <figure>
+        <table class="mx">
+          <tr><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+        </table>
+        <figcaption><code>b</code></figcaption>
+      </figure>
+      <figure>
+        <table class="mx">
+          <tr><td>0</td><td>1</td><td>2</td></tr>
+          <tr><td>3</td><td>4</td><td>5</td></tr>
+        </table>
+        <figcaption><code>c</code></figcaption>
+      </figure>
+    </div>
+    <p class="src">Examples from the <a href="https://numpy.org/doc/stable/reference/generated/numpy.einsum.html">numpy.einsum documentation</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">np.einsum</p>
+  <h2>Trace of a matrix</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr auto;gap:70px">
+      <pre class="l"><code class="language-python">&gt;&gt;&gt; np.einsum('ii', a)
+60
+&gt;&gt;&gt; np.einsum(a, [0,0])
+60
+&gt;&gt;&gt; np.trace(a)
+60</code></pre>
+      <figure>
+        <table class="mx">
+          <tr><td class="g">0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+          <tr><td>5</td><td class="g">6</td><td>7</td><td>8</td><td>9</td></tr>
+          <tr><td>10</td><td>11</td><td class="g">12</td><td>13</td><td>14</td></tr>
+          <tr><td>15</td><td>16</td><td>17</td><td class="g">18</td><td>19</td></tr>
+          <tr><td>20</td><td>21</td><td>22</td><td>23</td><td class="g">24</td></tr>
+        </table>
+        <figcaption><code>a</code></figcaption>
+      </figure>
+    </div>
+    <div class="callout"><code>'ii'</code>: the index repeats, so the diagonal is <em>summed</em>: 0 + 6 + 12 + 18 + 24 = 60.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">np.einsum</p>
+  <h2>Extract the diagonal</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr auto;gap:70px">
+      <pre class="l"><code class="language-python">&gt;&gt;&gt; np.einsum('ii-&gt;i', a)
+array([ 0,  6, 12, 18, 24])
+&gt;&gt;&gt; np.einsum(a, [0,0], [0])
+array([ 0,  6, 12, 18, 24])
+&gt;&gt;&gt; np.diag(a)
+array([ 0,  6, 12, 18, 24])</code></pre>
+      <figure>
+        <table class="mx">
+          <tr><td class="g">0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+          <tr><td>5</td><td class="b">6</td><td>7</td><td>8</td><td>9</td></tr>
+          <tr><td>10</td><td>11</td><td class="v">12</td><td>13</td><td>14</td></tr>
+          <tr><td>15</td><td>16</td><td>17</td><td class="am">18</td><td>19</td></tr>
+          <tr><td>20</td><td>21</td><td>22</td><td>23</td><td class="r">24</td></tr>
+        </table>
+        <figcaption><code>a</code></figcaption>
+      </figure>
+    </div>
+    <div class="callout">Requires the <em>explicit form</em>: <code>-&gt;i</code> keeps \(i\) in the output instead of summing it.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">np.einsum</p>
+  <h2>Sum over an axis</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr auto auto;gap:34px">
+      <pre class="l" style="padding:26px 24px"><code class="language-python" style="font-size:32px">&gt;&gt;&gt; np.einsum('ij-&gt;i', a)
+array([ 10,  35,  60,  85, 110])
+&gt;&gt;&gt; np.einsum(a, [0,1], [0])
+array([ 10,  35,  60,  85, 110])
+&gt;&gt;&gt; np.sum(a, axis=1)
+array([ 10,  35,  60,  85, 110])</code></pre>
+      <figure>
+        <table class="mx">
+          <tr><td class="g">0</td><td class="g">1</td><td class="g">2</td><td class="g">3</td><td class="g">4</td></tr>
+          <tr><td class="b">5</td><td class="b">6</td><td class="b">7</td><td class="b">8</td><td class="b">9</td></tr>
+          <tr><td class="v">10</td><td class="v">11</td><td class="v">12</td><td class="v">13</td><td class="v">14</td></tr>
+          <tr><td class="am">15</td><td class="am">16</td><td class="am">17</td><td class="am">18</td><td class="am">19</td></tr>
+          <tr><td class="r">20</td><td class="r">21</td><td class="r">22</td><td class="r">23</td><td class="r">24</td></tr>
+        </table>
+        <figcaption><code>a</code></figcaption>
+      </figure>
+      <figure>
+        <table class="mx">
+          <tr><td class="g">10</td></tr>
+          <tr><td class="b">35</td></tr>
+          <tr><td class="v">60</td></tr>
+          <tr><td class="am">85</td></tr>
+          <tr><td class="r">110</td></tr>
+        </table>
+        <figcaption>row sums</figcaption>
+      </figure>
+    </div>
+    <div class="callout">Requires the <em>explicit form</em>: \(j\) is missing after the arrow, so it is summed.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">np.einsum</p>
+  <h2>Transpose, or reorder any number of axes</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr auto;gap:70px">
+      <div class="stack" style="gap:18px">
+        <pre><code class="language-python">&gt;&gt;&gt; np.einsum('ij-&gt;ji', c)
+array([[0, 3],
+       [1, 4],
+       [2, 5]])</code></pre>
+        <p>All of these give the same result:</p>
+        <pre><code class="language-python">&gt;&gt;&gt; np.einsum('ji', c)
+&gt;&gt;&gt; np.einsum(c, [1,0])
+&gt;&gt;&gt; np.transpose(c)</code></pre>
+      </div>
+      <div class="stack" style="align-items:center;gap:30px">
+      <figure>
+        <table class="mx">
+          <tr><td class="g">0</td><td class="g">1</td><td class="g">2</td></tr>
+          <tr><td class="b">3</td><td class="b">4</td><td class="b">5</td></tr>
+        </table>
+        <figcaption><code>c</code></figcaption>
+      </figure>
+      <figure>
+        <table class="mx">
+          <tr><td class="g">0</td><td class="b">3</td></tr>
+          <tr><td class="g">1</td><td class="b">4</td></tr>
+          <tr><td class="g">2</td><td class="b">5</td></tr>
+        </table>
+        <figcaption>transposed</figcaption>
+      </figure>
+      </div>
+    </div>
+    <div class="callout">Without an arrow, output axes come in <em>alphabetical order</em>: <code>'ji'</code> alone transposes.</div>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+</body>
+</html>

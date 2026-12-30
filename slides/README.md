@@ -39,3 +39,33 @@
 | `cols`（`--n` 欄數，`mid` 垂直置中）、`stack`、`row` | 排版 |
 | `card`、`callout`、`statement`、`num`、`tag` | 區塊，可加 `green` `blue` `amber` `rose` `violet` |
 | `big`、`small`、`muted`、`src` | 文字大小、次要文字、出處 |
+| `art` | 封面或章節頁右側的插圖，`<svg class="art" viewBox="…">` |
+
+## 動畫
+
+換頁時內容會輕輕浮現。列印、總覽和系統設定「減少動態效果」時，一律直接顯示完成的畫面。
+
+| 類別 | 效果 |
+| --- | --- |
+| `data-step="1"` … | 按 `→` 逐步出現，用在推導、流程圖、先問再答 |
+| `a-stagger` | 子元素依序出現 |
+| `a-up`、`a-fade`、`a-pop` | 由下浮現、淡入、彈出 |
+| `a-draw`（元素要有 `pathLength="1"`） | SVG 線條自己畫出來 |
+| `a-grow`、`a-rise` | 橫條由左、直條由下長出來 |
+| `a-flow`、`a-bob` | 虛線流動、輕輕上下浮動 |
+
+`style="--d:.4s"` 設定延遲。會計算的動畫（取樣、梯度下降、訊號流動）寫在投影片資料夾的 `demos.js`：
+
+```html
+<canvas data-demo="walk" width="1000" height="600"></canvas>
+…
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+```
+
+```js
+demo('walk', ({ ctx, W, H, P }) => ({ dur: 5, draw(t) { /* 畫出第 t 秒的畫面，P 是配色 */ } }));
+```
+
+動畫在該頁開啟時播放，點一下重播。用法寫在 `assets/anim.js` 開頭。

@@ -1,0 +1,1998 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pandas Hands-on｜Data Science 2024</title>
+<meta name="deck" content="Data Science 2024 · Pandas Hands-on">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* Only for this deck
+   pre.out = printed output, table.df = DataFrame (long, wide = narrower padding), .chips = column names by dtype, .win = app window mock-up */
+pre.out{background:#fff;border-left-color:#9db3ab}
+pre{flex:none}
+table.df{font-size:26px;line-height:1.35}
+table.df th,table.df td{padding:10px 14px}
+table.df.tight th,table.df.tight td{padding:5px 14px}
+table.long{font-size:24px}
+table.df.long th,table.df.long td{padding:5px 8px}
+table.wide{font-size:24px}
+table.df.wide th,table.df.wide td{padding:9px 7px;white-space:nowrap}
+table.df td:first-child{color:var(--muted);white-space:nowrap}
+table.df th{white-space:nowrap}
+table.df .nan{color:#8a9a94}
+.chips{display:flex;flex-wrap:wrap;gap:10px 12px;font-family:var(--mono);font-size:24px;line-height:1.35}
+.chips span{padding:5px 14px;border-radius:10px;border:2px solid;color:var(--ink)}
+.chips .i{background:var(--blue-bg);border-color:var(--blue-line)}
+.chips .f{background:var(--amber-bg);border-color:var(--amber-line)}
+.chips .o{background:var(--green-bg);border-color:var(--green-line)}
+.win{border:2px solid #cfdad6;border-radius:18px;background:#fff;box-shadow:0 10px 34px #142b2814;overflow:hidden;font-size:26px;line-height:1.4;min-width:0}
+.win .top{display:flex;gap:12px;align-items:center;background:#eef4f2;border-bottom:2px solid var(--line);padding:12px 22px;font-size:24px;color:var(--muted)}
+.win .in{padding:22px 26px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.win pre{border-radius:12px;border-left-width:2px;padding:16px 22px}
+.win .mark{outline:4px solid var(--rose);outline-offset:4px;border-radius:6px;color:var(--ink);font-weight:700;padding:0 8px}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2024</p>
+  <h1>Pandas Hands-on</h1>
+  <p class="sub">Pandas in action with the Airbnb dataset of Taipei</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pandas</p>
+  <h2>What is pandas?</h2>
+  <div class="body">
+    <p class="statement">pandas is a fast, powerful, flexible and easy to use open source data analysis and manipulation tool, built on top of the <em>Python</em> programming language.</p>
+    <p class="src">Source: <a href="https://pandas.pydata.org/">pandas.pydata.org</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pandas</p>
+  <h2>We work in a notebook</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:430px minmax(0,1fr)">
+      <div class="win">
+        <div class="top"><b>/ data /</b></div>
+        <div class="in mono" style="font-size:24px;gap:12px">
+          <span>bar.vl.json</span>
+          <span>Dockerfile</span>
+          <span style="background:var(--green-bg);border-radius:8px;padding:4px 10px;margin:0 -10px;color:var(--ink);font-weight:700">iris.csv</span>
+          <span>README.md</span>
+        </div>
+      </div>
+      <div class="win">
+        <div class="top"><b>Data.ipynb</b></div>
+        <div class="in">
+          <h3>Open a CSV file using Pandas</h3>
+          <pre><code class="language-python">import pandas
+df = pandas.read_csv('../data/iris.csv')
+df.head(20)</code></pre>
+          <table class="df tight">
+            <tr><th></th><th class="r">sepal_length</th><th class="r">sepal_width</th><th class="r">petal_length</th></tr>
+            <tr><td>0</td><td class="r">5.1</td><td class="r">3.5</td><td class="r">1.4</td></tr>
+            <tr><td>1</td><td class="r">4.9</td><td class="r">3.0</td><td class="r">1.4</td></tr>
+            <tr><td>2</td><td class="r">4.7</td><td class="r">3.2</td><td class="r">1.3</td></tr>
+            <tr><td>3</td><td class="r">4.6</td><td class="r">3.1</td><td class="r">1.5</td></tr>
+            <tr><td>4</td><td class="r">5.0</td><td class="r">3.6</td><td class="r">1.4</td></tr>
+            <tr><td>5</td><td class="r">5.4</td><td class="r">3.9</td><td class="r">1.7</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="src center">Redrawn from the <a href="https://github.com/jupyterlab/jupyterlab">JupyterLab</a> demo: files on the left, code and its output together on the right</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pandas</p>
+  <h2>10 minutes to pandas</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1fr 1.25fr">
+      <div class="stack" style="font-size:32px">
+        <pre><code class="language-python">import numpy as np
+import pandas as pd</code></pre>
+        <div class="card green" style="padding:22px 34px"><h4><code>Series</code></h4><p>A one-dimensional labeled array holding data of any type: integers, strings, Python objects etc.</p></div>
+        <div class="card blue" style="padding:22px 34px"><h4><code>DataFrame</code></h4><p>A two-dimensional data structure, like a two-dimension array or a table with rows and columns.</p></div>
+      </div>
+      <figure style="--h:560px">
+        <svg viewBox="0 0 900 560" font-size="26" fill="#2b423e" role="img" aria-label="A Series is one labeled column; a DataFrame is a table of columns that share an index">
+          <text x="150" y="36" text-anchor="middle" font-size="32" font-weight="700" fill="#087d66">Series</text>
+          <text x="600" y="36" text-anchor="middle" font-size="32" font-weight="700" fill="#1d5fae">DataFrame</text>
+          <!-- Series -->
+          <rect x="30" y="120" width="60" height="320" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+          <rect x="90" y="120" width="180" height="320" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="3"/>
+          <g stroke="#bfe0d3" stroke-width="2"><line x1="30" x2="270" y1="200" y2="200"/><line x1="30" x2="270" y1="280" y2="280"/><line x1="30" x2="270" y1="360" y2="360"/></g>
+          <g text-anchor="middle" fill="#56716a"><text x="60" y="169">1</text><text x="60" y="249">3</text><text x="60" y="329">4</text><text x="60" y="409">5</text></g>
+          <g text-anchor="end"><text x="250" y="169">5.0</text><text x="250" y="249">1552.0</text><text x="250" y="329">3688.0</text><text x="250" y="409">4323.0</text></g>
+          <text x="180" y="100" text-anchor="middle" font-weight="700" fill="#142b28">price</text>
+          <!-- DataFrame -->
+          <rect x="360" y="120" width="60" height="320" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+          <rect x="420" y="60" width="450" height="60" fill="#dbe9f9" stroke="#c6dcf3" stroke-width="3"/>
+          <rect x="420" y="120" width="450" height="320" fill="#edf4fc" stroke="#c6dcf3" stroke-width="3"/>
+          <g stroke="#c6dcf3" stroke-width="2"><line x1="360" x2="870" y1="200" y2="200"/><line x1="360" x2="870" y1="280" y2="280"/><line x1="360" x2="870" y1="360" y2="360"/><line x1="650" x2="650" y1="60" y2="440"/><line x1="750" x2="750" y1="60" y2="440"/></g>
+          <g text-anchor="middle" fill="#56716a"><text x="390" y="169">1</text><text x="390" y="249">3</text><text x="390" y="329">4</text><text x="390" y="409">5</text></g>
+          <g font-weight="700" fill="#142b28" text-anchor="middle"><text x="535" y="99">room_type</text><text x="700" y="99">beds</text><text x="810" y="99">price</text></g>
+          <g><text x="435" y="169">Private room</text><text x="435" y="249">Entire home/apt</text><text x="435" y="329">Entire home/apt</text><text x="435" y="409">Entire home/apt</text></g>
+          <g text-anchor="end"><text x="725" y="169">1.0</text><text x="725" y="249">1.0</text><text x="725" y="329">1.0</text><text x="725" y="409">3.0</text><text x="855" y="169">5.0</text><text x="855" y="249">1552.0</text><text x="855" y="329">3688.0</text><text x="855" y="409">4323.0</text></g>
+          <text x="60" y="490" text-anchor="middle" fill="#56716a">index</text><text x="390" y="490" text-anchor="middle" fill="#56716a">index</text>
+          <text x="645" y="490" text-anchor="middle" fill="#56716a">columns share one index</text>
+        </svg>
+      </figure>
+    </div>
+    <p class="src">Definitions from the pandas user guide, <a href="https://pandas.pydata.org/docs/user_guide/10min.html">10 minutes to pandas</a>. The <a href="https://pandas.pydata.org/docs/user_guide/cookbook.html">Cookbook</a> has more complex recipes.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pandas</p>
+  <h2>Hands-on examples</h2>
+  <div class="body">
+    <div class="callout">Today: <a href="https://github.com/tjwei/DataScienceSoftware2024/tree/main/02-pandas">Exploring Airbnb datasets</a></div>
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4>Music</h4><p><a href="https://github.com/tjwei/AICA30019/tree/main/05-data_analysis_example">Exploring KKBOX datasets</a></p></div>
+      <div class="card amber"><h4>Education</h4><p><a href="https://github.com/tjwei/AICA30019/blob/main/03-pandas_and_polars/01-pandas_intro.ipynb">Exploring educational datasets</a></p></div>
+      <div class="card violet"><h4>Traffic</h4><p>Exploring ETC datasets:<br><a href="https://github.com/tjwei/HackNTU_Data_2017/tree/master/Week03">Part 1</a>, <a href="https://github.com/tjwei/HackNTU_Data_2017/tree/master/Week04">Part 2</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>Get the data</h1>
+  <p class="sub">Download, load, and look at what is inside</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Get the data</p>
+  <h2>Inside Airbnb: adding data to the debate</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green stack">
+        <h3>Free download</h3>
+        <p>Quarterly data for the last year for each region.</p>
+        <p>Archive files for entire countries: Australia, Canada, France, Germany, Greece, Italy, the Netherlands, Portugal, Spain, Sweden, the UK and the US.</p>
+      </div>
+      <div class="card blue stack">
+        <h3>License</h3>
+        <p><a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a></p>
+        <p>For other data or older archives, make a data request on the site.</p>
+      </div>
+    </div>
+    <p class="big"><a href="https://insideairbnb.com/get-the-data/">insideairbnb.com/get-the-data</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Get the data</p>
+  <h2>Taipei, Northern Taiwan, 30 June 2024</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:30%">File name</th><th>Description</th></tr>
+      <tr class="hl"><td><code>listings.csv.gz</code></td><td>Detailed listings data</td></tr>
+      <tr class="hl"><td><code>calendar.csv.gz</code></td><td>Detailed calendar data</td></tr>
+      <tr class="hl"><td><code>reviews.csv.gz</code></td><td>Detailed review data</td></tr>
+      <tr><td><code>listings.csv</code></td><td>Summary information and metrics for listings in Taipei (good for visualisations)</td></tr>
+      <tr><td><code>reviews.csv</code></td><td>Summary review data and listing ID (time based analytics and visualisations linked to a listing)</td></tr>
+      <tr><td><code>neighbourhoods.csv</code></td><td>Neighbourhood list for geo filter, sourced from city or open source GIS files</td></tr>
+      <tr><td><code>neighbourhoods.geojson</code></td><td>GeoJSON file of neighbourhoods of the city</td></tr>
+    </table>
+    <p>We use the three <em>detailed</em> files.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Get the data</p>
+  <h2>Download and extract in Python</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">import gzip
+import urllib.request
+from pathlib import Path
+base_url = 'https://data.insideairbnb.com/taiwan/northern-taiwan/taipei/2024-06-30/data/'
+data_root = Path('airbnb_data')
+data_root.mkdir(exist_ok=True)
+for filename in ['listings.csv.gz', 'calendar.csv.gz', 'reviews.csv.gz']:
+    # download the file, extract with gzip if necessary, save it to the airbnb_data folder
+    print(f'Downloading {filename}...')
+    url = f'{base_url}{filename}'
+    with urllib.request.urlopen(url) as response:
+        in_file = gzip.open(response) if filename.endswith('.gz') else response
+        out_filename = filename[:-3] if filename.endswith('.gz') else filename
+        with open(data_root/out_filename, 'wb') as out_file:
+            out_file.write(in_file.read())
+
+list(data_root.iterdir())</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Get the data</p>
+  <h2>Three CSV files on disk</h2>
+  <div class="body">
+    <pre class="out"><code>Downloading listings.csv.gz...
+Downloading calendar.csv.gz...
+Downloading reviews.csv.gz...
+
+[WindowsPath('airbnb_data/calendar.csv'),
+ WindowsPath('airbnb_data/listings.csv'),
+ WindowsPath('airbnb_data/reviews.csv')]</code></pre>
+    <p><code>gzip.open</code> decompresses the response while it is read, so only the <code>.csv</code> files are saved.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Get the data</p>
+  <h2>Read a CSV into a DataFrame</h2>
+  <div class="body fill">
+    <pre><code class="language-python">import pandas as pd
+listings = pd.read_csv(data_root / 'listings.csv')
+listings.head(10)</code></pre>
+    <table class="df tight" style="white-space:nowrap;font-size:25px">
+      <tr><th></th><th>id</th><th>last_scraped</th><th>source</th><th>name</th><th>room_type</th><th class="r">price</th></tr>
+      <tr><td>0</td><td>1152489199286926244</td><td>2024-06-30</td><td>previous scrape</td><td>中華路西門町商圈優質房源</td><td>Entire home/apt</td><td class="r nan">NaN</td></tr>
+      <tr><td>1</td><td>983231432200751416</td><td>2024-06-30</td><td>city scrape</td><td>Cozy Room D @ Linguang MRT 2 mins</td><td>Private room</td><td class="r">$5.00</td></tr>
+      <tr><td>2</td><td>904948491486302171</td><td>2024-06-30</td><td>previous scrape</td><td>短期月租/台大醫院/西門/北車</td><td>Entire home/apt</td><td class="r nan">NaN</td></tr>
+      <tr><td>3</td><td>996828202033196618</td><td>2024-06-30</td><td>city scrape</td><td>西門町精緻雙人房 Ximending Double Room</td><td>Entire home/apt</td><td class="r">$1,552.00</td></tr>
+      <tr><td>4</td><td>52928274</td><td>2024-06-30</td><td>city scrape</td><td>Good area電梯二樓，2nd floor…</td><td>Entire home/apt</td><td class="r">$3,688.00</td></tr>
+      <tr><td>…</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <p class="row"><span class="tag blue">10 rows × 75 columns</span> Six of the columns are shown here.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Get the data</p>
+  <h2>How big is it?</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.2fr;gap:60px">
+      <div class="stack">
+        <pre><code class="language-python"># another important thing to know
+# is the shape of the dataframe
+print(listings.shape)</code></pre>
+        <pre class="out l"><code>(5610, 75)</code></pre>
+      </div>
+      <div class="cols">
+        <div class="card green"><div class="num">5,610</div><p>rows, one per listing</p></div>
+        <div class="card blue"><div class="num blue">75</div><p>columns, too many to read on one screen</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>Table viewers</h1>
+  <p class="sub">See more than the first few rows</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Table viewers</p>
+  <h2>In VS Code: two ways to open a DataFrame</h2>
+  <div class="body fill">
+    <div class="win">
+      <div class="top" style="font-size:27px;gap:34px"><b>explore_airbnb.ipynb</b><span>Run All</span><span>Restart</span><span>Clear All Outputs</span><span class="mark">View data</span><span class="mark">Variables</span><span>Outline</span></div>
+      <div class="in">
+        <pre><code class="language-python">import pandas as pd
+listings = pd.read_csv(data_root / 'listings.csv')
+listings.head(10)</code></pre>
+        <p><span class="green">✓</span> 0.1s <span class="mark" style="margin-left:16px">Open 'listings' in Data Wrangler</span></p>
+      </div>
+    </div>
+    <div class="cols" style="--n:2">
+      <div class="card rose"><h4>Toolbar</h4><p><b>View data</b> opens a table. <b>Variables</b> lists every variable in the kernel.</p></div>
+      <div class="card rose"><h4>Below the cell</h4><p>The button appears once the Data Wrangler extension is installed.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Table viewers</p>
+  <h2>Data Wrangler for VS Code</h2>
+  <div class="body fill">
+    <div class="callout">A code-centric data viewing and cleaning tool, integrated into VS Code and VS Code Jupyter Notebooks.</div>
+    <div class="cols" style="--n:3">
+      <div class="card green"><div class="num">1</div><h3>View</h3><p>A rich user interface to view and analyze your data</p></div>
+      <div class="card blue"><div class="num blue">2</div><h3>Explore</h3><p>Insightful column statistics and visualizations</p></div>
+      <div class="card amber"><div class="num amber">3</div><h3>Clean</h3><p>Pandas code is generated as you go, then exported back into the notebook</p></div>
+    </div>
+    <p class="src">Text from the extension page: <a href="https://marketplace.visualstudio.com/items?itemName=ms-toolsai.datawrangler">Data Wrangler, Microsoft</a> (v1.8.1 in the 2024 class)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Table viewers</p>
+  <h2>What the Data Wrangler window shows</h2>
+  <div class="body fill">
+    <div class="win">
+      <div class="top"><b>test.ipynb (df) - Data Wrangler</b><span style="margin-left:auto">3818 rows × 14 columns</span></div>
+      <div class="cols" style="grid-template-columns:430px minmax(0,1fr);gap:0">
+        <div class="in" style="border-right:2px solid var(--line);font-size:24px;gap:8px">
+          <h4 style="font-size:26px">Operations</h4>
+          <p>Find and replace, Format, Formulas, Numeric, Schema, Sort and filter</p>
+          <p>Group by and aggregate</p>
+          <p>New column by example</p>
+          <h4 style="font-size:26px;margin-top:12px">Data summary</h4>
+          <p>Rows <b style="float:right">3,818</b></p>
+          <p>Columns <b style="float:right">14</b></p>
+          <p>Missing values <b style="float:right">4,811</b></p>
+          <h4 style="font-size:26px;margin-top:12px">Cleaning steps</h4>
+          <p>1 Load data from variable</p>
+          <p style="background:var(--blue-bg);border-radius:8px;padding:4px 10px;margin:0 -10px"><b>2 New operation</b></p>
+        </div>
+        <div class="in">
+          <table class="df tight" style="font-size:24px">
+            <tr><th>index</th><th class="r">id</th><th>host_since</th><th>host_is_superhost</th><th>neighbourhood</th></tr>
+            <tr style="background:var(--gray-bg)"><td>Missing<br>Distinct</td><td class="r">0 (0%)<br>3818 (100%)</td><td>2 (&lt;1%)<br>1380 (36%)</td><td>2 (&lt;1%)<br>2 (&lt;1%)</td><td>416 (11%)<br>81 (2%)</td></tr>
+            <tr style="background:var(--gray-bg)"><td></td><td class="r muted">histogram</td><td><b>1380</b> distinct values</td><td>f: 80%<br>t: 20%</td><td>Capitol Hill: 9%<br>Ballard: 6%</td></tr>
+            <tr><td>0</td><td class="r">241032</td><td>2011-08-11</td><td>f</td><td>Queen Anne</td></tr>
+            <tr><td>1</td><td class="r">953595</td><td>2013-02-21</td><td>t</td><td>Queen Anne</td></tr>
+            <tr><td>2</td><td class="r">3308979</td><td>2014-06-12</td><td>f</td><td>Queen Anne</td></tr>
+          </table>
+          <pre style="margin-top:auto"><code class="language-python"># Choose an operation to get started</code></pre>
+          <p class="muted" style="font-size:24px">The code preview updates with each step: <b>Apply</b> or <b>Discard</b></p>
+        </div>
+      </div>
+    </div>
+    <p class="src center">Redrawn from the demo of the <a href="https://github.com/microsoft/vscode-data-wrangler">Data Wrangler extension</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Table viewers</p>
+  <h2>itables: interactive tables in the notebook</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1fr 1.16fr;gap:32px">
+      <pre class="s"><code class="language-python"># 1. Activate ITables
+from itables import init_notebook_mode
+
+init_notebook_mode(all_interactive=True)
+
+# 2. Display a DataFrame
+# - explore the data shown over multiple pages
+# - expand or reduce the number of rows
+# - use the sort and/or search controls
+from itables.sample_dfs import get_countries
+
+df = get_countries(html=False)
+df</code></pre>
+      <div class="win">
+        <div class="top"><span>10 ▾ entries per page</span><span style="margin-left:auto">Search: <span style="display:inline-block;width:170px;height:36px;border:2px solid var(--line);border-radius:8px;background:#fff;vertical-align:middle"></span></span></div>
+        <div class="in">
+          <table class="df tight" style="font-size:24px">
+            <tr><th>code ↕</th><th>region ↕</th><th>country ↕</th><th>capital ↕</th></tr>
+            <tr><td>AW</td><td>Latin America &amp; Caribbean</td><td>Aruba</td><td>Oranjestad</td></tr>
+            <tr><td>AF</td><td>South Asia</td><td>Afghanistan</td><td>Kabul</td></tr>
+            <tr><td>AO</td><td>Sub-Saharan Africa</td><td>Angola</td><td>Luanda</td></tr>
+            <tr><td>AL</td><td>Europe &amp; Central Asia</td><td>Albania</td><td>Tirane</td></tr>
+            <tr><td>AD</td><td>Europe &amp; Central Asia</td><td>Andorra</td><td>Andorra la Vella</td></tr>
+          </table>
+          <p class="muted" style="font-size:24px">Showing 1 to 10 of 208 entries <span style="float:right">‹ <b>1</b> 2 3 4 5 … 21 ›</span></p>
+        </div>
+      </div>
+    </div>
+    <p class="src center">Redrawn from the quick start of <a href="https://github.com/mwouts/itables">itables</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Table viewers</p>
+  <h2>ipydatagrid: a grid with conditional formatting</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:minmax(0,1fr) 400px">
+      <div class="win">
+        <table class="df" style="font-size:26px">
+          <tr style="background:#eef4f2"><th>index</th><th style="width:280px">Acceleration</th><th>Cylinders</th><th>Displacement</th><th>Name</th></tr>
+          <tr><td>25</td><td style="background:linear-gradient(90deg,#fbe48a 100%,#fff 0)">20.5</td><td>4</td><td class="rose">97</td><td>volkswagen 1131 deluxe sedan</td></tr>
+          <tr><td>26</td><td style="background:linear-gradient(90deg,#d5e88f 85%,#fff 0)">17.5</td><td style="background:#d3dbd8">4</td><td class="rose">110</td><td>peugeot 504</td></tr>
+          <tr><td>23</td><td style="background:linear-gradient(90deg,#aee0a4 78%,#fff 0)">16</td><td>6</td><td class="amber">200</td><td style="background:#c6dcf3">ford maverick</td></tr>
+          <tr><td>20</td><td style="background:linear-gradient(90deg,#a2ddb0 73%,#fff 0)">15</td><td style="background:#d3dbd8">4</td><td class="rose">113</td><td>toyota corona mark ii</td></tr>
+          <tr><td>24</td><td style="background:linear-gradient(90deg,#97d9b5 71%,#fff 0)">14.5</td><td style="background:#d3dbd8">4</td><td class="rose">97</td><td>datsun pl510</td></tr>
+          <tr><td>29</td><td style="background:linear-gradient(90deg,#8ad0bb 61%,#fff 0)">12.5</td><td>4</td><td class="rose">121</td><td>bmw 2002</td></tr>
+          <tr><td>0</td><td style="background:linear-gradient(90deg,#84ccbd 58%,#fff 0)">12</td><td>8</td><td class="green">307</td><td style="background:#c6dcf3">chevrolet chevelle malibu</td></tr>
+        </table>
+      </div>
+      <div class="card green stack">
+        <h4>Column menu</h4>
+        <ul style="font-size:30px">
+          <li>Sort ascending</li>
+          <li>Sort descending</li>
+          <li>Filter by condition</li>
+          <li>Filter by value</li>
+          <li>Clear this filter</li>
+          <li>Clear filters in all columns</li>
+        </ul>
+      </div>
+    </div>
+    <p>Each column gets its own renderer: bars, background colors, or colored text that depend on the value.</p>
+    <p class="src">Redrawn from the <a href="https://github.com/jupyter-widgets/ipydatagrid">ipydatagrid</a> demo</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Columns and types</h1>
+  <p class="sub">75 columns in listings, plus two more files</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Columns and types</p>
+  <h2>dtypes: pandas hides the middle</h2>
+  <div class="body fill" style="gap:10px">
+    <pre><code class="language-python">from rich import print
+# show dtypes of each column
+# there are too many columns, so by default pandas will not show all of them
+print(listings.dtypes)</code></pre>
+    <pre class="out s"><code>id                                                int64
+listing_url                                      object
+scrape_id                                         int64
+last_scraped                                     object
+source                                           object
+                                                 ...
+calculated_host_listings_count                    int64
+calculated_host_listings_count_entire_homes       int64
+calculated_host_listings_count_private_rooms      int64
+calculated_host_listings_count_shared_rooms       int64
+reviews_per_month                               float64
+Length: 75, dtype: object</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Columns and types</p>
+  <h2>There are many ways to work around this</h2>
+  <div class="body fill">
+    <div class="stack">
+      <div class="card green" style="padding:20px 34px 24px"><h4>1. Change the display settings</h4>
+        <pre style="padding:18px 30px"><code class="language-python">pd.set_option('display.max_columns', 100)
+pd.set_option('display.max_rows', 100)</code></pre></div>
+      <div class="card blue" style="padding:20px 34px 24px"><h4>2. Convert the output to a dict</h4>
+        <pre style="padding:18px 30px"><code class="language-python">print(listings.dtypes.to_dict())</code></pre></div>
+      <div class="card amber" style="padding:20px 34px 24px"><h4>3. Use a data viewer</h4>
+        <pre style="padding:18px 30px"><code class="language-python">listings_dtype = listings.dtypes
+listings_dtype    # then open it in Data Wrangler: 75 rows x 1 column</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Columns and types</p>
+  <h2>All 75 columns: the listing and its host</h2>
+  <div class="body fill">
+    <p class="row"><span class="tag blue">int64</span><span class="tag amber">float64</span><span class="tag">object (strings)</span></p>
+    <div class="card">
+      <h4>Listing (9)</h4>
+      <div class="chips">
+        <span class="i">id</span>
+        <span class="o">listing_url</span>
+        <span class="i">scrape_id</span>
+        <span class="o">last_scraped</span>
+        <span class="o">source</span>
+        <span class="o">name</span>
+        <span class="o">description</span>
+        <span class="o">neighborhood_overview</span>
+        <span class="o">picture_url</span>
+      </div>
+    </div>
+    <div class="card">
+      <h4>Host (18)</h4>
+      <div class="chips">
+        <span class="i">host_id</span>
+        <span class="o">host_url</span>
+        <span class="o">host_name</span>
+        <span class="o">host_since</span>
+        <span class="o">host_location</span>
+        <span class="o">host_about</span>
+        <span class="o">host_response_time</span>
+        <span class="o">host_response_rate</span>
+        <span class="o">host_acceptance_rate</span>
+        <span class="o">host_is_superhost</span>
+        <span class="o">host_thumbnail_url</span>
+        <span class="o">host_picture_url</span>
+        <span class="o">host_neighbourhood</span>
+        <span class="i">host_listings_count</span>
+        <span class="i">host_total_listings_count</span>
+        <span class="o">host_verifications</span>
+        <span class="o">host_has_profile_pic</span>
+        <span class="o">host_identity_verified</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Columns and types</p>
+  <h2>All 75 columns: the place, nights and dates</h2>
+  <div class="body fill">
+    <p class="row"><span class="tag blue">int64</span><span class="tag amber">float64</span><span class="tag">object (strings)</span></p>
+    <div class="card">
+      <h4>Place and price (14)</h4>
+      <div class="chips">
+        <span class="o">neighbourhood</span>
+        <span class="o">neighbourhood_cleansed</span>
+        <span class="f">neighbourhood_group_cleansed</span>
+        <span class="f">latitude</span>
+        <span class="f">longitude</span>
+        <span class="o">property_type</span>
+        <span class="o">room_type</span>
+        <span class="i">accommodates</span>
+        <span class="f">bathrooms</span>
+        <span class="o">bathrooms_text</span>
+        <span class="f">bedrooms</span>
+        <span class="f">beds</span>
+        <span class="o">amenities</span>
+        <span class="o">price</span>
+      </div>
+    </div>
+    <div class="card">
+      <h4>Nights and availability (15)</h4>
+      <div class="chips">
+        <span class="i">minimum_nights</span>
+        <span class="i">maximum_nights</span>
+        <span class="i">minimum_minimum_nights</span>
+        <span class="i">maximum_minimum_nights</span>
+        <span class="i">minimum_maximum_nights</span>
+        <span class="i">maximum_maximum_nights</span>
+        <span class="f">minimum_nights_avg_ntm</span>
+        <span class="f">maximum_nights_avg_ntm</span>
+        <span class="f">calendar_updated</span>
+        <span class="o">has_availability</span>
+        <span class="i">availability_30</span>
+        <span class="i">availability_60</span>
+        <span class="i">availability_90</span>
+        <span class="i">availability_365</span>
+        <span class="o">calendar_last_scraped</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Columns and types</p>
+  <h2>All 75 columns: reviews and counts</h2>
+  <div class="body fill">
+    <p class="row"><span class="tag blue">int64</span><span class="tag amber">float64</span><span class="tag">object (strings)</span></p>
+    <div class="card">
+      <h4>Reviews and counts (19)</h4>
+      <div class="chips">
+        <span class="i">number_of_reviews</span>
+        <span class="i">number_of_reviews_ltm</span>
+        <span class="i">number_of_reviews_l30d</span>
+        <span class="o">first_review</span>
+        <span class="o">last_review</span>
+        <span class="f">review_scores_rating</span>
+        <span class="f">review_scores_accuracy</span>
+        <span class="f">review_scores_cleanliness</span>
+        <span class="f">review_scores_checkin</span>
+        <span class="f">review_scores_communication</span>
+        <span class="f">review_scores_location</span>
+        <span class="f">review_scores_value</span>
+        <span class="f">license</span>
+        <span class="o">instant_bookable</span>
+        <span class="i">calculated_host_listings_count</span>
+        <span class="i">calculated_host_listings_count_entire_homes</span>
+        <span class="i">calculated_host_listings_count_private_rooms</span>
+        <span class="i">calculated_host_listings_count_shared_rooms</span>
+        <span class="f">reviews_per_month</span>
+      </div>
+    </div>
+    <div class="callout amber">Look again at <code>price</code> on the previous page. Should a price be a string?</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Columns and types</p>
+  <h2>String columns have dtype object</h2>
+  <div class="body fill">
+    <pre><code class="language-python"># string columns are of type object, we can convert them to string type if we want, e.g.
+string_columns = listings.select_dtypes(include='object').columns
+listings[string_columns] = listings[string_columns].astype('string')</code></pre>
+    <p>Usually the object type is good enough. Other frameworks like Polars use a string type by default:</p>
+    <pre><code class="language-python">import polars as pl
+print(pl.read_csv(data_root / 'listings.csv').dtypes[:10])</code></pre>
+    <pre class="out s"><code>[Int64, String, Int64, String, String, String, String, String, String, Int64]</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Columns and types</p>
+  <h2>Load calendar.csv and reviews.csv</h2>
+  <div class="body">
+    <pre><code class="language-python"># let's load calendar.csv and reviews.csv
+calendar = pd.read_csv(data_root / 'calendar.csv')
+reviews = pd.read_csv(data_root / 'reviews.csv')
+# let's check the shape of the dataframes
+print("calendar shape: ", calendar.shape)
+print(calendar.dtypes.to_dict())
+print("reviews shape: ", reviews.shape)
+print(reviews.dtypes.to_dict())</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Columns and types</p>
+  <h2>Two million calendar rows</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <div class="card green"><h4>calendar</h4><p class="big"><b>2,047,650</b> rows × 7 columns</p></div>
+        <pre class="out"><code>{
+    'listing_id': dtype('int64'),
+    'date': dtype('O'),
+    'available': dtype('O'),
+    'price': dtype('O'),
+    'adjusted_price': dtype('float64'),
+    'minimum_nights': dtype('int64'),
+    'maximum_nights': dtype('int64')
+}</code></pre>
+      </div>
+      <div class="stack">
+        <div class="card blue"><h4>reviews</h4><p class="big"><b>176,522</b> rows × 6 columns</p></div>
+        <pre class="out"><code>{
+    'listing_id': dtype('int64'),
+    'id': dtype('int64'),
+    'date': dtype('O'),
+    'reviewer_id': dtype('int64'),
+    'reviewer_name': dtype('O'),
+    'comments': dtype('O')
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Columns and types</p>
+  <h2>What’s next?</h2>
+  <div class="body">
+    <p class="big">We’ve completed the first step. How should we proceed with these dataframes?</p>
+    <p class="statement" data-step="1">We are going to <em>ask questions!</em></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>Ask questions</h1>
+  <p class="sub">Extract knowledge and information from the dataframes</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>Are there any surprises in the data?</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card rose"><h4>Infinite or missing data</h4><p><code>NaN</code>, <code>inf</code>, empty cells</p></div>
+      <div class="card amber"><h4>Unusual values</h4><p>Excessively large, excessively small, undecoded text, incorrect data types</p></div>
+      <div class="card violet"><h4>Duplicates</h4><p>Unexpected duplicate rows</p></div>
+    </div>
+    <div class="callout">This process is known as <em>data cleaning</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>Basic statistics</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green stack"><h3>Mean, std, median, etc.</h3><p><code>describe()</code></p></div>
+      <div class="card blue stack"><h3>How many different values?</h3><p><code>nunique()</code></p></div>
+      <div class="card amber stack"><h3>Value counts</h3><p><code>value_counts()</code></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>Are there relations between columns?</h2>
+  <div class="body fill">
+    <figure style="--h:480px">
+      <svg viewBox="0 0 1690 480" font-size="28" fill="#2b423e" role="img" aria-label="listing_id in calendar and reviews refers to id in listings">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker></defs>
+        <!-- calendar -->
+        <rect x="20" y="30" width="430" height="400" rx="18" fill="#fff" stroke="#c6dcf3" stroke-width="3"/>
+        <path d="M20 48a18 18 0 0 1 18-18H432a18 18 0 0 1 18 18V100H20z" fill="#edf4fc"/>
+        <text x="235" y="77" text-anchor="middle" font-size="32" font-weight="700" fill="#1d5fae">calendar</text>
+        <rect x="40" y="118" width="390" height="54" rx="10" fill="#eaf6f1"/>
+        <text x="60" y="155" font-weight="700" fill="#142b28">listing_id</text><text x="60" y="215">date</text><text x="60" y="265">available</text><text x="60" y="315">price</text><text x="60" y="365">…</text>
+        <!-- listings -->
+        <rect x="630" y="30" width="430" height="400" rx="18" fill="#fff" stroke="#bfe0d3" stroke-width="3"/>
+        <path d="M630 48a18 18 0 0 1 18-18H1042a18 18 0 0 1 18 18V100H630z" fill="#eaf6f1"/>
+        <text x="845" y="77" text-anchor="middle" font-size="32" font-weight="700" fill="#087d66">listings</text>
+        <rect x="650" y="118" width="390" height="54" rx="10" fill="#eaf6f1"/>
+        <text x="670" y="155" font-weight="700" fill="#142b28">id</text><text x="670" y="215">name</text><text x="670" y="265">room_type</text><text x="670" y="315">price</text><text x="670" y="365">…</text>
+        <!-- reviews -->
+        <rect x="1240" y="30" width="430" height="400" rx="18" fill="#fff" stroke="#f3dba8" stroke-width="3"/>
+        <path d="M1240 48a18 18 0 0 1 18-18H1652a18 18 0 0 1 18 18V100H1240z" fill="#fff7e6"/>
+        <text x="1455" y="77" text-anchor="middle" font-size="32" font-weight="700" fill="#a85a00">reviews</text>
+        <rect x="1260" y="118" width="390" height="54" rx="10" fill="#eaf6f1"/>
+        <text x="1280" y="155" font-weight="700" fill="#142b28">listing_id</text><text x="1280" y="215">id</text><text x="1280" y="265">date</text><text x="1280" y="315">comments</text><text x="1280" y="365">…</text>
+        <g stroke="#087d66" stroke-width="5" fill="none" marker-end="url(#ar)"><path d="M434 145H640"/><path d="M1256 145H1050"/></g>
+      </svg>
+    </figure>
+    <ul>
+      <li>Are there columns that have the same semantics? <code>listing_id</code> in calendar and reviews seems to refer to the <code>id</code> column in listings.</li>
+      <li>Are there any <code>listing_id</code> not in <code>listings.id</code>?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>First, remove columns that are not useful</h2>
+  <div class="body fill">
+    <pre><code class="language-python"># remove some columns that are not useful
+for k in ['listing_url', 'scrape_id', 'source', 'last_scraped', 'picture_url']:
+    if k in listings.columns:
+        del listings[k]
+listings.head()</code></pre>
+    <table class="df">
+      <tr><th></th><th>id</th><th>name</th><th>description</th><th>neighborhood_overview</th></tr>
+      <tr><td>0</td><td>1152489199286926244</td><td>中華路西門町商圈優質房源</td><td>Stay in this centrally located place for easy …</td><td class="nan">NaN</td></tr>
+      <tr><td>1</td><td>983231432200751416</td><td>Cozy Room D @ Linguang MRT 2 mins</td><td>Keep it simple at this peaceful and centrally-…</td><td class="nan">NaN</td></tr>
+      <tr><td>2</td><td>904948491486302171</td><td>短期月租/台大醫院/西門/北車</td><td>It is very convenient to stay here in the cent…</td><td class="nan">NaN</td></tr>
+    </table>
+    <p class="muted">The <code>if</code> lets the cell run twice without an error.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>Fancy indexing: show only interesting columns</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:50px">
+      <div class="stack">
+        <pre><code class="language-python">listings[['room_type', 'accommodates']]</code></pre>
+        <p>A <em>list</em> of column names gives a smaller DataFrame. One name alone gives a Series.</p>
+      </div>
+      <table class="df tight" style="font-size:28px">
+        <tr><th></th><th>room_type</th><th class="r">accommodates</th></tr>
+        <tr><td>0</td><td>Entire home/apt</td><td class="r">4</td></tr>
+        <tr><td>1</td><td>Private room</td><td class="r">2</td></tr>
+        <tr><td>2</td><td>Entire home/apt</td><td class="r">5</td></tr>
+        <tr><td>3</td><td>Entire home/apt</td><td class="r">2</td></tr>
+        <tr><td>4</td><td>Entire home/apt</td><td class="r">1</td></tr>
+        <tr><td>…</td><td>…</td><td class="r">…</td></tr>
+        <tr><td>5605</td><td>Entire home/apt</td><td class="r">2</td></tr>
+        <tr><td>5606</td><td>Entire home/apt</td><td class="r">8</td></tr>
+        <tr><td>5607</td><td>Entire home/apt</td><td class="r">3</td></tr>
+        <tr><td>5608</td><td>Private room</td><td class="r">2</td></tr>
+        <tr><td>5609</td><td>Entire home/apt</td><td class="r">8</td></tr>
+        <tr><td colspan="3">5610 rows × 2 columns</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>loc: select rows and columns by label</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:50px">
+      <div class="stack">
+        <pre class="s"><code class="language-python"># use loc to select rows and columns
+listings.loc[100:110, ['room_type', 'accommodates']]</code></pre>
+        <div class="callout">Labels 100 to 110, <em>both ends included</em>: 11 rows.</div>
+      </div>
+      <table class="df tight" style="font-size:28px">
+        <tr><th></th><th>room_type</th><th class="r">accommodates</th></tr>
+        <tr><td>100</td><td>Private room</td><td class="r">2</td></tr>
+        <tr><td>101</td><td>Entire home/apt</td><td class="r">2</td></tr>
+        <tr><td>102</td><td>Entire home/apt</td><td class="r">4</td></tr>
+        <tr><td>103</td><td>Private room</td><td class="r">2</td></tr>
+        <tr><td>104</td><td>Entire home/apt</td><td class="r">6</td></tr>
+        <tr><td>105</td><td>Entire home/apt</td><td class="r">5</td></tr>
+        <tr><td>106</td><td>Shared room</td><td class="r">2</td></tr>
+        <tr><td>107</td><td>Entire home/apt</td><td class="r">2</td></tr>
+        <tr><td>108</td><td>Entire home/apt</td><td class="r">2</td></tr>
+        <tr><td>109</td><td>Entire home/apt</td><td class="r">12</td></tr>
+        <tr><td>110</td><td>Entire home/apt</td><td class="r">2</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>iloc: select rows and columns by position</h2>
+  <div class="body fill">
+    <pre class="l"><code class="language-python">listings.iloc[100:110, 5:8]</code></pre>
+    <table class="df">
+      <tr><th></th><th>name</th><th>description</th><th>neighborhood_overview</th></tr>
+      <tr><td>100</td><td>全新套房/松山機場/中山國中捷運站/一張大床(one double bed)</td><td class="nan">NaN</td><td class="nan">NaN</td></tr>
+      <tr><td>101</td><td>H54/Lift/WiFi/Ximending/350mToBeimenStation</td><td>Route:&lt;br /&gt;1. Take the Airport metro to Taipe…</td><td class="nan">NaN</td></tr>
+      <tr><td>102</td><td>225B 位於2樓的獨立房源 整層使用 巷內非常安靜 走路到饒河夜市 松山車站…</td><td>You're welcome to review the highlights below&lt;…</td><td class="nan">NaN</td></tr>
+      <tr><td>…</td><td></td><td></td><td></td></tr>
+    </table>
+    <div class="callout">Python slices: the end is <em>not</em> included, so 10 rows and 3 columns.</div>
+    <p class="src">Column positions counted on the original 75 columns, before the five were removed</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>Who has the most listings?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:44px">
+      <div class="stack">
+        <pre><code class="language-python"># who has most number of listings
+(listings[['host_id', 'host_name']]
+         .value_counts()
+         .sort_values(ascending=False)
+         .head(40)
+)</code></pre>
+        <p>Wrap the chain in parentheses, and each step gets its own line.</p>
+      </div>
+      <figure style="--h:560px">
+        <svg viewBox="0 0 850 550" font-size="28" fill="#2b423e" role="img" aria-label="Listings per host, top eight">
+        <rect x="150" y="20" width="608" height="44" rx="6" fill="#087d66"/><text x="130" y="51" text-anchor="end">Host 1</text><text x="773" y="51" font-weight="700" fill="#142b28">98</text>
+        <rect x="150" y="86" width="440" height="44" rx="6" fill="#087d66"/><text x="130" y="117" text-anchor="end">Host 2</text><text x="605" y="117" font-weight="700" fill="#142b28">71</text>
+        <rect x="150" y="152" width="372" height="44" rx="6" fill="#087d66"/><text x="130" y="183" text-anchor="end">Host 3</text><text x="537" y="183" font-weight="700" fill="#142b28">60</text>
+        <rect x="150" y="218" width="347" height="44" rx="6" fill="#087d66"/><text x="130" y="249" text-anchor="end">Host 4</text><text x="512" y="249" font-weight="700" fill="#142b28">56</text>
+        <rect x="150" y="284" width="341" height="44" rx="6" fill="#087d66"/><text x="130" y="315" text-anchor="end">Host 5</text><text x="506" y="315" font-weight="700" fill="#142b28">55</text>
+        <rect x="150" y="350" width="279" height="44" rx="6" fill="#087d66"/><text x="130" y="381" text-anchor="end">Host 6</text><text x="444" y="381" font-weight="700" fill="#142b28">45</text>
+        <rect x="150" y="416" width="273" height="44" rx="6" fill="#087d66"/><text x="130" y="447" text-anchor="end">Host 7</text><text x="438" y="447" font-weight="700" fill="#142b28">44</text>
+        <rect x="150" y="482" width="254" height="44" rx="6" fill="#087d66"/><text x="130" y="513" text-anchor="end">Host 8</text><text x="419" y="513" font-weight="700" fill="#142b28">41</text>
+        </svg>
+        <figcaption>Listings per host, top 8 of the 40</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>Does one host_id have different names?</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># List the number of unique host_id
+unique_host_ids = listings['host_id'].nunique()
+print(f"Number of unique host_id: {unique_host_ids}")
+
+# Drop duplicates for host_id and host_name
+unique_hosts = listings[['host_id', 'host_name']].drop_duplicates()
+
+# Check if one host_id is associated with different host_name
+host_name_conflicts = unique_hosts.groupby('host_id').size().reset_index(name='count')
+conflicting_hosts = host_name_conflicts[host_name_conflicts['count'] > 1]</code></pre>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>nunique</h4><p>Count the different ids</p></div>
+      <div class="card blue"><h4>drop_duplicates</h4><p>One row per (id, name) pair</p></div>
+      <div class="card amber"><h4>groupby + size</h4><p>More than one row means a conflict</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>No: every host_id has one name</h2>
+  <div class="body">
+    <pre><code class="language-python">if not conflicting_hosts.empty:
+    print("There are host_id(s) associated with different host_name(s):")
+    print(conflicting_hosts)
+else:
+    print("No host_id is associated with different host_name.")</code></pre>
+    <pre class="out"><code>Number of unique host_id: 1353
+
+No host_id is associated with different host_name.</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>Do different hosts share the same name?</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># Are there different hosts (identified by host_id) with the same name?
+# Drop duplicates based on host_id
+unique_hosts = listings[['host_id', 'host_name']].drop_duplicates()
+
+# Check if there are different hosts (identified by host_id) with the same name
+host_name_counts = unique_hosts['host_name'].value_counts()</code></pre>
+    <div class="cols" style="--n:5;gap:20px">
+      <div class="card green center"><div class="num">10</div><p>James</p></div>
+      <div class="card center"><div class="num" style="font-size:80px;line-height:109px">7</div><p>Eric</p></div>
+      <div class="card center" style="grid-column:span 2"><div class="num" style="font-size:80px;line-height:109px">6</div><p>Amy, Jack, Anna, Jenny, Paul</p></div>
+      <div class="card center"><div class="num" style="font-size:80px;line-height:109px">5</div><p>Sally, David, Grace</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>Who has the most popular host name?</h2>
+  <div class="body">
+    <pre><code class="language-python"># who is associated with the most popular host name?
+most_popular_host_name = host_name_counts.idxmax()
+print(unique_hosts.query('host_name == @most_popular_host_name'))</code></pre>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>Result</h4><p>10 rows: ten different <code>host_id</code> values, all named James.</p></div>
+      <div class="card blue"><h4>In <code>query</code></h4><p><code>@name</code> refers to a Python variable outside the DataFrame.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ask questions</p>
+  <h2>Where are the hosts located?</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1.05fr 1.4fr;gap:44px">
+      <div class="stack" style="justify-content:center">
+        <pre class="s"><code class="language-python"># Where are the hosts located?
+(listings['host_location']
+      .value_counts()
+      .sort_values(ascending=False)
+      .head(40))</code></pre>
+        <p>Same city, different spellings: “Taipei City, Taiwan” and “Taipei, Taiwan” are counted apart.</p>
+      </div>
+      <div class="cols" style="gap:28px">
+        <table class="df" style="font-size:27px">
+          <tr><th>host_location</th><th class="r">count</th></tr>
+          <tr><td>Taipei City, Taiwan</td><td class="r">1819</td></tr>
+          <tr><td>Taiwan</td><td class="r">792</td></tr>
+          <tr><td>Taipei, Taiwan</td><td class="r">717</td></tr>
+          <tr><td>New Taipei City, Taiwan</td><td class="r">246</td></tr>
+          <tr><td>Los Angeles, CA</td><td class="r">83</td></tr>
+          <tr><td>Taichung City, Taiwan</td><td class="r">48</td></tr>
+          <tr><td>Hong Kong</td><td class="r">37</td></tr>
+        </table>
+        <table class="df" style="font-size:27px">
+          <tr><th>host_location</th><th class="r">count</th></tr>
+          <tr><td>Taoyuan, Taiwan</td><td class="r">29</td></tr>
+          <tr><td>Singapore</td><td class="r">23</td></tr>
+          <tr><td>Vancouver, Canada</td><td class="r">23</td></tr>
+          <tr><td>Hsinchu, Taiwan</td><td class="r">20</td></tr>
+          <tr><td>Taoyuan District, Taiwan</td><td class="r">20</td></tr>
+          <tr><td>Telford, United Kingdom</td><td class="r">15</td></tr>
+          <tr><td>…</td><td></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">5</p>
+  <h1>Review scores</h1>
+  <p class="sub">Statistics, histogram, density</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Review scores</p>
+  <h2>Find the columns by their prefix</h2>
+  <div class="body">
+    <pre><code class="language-python"># check columns related to review_scores
+review_columns = [k for k in listings.columns if k.startswith('review_scores')]
+print(review_columns)</code></pre>
+    <pre class="out"><code>[
+    'review_scores_rating',
+    'review_scores_accuracy',
+    'review_scores_cleanliness',
+    'review_scores_checkin',
+    'review_scores_communication',
+    'review_scores_location',
+    'review_scores_value'
+]</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Review scores</p>
+  <h2>describe: everybody gets a high score</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># check the statistics of review_scores columns
+listings[review_columns].describe()</code></pre>
+    <table class="df tight" style="font-size:25px">
+      <tr><th></th><th class="r">rating</th><th class="r">accuracy</th><th class="r">cleanliness</th><th class="r">checkin</th><th class="r">communication</th><th class="r">location</th><th class="r">value</th></tr>
+      <tr><td>count</td><td class="r">4600</td><td class="r">4594</td><td class="r">4593</td><td class="r">4594</td><td class="r">4594</td><td class="r">4594</td><td class="r">4594</td></tr>
+      <tr><td>mean</td><td class="r">4.705</td><td class="r">4.738</td><td class="r">4.649</td><td class="r">4.806</td><td class="r">4.855</td><td class="r">4.819</td><td class="r">4.652</td></tr>
+      <tr><td>std</td><td class="r">0.388</td><td class="r">0.382</td><td class="r">0.428</td><td class="r">0.336</td><td class="r">0.297</td><td class="r">0.269</td><td class="r">0.404</td></tr>
+      <tr><td>min</td><td class="r">1.000</td><td class="r">1.000</td><td class="r">1.000</td><td class="r">1.000</td><td class="r">1.000</td><td class="r">1.000</td><td class="r">1.000</td></tr>
+      <tr><td>25%</td><td class="r">4.610</td><td class="r">4.670</td><td class="r">4.530</td><td class="r">4.760</td><td class="r">4.830</td><td class="r">4.750</td><td class="r">4.550</td></tr>
+      <tr><td>50%</td><td class="r">4.800</td><td class="r">4.830</td><td class="r">4.750</td><td class="r">4.890</td><td class="r">4.940</td><td class="r">4.890</td><td class="r">4.740</td></tr>
+      <tr><td>75%</td><td class="r">4.950</td><td class="r">4.970</td><td class="r">4.920</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">4.880</td></tr>
+      <tr><td>max</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td></tr>
+    </table>
+    <p class="src">Column names without the prefix review_scores_, values rounded to 3 digits</p>
+    <p>The median is about 4.8 or higher for most columns. A <b>rating</b> of 4.6 is already in the bottom quarter.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Review scores</p>
+  <h2>Histogram of the review scores</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># plot histograms of review scores
+import matplotlib.pyplot as plt
+plt.hist(listings[review_columns], label=review_columns, bins=10)
+plt.legend();</code></pre>
+    <figure style="--h:528px"><img src="img/review-hist.svg" alt="Histogram of seven review scores from 1 to 5: nearly all listings are between 4.6 and 5"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Review scores</p>
+  <h2>Kernel density estimation</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python"># The code performs Kernel Density Estimation on non-NaN values
+# of specified columns and plots the results.
+import scipy.stats as stats
+import numpy as np
+
+# Generate 101 evenly spaced numbers between 1 and 5
+x = np.linspace(1, 5, 101)
+
+# Iterate over each column in review_columns
+for k in review_columns:
+    # Perform KDE on the non-NaN values of the column
+    y = stats.gaussian_kde(listings[k].dropna())
+
+    # Plot the KDE result against the x values
+    plt.plot(x, y(x), label=k)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Review scores</p>
+  <h2>Density curves are easier to compare</h2>
+  <div class="body fill">
+    <figure style="--h:680px"><img src="img/review-kde.svg" alt="Density curves of the seven review scores, all rising steeply between 4.5 and 5">
+      <figcaption>Communication has the sharpest peak near 5. Value peaks earlier, at about 4.8.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">6</p>
+  <h1>Prices</h1>
+  <p class="sub">Clean the column, then question the numbers</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Prices</p>
+  <h2>The price statistics are not showing. Why?</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">coordinate_columns = ['latitude', 'longitude']
+price_columns = ['price']
+# check the statistics of coordinate columns and price columns
+print(listings[coordinate_columns+price_columns].describe())
+# the price statistics is not showing, why?</code></pre>
+    <pre class="out s"><code>          latitude    longitude
+count  5610.000000  5610.000000
+mean     25.044914   121.530097
+std       0.018386     0.024151
+min      24.983430   121.464840
+25%      25.035930   121.507765
+50%      25.043820   121.524600
+75%      25.049639   121.546803
+max      25.152680   121.621450</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Prices</p>
+  <h2>A price like “$1,552.00” is a string</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;gap:50px">
+      <div class="stack">
+        <pre class="l"><code class="language-python"># Check the price column
+print(listings['price'].head())</code></pre>
+        <pre class="out l"><code>0          NaN
+1        $5.00
+2          NaN
+3    $1,552.00
+4    $3,688.00
+Name: price, dtype: object</code></pre>
+      </div>
+      <div class="card amber stack">
+        <h3>Not a number</h3>
+        <p>The values contain a dollar sign and commas.</p>
+        <p><code>describe()</code> skips the column, because it is not numeric.</p>
+        <p>We need to clean it up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Prices</p>
+  <h2>Strip “$” and “,”, then convert to float</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr;gap:44px">
+      <pre><code class="language-python">listings['price'] = (
+    listings['price']
+        .str
+        .replace(r'[\$,]', '', regex=True)
+        .astype(float))
+print(listings['price'].head())</code></pre>
+      <pre class="out"><code>0       NaN
+1       5.0
+2       NaN
+3    1552.0
+4    3688.0
+Name: price, dtype: float64</code></pre>
+    </div>
+    <p>The regular expression <code>[\$,]</code> matches one character: a dollar sign or a comma.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Prices</p>
+  <h2>Now we can see the statistics</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;gap:50px">
+      <div class="stack">
+        <pre class="s"><code class="language-python"># now we can see the statistics of price column
+print(listings['price'].describe())</code></pre>
+        <pre class="out"><code>count      5190.000000
+mean       3063.493834
+std       13966.489122
+min           4.000000
+25%        1250.000000
+50%        1946.500000
+75%        3199.000000
+max      800000.000000
+Name: price, dtype: float64</code></pre>
+      </div>
+      <div class="stack">
+        <div class="card rose"><h4>max</h4><div class="num rose">800,000</div><p>for one night?</p></div>
+        <div class="card amber"><h4>min</h4><div class="num amber">4</div><p>cheaper than a snack?</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Prices</p>
+  <h2>Look at both ends</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">from IPython.display import display
+# Set columns to display
+info_columns = ['name', 'price', 'neighbourhood', 'room_type', 'property_type',
+                'accommodates', 'review_scores_rating']
+# See the most expensive listings
+most_expensive_listings = listings.nlargest(10, 'price')
+display(
+    most_expensive_listings[info_columns]
+)
+# See the cheapest listings
+cheapest_listings = listings.nsmallest(10, 'price')
+display(
+    cheapest_listings[info_columns]
+)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Prices</p>
+  <h2>The most expensive listings</h2>
+  <div class="body">
+    <table class="df">
+      <tr><th></th><th>name</th><th class="r">price</th><th>neighbourhood</th><th>room_type</th><th>property_type</th></tr>
+      <tr><td>2026</td><td>Taipei NTU Green Room 2F-1</td><td class="r rose"><b class="rose">800000.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>1113</td><td>市府捷運站Metro TaipeiCityHall Bunk bed</td><td class="r"><b class="rose">325510.0</b></td><td>Xinyi District, Taipei, Taiwan</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>272</td><td>Test Loft</td><td class="r"><b class="rose">279000.0</b></td><td class="nan">NaN</td><td>Shared room</td><td>Shared room in rental unit</td></tr>
+      <tr><td>4840</td><td>One night with 書道</td><td class="r"><b class="rose">250000.0</b></td><td class="nan">NaN</td><td>Shared room</td><td>Shared room in home</td></tr>
+      <tr><td>1193</td><td>市府捷運站Metro Taipei CityHall bunk bed</td><td class="r"><b class="rose">233019.0</b></td><td>信義區 Xinyi District, Taipei, Taiwan</td><td>Private room</td><td>Private room in rental unit</td></tr>
+    </table>
+    <div class="callout rose">Bunk beds and a “Test Loft”: these prices are not reasonable.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Prices</p>
+  <h2>The cheapest listings</h2>
+  <div class="body fill">
+    <table class="df">
+      <tr><th></th><th>name</th><th class="r">price</th><th>neighbourhood</th><th>room_type</th><th>property_type</th></tr>
+      <tr><td>3304</td><td>Tpe 101 Room H @ Taipei 101 MRT</td><td class="r"><b class="amber">4.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>3926</td><td>Tpe 101 Room B @ Taipei 101 MRT</td><td class="r"><b class="amber">4.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>4317</td><td>Room 3C @ LiuZhangLi MRT (3 min)</td><td class="r"><b class="amber">4.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>1</td><td>Cozy Room D @ Linguang MRT 2 mins</td><td class="r"><b class="amber">5.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>2708</td><td>Room 3B @ LiuZhangLi MRT(3 min)</td><td class="r"><b class="amber">5.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>3382</td><td>Simple Room @ Longshan MRT - Room E</td><td class="r"><b class="amber">5.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>4852</td><td>Great Room B @ ZhongShan MRT (9 min walk)</td><td class="r"><b class="amber">5.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+    </table>
+    <div class="callout amber">Four or five dollars a night. What do these numbers look like?</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Prices</p>
+  <h2>Make an assumption, then check it</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card amber stack">
+        <h4>Assumption</h4>
+        <p class="big">The excessively low prices appear to be <b>review rates</b> incorrectly placed in the price column.</p>
+      </div>
+      <div class="card green stack">
+        <h4>Validation</h4>
+        <p class="big">Review rates stop at 5. Are there any price values between <b>10 and 100</b>?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Prices</p>
+  <h2>There are still a few between 10 and 100</h2>
+  <div class="body">
+    <pre><code class="language-python">listings.query('price > 10 and price &lt; 100')[info_columns]</code></pre>
+    <table class="df">
+      <tr><th></th><th>name</th><th class="r">price</th><th>neighbourhood</th><th>room_type</th><th>property_type</th></tr>
+      <tr><td>97</td><td>Tpe main station (4 mins walk) Room A</td><td class="r"><b>75.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>1009</td><td>Tpe 101 Room D @ Taipei 101 MRT</td><td class="r"><b>81.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>4936</td><td>Taipei 101 MRT (5 min) Room C</td><td class="r"><b>91.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>5393</td><td>Tpe main station (4 mins walk) Room B</td><td class="r"><b>91.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+    </table>
+    <div class="callout">So there are other reasons for the too low prices. In further analysis, we should <em>omit price values that are too low or too high</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Prices</p>
+  <h2>Statistics by room type and property type</h2>
+  <div class="body">
+    <pre><code class="language-python"># check statistics of price by different room_type and property_type
+# and should omit price greater than 30000 and less than 300
+# to get more reasonable statistics
+statistics = (listings
+              .query('price > 300 and price &lt; 30000')
+              .groupby(['room_type', 'property_type'])['price']
+              .describe())
+# list only types with more than 30 listings and sort by mean price
+statistics[statistics['count'] > 30].sort_values('mean')</code></pre>
+    <p class="row"><span class="tag">query</span> filter rows <span class="tag blue">groupby</span> split by two keys <span class="tag amber">describe</span> summarize each group</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Prices</p>
+  <h2>Shared rooms are cheapest, entire homes cost most</h2>
+  <div class="body fill">
+    <table class="df tight" style="font-size:27px">
+      <tr><th>room_type</th><th>property_type</th><th class="r">count</th><th class="r">mean</th><th class="r">std</th><th class="r">min</th></tr>
+      <tr><td><span class="amber">Shared room</span></td><td>Shared room in rental unit</td><td class="r">139</td><td class="r"><b>864.76</b></td><td class="r">1963.93</td><td class="r">306</td></tr>
+      <tr><td><span class="blue">Private room</span></td><td>Private room in condo</td><td class="r">105</td><td class="r"><b>1349.28</b></td><td class="r">792.55</td><td class="r">380</td></tr>
+      <tr><td><span class="amber">Shared room</span></td><td>Shared room in hostel</td><td class="r">43</td><td class="r"><b>1368.42</b></td><td class="r">1890.74</td><td class="r">379</td></tr>
+      <tr><td><span class="blue">Private room</span></td><td>Private room in rental unit</td><td class="r">777</td><td class="r"><b>1388.60</b></td><td class="r">1571.17</td><td class="r">350</td></tr>
+      <tr><td><span class="blue">Private room</span></td><td>Private room in home</td><td class="r">77</td><td class="r"><b>1682.78</b></td><td class="r">1478.90</td><td class="r">330</td></tr>
+      <tr><td><span class="blue">Private room</span></td><td>Room in hotel</td><td class="r">58</td><td class="r"><b>2452.78</b></td><td class="r">1186.40</td><td class="r">1066</td></tr>
+      <tr><td><span class="green">Entire home/apt</span></td><td>Entire loft</td><td class="r">155</td><td class="r"><b>2520.85</b></td><td class="r">1228.97</td><td class="r">1000</td></tr>
+      <tr><td><span class="blue">Private room</span></td><td>Private room in bed and breakfast</td><td class="r">34</td><td class="r"><b>2735.21</b></td><td class="r">1533.09</td><td class="r">714</td></tr>
+      <tr><td><span class="green">Entire home/apt</span></td><td>Entire rental unit</td><td class="r">2542</td><td class="r"><b>2843.07</b></td><td class="r">2096.52</td><td class="r">308</td></tr>
+      <tr><td><span class="green">Entire home/apt</span></td><td>Entire condo</td><td class="r">556</td><td class="r"><b>3321.72</b></td><td class="r">2150.09</td><td class="r">599</td></tr>
+      <tr><td><span class="green">Entire home/apt</span></td><td>Minsu</td><td class="r">54</td><td class="r"><b>3437.31</b></td><td class="r">2533.03</td><td class="r">890</td></tr>
+      <tr><td><span class="green">Entire home/apt</span></td><td>Entire home</td><td class="r">256</td><td class="r"><b>3889.59</b></td><td class="r">3166.96</td><td class="r">800</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">7</p>
+  <h1>Maps</h1>
+  <p class="sub">Where are the expensive listings?</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Maps</p>
+  <h2>Filter first</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python"># Filter out listings with improper or NaN prices
+filtered_listings = listings.dropna(subset=['price'])</code></pre>
+    <pre class="l"><code class="language-python"># filter out listings with price less than 10 or greater than 30000
+filtered_listings = filtered_listings.query('price > 10 and price &lt; 30000')</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Maps</p>
+  <h2>Listings by coordinates, colored by price</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.08fr 1.08fr;gap:32px">
+      <div class="stack">
+        <pre><code class="language-python">scatter = plt.scatter(
+    filtered_listings['longitude'],
+    filtered_listings['latitude'],
+    c=np.log(filtered_listings['price']),
+    cmap='plasma',
+    alpha=1,
+    s=0.5
+    )</code></pre>
+        <p>The color is <code>log(price)</code>, so a few expensive listings don’t flatten all the others.</p>
+      </div>
+      <figure style="--h:740px"><img src="img/price-map.webp" alt="Scatter plot of Taipei listings by longitude and latitude, colored by log price"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Maps</p>
+  <h2>Plotly Express: the same scatter on a street map</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">import plotly.express as px
+
+# choose a better cmap for scatter plot for street map background
+cmap = px.colors.sequential.Agsunset
+fig = px.scatter_mapbox(
+    filtered_listings,
+    lat='latitude',
+    lon='longitude',
+    # using name field as hover data
+    hover_name='name',
+    color=np.log(filtered_listings['price']),
+    color_continuous_scale=cmap,
+    size_max=15,
+    zoom=10,
+    mapbox_style='open-street-map',
+    title='Listings by Coordinates Colored by Price'
+)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Maps</p>
+  <h2>Zoom in: Ximending is packed</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:36px">
+      <figure style="--h:740px"><img src="img/price-map-zoom.webp" alt="Zoomed scatter plot: a dense cluster of listings west of Ximen MRT, a smaller one near Taipei Main Station"></figure>
+      <div class="stack">
+        <div class="card green"><h4>In the notebook</h4><p>Drag and zoom on OpenStreetMap streets, and hover to read each listing’s name.</p></div>
+        <p class="src">Drawn from the same data without the street layer. Station positions are approximate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Maps</p>
+  <h2>A density map</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># Create KDE density plot with Plotly
+fig = px.density_mapbox(
+    filtered_listings,
+    lat='latitude',
+    lon='longitude',
+    # using log of price as z value
+    z=np.log(filtered_listings['price']),
+    # using price and name as hover data
+    hover_data={'price': True, 'name': True},
+    radius=15,
+    color_continuous_scale=cmap,
+    center=dict(lat=filtered_listings['latitude'].mean(),
+                lon=filtered_listings['longitude'].mean()),
+    zoom=13,
+    opacity=0.8,
+    mapbox_style='open-street-map',
+    title='KDE Density of Listings by Coordinates'
+)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Maps</p>
+  <h2>KDE density of listings by coordinates</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:36px">
+      <figure style="--h:740px"><img src="img/price-density.webp" alt="Density of listings in central Taipei, highest in Wanhua near Ximending"></figure>
+      <div class="stack">
+        <p>Each listing spreads its weight over a small circle. Overlapping circles add up.</p>
+        <div class="card blue"><h4>Hot spots</h4><p>Many listings, not necessarily high prices: the sum mixes both.</p></div>
+        <p class="src">Drawn from the same data with a 15 pixel radius, without the street layer</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">8</p>
+  <h1>Calendar</h1>
+  <p class="sub">One row per listing per day</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Calendar</p>
+  <h2>The calendar table</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">calendar = pd.read_csv(data_root / 'calendar.csv')
+calendar.head(10)</code></pre>
+    <table class="df tight">
+      <tr><th></th><th class="r">listing_id</th><th class="r">date</th><th class="r">available</th><th class="r">price</th><th class="r">adjusted_price</th><th class="r">minimum_nights</th><th class="r">maximum_nights</th></tr>
+      <tr><td>0</td><td class="r">68398</td><td class="r">2024-06-30</td><td class="r">f</td><td class="r">$34.00</td><td class="r nan">NaN</td><td class="r">30</td><td class="r">365</td></tr>
+      <tr><td>1</td><td class="r">68398</td><td class="r">2024-07-01</td><td class="r">f</td><td class="r">$34.00</td><td class="r nan">NaN</td><td class="r">30</td><td class="r">365</td></tr>
+      <tr><td>2</td><td class="r">68398</td><td class="r">2024-07-02</td><td class="r">f</td><td class="r">$34.00</td><td class="r nan">NaN</td><td class="r">30</td><td class="r">365</td></tr>
+      <tr><td>…</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>9</td><td class="r">68398</td><td class="r">2024-07-09</td><td class="r">f</td><td class="r">$34.00</td><td class="r nan">NaN</td><td class="r">30</td><td class="r">365</td></tr>
+    </table>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Shape</h4><p><b>(2047650, 7)</b><br>5,610 listings × 365 days</p></div>
+      <div class="card amber"><h4><code>price</code> is <code>object</code></h4><p>The same “$” problem as in listings</p></div>
+      <div class="card blue"><h4><code>available</code> is <code>object</code></h4><p>The letters <code>t</code> and <code>f</code>, not booleans</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Calendar</p>
+  <h2>Prepare the merge</h2>
+  <div class="body">
+    <pre><code class="language-python"># Fix the price column in the calendar dataframe
+calendar['price'] = (calendar['price'].str
+                     .replace(r'[\$,]', '', regex=True).astype(float))</code></pre>
+    <pre><code class="language-python"># In the following code, we want to merge the calendar and listings
+# dataframes on the listing_id column.
+# Rename the price column in listings to listing_price
+listings.rename(columns={'price': 'listing_price'}, inplace=True)</code></pre>
+    <p>Both tables have a column called <code>price</code>. Rename one, so the merged table stays readable.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Calendar</p>
+  <h2>Join listings to calendar on listing_id</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:36px">
+      <pre><code class="language-python"># Join the listings to calendar on listing_id
+calendar_with_listings = calendar.merge(
+    listings[['id', 'name', 'listing_price']],
+    left_on='listing_id',
+    right_on='id',
+    how='left')
+
+# Drop the redundant 'id' column
+calendar_with_listings.drop(columns=['id'],
+                            inplace=True)</code></pre>
+      <figure style="--h:560px">
+        <svg viewBox="0 0 740 540" font-size="25" fill="#2b423e" role="img" aria-label="Left join: every calendar row keeps its place and receives name and listing_price">
+          <defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker></defs>
+          <text x="165" y="32" text-anchor="middle" font-weight="700" font-size="28" fill="#1d5fae">calendar (left)</text>
+          <rect x="10" y="50" width="310" height="180" rx="12" fill="#edf4fc" stroke="#c6dcf3" stroke-width="3"/>
+          <text x="28" y="86" font-weight="700" fill="#142b28">listing_id</text><text x="180" y="86" font-weight="700" fill="#142b28">date</text>
+          <text x="28" y="126">68398</text><text x="180" y="126">06-30</text><text x="28" y="166">68398</text><text x="180" y="166">07-01</text><text x="28" y="206">68398</text><text x="180" y="206">07-02</text>
+          <text x="555" y="32" text-anchor="middle" font-weight="700" font-size="28" fill="#a85a00">listings (right)</text>
+          <rect x="390" y="50" width="340" height="100" rx="12" fill="#fff7e6" stroke="#f3dba8" stroke-width="3"/>
+          <text x="406" y="86" font-weight="700" fill="#142b28">id</text><text x="520" y="86" font-weight="700" fill="#142b28">listing_price</text>
+          <text x="406" y="126">68398</text><text x="520" y="126">1107.0</text>
+          <g stroke="#087d66" stroke-width="4" fill="none" marker-end="url(#am)"><path d="M165 236V304"/><path d="M555 156V304"/></g>
+          <text x="370" y="282" text-anchor="middle" font-weight="700" fill="#087d66">listing_id = id</text>
+          <rect x="10" y="314" width="720" height="180" rx="12" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="3"/>
+          <g font-weight="700" fill="#142b28"><text x="28" y="350">listing_id</text><text x="180" y="350">date</text><text x="330" y="350">price</text><text x="520" y="350">listing_price</text></g>
+          <text x="28" y="390">68398</text><text x="180" y="390">06-30</text><text x="330" y="390">34.0</text><text x="520" y="390">1107.0</text>
+          <text x="28" y="430">68398</text><text x="180" y="430">07-01</text><text x="330" y="430">34.0</text><text x="520" y="430">1107.0</text>
+          <text x="28" y="470">68398</text><text x="180" y="470">07-02</text><text x="330" y="470">34.0</text><text x="520" y="470">1107.0</text>
+          <text x="370" y="530" text-anchor="middle" fill="#56716a">how='left' keeps every calendar row</text>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Calendar</p>
+  <h2>The merged table</h2>
+  <div class="body">
+    <table class="df tight" style="font-size:25px">
+      <tr><th></th><th class="r">listing_id</th><th class="r">date</th><th class="r">available</th><th class="r">price</th><th class="r">minimum_nights</th><th>name</th><th class="r">listing_price</th></tr>
+      <tr><td>0</td><td class="r">68398</td><td class="r">2024-06-30</td><td class="r">f</td><td class="r">34.0</td><td class="r">30</td><td>Tonghua Studio C near MRT &amp; Taipei 101</td><td class="r">1107.0</td></tr>
+      <tr><td>1</td><td class="r">68398</td><td class="r">2024-07-01</td><td class="r">f</td><td class="r">34.0</td><td class="r">30</td><td>Tonghua Studio C near MRT &amp; Taipei 101</td><td class="r">1107.0</td></tr>
+      <tr><td>2</td><td class="r">68398</td><td class="r">2024-07-02</td><td class="r">f</td><td class="r">34.0</td><td class="r">30</td><td>Tonghua Studio C near MRT &amp; Taipei 101</td><td class="r">1107.0</td></tr>
+      <tr><td>3</td><td class="r">68398</td><td class="r">2024-07-03</td><td class="r">f</td><td class="r">34.0</td><td class="r">30</td><td>Tonghua Studio C near MRT &amp; Taipei 101</td><td class="r">1107.0</td></tr>
+      <tr><td>…</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <div class="callout amber">34.0 in calendar, 1107.0 in listings. Are the two prices related at all?</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Calendar</p>
+  <h2>Listing price vs calendar price</h2>
+  <div class="body fill">
+    <figure style="--h:690px"><img src="img/listing-vs-calendar.webp" alt="Scatter plot of listing price against calendar price: most points follow the diagonal, one band stays close to zero, a few reach 100,000">
+      <figcaption>Most points follow a line. One band stays near zero, and a few calendar prices reach 100,000.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Calendar</p>
+  <h2>Do prices change with the month?</h2>
+  <div class="body">
+    <pre><code class="language-python"># Convert the 'date' column to datetime format
+calendar['date'] = pd.to_datetime(calendar['date'])
+
+# Extract the year and month from the 'date' column
+calendar['year_month'] = calendar['date'].dt.to_period('M')
+
+# Group by 'listing_id' and 'year_month' and calculate the average price
+average_price_by_month = (
+    calendar
+    .groupby(['listing_id', 'year_month'])['price']
+    .mean().reset_index())</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Calendar</p>
+  <h2>The first three listings: 13 months, one price</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;gap:44px">
+      <table class="df" style="font-size:28px">
+        <tr><th></th><th>listing_id</th><th>year_month</th><th class="r">price</th></tr>
+        <tr><td>0</td><td>68398</td><td>2024-06</td><td class="r">34.0</td></tr>
+        <tr><td>1</td><td>68398</td><td>2024-07</td><td class="r">34.0</td></tr>
+        <tr><td>2</td><td>68398</td><td>2024-08</td><td class="r">34.0</td></tr>
+        <tr><td>…</td><td></td><td></td><td></td></tr>
+        <tr><td>11</td><td>68398</td><td>2025-05</td><td class="r">34.0</td></tr>
+        <tr><td>12</td><td>68398</td><td>2025-06</td><td class="r">34.0</td></tr>
+      </table>
+      <table class="df" style="font-size:28px">
+        <tr><th></th><th>listing_id</th><th>year_month</th><th class="r">price</th></tr>
+        <tr><td>13</td><td>271733</td><td>2024-06</td><td class="r">1350.0</td></tr>
+        <tr><td>14</td><td>271733</td><td>2024-07</td><td class="r">1350.0</td></tr>
+        <tr><td>15</td><td>271733</td><td>2024-08</td><td class="r">1350.0</td></tr>
+        <tr><td>…</td><td></td><td></td><td></td></tr>
+        <tr><td>24</td><td>271733</td><td>2025-05</td><td class="r">1350.0</td></tr>
+        <tr><td>25</td><td>271733</td><td>2025-06</td><td class="r">1350.0</td></tr>
+      </table>
+      <table class="df" style="font-size:28px">
+        <tr><th></th><th>listing_id</th><th>year_month</th><th class="r">price</th></tr>
+        <tr><td>26</td><td>289296</td><td>2024-06</td><td class="r">86.0</td></tr>
+        <tr><td>27</td><td>289296</td><td>2024-07</td><td class="r">86.0</td></tr>
+        <tr><td>28</td><td>289296</td><td>2024-08</td><td class="r">86.0</td></tr>
+        <tr><td>…</td><td></td><td></td><td></td></tr>
+        <tr><td>37</td><td>289296</td><td>2025-05</td><td class="r">86.0</td></tr>
+        <tr><td>38</td><td>289296</td><td>2025-06</td><td class="r">86.0</td></tr>
+      </table>
+    </div>
+    <p>Is that true for every listing?</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Calendar</p>
+  <h2>Use the standard deviation to find out</h2>
+  <div class="body fill" style="gap:14px">
+    <pre class="s"><code class="language-python"># Group by listing_id and calculate the standard deviation of the price
+price_variability = (
+    average_price_by_month
+    .groupby('listing_id')['price']
+    .std().reset_index())
+
+# Keep the listings where the standard deviation of the price is greater than zero
+variable_price_listings = price_variability[price_variability['price'] > 0]
+
+# Display the listings with variable prices
+variable_price_listings</code></pre>
+    <pre class="out s"><code>Empty DataFrame
+Columns: [listing_id, price]
+Index: []</code></pre>
+    <div class="callout" style="padding:14px 38px">In this calendar file, <em>no listing changes its price</em> from month to month.</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">9</p>
+  <h1>Availability</h1>
+  <p class="sub">How full are the listings?</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>The available column: “t” or “f”</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1.5fr;gap:44px">
+      <div class="stack">
+        <pre><code class="language-python">calendar['available']</code></pre>
+        <pre class="out s"><code>0          f
+1          f
+2          f
+          ..
+2047648    t
+2047649    t
+Name: available,
+Length: 2047650, dtype: object</code></pre>
+      </div>
+      <div class="stack">
+        <pre class="s"><code class="language-python"># Assert that the 'available' column
+# contains only 't' or 'f'
+assert calendar['available'].isin(['t', 'f']).all(), (
+    "The 'available' column contains values "
+    "other than 't' or 'f'")
+
+# Print the value counts of the 'available' column
+print(calendar['available'].value_counts())</code></pre>
+        <pre class="out s"><code>available
+f    1120282
+t     927368
+Name: count, dtype: int64</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>Change it to a real boolean</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.6fr 1fr;gap:44px">
+      <pre><code class="language-python"># Change the dtype of 'available' to boolean
+calendar['available'] = calendar['available'] == 't'
+print(calendar['available'].head())</code></pre>
+      <pre class="out"><code>0    False
+1    False
+2    False
+3    False
+4    False
+Name: available, dtype: bool</code></pre>
+    </div>
+    <div class="callout">Booleans count as 0 and 1, so the <em>mean</em> is the ratio of <code>True</code>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>The next task</h2>
+  <div class="body">
+    <p class="statement">Calculate the ratio of dates that are <em>not available</em> for every <em>(month, listing_id)</em></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>Two ways, very different speed</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:minmax(0,1fr) 360px;gap:28px">
+      <pre class="s"><code class="language-python"># Method 1: a Python lambda for each group
+availability_ratio = (
+    calendar
+    .groupby(['listing_id', 'year_month'])['available']
+    .apply(lambda x: (x == False).mean())
+    .reset_index(name='not_available_ratio')
+)</code></pre>
+      <div class="card rose" style="display:flex;flex-direction:column;justify-content:center"><div class="num rose">4.16</div><p>seconds</p></div>
+      <pre class="s"><code class="language-python"># Method 2: the built-in mean, then 1 - x
+availability_ratio = (1-
+    calendar
+    .groupby(['listing_id', 'year_month'])['available']
+    .mean()
+).reset_index(name='not_available_ratio')</code></pre>
+      <div class="card green" style="display:flex;flex-direction:column;justify-content:center"><div class="num">0.077</div><p>seconds</p></div>
+    </div>
+    <p class="muted">Times printed in the course notebook. Prefer built-in aggregations over <code>apply</code> with a lambda.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>One row per listing and month</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:32px">
+      <table class="df tight long">
+        <tr><th>listing_id</th><th>year_month</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>68398</td><td>2024-06</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2024-07</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2024-08</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2024-09</td><td class="r">0.533333</td></tr>
+        <tr><td>68398</td><td>2024-10</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2024-11</td><td class="r">0.233333</td></tr>
+        <tr><td>68398</td><td>2024-12</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2025-01</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2025-02</td><td class="r">0.000000</td></tr>
+        <tr><td>68398</td><td>2025-03</td><td class="r">0.000000</td></tr>
+        <tr><td>68398</td><td>2025-04</td><td class="r">0.000000</td></tr>
+        <tr><td>68398</td><td>2025-05</td><td class="r">0.000000</td></tr>
+        <tr><td>68398</td><td>2025-06</td><td class="r">0.000000</td></tr>
+      </table>
+      <table class="df tight long">
+        <tr><th>listing_id</th><th>year_month</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>271733</td><td>2024-06</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2024-07</td><td class="r">0.548387</td></tr>
+        <tr><td>271733</td><td>2024-08</td><td class="r">0.741935</td></tr>
+        <tr><td>271733</td><td>2024-09</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2024-10</td><td class="r">0.451613</td></tr>
+        <tr><td>271733</td><td>2024-11</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2024-12</td><td class="r">0.870968</td></tr>
+        <tr><td>271733</td><td>2025-01</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2025-02</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2025-03</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2025-04</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2025-05</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2025-06</td><td class="r">1.000000</td></tr>
+      </table>
+      <table class="df tight long">
+        <tr><th>listing_id</th><th>year_month</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>289296</td><td>2024-06</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2024-07</td><td class="r">0.645161</td></tr>
+        <tr><td>289296</td><td>2024-08</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2024-09</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2024-10</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2024-11</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2024-12</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-01</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-02</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-03</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-04</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-05</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-06</td><td class="r">0.000000</td></tr>
+      </table>
+    </div>
+    <p>This is the <em>long</em> format. Hard to compare listings, easy to compute.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>Pivot: from long to wide</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;gap:40px">
+      <pre class="s"><code class="language-python"># Pivot the table
+availability_pivot = availability_ratio.pivot(
+    index='listing_id',
+    columns='year_month',
+    values='not_available_ratio'
+)</code></pre>
+      <figure style="--h:600px">
+        <svg viewBox="0 0 820 560" font-size="24" fill="#2b423e" role="img" aria-label="Pivot moves listing_id to rows, year_month to columns, and the ratio into the cells">
+          <defs><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker></defs>
+          <!-- long -->
+          <text x="170" y="34" text-anchor="middle" font-size="28" font-weight="700" fill="#142b28">long</text>
+          <rect x="10" y="50" width="110" height="300" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="3"/><rect x="120" y="50" width="110" height="300" fill="#fff7e6" stroke="#f3dba8" stroke-width="3"/><rect x="230" y="50" width="100" height="300" fill="#edf4fc" stroke="#c6dcf3" stroke-width="3"/>
+          <g font-weight="700"><text x="65" y="86" text-anchor="middle" fill="#087d66">index</text><text x="175" y="86" text-anchor="middle" fill="#a85a00">columns</text><text x="280" y="86" text-anchor="middle" fill="#1d5fae">values</text></g>
+          <g text-anchor="middle"><text x="65" y="136">68398</text><text x="65" y="176">68398</text><text x="65" y="216">68398</text><text x="65" y="256">271733</text><text x="65" y="296">271733</text><text x="65" y="336">271733</text>
+          <text x="175" y="136">07</text><text x="175" y="176">08</text><text x="175" y="216">09</text><text x="175" y="256">07</text><text x="175" y="296">08</text><text x="175" y="336">09</text>
+          <text x="280" y="136">1.00</text><text x="280" y="176">1.00</text><text x="280" y="216">0.53</text><text x="280" y="256">0.55</text><text x="280" y="296">0.74</text><text x="280" y="336">1.00</text></g>
+          <path d="M200 362V430H385" stroke="#087d66" stroke-width="4" fill="none" marker-end="url(#ap)"/>
+          <!-- wide -->
+          <text x="600" y="330" text-anchor="middle" font-size="28" font-weight="700" fill="#142b28">wide</text>
+          <rect x="520" y="350" width="290" height="50" fill="#fff7e6" stroke="#f3dba8" stroke-width="3"/><rect x="400" y="400" width="120" height="110" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="3"/><rect x="520" y="400" width="290" height="110" fill="#edf4fc" stroke="#c6dcf3" stroke-width="3"/>
+          <g text-anchor="middle"><text x="570" y="384" font-weight="700" fill="#a85a00">07</text><text x="665" y="384" font-weight="700" fill="#a85a00">08</text><text x="760" y="384" font-weight="700" fill="#a85a00">09</text>
+          <text x="460" y="442" font-weight="700" fill="#087d66">68398</text><text x="460" y="492" font-weight="700" fill="#087d66">271733</text>
+          <text x="570" y="442">1.00</text><text x="665" y="442">1.00</text><text x="760" y="442">0.53</text><text x="570" y="492">0.55</text><text x="665" y="492">0.74</text><text x="760" y="492">1.00</text></g>
+        </svg>
+        <figcaption>Two listings, July to September 2024</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>Now a year fits on one page</h2>
+  <div class="body">
+    <table class="df wide" style="font-size:23px">
+      <tr><th>listing_id</th><th class="r">2024-06</th><th class="r">2024-07</th><th class="r">2024-08</th><th class="r">2024-09</th><th class="r">2024-10</th><th class="r">2024-11</th><th class="r">2024-12</th><th class="r">2025-01</th><th class="r">2025-02</th><th class="r">2025-03</th><th class="r">2025-04</th><th class="r">2025-05</th><th class="r">2025-06</th></tr>
+      <tr><td>68398</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.22)">0.53</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.1)">0.23</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>271733</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.23)">0.55</td><td class="r" style="background:rgba(29,95,174,0.31)">0.74</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.19)">0.45</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.37)">0.87</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td></tr>
+      <tr><td>289296</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.27)">0.65</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>289298</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.26)">0.61</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>333362</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.38)">0.90</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.34)">0.80</td><td class="r" style="background:rgba(29,95,174,0.04)">0.10</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.11)">0.26</td><td class="r" style="background:rgba(29,95,174,0.04)">0.10</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.07)">0.16</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>646629</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.22)">0.52</td><td class="r" style="background:rgba(29,95,174,0.26)">0.61</td><td class="r" style="background:rgba(29,95,174,0.13)">0.30</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.07)">0.17</td><td class="r" style="background:rgba(29,95,174,0.33)">0.77</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td></tr>
+      <tr><td>697760</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.36)">0.86</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+    </table>
+    <p class="muted">Ratio of dates not available, rounded to 2 digits. Darker means fuller.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>Replace the listing_id by the name</h2>
+  <div class="body fill">
+    <pre><code class="language-python"># Replace the listing_id by name in the availability_pivot dataframe
+availability_pivot_with_names = (
+    availability_pivot
+    .rename(index=listings.set_index('id')['name'])
+)</code></pre>
+    <table class="df wide">
+      <tr><th>name</th><th class="r">2024-06</th><th class="r">2024-07</th><th class="r">2024-08</th><th class="r">2024-09</th><th class="r">2024-10</th><th class="r">2024-11</th><th class="r">2024-12</th></tr>
+      <tr><td>Tonghua Studio C near MRT &amp; Taipei 101</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.22)">0.53</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.1)">0.23</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td></tr>
+      <tr><td>Taipei Rooftop - Whole apartment!</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.23)">0.55</td><td class="r" style="background:rgba(29,95,174,0.31)">0.74</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.19)">0.45</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.37)">0.87</td></tr>
+      <tr><td>Fabulous studio - Center Taipei-- Monthly only</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.27)">0.65</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>Fabulous Studio in heart of Taipei----Monthly only</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.26)">0.61</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>3min walk to MRT, Quiet good sleep</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.38)">0.90</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.34)">0.80</td><td class="r" style="background:rgba(29,95,174,0.04)">0.10</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.11)">0.26</td></tr>
+      <tr><td>[Re-Open Special!] Skygarden Central Apartment</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.22)">0.52</td><td class="r" style="background:rgba(29,95,174,0.26)">0.61</td><td class="r" style="background:rgba(29,95,174,0.13)">0.30</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.07)">0.17</td><td class="r" style="background:rgba(29,95,174,0.33)">0.77</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>Which listings are never available?</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># Sort the listings by the average of not_available_ratio in descending order
+sorted_availability = (availability_pivot_with_names.mean(axis=1)
+                       .sort_values(ascending=False))
+
+# Display the listings with the highest average not_available_ratio
+print(sorted_availability.head(150).to_dict())</code></pre>
+    <pre class="out s"><code>{
+    '台北市大安區公寓': 1.0,
+    '古亭捷運站3號出口 .離師大夜市.台大.公館.西門町都很近': 1.0,
+    'DAAN PARK-2 bunk bed private room': 1.0,
+    '西門雙層四人房': 1.0,
+    '大安公園旅店 - 4人景觀套房': 1.0,
+    'Deluxe classic apartment[305]': 1.0,
+    'Convenient spacious apartment in Taipei!': 1.0,
+    ...</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>Quantiles of the ratio</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># Calculate the average not_available_ratio for each listing_id
+average_not_available_ratio = (availability_ratio
+    .groupby('listing_id')['not_available_ratio'].mean())
+
+# Calculate the quantiles
+quantiles = average_not_available_ratio.quantile(np.linspace(0, 1, 51))</code></pre>
+    <pre class="s"><code class="language-python"># Show both the quantiles and the ratio in percentage
+quantiles_df = pd.DataFrame(quantiles, columns=['not_available_ratio'])
+quantiles_df['not_available_ratio'] = (
+    quantiles_df['not_available_ratio'].map(lambda x: f'{x:.2%}'))
+quantiles_df.index = quantiles_df.index.map(lambda x: f'{x:.0%}')
+quantiles_df.index.name = 'Quantile'
+quantiles_df</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>Read the table from both ends</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;gap:44px">
+      <table class="df" style="font-size:28px">
+        <tr><th>Quantile</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>0%</td><td class="r">0.00%</td></tr>
+        <tr><td>2%</td><td class="r">0.00%</td></tr>
+        <tr><td>4%</td><td class="r">0.74%</td></tr>
+        <tr><td>6%</td><td class="r">7.94%</td></tr>
+        <tr><td>8%</td><td class="r">11.42%</td></tr>
+        <tr><td>10%</td><td class="r">15.38%</td></tr>
+        <tr><td>12%</td><td class="r">20.27%</td></tr>
+      </table>
+      <table class="df" style="font-size:28px">
+        <tr><th>Quantile</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>20%</td><td class="r">30.76%</td></tr>
+        <tr><td>30%</td><td class="r">45.60%</td></tr>
+        <tr><td>40%</td><td class="r">52.97%</td></tr>
+        <tr class="hl"><td>50%</td><td class="r"><b>59.55%</b></td></tr>
+        <tr><td>60%</td><td class="r">67.00%</td></tr>
+        <tr><td>70%</td><td class="r">71.48%</td></tr>
+        <tr><td>80%</td><td class="r">79.16%</td></tr>
+      </table>
+      <table class="df" style="font-size:28px">
+        <tr><th>Quantile</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>88%</td><td class="r">84.88%</td></tr>
+        <tr><td>90%</td><td class="r">86.66%</td></tr>
+        <tr><td>92%</td><td class="r">89.35%</td></tr>
+        <tr><td>94%</td><td class="r">92.31%</td></tr>
+        <tr><td>96%</td><td class="r">96.28%</td></tr>
+        <tr><td>98%</td><td class="r">100.00%</td></tr>
+        <tr><td>100%</td><td class="r">100.00%</td></tr>
+      </table>
+    </div>
+    <p>Half of the listings are not available on about 60% of the dates or more.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Availability</p>
+  <h2>Quantiles of the not available ratio</h2>
+  <div class="body fill">
+    <figure style="--h:740px"><img src="img/quantiles.svg" alt="Quantile plot rising from 0 at the lowest listings to 1 at the 98th percentile"></figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">10</p>
+  <h1>Alternatives</h1>
+  <p class="sub">When the data gets bigger: Dask, Polars, Vaex, DuckDB</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Alternatives</p>
+  <h2>Dask: parallel Python, fast and easy</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:44px">
+      <div class="stack">
+        <div class="card amber stack">
+          <h3>Big Pandas</h3>
+          <p>Dask DataFrames use pandas under the hood, so your current code likely just works. It’s faster than Spark and easier too.</p>
+        </div>
+        <p>Also: parallel for loops, big arrays, machine learning</p>
+        <p class="src">Text and code from <a href="https://www.dask.org/">dask.org</a></p>
+      </div>
+      <pre><code class="language-python">import dask.dataframe as dd
+
+df = dd.read_parquet("s3://data/uber/")
+
+# How much did NYC pay Uber?
+df.base_passenger_fare.sum().compute()
+
+# And how much did drivers make?
+df.driver_pay.sum().compute()</code></pre>
+    </div>
+    <div class="callout">Nothing is computed until <code>compute()</code>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Alternatives</p>
+  <h2>Polars: DataFrames for the new era</h2>
+  <div class="body">
+    <pre><code class="language-python">import polars as pl
+
+q = (
+    pl.scan_csv("docs/assets/data/iris.csv")
+    .filter(pl.col("sepal_length") > 5)
+    .group_by("species")
+    .agg(pl.all().sum())
+)
+
+df = q.collect()</code></pre>
+    <p><code>scan_csv</code> builds a <em>lazy</em> query. <code>collect()</code> runs it.</p>
+    <p class="src">Example from the Polars user guide, <a href="https://docs.pola.rs/">docs.pola.rs</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Alternatives</p>
+  <h2>Vaex: big data made simple</h2>
+  <div class="body fill">
+    <table>
+      <tr><td style="width:27%"><b>Performance</b></td><td>Works with huge tabular data, processes &gt; 10<sup>9</sup> rows/second</td></tr>
+      <tr><td><b>Lazy / virtual columns</b></td><td>Compute on the fly, without wasting RAM</td></tr>
+      <tr><td><b>Memory efficient</b></td><td>No memory copies when doing filtering/selections/subsets</td></tr>
+      <tr><td><b>Visualization</b></td><td>Directly supported, a one-liner is often enough</td></tr>
+      <tr><td><b>User friendly API</b></td><td>You only deal with the DataFrame object. Tab completion and docstrings help you out: <code>ds.mean&lt;tab&gt;</code>. Feels very similar to pandas.</td></tr>
+    </table>
+    <p class="muted">“Data science solutions, insights, dashboards, machine learning, deployment. We start at 100GB.”</p>
+    <p class="src">From <a href="https://vaex.io/">vaex.io</a> and the <a href="https://github.com/vaexio/vaex">vaex README</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Alternatives</p>
+  <h2>Memory use in GiB</h2>
+  <div class="body fill">
+    <figure style="--h:680px">
+      <svg viewBox="0 0 1600 640" font-size="28" fill="#2b423e" role="img" aria-label="Memory use in GiB for three queries">
+      <line x1="90" x2="1580" y1="540" y2="540" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="550" text-anchor="end">0</text>
+      <line x1="90" x2="1580" y1="468" y2="468" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="478" text-anchor="end">2</text>
+      <line x1="90" x2="1580" y1="396" y2="396" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="406" text-anchor="end">4</text>
+      <line x1="90" x2="1580" y1="324" y2="324" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="334" text-anchor="end">6</text>
+      <line x1="90" x2="1580" y1="252" y2="252" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="262" text-anchor="end">8</text>
+      <line x1="90" x2="1580" y1="180" y2="180" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="190" text-anchor="end">10</text>
+      <line x1="90" x2="1580" y1="108" y2="108" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="118" text-anchor="end">12</text>
+      <rect x="150" y="522" width="80" height="18" rx="5" fill="#1d5fae"/><text x="190" y="512" text-anchor="middle" font-weight="700" fill="#142b28">0.5</text>
+      <rect x="246" y="511" width="80" height="29" rx="5" fill="#d98200"/><text x="286" y="501" text-anchor="middle" font-weight="700" fill="#142b28">0.8</text>
+      <rect x="342" y="475" width="80" height="65" rx="5" fill="#087d66"/><text x="382" y="465" text-anchor="middle" font-weight="700" fill="#142b28">1.8</text>
+      <rect x="438" y="418" width="80" height="122" rx="5" fill="#9aaba4"/><text x="478" y="408" text-anchor="middle" font-weight="700" fill="#142b28">3.4</text>
+      <text x="334" y="585" text-anchor="middle" font-size="30" font-weight="700" fill="#142b28">Window</text>
+      <rect x="640" y="511" width="80" height="29" rx="5" fill="#1d5fae"/><text x="680" y="501" text-anchor="middle" font-weight="700" fill="#142b28">0.8</text>
+      <rect x="736" y="454" width="80" height="86" rx="5" fill="#d98200"/><text x="776" y="444" text-anchor="middle" font-weight="700" fill="#142b28">2.4</text>
+      <rect x="832" y="436" width="80" height="104" rx="5" fill="#087d66"/><text x="872" y="426" text-anchor="middle" font-weight="700" fill="#142b28">2.9</text>
+      <rect x="928" y="418" width="80" height="122" rx="5" fill="#9aaba4"/><text x="968" y="408" text-anchor="middle" font-weight="700" fill="#142b28">3.4</text>
+      <text x="824" y="585" text-anchor="middle" font-size="30" font-weight="700" fill="#142b28">Agg-Trade</text>
+      <rect x="1130" y="500" width="80" height="40" rx="5" fill="#1d5fae"/><text x="1170" y="490" text-anchor="middle" font-weight="700" fill="#142b28">1.1</text>
+      <rect x="1226" y="346" width="80" height="194" rx="5" fill="#d98200"/><text x="1266" y="336" text-anchor="middle" font-weight="700" fill="#142b28">5.4</text>
+      <rect x="1322" y="270" width="80" height="270" rx="5" fill="#087d66"/><text x="1362" y="260" text-anchor="middle" font-weight="700" fill="#142b28">7.5</text>
+      <rect x="1418" y="72" width="80" height="468" rx="5" fill="#9aaba4"/><text x="1458" y="62" text-anchor="middle" font-weight="700" fill="#142b28">13</text>
+      <text x="1314" y="585" text-anchor="middle" font-size="30" font-weight="700" fill="#142b28">Agg-Quote</text>
+      <rect x="150" y="22" width="30" height="30" rx="6" fill="#1d5fae"/><text x="192" y="47">DuckDB</text>
+      <rect x="380" y="22" width="30" height="30" rx="6" fill="#d98200"/><text x="422" y="47">Vaex</text>
+      <rect x="610" y="22" width="30" height="30" rx="6" fill="#087d66"/><text x="652" y="47">Polars</text>
+      <rect x="840" y="22" width="30" height="30" rx="6" fill="#9aaba4"/><text x="882" y="47">File size</text>
+      </svg>
+      <figcaption>Three benchmark queries. Values read from the chart in the 2024 slides, to about 0.1 GiB.</figcaption>
+    </figure>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+</body>
+</html>

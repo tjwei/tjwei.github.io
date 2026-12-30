@@ -1,0 +1,2659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Learning with scikit-learn｜Data Science 2024</title>
+<meta name="deck" content="Data Science 2024 · Machine Learning with scikit-learn">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* program output: blue bar, white paper */
+pre.out{background:#fff;border-left-color:var(--blue)}
+table.df th,table.df td{padding:5px 8px}
+table.dt .ck{text-align:center;white-space:nowrap;font-weight:700;word-spacing:.35em}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2024</p>
+  <h1>Machine Learning with scikit-learn</h1>
+  <p class="sub">From linear regression to kernels, clustering, manifolds, and the wider sklearn ecosystem</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Introduction</p>
+  <h2>Notebooks</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:56px">
+      <table>
+        <tr><th>04-machine_learning</th></tr>
+        <tr class="hl"><td><b>01-From NumPy to MNIST</b><code>.ipynb</code></td></tr>
+        <tr class="hl"><td><b>02-Linear Regression</b><code>.ipynb</code></td></tr>
+        <tr class="hl"><td><b>03-Logistic Regression</b><code>.ipynb</code></td></tr>
+        <tr class="hl"><td><b>04-SVM</b><code>.ipynb</code></td></tr>
+        <tr class="hl"><td><b>05-SVM and kernel</b><code>.ipynb</code></td></tr>
+        <tr class="hl"><td><b>06-Decision Trees</b><code>.ipynb</code></td></tr>
+      </table>
+      <div class="stack">
+        <div class="card green">
+          <h4>Course repo on GitHub</h4>
+          <p><a href="https://github.com/tjwei/DataScienceSoftware2024">tjwei/DataScienceSoftware2024</a></p>
+        </div>
+        <div class="card blue">
+          <h4>Folder for this deck</h4>
+          <p><a href="https://github.com/tjwei/DataScienceSoftware2024/tree/main/04-machine_learning">04-machine_learning</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Recall</p>
+  <h1>Recall in Week 3</h1>
+  <p class="sub">How to recognize handwritten digits with NumPy</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recall in Week 3</p>
+  <h2>How to recognize handwritten digits with NumPy</h2>
+  <div class="body">
+    <pre><code class="language-python"># Show first 20 samples of Test X
+showX(test_X0[:20])</code></pre>
+    <figure><img src="img/mnist20.webp" alt="The first 20 MNIST test digits: 7 2 1 0 4 1 4 9 5 9 0 6 9 0 1 5 9 7 3 4"></figure>
+    <pre><code class="language-python"># predicted Y
+predict_y[:20]</code></pre>
+    <pre class="out"><code class="language-python">array([7, 2, 1, 0, 4, 1, 4, 9, 5, 9, 0, 6, 9, 0, 1, 5, 9, 7, 3, 4],
+      dtype=uint8)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recall in Week 3</p>
+  <h2>Nearest neighbor on MNIST: accuracy</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr;gap:60px">
+      <div class="stack">
+        <pre class="l"><code class="language-python"># accuracy
+(predict_y == test_y).mean()</code></pre>
+        <pre class="out l"><code class="language-python">0.9723</code></pre>
+      </div>
+      <div class="card green center"><div class="num" style="font-size:150px">97.23%</div><p>on the 10,000 test digits</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Introduction</p>
+  <h2>This week</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green"><div class="num">1</div><h3>Scikit-learn overview</h3></div>
+      <div class="card blue"><div class="num blue">2</div><h3>Linear regression</h3><p>MNIST: <em>98%+</em> accuracy</p></div>
+      <div class="card amber"><div class="num amber">3</div><h3>Logistic regression</h3></div>
+      <div class="card violet"><div class="num violet">4</div><h3>SVM</h3><p>Why <em>kernel</em>?</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 1</p>
+  <h1>Scikit-learn overview</h1>
+  <p class="sub">Machine Learning in Python</p>
+  <div class="rule"></div>
+  <p class="by"><a href="https://scikit-learn.org/">scikit-learn.org</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Scikit-learn overview</p>
+  <h2>scikit-learn: Machine Learning in Python</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card green" style="padding:22px 28px"><p class="small">Simple and efficient tools for <em>predictive data analysis</em></p></div>
+      <div class="card green" style="padding:22px 28px"><p class="small">Accessible to everybody, and <em>reusable</em> in various contexts</p></div>
+      <div class="card green" style="padding:22px 28px"><p class="small">Built on <em>NumPy, SciPy, and matplotlib</em></p></div>
+      <div class="card green" style="padding:22px 28px"><p class="small">Open source, commercially usable: <em>BSD license</em></p></div>
+    </div>
+    <div class="cols" style="--n:3;gap:26px">
+      <div class="card" style="padding:22px 32px"><h4>Classification</h4><p>Which category does it belong to?</p></div>
+      <div class="card" style="padding:22px 32px"><h4>Regression</h4><p>Predict a continuous value</p></div>
+      <div class="card" style="padding:22px 32px"><h4>Clustering</h4><p>Group similar objects</p></div>
+      <div class="card" style="padding:22px 32px"><h4>Dimensionality reduction</h4><p>Fewer variables to consider</p></div>
+      <div class="card" style="padding:22px 32px"><h4>Model selection</h4><p>Compare, validate, choose</p></div>
+      <div class="card" style="padding:22px 32px"><h4>Preprocessing</h4><p>Feature extraction and normalization</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Scikit-learn overview</p>
+  <h2>Classification</h2>
+  <div class="body fill" style="gap:22px">
+    <p class="big">Identifying which category an object belongs to.</p>
+    <figure style="--h:470px"><img src="img/classifiers.webp" alt="Decision regions of six classifiers on three toy data sets"><figcaption>Recomputed after the scikit-learn example <a href="https://scikit-learn.org/stable/auto_examples/classification/plot_classifier_comparison.html">Classifier comparison</a></figcaption></figure>
+    <div class="cols" style="grid-template-columns:1fr 1.7fr;font-size:31px">
+      <p><b>Applications:</b> spam detection, image recognition</p>
+      <p><b>Algorithms:</b> <a href="https://scikit-learn.org/stable/modules/ensemble.html">gradient boosting</a>, <a href="https://scikit-learn.org/stable/modules/neighbors.html">nearest neighbors</a>, random forest, <a href="https://scikit-learn.org/stable/modules/linear_model.html">logistic regression</a>, and more</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Scikit-learn overview</p>
+  <h2>Regression</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.75fr;gap:48px">
+      <div class="stack">
+        <p class="big">Predicting a continuous-valued attribute associated with an object.</p>
+        <div class="card green"><h4>Applications</h4><p>Drug response, stock prices</p></div>
+        <div class="card blue"><h4>Algorithms</h4><p>Gradient boosting, nearest neighbors, random forest, <a href="https://scikit-learn.org/stable/modules/linear_model.html">ridge</a>, and more</p></div>
+      </div>
+      <figure style="--h:620px"><img src="img/energy-week.webp" alt="Predicted average energy transfer during the week, against the recorded average"><figcaption>Predicted average energy transfer during the week. scikit-learn example <a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_hgbt_regression.html">Features in Histogram Gradient Boosting Trees</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Scikit-learn overview</p>
+  <h2>Dimensionality reduction</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr;gap:40px">
+      <div class="stack">
+        <p class="big">Reducing the number of random variables to consider.</p>
+        <div class="card green"><h4>Applications</h4><p>Visualization, increased efficiency</p></div>
+        <div class="card blue"><h4>Algorithms</h4><p><a href="https://scikit-learn.org/stable/modules/decomposition.html">PCA</a>, <a href="https://scikit-learn.org/stable/modules/feature_selection.html">feature selection</a>, non-negative matrix factorization, and more</p></div>
+      </div>
+      <figure style="--h:660px"><img src="img/iris-pca3d.webp" alt="Iris data in the first three principal components"><figcaption>Iris on its first three principal components, after <a href="https://scikit-learn.org/stable/auto_examples/decomposition/plot_pca_iris.html">the scikit-learn example</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Scikit-learn overview</p>
+  <h2>Clustering</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.3fr;gap:52px">
+      <div class="stack">
+        <p class="big">Automatic grouping of similar objects into sets.</p>
+        <div class="card green"><h4>Applications</h4><p>Customer segmentation, grouping experiment outcomes</p></div>
+        <div class="card blue"><h4>Algorithms</h4><p><a href="https://scikit-learn.org/stable/modules/clustering.html">k-Means</a>, HDBSCAN, hierarchical clustering, and more</p></div>
+      </div>
+      <figure style="--h:640px"><img src="img/kmeans-digits.webp" alt="K-means regions on the PCA-reduced digits"><figcaption>K-means on the digits dataset (PCA-reduced), after <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_digits.html">the scikit-learn example</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Scikit-learn overview</p>
+  <h2>Model selection</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr;gap:52px">
+      <div class="stack">
+        <p class="big">Comparing, validating and choosing parameters and models.</p>
+        <div class="card green"><h4>Applications</h4><p>Improved accuracy via parameter tuning</p></div>
+        <div class="card blue"><h4>Algorithms</h4><p><a href="https://scikit-learn.org/stable/modules/grid_search.html">Grid search</a>, <a href="https://scikit-learn.org/stable/modules/cross_validation.html">cross validation</a>, <a href="https://scikit-learn.org/stable/modules/model_evaluation.html">metrics</a>, and more</p></div>
+      </div>
+      <figure style="--h:650px"><img src="img/grid-search.svg" alt="Grid search over min_samples_split with two scorers"><figcaption>GridSearchCV with two scorers at once, after <a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_multi_metric_evaluation.html">the scikit-learn example</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Scikit-learn overview</p>
+  <h2>Preprocessing</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.6fr;gap:48px">
+      <div class="stack">
+        <p class="big">Feature extraction and normalization.</p>
+        <div class="card green"><h4>Applications</h4><p>Transforming input data such as text for use with machine learning algorithms</p></div>
+        <div class="card blue"><h4>Algorithms</h4><p><a href="https://scikit-learn.org/stable/modules/preprocessing.html">Preprocessing</a>, <a href="https://scikit-learn.org/stable/modules/feature_extraction.html">feature extraction</a>, and more</p></div>
+      </div>
+      <figure style="--h:600px"><img src="img/discretizer.webp" alt="Three binning strategies of KBinsDiscretizer on two data sets"><figcaption>KBinsDiscretizer strategies, after <a href="https://scikit-learn.org/stable/auto_examples/preprocessing/plot_discretization_strategies.html">the scikit-learn example</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Scikit-learn overview</p>
+  <h2>The User Guide: a practical guide for ML</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.05fr 1fr;gap:44px">
+      <div class="card">
+        <h4>1. Supervised learning</h4>
+        <div class="cols small" style="gap:30px">
+          <p>1.1 Linear Models<br>1.2 LDA and QDA<br>1.3 Kernel ridge regression<br>1.4 Support Vector Machines<br>1.5 Stochastic Gradient Descent<br>1.6 Nearest Neighbors<br>1.7 Gaussian Processes<br>1.8 Cross decomposition<br>1.9 Naive Bayes</p>
+          <p>1.10 Decision Trees<br>1.11 Ensembles<br>1.12 Multiclass, multioutput<br>1.13 Feature selection<br>1.14 Semi-supervised learning<br>1.15 Isotonic regression<br>1.16 Probability calibration<br>1.17 Neural network models</p>
+        </div>
+      </div>
+      <div class="card green">
+        <h4>1.1 Linear Models</h4>
+        <div class="cols small" style="gap:30px">
+          <p>Ordinary Least Squares<br>Ridge<br>Lasso<br>Multi-task Lasso<br>Elastic-Net<br>Multi-task Elastic-Net<br>Least Angle Regression<br>LARS Lasso<br>OMP</p>
+          <p>Bayesian Regression<br>Logistic regression<br>GLM<br>SGD<br>Perceptron<br>Passive Aggressive<br>Robustness regression<br>Quantile Regression<br>…</p>
+        </div>
+      </div>
+    </div>
+    <p class="center"><a href="https://scikit-learn.org/stable/user_guide.html">scikit-learn.org/stable/user_guide.html</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 2</p>
+  <h1>Linear Regression</h1>
+  <p class="sub">Notebook: 02-Linear Regression.ipynb</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression</p>
+  <h2>Ordinary Least Squares</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.2fr;gap:60px">
+      <div class="card green center" style="font-size:52px">\[ \min_{w} \left\Vert Xw - y \right\Vert_2^2 \]</div>
+      <figure style="--h:640px"><img src="img/ols.svg" alt="Points and the least squares line"><figcaption>One feature of the diabetes data, after <a href="https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares">the scikit-learn User Guide</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression</p>
+  <h2>On an Intel CPU: patch scikit-learn</h2>
+  <div class="body">
+    <pre><code class="language-python"># If you are on a machine with intel cpu, you can use the following code
+# to enable the intel mkl library for better performance
+from sklearnex import patch_sklearn
+patch_sklearn()</code></pre>
+    <pre class="out"><code class="language-plaintext">Intel(R) Extension for Scikit-learn* enabled
+(https://github.com/intel/scikit-learn-intelex)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression</p>
+  <h2>A small experiment: hide one parameter</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">X  = np.random.uniform(-10, 10, size=(50,1))
+hidden_params = 1.72
+Y = X @ [hidden_params] + np.random.normal(0, 1, size=X.shape[0])</code></pre>
+    <figure style="--h:560px"><img src="img/hidden-data.svg" alt="Scatter plot of the 50 samples"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression</p>
+  <h2>Recover it with NumPy</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;gap:48px">
+      <div class="stack">
+        <pre class="s"><code class="language-python"># use lstsq from numpy
+a = np.linalg.lstsq(X, Y)[0]
+a</code></pre>
+        <pre class="out s"><code class="language-python">array([1.70695293])</code></pre>
+        <pre class="s"><code class="language-python"># let us plot it
+plt.plot(X, Y, 'o')
+plt.plot(X, X @ a, 'o');</code></pre>
+        <p>Hidden value 1.72, estimate <em>1.707</em></p>
+      </div>
+      <figure style="--h:640px"><img src="img/hidden-fit.svg" alt="Samples and fitted values"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression</p>
+  <h2>Q: How to add the bias term?</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green center big">\( y = ax + b \)</div>
+      <div class="card green center big">\( y = (x, 1) \cdot (a, b) \)</div>
+    </div>
+    <div class="callout amber">Hint: try <code>np.concatenate</code>, <code>np.ones_like</code></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression</p>
+  <h2>Why scikit-learn?</h2>
+  <div class="body">
+    <div class="cols" style="gap:40px">
+      <div class="stack">
+        <h3>The NumPy way</h3>
+        <pre class="s"><code class="language-python">one = np.ones_like(X)
+X = np.concatenate([X, one], axis=1)
+a = np.linalg.lstsq(X, Y)[0]
+X @ a</code></pre>
+        <p class="muted">We build the bias column by hand, and keep track of what each number in <code>a</code> means.</p>
+      </div>
+      <div class="stack">
+        <h3>The scikit-learn way</h3>
+        <pre class="s"><code class="language-python">regr = linear_model.LinearRegression()
+regr.fit(X, Y)
+regr.predict(X)
+regr.coef_, regr.intercept_</code></pre>
+        <p class="muted">The bias term is already there, and every other model is used the same way.</p>
+      </div>
+    </div>
+    <div class="callout">sklearn is more suitable for this job</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression</p>
+  <h2>LinearRegression in scikit-learn</h2>
+  <div class="body">
+    <div class="cols" style="gap:40px">
+      <div class="stack">
+        <pre class="s"><code class="language-python">from sklearn import linear_model</code></pre>
+        <pre class="s"><code class="language-python">regr = linear_model.LinearRegression()
+regr</code></pre>
+        <pre class="out s"><code class="language-python">LinearRegression()</code></pre>
+      </div>
+      <div class="stack">
+        <pre class="s"><code class="language-python">X = np.random.normal(0, 3, size=(50,1))
+Y = X @ [3] + 4 + np.random.normal(
+                      0, 1, size=50)</code></pre>
+        <pre class="s"><code class="language-python">regr.fit(X, Y)
+print(regr.coef_, regr.intercept_)</code></pre>
+        <pre class="out s"><code class="language-python">[3.07469516] 3.9974812395631605</code></pre>
+      </div>
+    </div>
+    <div class="callout">Truth: slope 3, intercept 4. Fitted: <em>3.07</em> and <em>4.00</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression</p>
+  <h2>Predict: on the samples, then on a grid</h2>
+  <div class="body">
+    <div class="cols" style="gap:44px">
+      <div class="stack">
+        <pre class="s"><code class="language-python">plt.plot(X, Y, 'o')
+plt.plot(X, regr.predict(X), 'o');</code></pre>
+        <figure style="--h:500px"><img src="img/regr-points.svg" alt="Predictions at the sample points"></figure>
+      </div>
+      <div class="stack">
+        <pre class="s"><code class="language-python">test_X = np.linspace(-10,10, 100)[:, np.newaxis]
+plt.plot(test_X, regr.predict(test_X));</code></pre>
+        <figure style="--h:500px"><img src="img/regr-line.svg" alt="Predictions on a grid from -10 to 10"></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression</p>
+  <h2>The pattern</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green stack">
+        <svg viewBox="0 0 120 100" style="width:120px" aria-hidden="true"><g fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 14h58v72H22z"/><path d="M34 34h34M34 50h34M34 66h16"/><path d="M104 24 74 72l-4 14 12-8 30-48z" fill="#fff"/></g></svg>
+        <h3>Declare</h3>
+        <pre class="s" style="padding:20px 24px"><code class="language-python">model = Model(...)</code></pre>
+      </div>
+      <div class="card blue stack">
+        <svg viewBox="0 0 120 100" style="width:120px" aria-hidden="true"><g fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M34 50h52"/><path d="M22 28h12v44H22zM86 28h12v44H86z" fill="#fff"/><path d="M12 38v24M108 38v24"/></g></svg>
+        <h3>Fit</h3>
+        <pre class="s" style="padding:20px 24px"><code class="language-python">model.fit(X, y)</code></pre>
+      </div>
+      <div class="card amber stack">
+        <svg viewBox="0 0 120 100" style="width:120px" aria-hidden="true"><g fill="none" stroke="#a85a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M44 66c-10-8-14-16-14-26a30 28 0 0 1 60 0c0 10-4 18-14 26v8H44z" fill="#fff"/><path d="M48 86h24M52 44l8 8 10-14"/></g></svg>
+        <h3>Predict</h3>
+        <pre class="s" style="padding:20px 24px"><code class="language-python">model.predict(test_X)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression · Diabetes data</p>
+  <h2>Explore sample datasets</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.1fr 1fr;gap:44px">
+      <div class="stack">
+        <pre><code class="language-python">from sklearn import datasets</code></pre>
+        <pre><code class="language-python">datasets.load_diabetes?</code></pre>
+        <pre class="out s"><code class="language-python">datasets.load_diabetes(*,
+    return_X_y=False,
+    as_frame=False,
+    scaled=True)</code></pre>
+        <p>Load and return the diabetes dataset (regression).</p>
+      </div>
+      <table>
+        <tr><th colspan="2">Diabetes dataset</th></tr>
+        <tr><td>Samples total</td><td class="r"><b>442</b></td></tr>
+        <tr><td>Dimensionality</td><td class="r"><b>10</b></td></tr>
+        <tr><td>Features</td><td class="r"><b>real, -.2 &lt; x &lt; .2</b></td></tr>
+        <tr><td>Targets</td><td class="r"><b>integer 25 to 346</b></td></tr>
+      </table>
+    </div>
+    <div class="cols small">
+      <p><code>return_X_y=True</code> returns <code>(data, target)</code> instead of a Bunch object.</p>
+      <p><code>as_frame=True</code> returns pandas DataFrames and Series.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression · Diabetes data</p>
+  <h2>What is inside?</h2>
+  <div class="body">
+    <pre><code class="language-python">diabetes = datasets.load_diabetes()
+diabetes</code></pre>
+    <pre class="out s"><code class="language-python">{'data': array([[ 0.03807591,  0.05068012,  0.06169621, ..., -0.00259226,
+          0.01990749, -0.01764613],
+        [-0.00188202, -0.04464164, -0.05147406, ..., -0.03949338,
+         -0.06833155, -0.09220405],
+        ...,
+        [-0.04547248, -0.04464164, -0.0730303 , ..., -0.03949338,
+         -0.00422151,  0.00306441]]),
+ 'target': array([151.,  75., 141., 206., 135.,  97., 138.,  63., 110., 310., 101.,
+         69., 179., 185., 118., 171., 166., 144.,  97., 168.,  68.,  49., ...</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression · Diabetes data</p>
+  <h2>Quick look 1: scipy.stats.describe</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">import scipy.stats
+scipy.stats.describe(diabetes.data)        # DescribeResult(nobs=442, minmax=..., mean=..., ...)</code></pre>
+    <table class="tight" style="font-size:27px">
+      <tr><th>feature</th><th class="r">age</th><th class="r">sex</th><th class="r">bmi</th><th class="r">bp</th><th class="r">s1</th><th class="r">s2</th><th class="r">s3</th><th class="r">s4</th><th class="r">s5</th><th class="r">s6</th></tr>
+      <tr><td><b>min</b></td><td class="r">-0.107</td><td class="r">-0.045</td><td class="r">-0.090</td><td class="r">-0.112</td><td class="r">-0.127</td><td class="r">-0.116</td><td class="r">-0.102</td><td class="r">-0.076</td><td class="r">-0.126</td><td class="r">-0.138</td></tr>
+      <tr><td><b>max</b></td><td class="r">0.111</td><td class="r">0.051</td><td class="r">0.171</td><td class="r">0.132</td><td class="r">0.154</td><td class="r">0.199</td><td class="r">0.181</td><td class="r">0.185</td><td class="r">0.134</td><td class="r">0.136</td></tr>
+      <tr class="hl"><td><b>mean</b></td><td class="r" colspan="10" style="text-align:center">about 0 for every feature (1e-16 or smaller)</td></tr>
+      <tr class="hl"><td><b>variance</b></td><td class="r" colspan="10" style="text-align:center">0.00226757 for every feature</td></tr>
+      <tr><td><b>skewness</b></td><td class="r">-0.231</td><td class="r">0.127</td><td class="r">0.596</td><td class="r">0.290</td><td class="r">0.377</td><td class="r">0.435</td><td class="r">0.797</td><td class="r">0.733</td><td class="r">0.291</td><td class="r">0.207</td></tr>
+      <tr><td><b>kurtosis</b></td><td class="r">-0.677</td><td class="r">-1.984</td><td class="r">0.080</td><td class="r">-0.540</td><td class="r">0.217</td><td class="r">0.581</td><td class="r">0.957</td><td class="r">0.426</td><td class="r">-0.146</td><td class="r">0.221</td></tr>
+    </table>
+    <div class="callout">The features come already centered and scaled.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression · Diabetes data</p>
+  <h2>Quick look 2: a pandas DataFrame</h2>
+  <div class="body fill" style="gap:18px">
+    <pre class="s" style="flex:none;padding:10px 30px"><code class="language-python">import pandas as pd
+df = pd.DataFrame(diabetes.data, columns=diabetes.feature_names)
+df['target'] = diabetes.target
+display(df)</code></pre>
+    <table class="tight df" style="font-size:22px">
+      <tr><th></th><th class="r">age</th><th class="r">sex</th><th class="r">bmi</th><th class="r">bp</th><th class="r">s1</th><th class="r">s2</th><th class="r">s3</th><th class="r">s4</th><th class="r">s5</th><th class="r">s6</th><th class="r">target</th></tr>
+      <tr><td class="r"><b>0</b></td><td class="r">0.038076</td><td class="r">0.050680</td><td class="r">0.061696</td><td class="r">0.021872</td><td class="r">-0.044223</td><td class="r">-0.034821</td><td class="r">-0.043401</td><td class="r">-0.002592</td><td class="r">0.019907</td><td class="r">-0.017646</td><td class="r"><b>151.0</b></td></tr>
+      <tr><td class="r"><b>1</b></td><td class="r">-0.001882</td><td class="r">-0.044642</td><td class="r">-0.051474</td><td class="r">-0.026328</td><td class="r">-0.008449</td><td class="r">-0.019163</td><td class="r">0.074412</td><td class="r">-0.039493</td><td class="r">-0.068332</td><td class="r">-0.092204</td><td class="r"><b>75.0</b></td></tr>
+      <tr><td class="r"><b>2</b></td><td class="r">0.085299</td><td class="r">0.050680</td><td class="r">0.044451</td><td class="r">-0.005670</td><td class="r">-0.045599</td><td class="r">-0.034194</td><td class="r">-0.032356</td><td class="r">-0.002592</td><td class="r">0.002861</td><td class="r">-0.025930</td><td class="r"><b>141.0</b></td></tr>
+      <tr><td class="r"><b>3</b></td><td class="r">-0.089063</td><td class="r">-0.044642</td><td class="r">-0.011595</td><td class="r">-0.036656</td><td class="r">0.012191</td><td class="r">0.024991</td><td class="r">-0.036038</td><td class="r">0.034309</td><td class="r">0.022688</td><td class="r">-0.009362</td><td class="r"><b>206.0</b></td></tr>
+      <tr><td class="r"><b>4</b></td><td class="r">0.005383</td><td class="r">-0.044642</td><td class="r">-0.036385</td><td class="r">0.021872</td><td class="r">0.003935</td><td class="r">0.015596</td><td class="r">0.008142</td><td class="r">-0.002592</td><td class="r">-0.031988</td><td class="r">-0.046641</td><td class="r"><b>135.0</b></td></tr>
+      <tr><td class="r">…</td><td class="r">…</td><td class="r">…</td><td class="r">…</td><td class="r">…</td><td class="r">…</td><td class="r">…</td><td class="r">…</td><td class="r">…</td><td class="r">…</td><td class="r">…</td><td class="r">…</td></tr>
+      <tr><td class="r"><b>437</b></td><td class="r">0.041708</td><td class="r">0.050680</td><td class="r">0.019662</td><td class="r">0.059744</td><td class="r">-0.005697</td><td class="r">-0.002566</td><td class="r">-0.028674</td><td class="r">-0.002592</td><td class="r">0.031193</td><td class="r">0.007207</td><td class="r"><b>178.0</b></td></tr>
+      <tr><td class="r"><b>438</b></td><td class="r">-0.005515</td><td class="r">0.050680</td><td class="r">-0.015906</td><td class="r">-0.067642</td><td class="r">0.049341</td><td class="r">0.079165</td><td class="r">-0.028674</td><td class="r">0.034309</td><td class="r">-0.018114</td><td class="r">0.044485</td><td class="r"><b>104.0</b></td></tr>
+      <tr><td class="r"><b>439</b></td><td class="r">0.041708</td><td class="r">0.050680</td><td class="r">-0.015906</td><td class="r">0.017293</td><td class="r">-0.037344</td><td class="r">-0.013840</td><td class="r">-0.024993</td><td class="r">-0.011080</td><td class="r">-0.046883</td><td class="r">0.015491</td><td class="r"><b>132.0</b></td></tr>
+      <tr><td class="r"><b>440</b></td><td class="r">-0.045472</td><td class="r">-0.044642</td><td class="r">0.039062</td><td class="r">0.001215</td><td class="r">0.016318</td><td class="r">0.015283</td><td class="r">-0.028674</td><td class="r">0.026560</td><td class="r">0.044529</td><td class="r">-0.025930</td><td class="r"><b>220.0</b></td></tr>
+      <tr><td class="r"><b>441</b></td><td class="r">-0.045472</td><td class="r">-0.044642</td><td class="r">-0.073030</td><td class="r">-0.081413</td><td class="r">0.083740</td><td class="r">0.027809</td><td class="r">0.173816</td><td class="r">-0.039493</td><td class="r">-0.004222</td><td class="r">0.003064</td><td class="r"><b>57.0</b></td></tr>
+    </table>
+    <p class="small muted">442 rows × 11 columns</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression · Diabetes data</p>
+  <h2>Load and shuffle</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python">idx = np.arange(diabetes.data.shape[0])
+np.random.shuffle(idx)
+X = diabetes.data[idx]
+y = diabetes.target[idx]</code></pre>
+    <div class="callout">The last 50 rows become the <em>test set</em>. The other 392 are for training.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression · Diabetes data</p>
+  <h2>Linear regression with one feature</h2>
+  <div class="body fill">
+    <figure style="--h:720px"><img src="img/one-feature.svg" alt="Six scatter plots, one feature each, with the fitted line"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression · Diabetes data</p>
+  <h2>Use all input from X</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:48px">
+      <div class="stack">
+        <pre class="s"><code class="language-python">train_X = X[:-50]
+train_y = y[:-50]
+test_X = X[-50:]
+test_y = y[-50:]
+regr = linear_model.LinearRegression()
+regr.fit(train_X, train_y)
+np.mean((regr.predict(train_X)-train_y)**2)</code></pre>
+        <pre class="s"><code class="language-python">np.mean((regr.predict(test_X)-test_y)**2)</code></pre>
+      </div>
+      <div class="stack">
+        <div class="card green"><h4>Training error</h4><div class="num">2786.1</div><p class="muted">mean squared error on 392 samples</p></div>
+        <div class="card rose"><h4>Test error</h4><div class="num rose">3491.4</div><p class="muted">mean squared error on 50 samples</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression · Visualization</p>
+  <h2>How to visualize the result?</h2>
+  <div class="body">
+    <p class="statement">Ten inputs, one output. What do we put on the two axes?</p>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>1</h4><p>One chosen feature against the target</p></div>
+      <div class="card blue"><h4>2</h4><p>The prediction against the truth</p></div>
+      <div class="card amber"><h4>3</h4><p>Box plots of the truth, grouped by prediction</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression · Visualization</p>
+  <h2>1. Against one feature</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># Plot the test data and the model's predictions for the third feature
+# Try different features to see how the model performs
+plt.plot(test_X[:, 2:3], test_y, 'o');
+plt.plot(test_X[:, 2:3], regr.predict(test_X), 'o');</code></pre>
+    <figure style="--h:520px"><img src="img/vis-feature.svg" alt="Test targets and predictions against the bmi feature"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression · Visualization</p>
+  <h2>2. Prediction against truth</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># Another way to visualize the results is to plot the predicted values against the true values
+plt.scatter(regr.predict(train_X), train_y, c='g', s=3)
+plt.scatter(regr.predict(test_X), test_y, c='b')
+plt.plot([0,300],[0,300],'r', linewidth=1);</code></pre>
+    <figure style="--h:520px"><img src="img/vis-truth.svg" alt="True values against predicted values, train and test"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Linear Regression · Visualization</p>
+  <h2>3. Box plots of the truth, by predicted value</h2>
+  <div class="body fill">
+    <figure style="--h:640px"><img src="img/vis-box.svg" alt="Box plots of true values for five prediction groups"></figure>
+    <p class="center">Use a box plot to see how well the model is doing, and to have a sense of the error.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 2 · Linear Regression</p>
+  <h1>Overfitting</h1>
+  <p class="sub">When a perfect training loss is bad news</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting</p>
+  <h2>Data: a line plus noise</h2>
+  <div class="body fill">
+    <pre><code class="language-python">y = 5*x+3+error
+plot(x, y, 'o', markersize=15);</code></pre>
+    <figure style="--h:570px"><img src="img/poly-data.svg" alt="20 noisy points around the line y = 5x + 3"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting</p>
+  <h2>Polynomial fit: the training loss keeps going down</h2>
+  <div class="body fill">
+    <figure style="--h:745px"><img src="img/poly-fits.svg" alt="Fits of degree 1, 2, 5 and 20 with losses 14.72, 12.50, 10.98 and 0.00"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting</p>
+  <h2>Test: new points from the same line</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:2.1fr 1fr;gap:44px">
+      <figure style="--h:740px"><img src="img/poly-test.svg" alt="Linear and degree 20 fits on new test points"></figure>
+      <div class="stack">
+        <div class="card green"><h4>Linear, test loss</h4><div class="num" style="font-size:80px">14.84</div></div>
+        <div class="card rose"><h4>Degree 20, test loss</h4><div class="num rose" style="font-size:80px">1021.14</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Regularization</p>
+  <h2>Which one would you trust?</h2>
+  <div class="body">
+    <div class="card blue center" style="font-size:44px">\[ f(x) = 3129x^5 - 1314x^4 + 671245x^3 + 9376x^2 + \cdots \]</div>
+    <p class="center big muted">or</p>
+    <div class="card rose center" style="font-size:56px">\[ f(x) = 7x^5 - 3x + 1 \]</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Regularization</p>
+  <h2>Regularization</h2>
+  <div class="body">
+    <div class="card green center" style="font-size:56px">\[ \underbrace{\frac{1}{2n} \left\Vert y - Xw \right\Vert_2^2}_{\text{fit the data}} \;+\; \underbrace{\alpha \left\Vert w \right\Vert_1}_{\text{keep the weights small}} \]</div>
+    <h3>Norms</h3>
+    <div class="cols" style="--n:3">
+      <div class="card">\[ \left\Vert w \right\Vert_1 = \sum_{i=0}^{10} |w_i| \]</div>
+      <div class="card">\[ \left\Vert w \right\Vert_2 = \sqrt{\sum_{i=0}^{10} |w_i|^2} \]</div>
+      <div class="card">\[ \left\Vert w \right\Vert_p = \Big(\sum_{i=0}^{10} |w_i|^p\Big)^{\frac{1}{p}} \]</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Regularization</p>
+  <h2>Lasso</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">class sklearn.linear_model.Lasso(alpha=1.0, *, fit_intercept=True, precompute=False,
+    copy_X=True, max_iter=1000, tol=0.0001, warm_start=False, positive=False,
+    random_state=None, selection='cyclic')</code></pre>
+    <p class="big">Linear Model trained with <em>L1 prior</em> as regularizer (aka the Lasso). The optimization objective for Lasso is:</p>
+    <div class="card green center" style="font-size:46px">\[ \frac{1}{2\,n_{\text{samples}}} \left\Vert y - Xw \right\Vert_2^2 + \alpha \left\Vert w \right\Vert_1 \]</div>
+    <p class="src"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html">sklearn.linear_model.Lasso</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Regularization</p>
+  <h2>Ridge</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">class sklearn.linear_model.Ridge(alpha=1.0, *, fit_intercept=True, copy_X=True,
+    max_iter=None, tol=0.0001, solver='auto', positive=False, random_state=None)</code></pre>
+    <p class="big">Linear least squares with <em>l2 regularization</em>. Minimizes the objective function:</p>
+    <div class="card blue center" style="font-size:46px">\[ \left\Vert y - Xw \right\Vert_2^2 + \alpha \left\Vert w \right\Vert_2^2 \]</div>
+    <p class="src"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html">sklearn.linear_model.Ridge</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Regularization</p>
+  <h2>ElasticNet</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">class sklearn.linear_model.ElasticNet(alpha=1.0, *, l1_ratio=0.5, fit_intercept=True,
+    precompute=False, max_iter=1000, copy_X=True, tol=0.0001, warm_start=False,
+    positive=False, random_state=None, selection='cyclic')</code></pre>
+    <p class="big">Linear regression with <em>combined L1 and L2 priors</em> as regularizer. Minimizes the objective function:</p>
+    <div class="card violet center" style="font-size:42px">\[ \frac{1}{2\,n_{\text{samples}}} \left\Vert y - Xw \right\Vert_2^2 + \alpha\,\rho \left\Vert w \right\Vert_1 + \tfrac12\, \alpha\,(1-\rho) \left\Vert w \right\Vert_2^2, \qquad \rho = \texttt{l1\_ratio} \]</div>
+    <p class="src"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ElasticNet.html">sklearn.linear_model.ElasticNet</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Regularization</p>
+  <h2>Try Lasso with alpha = 0.2</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:48px">
+      <div class="stack">
+        <pre class="s"><code class="language-python">regr = linear_model.Lasso(alpha=0.2)
+regr.fit(train_X, train_y)
+np.mean((regr.predict(train_X)-train_y)**2)</code></pre>
+        <pre class="out s"><code class="language-python">2928.8165734610425</code></pre>
+        <pre class="s"><code class="language-python">np.mean((regr.predict(test_X)-test_y)**2)</code></pre>
+        <pre class="out s"><code class="language-python">3726.0942674027374</code></pre>
+      </div>
+      <table>
+        <tr><th>MSE</th><th class="r">train</th><th class="r">test</th></tr>
+        <tr><td>LinearRegression</td><td class="r">2786.1</td><td class="r">3491.4</td></tr>
+        <tr class="hl"><td>Lasso, alpha = 0.2</td><td class="r"><b>2928.8</b></td><td class="r"><b>3726.1</b></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Choosing alpha</p>
+  <h2>How to choose the right alpha?</h2>
+  <div class="body">
+    <div class="callout rose"><b>Hint:</b> do not choose alpha based on testing results.</div>
+    <div class="callout" data-step="1"><b>Idea:</b> use <em>validation data</em>.</div>
+    <div class="callout blue" data-step="2">Select the alpha based on validation results.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Choosing alpha</p>
+  <h2>Cross-validation</h2>
+  <div class="body fill">
+    <figure style="--h:650px">
+      <svg viewBox="0 0 1680 680" role="img" aria-label="k-fold cross-validation: a different block of the data is the test part in every iteration">
+        <g font-size="28" font-weight="700" fill="#142b28" text-anchor="middle">
+          <rect x="277" y="14" width="326" height="52" rx="12" fill="#fff7e6" stroke="#f3dba8" stroke-width="2"/><text x="442" y="50" fill="#a85a00">Test data</text>
+          <rect x="611" y="14" width="986" height="52" rx="12" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="2"/><text x="1102" y="50" fill="#087d66">Training data</text>
+          <text x="110" y="140">Iteration 1</text><path d="M205 130h50" stroke="#56716a" stroke-width="3"/><path d="M252 122l16 8-16 8z" fill="#56716a"/>
+          <rect x="277" y="88" width="330" height="84" rx="14" fill="#fff7e6" stroke="#d98200" stroke-width="4"/>
+          <circle cx="310" cy="130" r="24" fill="#b3364a" opacity=".45"/><circle cx="376" cy="130" r="24" fill="#087d66" opacity=".45"/><circle cx="442" cy="130" r="24" fill="#087d66" opacity=".45"/><circle cx="508" cy="130" r="24" fill="#b3364a" opacity=".45"/><circle cx="574" cy="130" r="24" fill="#087d66" opacity=".45"/><circle cx="640" cy="130" r="24" fill="#b3364a"/><circle cx="706" cy="130" r="24" fill="#b3364a"/><circle cx="772" cy="130" r="24" fill="#b3364a"/><circle cx="838" cy="130" r="24" fill="#087d66"/><circle cx="904" cy="130" r="24" fill="#087d66"/><circle cx="970" cy="130" r="24" fill="#b3364a"/><circle cx="1036" cy="130" r="24" fill="#087d66"/><circle cx="1102" cy="130" r="24" fill="#b3364a"/><circle cx="1168" cy="130" r="24" fill="#b3364a"/><circle cx="1234" cy="130" r="24" fill="#087d66"/><circle cx="1300" cy="130" r="24" fill="#087d66"/><circle cx="1366" cy="130" r="24" fill="#087d66"/><circle cx="1432" cy="130" r="24" fill="#b3364a"/><circle cx="1498" cy="130" r="24" fill="#087d66"/><circle cx="1564" cy="130" r="24" fill="#b3364a"/>
+          <text x="110" y="260">Iteration 2</text><path d="M205 250h50" stroke="#56716a" stroke-width="3"/><path d="M252 242l16 8-16 8z" fill="#56716a"/>
+          <rect x="607" y="208" width="330" height="84" rx="14" fill="#fff7e6" stroke="#d98200" stroke-width="4"/>
+          <circle cx="310" cy="250" r="24" fill="#b3364a"/><circle cx="376" cy="250" r="24" fill="#087d66"/><circle cx="442" cy="250" r="24" fill="#087d66"/><circle cx="508" cy="250" r="24" fill="#b3364a"/><circle cx="574" cy="250" r="24" fill="#087d66"/><circle cx="640" cy="250" r="24" fill="#b3364a" opacity=".45"/><circle cx="706" cy="250" r="24" fill="#b3364a" opacity=".45"/><circle cx="772" cy="250" r="24" fill="#b3364a" opacity=".45"/><circle cx="838" cy="250" r="24" fill="#087d66" opacity=".45"/><circle cx="904" cy="250" r="24" fill="#087d66" opacity=".45"/><circle cx="970" cy="250" r="24" fill="#b3364a"/><circle cx="1036" cy="250" r="24" fill="#087d66"/><circle cx="1102" cy="250" r="24" fill="#b3364a"/><circle cx="1168" cy="250" r="24" fill="#b3364a"/><circle cx="1234" cy="250" r="24" fill="#087d66"/><circle cx="1300" cy="250" r="24" fill="#087d66"/><circle cx="1366" cy="250" r="24" fill="#087d66"/><circle cx="1432" cy="250" r="24" fill="#b3364a"/><circle cx="1498" cy="250" r="24" fill="#087d66"/><circle cx="1564" cy="250" r="24" fill="#b3364a"/>
+          <text x="110" y="380">Iteration 3</text><path d="M205 370h50" stroke="#56716a" stroke-width="3"/><path d="M252 362l16 8-16 8z" fill="#56716a"/>
+          <rect x="937" y="328" width="330" height="84" rx="14" fill="#fff7e6" stroke="#d98200" stroke-width="4"/>
+          <circle cx="310" cy="370" r="24" fill="#b3364a"/><circle cx="376" cy="370" r="24" fill="#087d66"/><circle cx="442" cy="370" r="24" fill="#087d66"/><circle cx="508" cy="370" r="24" fill="#b3364a"/><circle cx="574" cy="370" r="24" fill="#087d66"/><circle cx="640" cy="370" r="24" fill="#b3364a"/><circle cx="706" cy="370" r="24" fill="#b3364a"/><circle cx="772" cy="370" r="24" fill="#b3364a"/><circle cx="838" cy="370" r="24" fill="#087d66"/><circle cx="904" cy="370" r="24" fill="#087d66"/><circle cx="970" cy="370" r="24" fill="#b3364a" opacity=".45"/><circle cx="1036" cy="370" r="24" fill="#087d66" opacity=".45"/><circle cx="1102" cy="370" r="24" fill="#b3364a" opacity=".45"/><circle cx="1168" cy="370" r="24" fill="#b3364a" opacity=".45"/><circle cx="1234" cy="370" r="24" fill="#087d66" opacity=".45"/><circle cx="1300" cy="370" r="24" fill="#087d66"/><circle cx="1366" cy="370" r="24" fill="#087d66"/><circle cx="1432" cy="370" r="24" fill="#b3364a"/><circle cx="1498" cy="370" r="24" fill="#087d66"/><circle cx="1564" cy="370" r="24" fill="#b3364a"/>
+          <text x="110" y="550">Iteration k</text><path d="M205 540h50" stroke="#56716a" stroke-width="3"/><path d="M252 532l16 8-16 8z" fill="#56716a"/>
+          <rect x="1267" y="498" width="330" height="84" rx="14" fill="#fff7e6" stroke="#d98200" stroke-width="4"/>
+          <circle cx="310" cy="540" r="24" fill="#b3364a"/><circle cx="376" cy="540" r="24" fill="#087d66"/><circle cx="442" cy="540" r="24" fill="#087d66"/><circle cx="508" cy="540" r="24" fill="#b3364a"/><circle cx="574" cy="540" r="24" fill="#087d66"/><circle cx="640" cy="540" r="24" fill="#b3364a"/><circle cx="706" cy="540" r="24" fill="#b3364a"/><circle cx="772" cy="540" r="24" fill="#b3364a"/><circle cx="838" cy="540" r="24" fill="#087d66"/><circle cx="904" cy="540" r="24" fill="#087d66"/><circle cx="970" cy="540" r="24" fill="#b3364a"/><circle cx="1036" cy="540" r="24" fill="#087d66"/><circle cx="1102" cy="540" r="24" fill="#b3364a"/><circle cx="1168" cy="540" r="24" fill="#b3364a"/><circle cx="1234" cy="540" r="24" fill="#087d66"/><circle cx="1300" cy="540" r="24" fill="#087d66" opacity=".45"/><circle cx="1366" cy="540" r="24" fill="#087d66" opacity=".45"/><circle cx="1432" cy="540" r="24" fill="#b3364a" opacity=".45"/><circle cx="1498" cy="540" r="24" fill="#087d66" opacity=".45"/><circle cx="1564" cy="540" r="24" fill="#b3364a" opacity=".45"/>
+          <text x="110" y="465" fill="#56716a">⋮</text><text x="937" y="465" fill="#56716a">⋮</text>
+          <path d="M280 622H1594" stroke="#56716a" stroke-width="3"/><path d="M296 613l-18 9 18 9zM1578 613l18 9-18 9z" fill="#56716a"/><rect x="847.0" y="596" width="180" height="52" fill="#fff"/><text x="937.0" y="632">All data</text>
+        </g>
+      </svg>
+    </figure>
+    <p class="src center">Redrawn after the k-fold diagram on Wikipedia, <a href="https://en.wikipedia.org/wiki/Cross-validation_(statistics)">Cross-validation (statistics)</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Choosing alpha</p>
+  <h2>cross_val_score</h2>
+  <div class="body">
+    <pre><code class="language-python">sklearn.model_selection.cross_val_score(estimator, X, y=None, *,
+    groups=None, scoring=None, cv=None, n_jobs=None, verbose=0,
+    fit_params=None, params=None, pre_dispatch='2*n_jobs',
+    error_score=nan)</code></pre>
+    <p class="big">Evaluate a score by cross-validation.</p>
+    <p class="src"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.cross_val_score.html">API reference</a> · <a href="https://scikit-learn.org/stable/modules/cross_validation.html">User Guide</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Choosing alpha</p>
+  <h2>The score of a regressor: R²</h2>
+  <div class="body fill" style="gap:22px">
+    <div class="cols mid" style="grid-template-columns:1.55fr 1fr;gap:48px">
+      <figure style="--h:560px">
+        <svg viewBox="0 0 1120 520" role="img" aria-label="Squared distances to the mean on the left, to the regression line on the right">
+          <g font-size="30" font-style="italic" fill="#142b28">
+            <g transform="translate(0,0)"><path d="M40 470V20M40 470H520" stroke="#142b28" stroke-width="3" fill="none"/><path d="M32 30l8-18 8 18zM510 462l18 8-18 8z" fill="#142b28"/><text x="60" y="34">y</text><text x="516" y="508">x</text>
+            <rect x="95" y="255" width="145" height="145" fill="#b3364a" opacity=".32"/><rect x="190" y="255" width="10" height="10" fill="#b3364a" opacity=".32"/><rect x="320" y="255" width="0" height="0" fill="#b3364a" opacity=".32"/><rect x="275" y="100" width="155" height="155" fill="#b3364a" opacity=".32"/>
+            <path d="M40 255H510" stroke="#142b28" stroke-width="3"/><text x="4" y="265">ȳ</text><circle cx="95" cy="400" r="9"/><circle cx="190" cy="265" r="9"/><circle cx="320" cy="255" r="9"/><circle cx="430" cy="100" r="9"/></g>
+            <g transform="translate(580,0)"><path d="M40 470V20M40 470H520" stroke="#142b28" stroke-width="3" fill="none"/><path d="M32 30l8-18 8 18zM510 462l18 8-18 8z" fill="#142b28"/><text x="60" y="34">y</text><text x="516" y="508">x</text>
+            <rect x="95" y="384" width="16" height="16" fill="#1d5fae" opacity=".6"/><rect x="190" y="265" width="44" height="44" fill="#1d5fae" opacity=".6"/><rect x="320" y="207" width="48" height="48" fill="#1d5fae" opacity=".6"/><rect x="430" y="100" width="20" height="20" fill="#1d5fae" opacity=".6"/>
+            <path d="M60 412L480 80" stroke="#142b28" stroke-width="3"/><text x="230" y="254">f</text><circle cx="95" cy="400" r="9"/><circle cx="190" cy="265" r="9"/><circle cx="320" cy="255" r="9"/><circle cx="430" cy="100" r="9"/></g>
+          </g>
+        </svg>
+      </figure>
+      <div class="stack" style="gap:18px">
+        <div class="card green center" style="font-size:42px;padding:18px 30px">\[ R^2 = 1 - \frac{\color{#1d5fae}{SS_{\text{res}}}}{\color{#b3364a}{SS_{\text{tot}}}} \]</div>
+        <div class="card blue" style="padding:14px 30px">\[ SS_{\text{res}} = \sum_i (y_i - f_i)^2 = \sum_i e_i^2 \]</div>
+        <div class="card rose" style="padding:14px 30px">\[ SS_{\text{tot}} = \sum_i (y_i - \bar{y})^2 \]</div>
+      </div>
+    </div>
+    <p>The better the linear regression fits the data in comparison to the simple average, the closer the value of \(R^2\) is to 1.</p>
+    <p class="src">After Wikipedia, <a href="https://en.wikipedia.org/wiki/Coefficient_of_determination">Coefficient of determination</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Choosing alpha</p>
+  <h2>Score every alpha</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr;gap:36px">
+      <pre class="s" style="padding:24px 26px"><code class="language-python" style="font-size:24px">from sklearn import model_selection
+α_space = np.logspace(-4, 0, 50)
+scores = []
+for α in α_space:
+    regr.alpha = α
+    s = model_selection.cross_val_score(
+          regr, train_X, train_y, cv=3)
+    scores.append((s.mean(), s.std()))
+scores = np.array(scores).T
+plt.semilogx(α_space, scores[0], 'r')
+plt.semilogx(α_space, scores[0]+scores[1], 'b--')
+plt.semilogx(α_space, scores[0]-scores[1], 'b--')
+plt.fill_between(α_space, scores[0]+scores[1],
+                 scores[0]-scores[1], alpha=0.2);</code></pre>
+      <figure style="--h:680px"><img src="img/cv-alpha.svg" alt="Cross-validation score against alpha"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overfitting · Choosing alpha</p>
+  <h2>Let scikit-learn do it: LassoCV</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">regr = linear_model.LassoCV(alphas = α_space, cv=3)
+regr.fit(train_X, train_y)
+print('α=', regr.alpha_)
+print("training score:", regr.score(train_X, train_y))
+# compute R^2 score from definition
+print(1-np.mean((regr.predict(train_X)-train_y)**2)/np.var(train_y))</code></pre>
+    <pre class="out s"><code class="language-plaintext">α= 0.05963623316594643
+training score: 0.5236034966094946
+0.5236034966094946</code></pre>
+    <pre class="s"><code class="language-python">print("validation score:", regr.score(test_X, test_y))</code></pre>
+    <pre class="out s"><code class="language-plaintext">validation score: 0.41196001592879794</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Classification with linear regression</p>
+  <h2>Can we use linear regression to do classification?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:2fr 1fr;gap:44px">
+      <figure style="--h:700px"><img src="img/cls-simple.svg" alt="Linear regression fitted to labels of plus or minus one"></figure>
+      <div class="stack">
+        <div class="card green"><h4>Simple example</h4><p class="big">Is \(x &gt; 0\)?</p></div>
+        <p>Label the points <b>+1</b> or <b>-1</b>, fit a line, and cut where the line crosses 0.</p>
+        <pre class="s" style="padding:20px 24px"><code class="language-python" style="font-size:24px">y = (X[:,0]&gt;0).ravel()*2-1
+regr = LinearRegression()
+regr.fit(X, y)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Classification with linear regression</p>
+  <h2>Run it again: the boundary keeps moving</h2>
+  <div class="body fill">
+    <figure style="--h:680px"><img src="img/cls-four.svg" alt="Four runs with new random samples"></figure>
+    <p class="center"><span class="rose">Dashed red:</span> the boundary found by the regression. <span class="green">Dotted green:</span> the true boundary \(x = 0\).</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 2 · Linear Regression</p>
+  <h1>Try to classify MNIST</h1>
+  <p class="sub">Same tool, 784 input features</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">MNIST with linear regression</p>
+  <h2>Recall: test samples and nearest-neighbor predictions</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python"># Show first 20 samples of Test X
+showX(test_X0[:20])</code></pre>
+    <figure><img src="img/mnist20.webp" alt="The first 20 MNIST test digits"></figure>
+    <pre class="s"><code class="language-python"># predicted Y
+predict_y[:20]</code></pre>
+    <pre class="out s"><code class="language-python">array([7, 2, 1, 0, 4, 1, 4, 9, 5, 9, 0, 6, 9, 0, 1, 5, 9, 7, 3, 4],
+      dtype=uint8)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">MNIST with linear regression</p>
+  <h2>Linear regression on the digit itself</h2>
+  <div class="body">
+    <pre><code class="language-python">regr = linear_model.LinearRegression()
+regr.fit(train_X, train_y)
+print(regr.predict(test_X))</code></pre>
+    <pre class="out"><code class="language-python">[6.34735857 2.29334968 1.62040853 ... 7.90265476 5.47910371 5.78704278]</code></pre>
+    <table style="width:auto">
+      <tr><th>True digit</th><th class="r">7</th><th class="r">2</th><th class="r">1</th></tr>
+      <tr><td>Predicted number</td><td class="r">6.35</td><td class="r">2.29</td><td class="r">1.62</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">MNIST with linear regression</p>
+  <h2>Accuracy: round to the nearest digit</h2>
+  <div class="body">
+    <pre><code class="language-python">predict_y = np.floor(regr.predict(train_X)+0.5).clip(0,9).astype('int')
+np.mean(predict_y == train_y)</code></pre>
+    <pre class="out"><code class="language-python">0.23591666666666666</code></pre>
+    <pre><code class="language-python">predict_y = np.floor(regr.predict(test_X)+0.5).astype('int').clip(0,9)
+np.mean(predict_y == test_y)</code></pre>
+    <pre class="out"><code class="language-python">0.2296</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">MNIST with linear regression</p>
+  <h2>23% is pretty poor</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card rose center"><h4>Linear regression</h4><div class="num rose" style="font-size:150px">23%</div></div>
+      <div class="card green center"><h4>Nearest neighbor</h4><div class="num" style="font-size:150px">97%+</div></div>
+    </div>
+    <pre><code class="language-python"># accuracy of nearest neighbor
+(predict_y == test_y).mean()       # 0.9723</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">MNIST with linear regression</p>
+  <h2>One hot encoding</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <div class="stack">
+        <pre class="s"><code class="language-python">train_y[:10]</code></pre>
+        <pre class="out s"><code class="language-python">array([5, 0, 4, 1, 9, 2, 1, 3, 1, 4], dtype=uint8)</code></pre>
+        <pre class="s"><code class="language-python">train_Y = np.zeros(shape=(train_y.shape[0], 10))
+train_Y[np.arange(train_y.shape[0]), train_y] = 1</code></pre>
+        <p>Ten outputs instead of one: a separate score for every digit.</p>
+      </div>
+      <div class="stack">
+        <pre class="s"><code class="language-python">print(train_Y[:10])</code></pre>
+        <pre class="out s"><code class="language-python">[[0. 0. 0. 0. 0. 1. 0. 0. 0. 0.]
+ [1. 0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 1. 0. 0. 0. 0. 0.]
+ [0. 1. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0. 1.]
+ [0. 0. 1. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 1. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 1. 0. 0. 0. 0. 0. 0.]
+ [0. 1. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 1. 0. 0. 0. 0. 0.]]</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">MNIST with linear regression</p>
+  <h2>One hot encoding with scikit-learn</h2>
+  <div class="body">
+    <pre><code class="language-python">from sklearn.preprocessing import OneHotEncoder
+onehot_encoder = OneHotEncoder()
+onehot_encoder.fit(train_y.reshape(-1,1))
+onehot_encoder.transform(train_y.reshape(-1,1)).toarray()[0]</code></pre>
+    <pre class="out"><code class="language-python">array([0., 0., 0., 0., 0., 1., 0., 0., 0., 0.])</code></pre>
+    <div class="callout">The same pattern again: declare, fit, and here <em>transform</em> in place of predict.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">MNIST with linear regression</p>
+  <h2>Fit ten outputs, take the largest</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.45fr 1fr;gap:48px">
+      <div class="stack">
+        <pre class="s"><code class="language-python"># train the model
+regr.fit(train_X, train_Y)
+
+# use argmax to find the result
+predict_y = np.argmax(regr.predict(train_X), axis=1)
+# calculate the accuracy
+np.mean(predict_y == train_y)</code></pre>
+        <pre class="out s"><code class="language-python">0.85745</code></pre>
+      </div>
+      <div class="card green center"><h4>Test accuracy</h4><div class="num" style="font-size:140px">86.0%</div><p class="mono muted">0.8604</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 2 · Linear Regression</p>
+  <h1>Feature Engineering</h1>
+  <p class="sub">Keep the linear model, change what it sees</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Feature Engineering</p>
+  <h2>Try some random features</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python"># try some random features
+# should take a few minutes
+M = np.random.uniform(-1, 1, size=(784,16384))
+# try a smaller size like 4000 if it is too slow, a larger size like 16384 to see if it is better
+
+train_X2 = np.abs(train_X @ M)
+test_X2 = np.abs(test_X @ M)</code></pre>
+    <figure>
+      <svg viewBox="0 0 1680 230" role="img" aria-label="784 pixels are multiplied by a random matrix, passed through an absolute value, and sent to linear regression">
+        <g font-size="30" font-weight="700" text-anchor="middle" fill="#142b28">
+          <rect x="4" y="40" width="270" height="130" rx="18" fill="#edf4fc" stroke="#c6dcf3" stroke-width="3"/><text x="139" y="98">784 pixels</text><text x="139" y="138" font-size="25" font-weight="400">train_X</text>
+          <rect x="424" y="40" width="300" height="130" rx="18" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/><text x="574" y="98">random matrix</text><text x="574" y="138" font-size="25" font-weight="400">M: 784 × 16384</text>
+          <rect x="874" y="40" width="250" height="130" rx="18" fill="#fff7e6" stroke="#d98200" stroke-width="4"/><text x="999" y="98" fill="#a85a00">np.abs</text><text x="999" y="138" font-size="25" font-weight="400">nonlinear step</text>
+          <rect x="1274" y="40" width="402" height="130" rx="18" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="3"/><text x="1475" y="98">16384 new features</text><text x="1475" y="138" font-size="25" font-weight="400">then plain linear regression</text>
+        </g>
+        <g stroke="#56716a" stroke-width="4" fill="#56716a"><path d="M286 105h112"/><path d="M396 96l20 9-20 9z"/><path d="M736 105h112"/><path d="M846 96l20 9-20 9z"/><path d="M1136 105h112"/><path d="M1246 96l20 9-20 9z"/></g>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Feature Engineering</p>
+  <h2>Linear regression can reach 98%</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.45fr 1fr;gap:48px">
+      <div class="stack">
+        <pre class="s"><code class="language-python">predict_y = np.argmax(regr.predict(train_X2), axis=1)
+# calculate the accuracy
+np.mean(predict_y == train_y)</code></pre>
+        <pre class="out s"><code class="language-python">0.9984333333333333</code></pre>
+        <pre class="s"><code class="language-python">predict_y = np.argmax(regr.predict(test_X2), axis=1)
+# calculate the accuracy
+np.mean(predict_y == test_y)</code></pre>
+        <pre class="out s"><code class="language-python">0.981</code></pre>
+      </div>
+      <div class="card green center"><h4>Test accuracy</h4><div class="num" style="font-size:140px">98.1%</div><p class="muted">up from 86.0%</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From linear to logistic</p>
+  <h2>Can we improve this? Recall the issue</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:2fr 1fr;gap:44px">
+      <figure style="--h:700px"><img src="img/cls-simple.svg" alt="Linear regression fitted to labels of plus or minus one"></figure>
+      <div class="stack">
+        <p class="big">A straight line has to pass near <em>every</em> point.</p>
+        <p class="big">Points far to the right pull the line, and the boundary moves away from 0.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 3</p>
+  <h1><a href="https://en.wikipedia.org/wiki/Logistic_regression" style="color:inherit">Logistic regression</a></h1>
+  <p class="sub">Notebook: 03-Logistic Regression.ipynb</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression</p>
+  <h2>Logistic function</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.4fr 1fr;gap:48px">
+      <figure style="--h:680px"><img src="img/sigmoid.svg" alt="The logistic function from -15 to 15"></figure>
+      <div class="card green center" style="font-size:58px">\[ f(x) = \frac{1}{1+e^{-x}} \]</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression</p>
+  <h2>Linear against logistic</h2>
+  <div class="body fill">
+    <figure style="--h:740px"><img src="img/logistic-vs-linear.svg" alt="Linear and logistic regression with their decision boundaries on the same data"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · Iris</p>
+  <h2>Iris flower dataset</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <figure><img src="img/iris-setosa.webp" alt="Iris setosa" style="border-radius:18px;width:470px"><figcaption style="font-size:32px"><b class="green">setosa</b></figcaption></figure>
+      <figure><img src="img/iris-versicolor.webp" alt="Iris versicolor" style="border-radius:18px;width:470px"><figcaption style="font-size:32px"><b class="blue">versicolor</b></figcaption></figure>
+      <figure><img src="img/iris-virginica.webp" alt="Iris virginica" style="border-radius:18px;width:470px"><figcaption style="font-size:32px"><b class="amber">virginica</b></figcaption></figure>
+    </div>
+    <p class="center">150 flowers, 50 of each kind, 4 measurements: sepal length and width, petal length and width</p>
+    <p class="src center">Photos from <a href="https://github.com/jakevdp/sklearn_tutorial">jakevdp/sklearn_tutorial</a> · <a href="https://en.wikipedia.org/wiki/Iris_flower_data_set">Iris flower data set (Wikipedia)</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · Iris</p>
+  <h2>Two classes, two features</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.75fr;gap:40px">
+      <div class="stack">
+        <pre class="s" style="padding:22px 24px"><code class="language-python" style="font-size:24px">X, y = datasets.load_iris(
+    return_X_y=True)
+X = X[y!=0, ::2]
+y = y[y!=0]
+clf = linear_model\
+    .LogisticRegression()
+clf.fit(X, y)</code></pre>
+        <p class="small">Only versicolor and virginica, and only two features, so that we can draw the plane.</p>
+      </div>
+      <figure style="--h:690px"><img src="img/iris-binary.webp" alt="Logistic regression boundary between versicolor and virginica"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · Iris</p>
+  <h2>Multi-class</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.75fr;gap:40px">
+      <div class="stack">
+        <pre class="s" style="padding:22px 24px"><code class="language-python" style="font-size:24px"># choose only two features
+X = X[:, [0,3]]
+
+clf = linear_model\
+    .LogisticRegression(
+        multi_class='multinomial',
+        solver='lbfgs')
+clf.fit(X, y)</code></pre>
+        <p class="small">Three classes, one probability for each. Color the plane by the largest one.</p>
+      </div>
+      <figure style="--h:690px"><img src="img/iris-multi.webp" alt="Three decision regions for the three iris species"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · Metrics</p>
+  <h2>sklearn.metrics</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python"># metric function for classification
+from sklearn import metrics
+
+y_pred = clf.predict(X)
+print(metrics.accuracy_score(y, y_pred))  # accuracy</code></pre>
+    <pre class="out l"><code class="language-python">0.96</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · Metrics</p>
+  <h2>Confusion matrix</h2>
+  <div class="body">
+    <pre><code class="language-python">confusion_matrix = metrics.confusion_matrix(y, y_pred)</code></pre>
+    <table class="cm" style="font-size:40px;text-align:center">
+      <tr><th></th><th colspan="3" style="text-align:center">Predicted</th></tr>
+      <tr><th>Actual</th><th style="text-align:center">setosa</th><th style="text-align:center">versicolor</th><th style="text-align:center">virginica</th></tr>
+      <tr><td style="text-align:left"><b>setosa</b></td><td style="background:#1d5fae;color:#fff"><b style="color:#fff">50</b></td><td>0</td><td>0</td></tr>
+      <tr><td style="text-align:left"><b>versicolor</b></td><td>0</td><td style="background:#2466b5;color:#fff"><b style="color:#fff">48</b></td><td style="background:#edf4fc">2</td></tr>
+      <tr><td style="text-align:left"><b>virginica</b></td><td>0</td><td style="background:#dfeaf8">4</td><td style="background:#2c6dbb;color:#fff"><b style="color:#fff">46</b></td></tr>
+    </table>
+    <p class="muted">Draw it as a heat map: <code>metrics.ConfusionMatrixDisplay(confusion_matrix).plot(cmap='Blues')</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · Metrics</p>
+  <h2>All the metrics at once</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python"># Or we can use the following function to get all the metrics at once
+print(metrics.classification_report(y, y_pred, target_names=datasets.load_iris().target_names))</code></pre>
+    <table class="tight" style="font-size:34px">
+      <tr><th></th><th class="r">precision</th><th class="r">recall</th><th class="r">f1-score</th><th class="r">support</th></tr>
+      <tr><td><b>setosa</b></td><td class="r">1.00</td><td class="r">1.00</td><td class="r">1.00</td><td class="r">50</td></tr>
+      <tr><td><b>versicolor</b></td><td class="r">0.92</td><td class="r">0.96</td><td class="r">0.94</td><td class="r">50</td></tr>
+      <tr><td><b>virginica</b></td><td class="r">0.96</td><td class="r">0.92</td><td class="r">0.94</td><td class="r">50</td></tr>
+      <tr class="hl"><td>accuracy</td><td></td><td></td><td class="r"><b>0.96</b></td><td class="r">150</td></tr>
+      <tr class="hl"><td>macro avg</td><td class="r">0.96</td><td class="r">0.96</td><td class="r">0.96</td><td class="r">150</td></tr>
+      <tr class="hl"><td>weighted avg</td><td class="r">0.96</td><td class="r">0.96</td><td class="r">0.96</td><td class="r">150</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · Metrics</p>
+  <h2>Precision and recall</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;gap:52px">
+      <figure style="--h:720px">
+        <svg viewBox="0 0 760 700" role="img" aria-label="Relevant elements on the left, retrieved elements inside the circle">
+          <rect x="20" y="70" width="360" height="560" fill="#eaf6f1"/><rect x="380" y="70" width="360" height="560" fill="#f1f4f3"/>
+          <path d="M380 150a200 200 0 0 0 0 400z" fill="#8fd0b9"/><path d="M380 150a200 200 0 0 1 0 400z" fill="#eeb0ba"/><circle cx="380" cy="350" r="200" fill="none" stroke="#142b28" stroke-width="4"/>
+          <path d="M20 58V44H380V58" fill="none" stroke="#142b28" stroke-width="3"/>
+          <g fill="#142b28"><circle cx="70" cy="130" r="10"/><circle cx="120" cy="150" r="10"/><circle cx="190" cy="135" r="10"/><circle cx="70" cy="250" r="10"/><circle cx="95" cy="440" r="10"/><circle cx="80" cy="560" r="10"/><circle cx="185" cy="560" r="10"/><circle cx="255" cy="250" r="10"/><circle cx="320" cy="220" r="10"/><circle cx="285" cy="440" r="10"/><circle cx="330" cy="425" r="10"/><circle cx="345" cy="500" r="10"/><circle cx="222" cy="410" r="10"/></g>
+          <g fill="#fff" stroke="#142b28" stroke-width="4"><circle cx="690" cy="130" r="9"/><circle cx="560" cy="95" r="9"/><circle cx="705" cy="260" r="9"/><circle cx="700" cy="420" r="9"/><circle cx="640" cy="545" r="9"/><circle cx="560" cy="590" r="9"/><circle cx="690" cy="600" r="9"/><circle cx="480" cy="585" r="9"/><circle cx="430" cy="240" r="9"/><circle cx="505" cy="380" r="9"/><circle cx="430" cy="470" r="9"/></g>
+          <g font-size="26" font-weight="700" fill="#142b28" text-anchor="middle"><text x="200" y="32">relevant elements</text><text x="120" y="104" fill="#087d66">false negatives</text><text x="632" y="186" fill="#56716a">true negatives</text><text x="282" y="352">true positives</text><text x="478" y="316">false positives</text><text x="380" y="682">retrieved elements (inside the circle)</text></g>
+          <path d="M380 654V560" stroke="#142b28" stroke-width="3"/>
+        </svg>
+      </figure>
+      <div class="stack">
+        <div class="card green"><h4>How many retrieved items are relevant?</h4>\[ \text{Precision} = \frac{\text{Relevant retrieved instances}}{\text{All retrieved instances}} \]</div>
+        <div class="card blue"><h4>How many relevant items are retrieved?</h4>\[ \text{Recall} = \frac{\text{Relevant retrieved instances}}{\text{All relevant instances}} \]</div>
+        <p class="src">Redrawn after Wikipedia, <a href="https://en.wikipedia.org/wiki/Precision_and_recall">Precision and recall</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · Metrics</p>
+  <h2>The names in a 2 × 2 table</h2>
+  <div class="body">
+    <table style="font-size:32px">
+      <tr><th style="width:23%">Total: P + N</th><th>Predicted positive (PP)</th><th>Predicted negative (PN)</th></tr>
+      <tr><td><b>Positive (P)</b></td><td style="background:#eaf6f1"><b class="green">True positive (TP)</b><br>hit</td><td style="background:#fdf0f1"><b class="rose">False negative (FN)</b><br>miss, underestimation</td></tr>
+      <tr><td><b>Negative (N)</b></td><td style="background:#fdf0f1"><b class="rose">False positive (FP)</b><br>false alarm, overestimation</td><td style="background:#eaf6f1"><b class="green">True negative (TN)</b><br>correct rejection</td></tr>
+    </table>
+    <div class="cols" style="--n:4;gap:24px;font-size:30px">
+      <div class="card green" style="padding:22px 26px"><b>TPR</b> = TP / P<br><span class="muted small">recall, sensitivity, hit rate, power</span></div>
+      <div class="card rose" style="padding:22px 26px"><b>FNR</b> = FN / P<br><span class="muted small">miss rate, type II error</span></div>
+      <div class="card rose" style="padding:22px 26px"><b>FPR</b> = FP / N<br><span class="muted small">false alarm, fall-out, type I error</span></div>
+      <div class="card green" style="padding:22px 26px"><b>TNR</b> = TN / N<br><span class="muted small">specificity, selectivity</span></div>
+    </div>
+    <p class="src">After Wikipedia, <a href="https://en.wikipedia.org/wiki/Confusion_matrix">Confusion matrix</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · Metrics</p>
+  <h2>More numbers from the same table</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:44px">
+      <table class="tight" style="font-size:26px">
+        <tr><th>Metric</th><th>Formula</th></tr>
+        <tr class="hl"><td><b>Accuracy</b> (ACC)</td><td>(TP + TN) / (P + N)</td></tr>
+        <tr><td><b>Balanced accuracy</b> (BA)</td><td>(TPR + TNR) / 2</td></tr>
+        <tr><td><b>Prevalence</b></td><td>P / (P + N)</td></tr>
+        <tr class="hl"><td><b>Precision</b> (PPV)</td><td>TP / PP = 1 − FDR</td></tr>
+        <tr><td><b>False discovery rate</b> (FDR)</td><td>FP / PP = 1 − PPV</td></tr>
+        <tr><td><b>False omission rate</b> (FOR)</td><td>FN / PN = 1 − NPV</td></tr>
+        <tr><td><b>Negative predictive value</b> (NPV)</td><td>TN / PN = 1 − FOR</td></tr>
+        <tr class="hl"><td><b>F<sub>1</sub> score</b></td><td>2 TP / (2 TP + FP + FN)</td></tr>
+        <tr><td><b>Fowlkes–Mallows index</b> (FM)</td><td>\(\sqrt{\text{PPV} \times \text{TPR}}\)</td></tr>
+      </table>
+      <table class="tight" style="font-size:26px">
+        <tr><th>Metric</th><th>Formula</th></tr>
+        <tr><td><b>Threat score</b>, Jaccard index</td><td>TP / (TP + FN + FP)</td></tr>
+        <tr><td><b>Informedness</b> (BM)</td><td>TPR + TNR − 1</td></tr>
+        <tr><td><b>Markedness</b> (MK)</td><td>PPV + NPV − 1</td></tr>
+        <tr><td><b>Positive likelihood ratio</b> (LR+)</td><td>TPR / FPR</td></tr>
+        <tr><td><b>Negative likelihood ratio</b> (LR−)</td><td>FNR / TNR</td></tr>
+        <tr><td><b>Diagnostic odds ratio</b> (DOR)</td><td>LR+ / LR−</td></tr>
+        <tr><td><b>Prevalence threshold</b> (PT)</td><td>\(\dfrac{\sqrt{\text{TPR}\times\text{FPR}}-\text{FPR}}{\text{TPR}-\text{FPR}}\)</td></tr>
+        <tr><td><b>Matthews correlation coefficient</b> (MCC)</td><td style="font-size:22px">\(\sqrt{\text{TPR}\,\text{TNR}\,\text{PPV}\,\text{NPV}}\)<br>\(-\sqrt{\text{FNR}\,\text{FPR}\,\text{FOR}\,\text{FDR}}\)</td></tr>
+      </table>
+    </div>
+    <p class="src">After Wikipedia, <a href="https://en.wikipedia.org/wiki/Confusion_matrix">Confusion matrix</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · Metrics</p>
+  <h2>ROC curve</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.7fr;gap:40px">
+      <div class="stack">
+        <pre class="s" style="padding:22px 24px"><code class="language-python" style="font-size:24px">y_score = clf.predict_proba(X)
+for i in range(3):
+    fpr, tpr, _ = \
+      metrics.roc_curve(
+        y, y_score[:,i],
+        pos_label=i)
+    plt.plot(fpr, tpr)</code></pre>
+        <p class="small">One curve for each class: move the threshold and trace the two rates.</p>
+      </div>
+      <figure style="--h:680px"><img src="img/iris-roc.svg" alt="ROC curves of the three iris classes"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · Metrics</p>
+  <h2>Precision-recall curve</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.7fr;gap:40px">
+      <div class="stack">
+        <pre class="s" style="padding:22px 24px"><code class="language-python" style="font-size:24px">for i in range(3):
+    precision, recall, _ = \
+      metrics\
+      .precision_recall_curve(
+        y, y_score[:,i],
+        pos_label=i)
+    plt.plot(recall, precision)</code></pre>
+      </div>
+      <figure style="--h:680px"><img src="img/iris-pr.svg" alt="Precision-recall curves of the three iris classes"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · MNIST</p>
+  <h2>MNIST</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">clf = linear_model.LogisticRegression(multi_class='multinomial', solver='lbfgs', max_iter=1000)</code></pre>
+    <pre class="s"><code class="language-python">%%timeit -n 1 -r 1
+clf.fit(train_X, train_y)</code></pre>
+    <pre class="out s"><code class="language-plaintext">23.3 s ± 0 ns per loop (mean ± std. dev. of 1 run, 1 loop each)</code></pre>
+    <pre class="s"><code class="language-python">pred_y = clf.predict(train_X)            # the same three lines for test_X, test_y
+print("accuracy", metrics.accuracy_score(train_y, pred_y))
+print(metrics.classification_report(train_y, pred_y))</code></pre>
+    <div class="cols">
+      <div class="card blue row" style="padding:20px 38px"><h4>Train accuracy</h4><span class="num blue" style="font-size:72px">0.939</span></div>
+      <div class="card green row" style="padding:20px 38px"><h4>Test accuracy</h4><span class="num" style="font-size:72px">0.9256</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · MNIST</p>
+  <h2>Use different features: polynomials</h2>
+  <div class="body">
+    <pre><code class="language-python"># polynomial features
+from sklearn.preprocessing import PolynomialFeatures
+poly = PolynomialFeatures(degree=2)
+toyX = [[1,2], [0, 1], [1,0], [1,1]]
+poly.fit_transform(toyX)</code></pre>
+    <table class="mono" style="font-size:36px;text-align:center">
+      <tr><th style="text-align:center">1</th><th style="text-align:center">\(x\)</th><th style="text-align:center">\(y\)</th><th style="text-align:center">\(x^2\)</th><th style="text-align:center">\(xy\)</th><th style="text-align:center">\(y^2\)</th></tr>
+      <tr><td>1.</td><td>1.</td><td>2.</td><td>1.</td><td>2.</td><td>4.</td></tr>
+      <tr><td>1.</td><td>0.</td><td>1.</td><td>0.</td><td>0.</td><td>1.</td></tr>
+      <tr><td>1.</td><td>1.</td><td>0.</td><td>1.</td><td>0.</td><td>0.</td></tr>
+      <tr><td>1.</td><td>1.</td><td>1.</td><td>1.</td><td>1.</td><td>1.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · MNIST</p>
+  <h2>Too many features?</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python"># however, we got too many features when applying to the MNIST dataset
+poly.fit_transform(train_X[:10]).shape</code></pre>
+    <pre class="out"><code class="language-python">(10, 308505)</code></pre>
+    <pre class="s"><code class="language-python"># we can reduce the number of features by downsampling the image
+poly.fit_transform(train_X.reshape(-1, 28, 28)[:, ::2, ::2].reshape(-1, 14*14)[:10]).shape</code></pre>
+    <pre class="out"><code class="language-python">(10, 19503)</code></pre>
+    <div class="callout">28 × 28 pixels give <em>308,505</em> features. 14 × 14 pixels give <em>19,503</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic Regression · MNIST</p>
+  <h2>Better features, same model</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python"># Use random features like what we did in the previous lecture
+# ref: extreme learning machine https://en.wikipedia.org/wiki/Extreme_learning_machine
+random_matrix = np.random.uniform(-1, 1, size=[784, 8192])
+train_X2 = np.abs(train_X@random_matrix)
+test_X2 = np.abs(test_X@random_matrix)</code></pre>
+    <table style="font-size:34px">
+      <tr><th>Logistic regression on</th><th class="r">Features</th><th class="r">Train accuracy</th><th class="r">Test accuracy</th></tr>
+      <tr><td>raw pixels</td><td class="r">784</td><td class="r">0.9393</td><td class="r">0.9256</td></tr>
+      <tr><td>polynomials of the 14 × 14 image</td><td class="r">19,503</td><td class="r">0.9999</td><td class="r"><b>0.9767</b></td></tr>
+      <tr class="hl"><td>random features (<a href="https://en.wikipedia.org/wiki/Extreme_learning_machine">extreme learning machine</a>)</td><td class="r">8,192</td><td class="r">1.0</td><td class="r"><b>0.9805</b></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 4</p>
+  <h1>Support Vector Machine</h1>
+  <p class="sub">Notebooks: 04-SVM.ipynb and 05-SVM and kernel.ipynb</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM</p>
+  <h2>Which line is best?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.6fr 1fr;gap:52px">
+      <figure style="--h:740px">
+        <svg viewBox="0 0 1000 780" role="img" aria-label="Three candidate lines H1, H2 and H3 between two classes of points">
+          <path d="M60 720V24M60 720H940" stroke="#142b28" stroke-width="4" fill="none"/><path d="M50 34l10-24 10 24zM930 710l24 10-24 10z" fill="#142b28"/>
+          <path d="M649 447L545 344" stroke="#9db3ab" stroke-width="3"/>
+          <path d="M483 614L380 512" stroke="#9db3ab" stroke-width="3"/>
+          <path d="M402 282L506 384" stroke="#9db3ab" stroke-width="3"/>
+          <path d="M411 161H450M483 614H450" stroke="#9db3ab" stroke-width="3"/>
+          <path d="M225 26L443 705" stroke="#d98200" stroke-width="5"/><path d="M450 26V705" stroke="#1d5fae" stroke-width="5"/>
+          <path d="M189 705L859 26" stroke="#087d66" stroke-width="6"/>
+          <g fill="#142b28"><circle cx="283" cy="81" r="15"/><circle cx="217" cy="130" r="15"/><circle cx="362" cy="106" r="15"/><circle cx="301" cy="186" r="15"/><circle cx="411" cy="161" r="15"/><circle cx="217" cy="265" r="15"/><circle cx="283" cy="306" r="15"/><circle cx="402" cy="282" r="15"/></g>
+          <g fill="#fff" stroke="#142b28" stroke-width="4"><circle cx="742" cy="400" r="14"/><circle cx="649" cy="447" r="14"/><circle cx="817" cy="488" r="14"/><circle cx="739" cy="521" r="14"/><circle cx="898" cy="532" r="14"/><circle cx="483" cy="614" r="14"/><circle cx="605" cy="601" r="14"/><circle cx="672" cy="626" r="14"/></g>
+          <g font-size="36" font-weight="700"><text x="170" y="44" fill="#a85a00">H₁</text><text x="466" y="52" fill="#1d5fae">H₂</text><text x="872" y="64" fill="#087d66">H₃</text></g>
+          <g font-size="34" font-weight="700" fill="#142b28"><text x="6" y="50">x₂</text><text x="940" y="766">x₁</text></g>
+        </svg>
+      </figure>
+      <div class="stack" style="gap:18px">
+        <div style="padding:22px 34px" class="card"><h4><span class="amber">H<sub>1</sub></span></h4><p>does not separate the two classes</p></div>
+        <div style="padding:22px 34px" class="card"><h4><span class="blue">H<sub>2</sub></span></h4><p>separates them, but only with a small margin</p></div>
+        <div style="padding:22px 34px" class="card green"><h4>H<sub>3</sub></h4><p>separates them with the <em>maximal margin</em></p></div>
+        <p class="src">Redrawn after Wikipedia, <a href="https://en.wikipedia.org/wiki/Support_vector_machine">Support vector machine</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM</p>
+  <h2>Margin and support vectors</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.6fr 1fr;gap:52px">
+      <figure style="--h:740px">
+        <svg viewBox="0 0 1000 780" role="img" aria-label="Maximum margin hyperplane with margins and support vectors">
+          <defs><clipPath id="mc"><path d="M62 14H1000V718H62z"/></clipPath></defs>
+          <g clip-path="url(#mc)">
+          <path d="M-0 690L621 60L1030 60L409 690z" fill="#eaf6f1"/>
+          <path d="M621 60L-10 700" stroke="#142b28" stroke-width="4" stroke-dasharray="16 12"/>
+          <path d="M1030 60L399 700" stroke="#142b28" stroke-width="4" stroke-dasharray="16 12"/>
+          <path d="M845 40L185 710" stroke="#087d66" stroke-width="6"/>
+          </g>
+          <path d="M60 720V24M60 720H940" stroke="#142b28" stroke-width="4" fill="none"/><path d="M50 34l10-24 10 24zM930 710l24 10-24 10z" fill="#142b28"/>
+          <g fill="#142b28"><circle cx="283" cy="81" r="15"/><circle cx="217" cy="130" r="15"/><circle cx="362" cy="106" r="15"/><circle cx="301" cy="186" r="15"/><circle cx="411" cy="161" r="15"/><circle cx="217" cy="265" r="15"/><circle cx="283" cy="306" r="15"/><circle cx="402" cy="282" r="15"/></g>
+          <g fill="#fff" stroke="#142b28" stroke-width="4"><circle cx="742" cy="400" r="14"/><circle cx="649" cy="447" r="14"/><circle cx="817" cy="488" r="14"/><circle cx="739" cy="521" r="14"/><circle cx="898" cy="532" r="14"/><circle cx="483" cy="614" r="14"/><circle cx="605" cy="601" r="14"/><circle cx="672" cy="626" r="14"/></g>
+          <g fill="none" stroke="#b3364a" stroke-width="5"><circle cx="649" cy="447" r="25"/><circle cx="483" cy="614" r="25"/><circle cx="402" cy="282" r="25"/></g>
+          <text transform="translate(512 170) rotate(-45.4)" y="-16" font-size="32" font-weight="700" text-anchor="middle" fill="#142b28">w·x − b = 1</text>
+          <text transform="translate(687 200) rotate(-45.4)" y="-16" font-size="32" font-weight="700" text-anchor="middle" fill="#087d66">w·x − b = 0</text>
+          <text transform="translate(877 215) rotate(-45.4)" y="44" font-size="32" font-weight="700" text-anchor="middle" fill="#142b28">w·x − b = −1</text>
+          <path d="M256 430L464 635" stroke="#a85a00" stroke-width="5"/>
+          <circle cx="256" cy="430" r="9" fill="#a85a00"/><circle cx="464" cy="635" r="9" fill="#a85a00"/>
+          <text x="187" y="542" font-size="32" font-weight="700" fill="#a85a00">2 / ||w||</text>
+          <g font-size="34" font-weight="700" fill="#142b28"><text x="6" y="50">x₂</text><text x="940" y="766">x₁</text></g>
+        </svg>
+      </figure>
+      <div class="stack">
+        <div class="card green"><h4>Margin width</h4><p style="font-size:50px">\[ \frac{2}{\Vert \mathbf{w} \Vert} \]</p></div>
+        <div class="card blue"><h4>Support vectors</h4><p>The circled samples, which lie exactly on the margin</p></div>
+        <p class="src">Redrawn after Wikipedia, <a href="https://en.wikipedia.org/wiki/Support_vector_machine">Support vector machine</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM</p>
+  <h2>Back to the simple example: x &gt; 0</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:2.1fr 1fr;gap:40px">
+      <figure style="--h:720px"><img src="img/svm-1d.svg" alt="One-dimensional linear SVM and its margin next to linear regression"></figure>
+      <div class="stack">
+        <pre class="s" style="padding:22px 24px"><code class="language-python" style="font-size:24px"># linear svm
+clf = svm.SVC(
+    kernel="linear",
+    C=1000)
+clf.fit(X, y)</code></pre>
+        <p>Only the two samples next to the gap decide the SVM boundary.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM</p>
+  <h2>The separable case as an optimization problem</h2>
+  <div class="body">
+    <div class="cols" style="gap:44px">
+      <div class="card">
+        <h4>Every sample is on its own side</h4>
+        \[ \mathbf{w}\cdot\mathbf{x}_i - b \ge 1 \]
+        <p class="center muted">for \(\mathbf{x}_i\) of the first class, or</p>
+        \[ \mathbf{w}\cdot\mathbf{x}_i - b \le -1 \]
+        <p class="center muted">for \(\mathbf{x}_i\) of the second.</p>
+      </div>
+      <div class="card blue">
+        <h4>This can be rewritten as</h4>
+        \[ c_i\,(\mathbf{w}\cdot\mathbf{x}_i - b) \ge 1, \]
+        <p class="center muted">for all \(1 \le i \le n\)</p>
+        <p style="margin-top:36px">with \(c_i = 1\) for the first class and \(c_i = -1\) for the second.</p>
+      </div>
+    </div>
+    <div class="callout">Minimize \(\Vert \mathbf{w} \Vert\) in \(\mathbf{w}, b\), subject to \(c_i(\mathbf{w}\cdot\mathbf{x}_i - b) \ge 1\) for any \(i = 1, \dots, n\).</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM</p>
+  <h2>When no line separates the classes: soft margin</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:44px">
+      <figure style="--h:600px"><img src="img/iris-binary.webp" alt="Versicolor and virginica overlap"><figcaption>Versicolor and virginica overlap</figcaption></figure>
+      <div class="stack">
+        <div class="card green" style="font-size:42px">\[ \min_{\mathbf{w},\,\xi} \left\{ \frac12 \Vert \mathbf{w} \Vert^2 + C \sum_{i=1}^{n} \xi_i \right\} \]</div>
+        <p>subject to (for any \(i = 1, \dots, n\))</p>
+        <div class="card">\[ c_i(\mathbf{w}\cdot\mathbf{x}_i - b) \ge 1 - \xi_i, \quad \xi_i \ge 0. \]</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM</p>
+  <h2>Dual problem</h2>
+  <div class="body">
+    <div class="card" style="font-size:40px">\[ \text{maximize } f(c_1 \dots c_n) = \sum_{i=1}^{n} c_i - \frac12 \sum_{i=1}^{n}\sum_{j=1}^{n} y_i c_i\, \colorbox{#fdeeb5}{$(\mathbf{x}_i^{\mathsf T} \mathbf{x}_j)$}\, y_j c_j, \]
+    \[ \text{subject to } \sum_{i=1}^{n} c_i y_i = 0, \text{ and } 0 \le c_i \le \frac{1}{2n\lambda} \text{ for all } i. \]</div>
+    <div class="cols mid" style="grid-template-columns:1fr 1.2fr">
+      <div class="card rose center" style="font-size:42px">\[ \mathbf{w} = \sum_{i=1}^{n} c_i y_i \mathbf{x}_i . \]</div>
+      <p class="big">The data enter only through the <em>inner products</em> \(\mathbf{x}_i^{\mathsf T}\mathbf{x}_j\).</p>
+    </div>
+    <p class="src">Here \(y_i = \pm 1\) is the label and \(c_i\) the dual variable. Source: Wikipedia, <a href="https://en.wikipedia.org/wiki/Support_vector_machine">Support vector machine</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM</p>
+  <h2>Iris with a curved boundary</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.75fr;gap:40px">
+      <div class="stack">
+        <pre class="s" style="padding:22px 24px"><code class="language-python" style="font-size:24px">X = X[y!=1, :2]
+y = y[y!=1]
+clf = svm.SVC(
+    kernel='rbf', C=10)
+clf.fit(X, y)</code></pre>
+        <p class="small">Setosa and virginica. The solid curve is the boundary, the dashed ones are the levels ±0.5.</p>
+      </div>
+      <figure style="--h:690px"><img src="img/iris-svm.webp" alt="RBF SVM on setosa and virginica"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM · Why kernel?</p>
+  <h2>Linear nonseparable</h2>
+  <div class="body fill">
+    <div class="cols mid" style="gap:56px">
+      <figure style="--h:720px"><img src="img/nonseparable.webp" alt="Points inside and outside the unit circle, all assigned to one class"></figure>
+      <div class="stack">
+        <pre class="s"><code class="language-python"># Random 2d X
+X = np.random.uniform(
+        -1.5, 1.5, size=(100,2))
+y = (X**2).sum(axis=1) &gt; 1
+
+clf = svm.SVC(kernel='linear', C=1000)
+clf.fit(X, y)</code></pre>
+        <p class="big">Inside or outside a circle: no line works. Here the linear SVM puts the whole plane in <em>one class</em>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM · Why kernel?</p>
+  <h2>More features make it linear again</h2>
+  <div class="body fill" style="gap:22px">
+    <pre class="s" style="padding:18px 30px"><code class="language-python"># we can add x**2, y**2, x*y as new features; the boundary, which is a circle,
+# is a linear combination of these features
+X2 = np.concatenate([X, X**2, (X[:, 0]*X[:, 1])[:, None]], axis=1)
+clf = svm.SVC(kernel='linear', C=1000)
+clf.fit(X2, y)</code></pre>
+    <div class="cols mid">
+      <figure style="--h:500px"><img src="img/lift-plane.webp" alt="Circular boundary found by the linear SVM on five features"></figure>
+      <figure style="--h:500px"><img src="img/lift-3d.webp" alt="The decision function drawn as a surface"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM · Why kernel?</p>
+  <h2>Kernel trick</h2>
+  <div class="body">
+    <div class="callout">Suppose now that we would like to learn a <em>nonlinear</em> classification rule which corresponds to a <em>linear</em> classification rule for the transformed data points \(\varphi(\mathbf{x}_i)\).</div>
+    <p class="big">Moreover, we are given a kernel function \(k\) which satisfies</p>
+    <div class="card green center" style="font-size:60px">\[ k(\mathbf{x}_i, \mathbf{x}_j) = \varphi(\mathbf{x}_i) \cdot \varphi(\mathbf{x}_j) \]</div>
+    <p class="src">Wikipedia, <a href="https://en.wikipedia.org/wiki/Support_vector_machine#Nonlinear_kernels">Support vector machine: kernel trick</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM · Why kernel?</p>
+  <h2>Dual problem, before and after</h2>
+  <div class="body fill" style="gap:24px">
+    <div class="card" style="font-size:33px;padding:20px 38px"><h4>Linear</h4>
+      \[ f(c_1 \dots c_n) = \sum_{i=1}^{n} c_i - \frac12 \sum_{i=1}^{n}\sum_{j=1}^{n} y_i c_i\, \colorbox{#fdeeb5}{$(\mathbf{x}_i^{\mathsf T} \mathbf{x}_j)$}\, y_j c_j \]</div>
+    <div class="card green" style="font-size:33px;padding:20px 38px"><h4>With \(\varphi\), then with the kernel</h4>
+      \[ \begin{aligned} f(c_1 \dots c_n) &= \sum_{i=1}^{n} c_i - \frac12 \sum_{i=1}^{n}\sum_{j=1}^{n} y_i c_i\, \colorbox{#fdeeb5}{$(\varphi(\mathbf{x}_i)\cdot\varphi(\mathbf{x}_j))$}\, y_j c_j \\ &= \sum_{i=1}^{n} c_i - \frac12 \sum_{i=1}^{n}\sum_{j=1}^{n} y_i c_i\, \colorbox{#fdeeb5}{$k(\mathbf{x}_i, \mathbf{x}_j)$}\, y_j c_j \end{aligned} \]</div>
+    <p class="center">subject to \(\sum_{i=1}^{n} c_i y_i = 0\), and \(0 \le c_i \le \frac{1}{2n\lambda}\) for all \(i\)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM · Why kernel?</p>
+  <h2>Predict without ever computing φ</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.7fr;gap:36px">
+      <div class="card rose center">\[ \mathbf{w} = \sum_{i=1}^{n} c_i y_i \varphi(\mathbf{x}_i) \]</div>
+      <div class="card" style="font-size:32px">\[ \begin{aligned} b = \mathbf{w}^{\mathsf T}\varphi(\mathbf{x}_i) - y_i &= \Big[ \sum_{j=1}^{n} c_j y_j\, \varphi(\mathbf{x}_j)\cdot\varphi(\mathbf{x}_i) \Big] - y_i \\ &= \Big[ \sum_{j=1}^{n} c_j y_j\, k(\mathbf{x}_j, \mathbf{x}_i) \Big] - y_i \end{aligned} \]</div>
+    </div>
+    <div class="card blue center" style="font-size:44px">\[ \mathbf{z} \mapsto \operatorname{sgn}(\mathbf{w}^{\mathsf T}\varphi(\mathbf{z}) - b) = \operatorname{sgn}\left( \left[ \sum_{i=1}^{n} c_i y_i\, k(\mathbf{x}_i, \mathbf{z}) \right] - b \right) \]</div>
+    <p class="center big">Only \(k\) appears in the final rule.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM · Why kernel?</p>
+  <h2>RBF kernel</h2>
+  <div class="body">
+    <p class="big">The <b>R</b>adial <b>B</b>asis <b>F</b>unction kernel</p>
+    <div class="card green center" style="font-size:70px">\[ K(\mathbf{x}, \mathbf{x}') = \exp\left( -\frac{\Vert \mathbf{x} - \mathbf{x}' \Vert^2}{2\sigma^2} \right) \]</div>
+    <p class="src"><a href="https://en.wikipedia.org/wiki/Radial_basis_function_kernel">Radial basis function kernel (Wikipedia)</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM · Why kernel?</p>
+  <h2>RBF kernel on the circle, 1500 samples</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:52px">
+      <figure style="--h:740px"><img src="img/rbf-plane.webp" alt="RBF SVM boundary, a circle"></figure>
+      <div class="stack">
+        <pre><code class="language-python">clf = svm.SVC(kernel='rbf',
+              C=10)
+clf.fit(X, y)</code></pre>
+        <p class="big">Solid: the boundary.<br>Dashed: the margin, where the decision function is ±1.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM · Why kernel?</p>
+  <h2>The decision function as a surface</h2>
+  <div class="body fill">
+    <div class="cols mid">
+      <figure style="--h:680px"><img src="img/rbf-3d-a.webp" alt="Decision surface seen from above"></figure>
+      <figure style="--h:680px"><img src="img/rbf-3d-b.webp" alt="Decision surface seen from the side"></figure>
+    </div>
+    <p class="center">The boundary is where the surface crosses height 0.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM · MNIST</p>
+  <h2>MNIST</h2>
+  <div class="body">
+    <pre><code class="language-python">from sklearn.decomposition import PCA
+pca = PCA(n_components=60)
+train_X = pca.fit_transform(train_set[0])
+test_X = pca.transform(test_set[0])
+
+clf = svm.SVC(decision_function_shape='ovr', verbose=True)</code></pre>
+    <div class="cols">
+      <div class="card blue"><h4>Train accuracy</h4><div class="num blue">0.992</div></div>
+      <div class="card green"><h4>Test accuracy</h4><div class="num">0.9839</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SVM</p>
+  <h2>Support vector regression</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;gap:52px">
+      <div class="stack">
+        <p>A version of SVM for regression was proposed in 1996 by Vladimir N. Vapnik, Harris Drucker, Christopher J. C. Burges, Linda Kaufman and Alexander J. Smola.</p>
+        <div class="card green"><p>minimize</p>\[ \tfrac12 \Vert w \Vert^2 \]<p>subject to</p>\[ | y_i - \langle w, x_i \rangle - b | \le \varepsilon \]</div>
+        <p class="src">Wikipedia, <a href="https://en.wikipedia.org/wiki/Support_vector_machine#Regression">Support vector machine: regression</a></p>
+      </div>
+      <figure style="--h:660px">
+        <svg viewBox="0 0 1000 780" role="img" aria-label="A regression line with a tube of half-width epsilon that holds every sample">
+          <path d="M60 720V24M60 720H940" stroke="#142b28" stroke-width="4" fill="none"/><path d="M50 34l10-24 10 24zM930 710l24 10-24 10z" fill="#142b28"/>
+          <path d="M60 520L900 83V243L60 680z" fill="#eaf6f1"/><path d="M60 520L900 83M60 680L900 243" stroke="#087d66" stroke-width="3" stroke-dasharray="14 10"/><path d="M60 600L900 163" stroke="#087d66" stroke-width="6"/>
+          <g fill="#1d5fae"><circle cx="130" cy="605" r="13"/><circle cx="188" cy="576" r="13"/><circle cx="245" cy="506" r="13"/><circle cx="302" cy="445" r="13"/><circle cx="360" cy="383" r="13"/><circle cx="418" cy="398" r="13"/><circle cx="475" cy="372" r="13"/><circle cx="532" cy="292" r="13"/><circle cx="590" cy="263" r="13"/><circle cx="648" cy="362" r="13"/><circle cx="705" cy="285" r="13"/><circle cx="762" cy="199" r="13"/><circle cx="820" cy="196" r="13"/></g>
+          <path d="M860 104V184" stroke="#a85a00" stroke-width="4"/><text x="876" y="154" font-size="38" font-weight="700" fill="#a85a00">ε</text>
+          <text x="560" y="486" font-size="30" font-weight="700" fill="#087d66">⟨w, x⟩ + b</text>
+          <g font-size="34" font-weight="700" fill="#142b28"><text x="18" y="50">y</text><text x="940" y="766">x</text></g>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 5</p>
+  <h1>More supervised models</h1>
+  <p class="sub">Trees, boosting, neural networks, Gaussian processes</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Trees</p>
+  <h2>Decision tree</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg viewBox="0 0 1700 768" role="img" aria-label="The decision tree learned from all four iris features">
+        <g>
+          <path d="M857 114L673 151" stroke="#56716a" stroke-width="3"/><path d="M660 154L671 145L674 158z" fill="#56716a"/>
+          <path d="M920 114L998 136" stroke="#56716a" stroke-width="3"/><path d="M1010 140L996 143L999 130z" fill="#56716a"/>
+          <path d="M954 246L713 271" stroke="#56716a" stroke-width="3"/><path d="M700 272L712 264L714 277z" fill="#56716a"/>
+          <path d="M1075 246L1357 271" stroke="#56716a" stroke-width="3"/><path d="M1370 272L1356 277L1358 264z" fill="#56716a"/>
+          <path d="M646 378L413 403" stroke="#56716a" stroke-width="3"/><path d="M400 404L412 396L414 409z" fill="#56716a"/>
+          <path d="M729 378L847 401" stroke="#56716a" stroke-width="3"/><path d="M860 404L846 408L849 395z" fill="#56716a"/>
+          <path d="M1356 378L1302 399" stroke="#56716a" stroke-width="3"/><path d="M1290 404L1300 393L1304 405z" fill="#56716a"/>
+          <path d="M1408 378L1567 415" stroke="#56716a" stroke-width="3"/><path d="M1580 418L1566 421L1569 409z" fill="#56716a"/>
+          <path d="M369 510L242 546" stroke="#56716a" stroke-width="3"/><path d="M230 550L241 540L244 553z" fill="#56716a"/>
+          <path d="M414 510L469 543" stroke="#56716a" stroke-width="3"/><path d="M480 550L466 549L472 538z" fill="#56716a"/>
+          <path d="M835 510L732 546" stroke="#56716a" stroke-width="3"/><path d="M720 550L730 540L734 552z" fill="#56716a"/>
+          <path d="M878 510L948 532" stroke="#56716a" stroke-width="3"/><path d="M960 536L946 538L950 526z" fill="#56716a"/>
+          <path d="M1279 510L1240 542" stroke="#56716a" stroke-width="3"/><path d="M1230 550L1236 537L1244 547z" fill="#56716a"/>
+          <path d="M1324 510L1467 547" stroke="#56716a" stroke-width="3"/><path d="M1480 550L1466 553L1469 540z" fill="#56716a"/>
+          <path d="M938 642L852 677" stroke="#56716a" stroke-width="3"/><path d="M840 682L850 671L854 683z" fill="#56716a"/>
+          <path d="M982 642L1068 677" stroke="#56716a" stroke-width="3"/><path d="M1080 682L1066 683L1070 671z" fill="#56716a"/>
+        </g>
+        <g font-size="22" font-weight="700" fill="#56716a" text-anchor="middle"><text x="706" y="106">True</text><text x="1068" y="112">False</text></g>
+        <g font-size="23" fill="#142b28" text-anchor="middle">
+          <rect x="776" y="10" width="248" height="104" rx="14" fill="#fff"/><rect x="776" y="10" width="248" height="104" rx="14" fill="#cfe6de" fill-opacity="0" stroke="#142b28" stroke-width="3"/>
+            <text x="900" y="39" font-weight="700">petal length ≤ 2.45</text><text x="900" y="72" >gini .667, n = 150</text><text x="900" y="101" >[50, 50, 50]</text>
+          <rect x="572" y="156" width="176" height="76" rx="14" fill="#fff"/><rect x="572" y="156" width="176" height="76" rx="14" fill="#cfe6de" fill-opacity="1" stroke="#087d66" stroke-width="3"/>
+            <text x="660" y="188" >gini 0, n = 50</text><text x="660" y="217" >[50, 0, 0]</text>
+          <rect x="886" y="142" width="248" height="104" rx="14" fill="#fff"/><rect x="886" y="142" width="248" height="104" rx="14" fill="#d3e2f5" fill-opacity="0" stroke="#1d5fae" stroke-width="3"/>
+            <text x="1010" y="171" font-weight="700">petal width ≤ 1.75</text><text x="1010" y="204" >gini .5, n = 100</text><text x="1010" y="233" >[0, 50, 50]</text>
+          <rect x="576" y="274" width="248" height="104" rx="14" fill="#fff"/><rect x="576" y="274" width="248" height="104" rx="14" fill="#d3e2f5" fill-opacity="0.9" stroke="#1d5fae" stroke-width="3"/>
+            <text x="700" y="303" font-weight="700">petal length ≤ 4.95</text><text x="700" y="336" >gini .168, n = 54</text><text x="700" y="365" >[0, 49, 5]</text>
+          <rect x="1246" y="274" width="248" height="104" rx="14" fill="#fff"/><rect x="1246" y="274" width="248" height="104" rx="14" fill="#fbe3b9" fill-opacity="0.9" stroke="#d98200" stroke-width="3"/>
+            <text x="1370" y="303" font-weight="700">petal length ≤ 4.85</text><text x="1370" y="336" >gini .043, n = 46</text><text x="1370" y="365" >[0, 1, 45]</text>
+          <rect x="276" y="406" width="248" height="104" rx="14" fill="#fff"/><rect x="276" y="406" width="248" height="104" rx="14" fill="#d3e2f5" fill-opacity="0.9" stroke="#1d5fae" stroke-width="3"/>
+            <text x="400" y="435" font-weight="700">petal width ≤ 1.65</text><text x="400" y="468" >gini .041, n = 48</text><text x="400" y="497" >[0, 47, 1]</text>
+          <rect x="736" y="406" width="248" height="104" rx="14" fill="#fff"/><rect x="736" y="406" width="248" height="104" rx="14" fill="#fbe3b9" fill-opacity="0.4" stroke="#d98200" stroke-width="3"/>
+            <text x="860" y="435" font-weight="700">petal width ≤ 1.55</text><text x="860" y="468" >gini .444, n = 6</text><text x="860" y="497" >[0, 2, 4]</text>
+          <rect x="1166" y="406" width="248" height="104" rx="14" fill="#fff"/><rect x="1166" y="406" width="248" height="104" rx="14" fill="#fbe3b9" fill-opacity="0.4" stroke="#d98200" stroke-width="3"/>
+            <text x="1290" y="435" font-weight="700">sepal length ≤ 5.95</text><text x="1290" y="468" >gini .444, n = 3</text><text x="1290" y="497" >[0, 1, 2]</text>
+          <rect x="1492" y="420" width="176" height="76" rx="14" fill="#fff"/><rect x="1492" y="420" width="176" height="76" rx="14" fill="#fbe3b9" fill-opacity="1" stroke="#d98200" stroke-width="3"/>
+            <text x="1580" y="452" >gini 0, n = 43</text><text x="1580" y="481" >[0, 0, 43]</text>
+          <rect x="142" y="552" width="176" height="76" rx="14" fill="#fff"/><rect x="142" y="552" width="176" height="76" rx="14" fill="#d3e2f5" fill-opacity="1" stroke="#1d5fae" stroke-width="3"/>
+            <text x="230" y="584" >gini 0, n = 47</text><text x="230" y="613" >[0, 47, 0]</text>
+          <rect x="392" y="552" width="176" height="76" rx="14" fill="#fff"/><rect x="392" y="552" width="176" height="76" rx="14" fill="#fbe3b9" fill-opacity="1" stroke="#d98200" stroke-width="3"/>
+            <text x="480" y="584" >gini 0, n = 1</text><text x="480" y="613" >[0, 0, 1]</text>
+          <rect x="632" y="552" width="176" height="76" rx="14" fill="#fff"/><rect x="632" y="552" width="176" height="76" rx="14" fill="#fbe3b9" fill-opacity="1" stroke="#d98200" stroke-width="3"/>
+            <text x="720" y="584" >gini 0, n = 3</text><text x="720" y="613" >[0, 0, 3]</text>
+          <rect x="836" y="538" width="248" height="104" rx="14" fill="#fff"/><rect x="836" y="538" width="248" height="104" rx="14" fill="#d3e2f5" fill-opacity="0.4" stroke="#1d5fae" stroke-width="3"/>
+            <text x="960" y="567" font-weight="700">petal length ≤ 5.45</text><text x="960" y="600" >gini .444, n = 3</text><text x="960" y="629" >[0, 2, 1]</text>
+          <rect x="1142" y="552" width="176" height="76" rx="14" fill="#fff"/><rect x="1142" y="552" width="176" height="76" rx="14" fill="#d3e2f5" fill-opacity="1" stroke="#1d5fae" stroke-width="3"/>
+            <text x="1230" y="584" >gini 0, n = 1</text><text x="1230" y="613" >[0, 1, 0]</text>
+          <rect x="1392" y="552" width="176" height="76" rx="14" fill="#fff"/><rect x="1392" y="552" width="176" height="76" rx="14" fill="#fbe3b9" fill-opacity="1" stroke="#d98200" stroke-width="3"/>
+            <text x="1480" y="584" >gini 0, n = 2</text><text x="1480" y="613" >[0, 0, 2]</text>
+          <rect x="752" y="684" width="176" height="76" rx="14" fill="#fff"/><rect x="752" y="684" width="176" height="76" rx="14" fill="#d3e2f5" fill-opacity="1" stroke="#1d5fae" stroke-width="3"/>
+            <text x="840" y="716" >gini 0, n = 2</text><text x="840" y="745" >[0, 2, 0]</text>
+          <rect x="992" y="684" width="176" height="76" rx="14" fill="#fff"/><rect x="992" y="684" width="176" height="76" rx="14" fill="#fbe3b9" fill-opacity="1" stroke="#d98200" stroke-width="3"/>
+            <text x="1080" y="716" >gini 0, n = 1</text><text x="1080" y="745" >[0, 0, 1]</text>
+        </g>
+        <g font-size="25" font-weight="700"><rect x="40" y="20" width="26" height="26" rx="6" fill="#cfe6de" stroke="#087d66" stroke-width="3"/><text x="80" y="42" fill="#087d66">setosa</text><rect x="40" y="62" width="26" height="26" rx="6" fill="#d3e2f5" stroke="#1d5fae" stroke-width="3"/><text x="80" y="84" fill="#1d5fae">versicolor</text><rect x="40" y="104" width="26" height="26" rx="6" fill="#fbe3b9" stroke="#d98200" stroke-width="3"/><text x="80" y="126" fill="#a85a00">virginica</text></g>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Trees</p>
+  <h2>The same idea, seen in the plane</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.9fr;gap:40px">
+      <div class="stack">
+        <pre class="s" style="padding:22px 24px"><code class="language-python" style="font-size:24px"># pick only two features
+X = iris.data[:, [0, 1]]
+clf = tree\
+  .DecisionTreeClassifier(
+    max_depth=4)
+clf.fit(X, y)</code></pre>
+        <p>Every cut is parallel to an axis.</p>
+        <p class="small"><span class="violet"><b>Dashed boxes:</b></span> with more depth, a tree can cut out single samples.</p>
+      </div>
+      <figure style="--h:700px"><img src="img/iris-tree.webp" alt="Decision regions of a depth 4 tree on sepal length and width"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Trees</p>
+  <h2>Many trees: classifiers on feature subsets of Iris</h2>
+  <div class="body fill">
+    <figure style="--h:720px"><img src="img/ensembles.webp" alt="Decision tree, random forest, extra trees and AdaBoost on three pairs of iris features"><figcaption>Recomputed after the scikit-learn example <a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_forest_iris.html">Plot the decision surfaces of ensembles of trees on the iris dataset</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Trees</p>
+  <h2>Histogram-Based Gradient Boosting</h2>
+  <div class="body fill" style="gap:22px">
+    <p>Scikit-learn 0.21 introduced two new implementations of gradient boosted trees, namely <b>HistGradientBoostingClassifier</b> and <b>HistGradientBoostingRegressor</b>, inspired by <b>LightGBM</b>.</p>
+    <figure style="--h:570px"><img src="img/hgb-speed.svg" alt="Speed and score of random forests and histogram gradient boosting"><figcaption>Redrawn from the numbers of the scikit-learn example <a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_forest_hist_grad_boosting_comparison.html">Comparing Random Forests and Histogram Gradient Boosting models</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Trees</p>
+  <h2>Gradient boosting outside scikit-learn</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h3>XGBoost</h3><p class="muted small">on GitHub</p><p><a href="https://github.com/dmlc/xgboost">dmlc/xgboost</a></p></div>
+      <div class="card green"><h3>LightGBM</h3><p class="muted small">on GitHub</p><p><a href="https://github.com/microsoft/LightGBM">microsoft/LightGBM</a></p></div>
+      <div class="card amber"><h3>CatBoost</h3><p class="muted small">on GitHub</p><p><a href="https://github.com/catboost/catboost">catboost/catboost</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Neural networks</p>
+  <h2>Multi-layer Perceptron</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.45fr 1fr;gap:44px">
+      <div class="stack">
+        <pre class="s"><code class="language-python">&gt;&gt;&gt; from sklearn.neural_network import MLPClassifier
+&gt;&gt;&gt; X = [[0., 0.], [1., 1.]]
+&gt;&gt;&gt; y = [0, 1]
+&gt;&gt;&gt; clf = MLPClassifier(solver='lbfgs', alpha=1e-5,
+...                     hidden_layer_sizes=(5, 2),
+...                     random_state=1)
+&gt;&gt;&gt; clf.fit(X, y)
+MLPClassifier(alpha=1e-05, hidden_layer_sizes=(5, 2),
+              random_state=1, solver='lbfgs')</code></pre>
+        <pre class="s"><code class="language-python">&gt;&gt;&gt; clf.predict([[2., 2.], [-1., -2.]])
+array([1, 0])</code></pre>
+        <p class="src">Code and diagram after the scikit-learn User Guide, <a href="https://scikit-learn.org/stable/modules/neural_networks_supervised.html">Neural network models (supervised)</a></p>
+      </div>
+      <figure style="--h:640px">
+        <svg viewBox="0 10 700 620" role="img" aria-label="A multi-layer perceptron with one hidden layer">
+          <g stroke="#b8cbc4" stroke-width="2.5">
+            <path d="M150 90L352 250"/>
+            <path d="M150 90L352 360"/>
+            <path d="M150 90L352 510"/>
+            <path d="M150 190L352 250"/>
+            <path d="M150 190L352 360"/>
+            <path d="M150 190L352 510"/>
+            <path d="M150 290L352 250"/>
+            <path d="M150 290L352 360"/>
+            <path d="M150 290L352 510"/>
+            <path d="M150 390L352 250"/>
+            <path d="M150 390L352 360"/>
+            <path d="M150 390L352 510"/>
+            <path d="M150 540L352 250"/>
+            <path d="M150 540L352 360"/>
+            <path d="M150 540L352 510"/>
+            <path d="M408 140L577 311" stroke="#9db3ab" stroke-width="2.5"/><path d="M586 320L572 315L581 306z" fill="#9db3ab"/>
+            <path d="M408 250L574 315" stroke="#9db3ab" stroke-width="2.5"/><path d="M586 320L572 321L576 309z" fill="#9db3ab"/>
+            <path d="M408 360L573 323" stroke="#9db3ab" stroke-width="2.5"/><path d="M586 320L575 329L572 317z" fill="#9db3ab"/>
+            <path d="M408 510L577 329" stroke="#9db3ab" stroke-width="2.5"/><path d="M586 320L582 334L572 325z" fill="#9db3ab"/>
+          </g>
+          <g font-size="28" font-weight="700" text-anchor="middle" fill="#142b28">
+            <circle cx="122" cy="90" r="30" fill="#fff7e6" stroke="#d98200" stroke-width="4"/><text x="122" y="100">+1</text>
+            <circle cx="122" cy="190" r="30" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="122" y="200">x₁</text>
+            <circle cx="122" cy="290" r="30" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="122" y="300">x₂</text>
+            <circle cx="122" cy="390" r="30" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="122" y="400">x₃</text>
+            <circle cx="122" cy="540" r="30" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="122" y="550">xₙ</text>
+            <circle cx="380" cy="140" r="30" fill="#fff7e6" stroke="#d98200" stroke-width="4"/><text x="380" y="150">+1</text>
+            <circle cx="380" cy="250" r="30" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="380" y="260">a₁</text>
+            <circle cx="380" cy="360" r="30" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="380" y="370">a₂</text>
+            <circle cx="380" cy="510" r="30" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="380" y="520">aₖ</text>
+            <circle cx="626" cy="320" r="38" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="626" y="330" font-size="26">f(X)</text>
+            <text x="122" y="474">⋮</text><text x="380" y="444">⋮</text>
+          </g>
+          <g font-size="26" fill="#56716a" text-anchor="middle"><text x="122" y="44">Bias</text><text x="380" y="94">Bias</text><text x="122" y="616">Features (X)</text><text x="380" y="586">Hidden layer</text><text x="626" y="398">Output</text></g>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gaussian Processes</p>
+  <h2>Gaussian Processes: regression with error bars</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:40px">
+      <figure style="--h:620px"><img src="img/gp-clean.svg" alt="Gaussian process regression on noise-free data"><figcaption style="font-size:30px"><b>Noise-free dataset</b></figcaption></figure>
+      <figure style="--h:620px"><img src="img/gp-noisy.svg" alt="Gaussian process regression on noisy data"><figcaption style="font-size:30px"><b>Noisy dataset</b></figcaption></figure>
+    </div>
+    <p class="src center">Recomputed after the scikit-learn example <a href="https://scikit-learn.org/stable/auto_examples/gaussian_process/plot_gpr_noisy_targets.html">Gaussian Processes regression: basic introductory example</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gaussian Processes</p>
+  <h2>Gaussian Process Classification: XOR</h2>
+  <div class="body fill">
+    <figure style="--h:690px"><img src="img/gpc-xor.webp" alt="Gaussian process classification of XOR data with two kernels"><figcaption>The kernel decides the shape of the answer. Recomputed after <a href="https://scikit-learn.org/stable/auto_examples/gaussian_process/plot_gpc_xor.html">the scikit-learn XOR example</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gaussian Processes</p>
+  <h2>Gaussian Process Classification: Iris</h2>
+  <div class="body fill">
+    <figure style="--h:690px"><img src="img/gpc-iris.webp" alt="Gaussian process classification of iris with an isotropic and an anisotropic kernel"><figcaption>LML: log marginal likelihood. Recomputed after <a href="https://scikit-learn.org/stable/auto_examples/gaussian_process/plot_gpc_iris.html">the scikit-learn iris example</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 6</p>
+  <h1>Unsupervised learning</h1>
+  <p class="sub">Mixtures, clustering, decomposition, manifolds, density, outliers</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mixture models</p>
+  <h2>Gaussian mixture models</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.6fr;gap:44px">
+      <p class="big">The <b>GaussianMixture</b> object implements the <em>expectation-maximization</em> (EM) algorithm.</p>
+      <figure style="--h:680px"><img src="img/gmm-density.svg" alt="Negative log-likelihood contours predicted by a GMM"><figcaption>After <a href="https://scikit-learn.org/stable/auto_examples/mixture/plot_gmm_pdf.html">Density Estimation for a Gaussian mixture</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mixture models</p>
+  <h2>Four kinds of covariance</h2>
+  <div class="body fill">
+    <figure style="--h:710px"><img src="img/gmm-cov.svg" alt="Spherical, diagonal, tied and full covariances on iris"><figcaption>Iris, dots for training and crosses for test samples. After <a href="https://scikit-learn.org/stable/auto_examples/mixture/plot_gmm_covariances.html">GMM covariances</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Clustering</p>
+  <h2>Clustering</h2>
+  <div class="body fill" style="gap:14px">
+    <figure style="--h:718px"><img src="img/cluster-comparison.webp" alt="Eleven clustering algorithms on six toy data sets"><figcaption>scikit-learn example <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_cluster_comparison.html">Comparing different clustering algorithms on toy datasets</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Clustering</p>
+  <h2>Overview of clustering methods (1/2)</h2>
+  <div class="body fill">
+    <table class="tight" style="font-size:25px">
+      <tr><th style="width:15%">Method</th><th style="width:18%">Parameters</th><th style="width:20%">Scalability</th><th>Use case</th><th style="width:18%">Geometry (metric used)</th></tr>
+      <tr><td><b>K-Means</b></td><td>number of clusters</td><td>very large <code>n_samples</code>, medium <code>n_clusters</code> with MiniBatch code</td><td>general-purpose, even cluster size, flat geometry, not too many clusters, inductive</td><td>distances between points</td></tr>
+      <tr><td><b>Affinity propagation</b></td><td>damping, sample preference</td><td>not scalable with <code>n_samples</code></td><td>many clusters, uneven cluster size, non-flat geometry, inductive</td><td>graph distance (e.g. nearest-neighbor graph)</td></tr>
+      <tr><td><b>Mean-shift</b></td><td>bandwidth</td><td>not scalable with <code>n_samples</code></td><td>many clusters, uneven cluster size, non-flat geometry, inductive</td><td>distances between points</td></tr>
+      <tr><td><b>Spectral clustering</b></td><td>number of clusters</td><td>medium <code>n_samples</code>, small <code>n_clusters</code></td><td>few clusters, even cluster size, non-flat geometry, transductive</td><td>graph distance (e.g. nearest-neighbor graph)</td></tr>
+      <tr><td><b>Ward hierarchical clustering</b></td><td>number of clusters or distance threshold</td><td>large <code>n_samples</code> and <code>n_clusters</code></td><td>many clusters, possibly connectivity constraints, transductive</td><td>distances between points</td></tr>
+      <tr><td><b>Agglomerative clustering</b></td><td>number of clusters or distance threshold, linkage type, distance</td><td>large <code>n_samples</code> and <code>n_clusters</code></td><td>many clusters, possibly connectivity constraints, non-Euclidean distances, transductive</td><td>any pairwise distance</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Clustering</p>
+  <h2>Overview of clustering methods (2/2)</h2>
+  <div class="body fill" style="gap:14px">
+    <table class="tight" style="font-size:24px">
+      <tr><th style="width:15%">Method</th><th style="width:18%">Parameters</th><th style="width:20%">Scalability</th><th>Use case</th><th style="width:18%">Geometry (metric used)</th></tr>
+      <tr><td><b>DBSCAN</b></td><td>neighborhood size</td><td>very large <code>n_samples</code>, medium <code>n_clusters</code></td><td>non-flat geometry, uneven cluster sizes, outlier removal, transductive</td><td>distances between nearest points</td></tr>
+      <tr><td><b>HDBSCAN</b></td><td>minimum cluster membership, minimum point neighbors</td><td>large <code>n_samples</code>, medium <code>n_clusters</code></td><td>non-flat geometry, uneven cluster sizes, outlier removal, transductive, hierarchical, variable cluster density</td><td>distances between nearest points</td></tr>
+      <tr><td><b>OPTICS</b></td><td>minimum cluster membership</td><td>very large <code>n_samples</code>, large <code>n_clusters</code></td><td>non-flat geometry, uneven cluster sizes, variable cluster density, outlier removal, transductive</td><td>distances between points</td></tr>
+      <tr><td><b>Gaussian mixtures</b></td><td>many</td><td>not scalable</td><td>flat geometry, good for density estimation, inductive</td><td>Mahalanobis distances to centers</td></tr>
+      <tr><td><b>BIRCH</b></td><td>branching factor, threshold, optional global clusterer</td><td>large <code>n_clusters</code> and <code>n_samples</code></td><td>large dataset, outlier removal, data reduction, inductive</td><td>Euclidean distance between points</td></tr>
+      <tr><td><b>Bisecting K-Means</b></td><td>number of clusters</td><td>very large <code>n_samples</code>, medium <code>n_clusters</code></td><td>general-purpose, even cluster size, flat geometry, no empty clusters, inductive, hierarchical</td><td>distances between points</td></tr>
+    </table>
+    <p class="src">scikit-learn User Guide, <a href="https://scikit-learn.org/stable/modules/clustering.html">Clustering</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Clustering</p>
+  <h2>K-means</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.45fr;gap:52px">
+      <div class="stack">
+        <div class="card green center" style="font-size:44px">\[ \sum_{i=0}^{n} \min_{\mu_j \in C} \left( \Vert x_i - \mu_j \Vert^2 \right) \]</div>
+        <p class="big">Every sample belongs to the nearest center \(\mu_j\).</p>
+      </div>
+      <figure style="--h:680px"><img src="img/kmeans-digits.webp" alt="K-means regions on the PCA-reduced digits"><figcaption>K-means on the digits dataset (PCA-reduced data). Centroids are marked with a cross.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Clustering</p>
+  <h2>Unexpected K-means clusters</h2>
+  <div class="body fill">
+    <figure style="--h:720px"><img src="img/kmeans-fail.webp" alt="Four data sets where K-means gives unexpected clusters"><figcaption>Recomputed after the scikit-learn example <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_assumptions.html">Demonstration of k-means assumptions</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Clustering</p>
+  <h2>Color quantization using K-Means</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:32px">
+      <figure style="--h:600px"><img src="img/china.webp" alt="A pavilion above a lake, original photo"><figcaption style="font-size:30px"><b>Original image</b>: 96,615 colors</figcaption></figure>
+      <figure style="--h:600px"><img src="img/china-64.webp" alt="The same photo with 64 colors"><figcaption style="font-size:30px"><b>Quantized image</b>: 64 colors, K-Means</figcaption></figure>
+    </div>
+    <p class="src center">scikit-learn sample image china.jpg, after the example <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_color_quantization.html">Color Quantization using K-Means</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Clustering</p>
+  <h2>DBSCAN</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.6fr;gap:44px">
+      <div class="stack">
+        <p class="big">There are two parameters to the algorithm, <b>min_samples</b> and <b>eps</b>, which define formally what we mean when we say <em>dense</em>.</p>
+        <p>Large dots are core samples, crosses are noise.</p>
+      </div>
+      <figure style="--h:680px"><img src="img/dbscan.svg" alt="Three clusters found by DBSCAN, with noise points"><figcaption>Estimated number of clusters: 3. After <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_dbscan.html">the scikit-learn example</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Decomposition</p>
+  <h2>Principal component analysis (PCA)</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;gap:44px">
+      <figure style="--h:680px"><img src="img/pca-gauss.webp" alt="A tilted Gaussian cloud and its two principal directions"><figcaption>Redrawn after Wikipedia, <a href="https://en.wikipedia.org/wiki/Principal_component_analysis">Principal component analysis</a></figcaption></figure>
+      <div class="stack">
+        <p class="big">The first component is the direction with the <em>largest variance</em>:</p>
+        <div class="card green" style="font-size:33px">\[ \begin{aligned} \mathbf{w}_{(1)} &= \arg\max_{\Vert \mathbf{w} \Vert = 1} \left\{ \Vert \mathbf{X}\mathbf{w} \Vert^2 \right\} \\ &= \arg\max_{\Vert \mathbf{w} \Vert = 1} \left\{ \mathbf{w}^{\mathsf T} \mathbf{X}^{\mathsf T} \mathbf{X} \mathbf{w} \right\} \end{aligned} \]</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Decomposition</p>
+  <h2>Singular value decomposition</h2>
+  <div class="body">
+    <div class="card green center" style="font-size:60px">\[ \mathbf{X} = \mathbf{U} \mathbf{\Sigma} \mathbf{W}^{\mathsf T} \]</div>
+    <div class="cols" style="grid-template-columns:1.35fr 1fr 1fr">
+      <div class="card">\[ \begin{aligned} \mathbf{X}^{\mathsf T}\mathbf{X} &= \mathbf{W}\mathbf{\Sigma}^{\mathsf T}\mathbf{U}^{\mathsf T}\mathbf{U}\mathbf{\Sigma}\mathbf{W}^{\mathsf T} \\ &= \mathbf{W}\mathbf{\Sigma}^{\mathsf T}\mathbf{\Sigma}\mathbf{W}^{\mathsf T} \\ &= \mathbf{W}\hat{\mathbf{\Sigma}}^2\mathbf{W}^{\mathsf T} \end{aligned} \]</div>
+      <div class="card">\[ \begin{aligned} \mathbf{T} &= \mathbf{X}\mathbf{W} \\ &= \mathbf{U}\mathbf{\Sigma}\mathbf{W}^{\mathsf T}\mathbf{W} \\ &= \mathbf{U}\mathbf{\Sigma} \end{aligned} \]</div>
+      <div class="card blue"><h4>Dimensionality reduction</h4>\[ \mathbf{T}_L = \mathbf{X}\mathbf{W}_L \]<p class="small">Keep only the first \(L\) columns of \(\mathbf{W}\).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Decomposition</p>
+  <h2>PCA and LDA on Iris</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:40px">
+      <figure style="--h:610px"><img src="img/iris-pca2.svg" alt="PCA of the iris dataset"></figure>
+      <figure style="--h:610px"><img src="img/iris-lda.svg" alt="LDA of the iris dataset"></figure>
+    </div>
+    <p class="center">PCA looks only at the measurements. LDA also uses the labels.</p>
+    <p class="src center">After the scikit-learn example <a href="https://scikit-learn.org/stable/auto_examples/decomposition/plot_pca_vs_lda.html">Comparison of LDA and PCA 2D projection of Iris dataset</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Decomposition</p>
+  <h2>Independent component analysis (ICA)</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 2.1fr;gap:40px">
+      <div class="stack">
+        <p class="big">Separates a multivariate signal into <em>additive</em> subcomponents that are <em>maximally independent</em>.</p>
+        <p class="src">After <a href="https://scikit-learn.org/stable/auto_examples/decomposition/plot_ica_blind_source_separation.html">Blind source separation using FastICA</a></p>
+      </div>
+      <figure style="--h:750px"><img src="img/ica.webp" alt="Mixed signals, true sources, ICA and PCA recovered signals"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Manifold learning</p>
+  <h2>Manifold learning: an S-curve</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:44px">
+      <figure style="--h:740px"><img src="img/scurve-3d.webp" alt="S-curve samples in three dimensions"></figure>
+      <div class="stack">
+        <p class="statement" style="font-size:54px">The points live in 3D, but the sheet itself is 2D.</p>
+        <p>The color follows the position along the S.</p>
+        <p class="src">After <a href="https://scikit-learn.org/stable/auto_examples/manifold/plot_compare_methods.html">Comparison of Manifold Learning methods</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Manifold learning</p>
+  <h2>Four embeddings of the S-curve</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:28px 48px">
+      <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:24px">
+        <figure style="--h:350px"><img src="img/scurve-isomap.webp" alt="Isomap embedding of the S-curve"></figure>
+        <div><h4>Isomap Embedding</h4><p style="font-size:31px">flattens the sheet into a rectangle</p></div>
+      </div>
+      <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:24px">
+        <figure style="--h:350px"><img src="img/scurve-mds.webp" alt="Multidimensional scaling of the S-curve"></figure>
+        <div><h4>Multidimensional scaling</h4><p style="font-size:31px">keeps the S, seen from the side</p></div>
+      </div>
+      <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:24px">
+        <figure style="--h:350px"><img src="img/scurve-spectral.webp" alt="Spectral embedding of the S-curve"></figure>
+        <div><h4>Spectral Embedding</h4><p style="font-size:31px">turns the sheet into one curve</p></div>
+      </div>
+      <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:24px">
+        <figure style="--h:350px"><img src="img/scurve-tsne.webp" alt="t-SNE of the S-curve"></figure>
+        <div><h4>t-SNE</h4><p style="font-size:31px">T-distributed Stochastic Neighbor Embedding</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Manifold learning · Digits</p>
+  <h2>From 64 dimensions to 2</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:52px">
+      <figure style="--h:660px"><img src="img/digits-sample.webp" alt="100 digits from 0 to 5" style="border:2px solid #dbe8e2;border-radius:14px"><figcaption>A selection from the 64-dimensional digits dataset</figcaption></figure>
+      <figure style="--h:660px"><img src="img/digits-rp.webp" alt="Random projection of the digits"><figcaption>A random projection already keeps some of the structure</figcaption></figure>
+    </div>
+    <p class="src center">This and the next slides: recomputed after <a href="https://scikit-learn.org/stable/auto_examples/manifold/plot_lle_digits.html">Manifold learning on handwritten digits</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Manifold learning · Digits</p>
+  <h2>Two linear methods</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:52px">
+      <figure style="--h:710px"><img src="img/digits-svd.webp" alt="Truncated SVD of the digits"></figure>
+      <figure style="--h:710px"><img src="img/digits-lda.webp" alt="Linear Discriminant Analysis of the digits"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Manifold learning · Digits</p>
+  <h2>Isomap and t-SNE</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:52px">
+      <figure style="--h:710px"><img src="img/digits-isomap.webp" alt="Isomap of the digits"></figure>
+      <figure style="--h:710px"><img src="img/digits-tsne.webp" alt="t-SNE of the digits"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Manifold learning · Digits</p>
+  <h2>MDS and standard LLE</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:52px">
+      <figure style="--h:710px"><img src="img/digits-mds.webp" alt="MDS of the digits"></figure>
+      <figure style="--h:710px"><img src="img/digits-lle.webp" alt="Locally linear embedding of the digits"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Density estimation</p>
+  <h2>Kernel Density Estimation</h2>
+  <div class="body fill">
+    <figure style="--h:710px"><img src="img/kde-1d.svg" alt="Kernel density estimates of 100 points with three kernels"><figcaption>After the scikit-learn example <a href="https://scikit-learn.org/stable/auto_examples/neighbors/plot_kde_1d.html">Simple 1D Kernel Density Estimation</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Density estimation</p>
+  <h2>Available kernels</h2>
+  <div class="body fill">
+    <figure style="--h:740px"><img src="img/kde-kernels.svg" alt="Gaussian, tophat, Epanechnikov, exponential, linear and cosine kernels"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Density estimation</p>
+  <h2>A density is a generative model</h2>
+  <div class="body fill">
+    <div class="stack" style="align-items:center;gap:16px">
+      <h4>Selection from the input data</h4>
+      <img src="img/digits-real.webp" alt="44 digits from the data" style="width:780px;border:2px solid #dbe8e2;border-radius:12px">
+      <h4 class="blue">“New” digits drawn from the kernel density model</h4>
+      <img src="img/digits-new.webp" alt="44 digits sampled from the kernel density model" style="width:780px;border:2px solid #dbe8e2;border-radius:12px">
+      <p class="src">After the scikit-learn example <a href="https://scikit-learn.org/stable/auto_examples/neighbors/plot_digits_kde_sampling.html">Kernel Density Estimation</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Outliers</p>
+  <h2>Novelty and Outlier Detection</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:44px">
+      <figure style="--h:740px"><img src="img/anomaly-comparison.webp" alt="Five outlier detectors on five toy data sets"></figure>
+      <div class="stack">
+        <div class="card amber"><p><b class="amber">Orange:</b> inliers</p></div>
+        <div class="card blue"><p><b class="blue">Blue:</b> outliers</p></div>
+        <p>The black curve is the decision boundary of each detector. Local Outlier Factor has none to draw here.</p>
+        <p class="src">scikit-learn example <a href="https://scikit-learn.org/stable/auto_examples/miscellaneous/plot_anomaly_comparison.html">Comparing anomaly detection algorithms for outlier detection on toy datasets</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 7</p>
+  <h1>Model persistence</h1>
+  <p class="sub">Save a fitted model, load it later, and run things in parallel</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Model persistence</p>
+  <h2>Which format?</h2>
+  <div class="body fill" style="gap:16px">
+    <table class="tight" style="font-size:27px">
+      <tr><th style="width:14%">Method</th><th>Pros</th><th>Risks / cons</th></tr>
+      <tr><td><b><a href="https://onnx.ai/">ONNX</a></b></td><td>Serve models without a Python environment<br>Serving and training environments independent of one another<br>Most secure option</td><td>Not all scikit-learn models are supported<br>Custom estimators require more work to support<br>Original Python object is lost and cannot be reconstructed</td></tr>
+      <tr><td><b><a href="https://skops.readthedocs.io/en/stable/persistence.html">skops.io</a></b></td><td>More secure than <code>pickle</code> based formats<br>Contents can be partly validated without loading</td><td>Not as fast as <code>pickle</code> based formats<br>Supports fewer types than <code>pickle</code> based formats<br>Requires the same environment as the training environment</td></tr>
+      <tr><td><b><code>pickle</code></b></td><td>Native to Python<br>Can serialize most Python objects<br>Efficient memory usage with <code>protocol=5</code></td><td><b class="rose">Loading can execute arbitrary code</b><br>Requires the same environment as the training environment</td></tr>
+      <tr><td><b><code>joblib</code></b></td><td>Efficient memory usage<br>Supports memory mapping<br>Easy shortcuts for compression and decompression</td><td>Pickle based format<br><b class="rose">Loading can execute arbitrary code</b><br>Requires the same environment as the training environment</td></tr>
+    </table>
+    <p class="src">scikit-learn User Guide, <a href="https://scikit-learn.org/stable/model_persistence.html">Model persistence</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Joblib</p>
+  <h2>Joblib</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Cache</h4><p><code>joblib.Memory</code></p></div>
+      <div class="card blue"><h4>Parallel</h4><p><code>joblib.Parallel</code><br><code>joblib.parallel_config</code></p></div>
+      <div class="card amber"><h4>Save and load</h4><p><code>joblib.dump</code><br><code>joblib.load</code></p></div>
+    </div>
+    <p class="big">Also: <code>joblib.hash</code> and <code>joblib.register_compressor</code></p>
+    <p class="src"><a href="https://joblib.readthedocs.io/">joblib.readthedocs.io</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Joblib</p>
+  <h2>joblib.Parallel</h2>
+  <div class="body">
+    <pre><code class="language-python">&gt;&gt;&gt; from time import sleep
+&gt;&gt;&gt; from joblib import Parallel, delayed
+&gt;&gt;&gt; r = Parallel(n_jobs=2, verbose=10)(
+...     delayed(sleep)(.2) for _ in range(10))
+[Parallel(n_jobs=2)]: Done   1 tasks      | elapsed:    0.6s
+[Parallel(n_jobs=2)]: Done   4 tasks      | elapsed:    0.8s
+[Parallel(n_jobs=2)]: Done  10 out of  10 | elapsed:    1.4s finished</code></pre>
+    <p class="big">Ten naps of 0.2 s take 2 s in a row. Two workers finish in <em>1.4 s</em>, start-up included.</p>
+    <p class="src"><a href="https://joblib.readthedocs.io/en/stable/generated/joblib.Parallel.html">joblib.Parallel</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Choosing a model</p>
+  <h2>The scikit-learn algorithm map</h2>
+  <div class="body fill" style="gap:8px">
+    <figure style="--h:722px">
+      <svg viewBox="12 118 2212 954" role="img" aria-label="The scikit-learn algorithm map: a decision diagram from the data to an estimator">
+        <g stroke-width="3"><rect x="20" y="134" width="894" height="436" rx="36" fill="#fdf0f1" stroke="#f2c9cf"/><rect x="1356" y="262" width="864" height="406" rx="36" fill="#edf4fc" stroke="#c6dcf3"/><rect x="20" y="626" width="894" height="408" rx="36" fill="#f4effc" stroke="#dccff2"/><rect x="1370" y="710" width="850" height="352" rx="36" fill="#fff7e6" stroke="#f3dba8"/></g>
+        <g font-size="38" font-weight="750"><text x="58" y="194" fill="#b3364a">classification</text><text x="1396" y="326" fill="#1d5fae">regression</text><text x="58" y="1000" fill="#6a45b0">clustering</text><text x="1920" y="984" fill="#a85a00">dimensionality</text><text x="1920" y="1030" fill="#a85a00">reduction</text></g>
+        <!-- arrows -->
+        <path d="M1274 237L1244 273" stroke="#d98200" stroke-width="4"/><path d="M1233 285L1238 267L1250 278z" fill="#d98200"/>
+        <path d="M1121 298L1100 287" stroke="#b3364a" stroke-width="4"/><path d="M1086 280L1103 280L1096 294z" fill="#b3364a"/>
+        <path d="M1173 397L1166 420" stroke="#087d66" stroke-width="4"/><path d="M1161 434L1159 418L1173 422z" fill="#087d66"/>
+        <path d="M1090 542L1068 560" stroke="#087d66" stroke-width="4"/><path d="M1056 570L1063 555L1073 566z" fill="#087d66"/>
+        <path d="M1187 546L1207 569" stroke="#b3364a" stroke-width="4"/><path d="M1217 580L1201 574L1212 564z" fill="#b3364a"/>
+        <path d="M945 572L871 512" stroke="#087d66" stroke-width="4"/><path d="M859 502L875 506L866 518z" fill="#087d66"/>
+        <path d="M920 647L782 693" stroke="#b3364a" stroke-width="4"/><path d="M768 698L779 686L784 700z" fill="#b3364a"/>
+        <path d="M1329 593L1374 568" stroke="#087d66" stroke-width="4"/><path d="M1387 561L1377 575L1370 562z" fill="#087d66"/>
+        <path d="M1235 691L1222 717" stroke="#b3364a" stroke-width="4"/><path d="M1216 730L1216 714L1229 720z" fill="#b3364a"/>
+        <path d="M1284 788L1394 788" stroke="#087d66" stroke-width="4"/><path d="M1409 788L1394 796L1394 780z" fill="#087d66"/>
+        <path d="M1203 847L1211 881" stroke="#b3364a" stroke-width="4"/><path d="M1215 896L1204 883L1219 879z" fill="#b3364a"/>
+        <path d="M1135 955L1107 955" stroke="#56716a" stroke-width="4"/><path d="M1092 955L1107 948L1107 962z" fill="#56716a"/>
+        <path d="M792 395L783 343" stroke="#b3364a" stroke-width="4"/><path d="M780 328L790 341L775 344z" fill="#b3364a"/>
+        <path d="M716 478L676 488" stroke="#087d66" stroke-width="4"/><path d="M662 492L674 481L678 495z" fill="#087d66"/>
+        <path d="M694 263L615 240" stroke="#d98200" stroke-width="4" stroke-dasharray="9 7"/><path d="M600 236L617 233L613 247z" fill="#d98200"/>
+        <path d="M544 496L476 484" stroke="#d98200" stroke-width="4" stroke-dasharray="9 7"/><path d="M461 482L477 477L475 492z" fill="#d98200"/>
+        <path d="M279 459L224 455" stroke="#087d66" stroke-width="4"/><path d="M209 454L225 447L224 462z" fill="#087d66"/>
+        <path d="M395 407L407 380" stroke="#b3364a" stroke-width="4"/><path d="M413 366L414 383L400 377z" fill="#b3364a"/>
+        <path d="M338 320L266 317" stroke="#d98200" stroke-width="4" stroke-dasharray="9 7"/><path d="M251 316L266 309L266 324z" fill="#d98200"/>
+        <path d="M1514 474L1545 450" stroke="#b3364a" stroke-width="4"/><path d="M1557 441L1550 456L1540 444z" fill="#b3364a"/>
+        <path d="M1549 526L1606 529" stroke="#087d66" stroke-width="4"/><path d="M1621 530L1606 537L1606 522z" fill="#087d66"/>
+        <path d="M1748 479L1784 423" stroke="#087d66" stroke-width="4"/><path d="M1792 410L1791 427L1778 419z" fill="#087d66"/>
+        <path d="M1799 558L1837 568" stroke="#b3364a" stroke-width="4"/><path d="M1852 572L1836 576L1839 561z" fill="#b3364a"/>
+        <path d="M2004 562L2046 493" stroke="#d98200" stroke-width="4" stroke-dasharray="9 7"/><path d="M2054 480L2052 497L2040 489z" fill="#d98200"/>
+        <path d="M603 753L547 770" stroke="#087d66" stroke-width="4"/><path d="M533 775L545 763L550 777z" fill="#087d66"/>
+        <path d="M722 781L745 813" stroke="#b3364a" stroke-width="4"/><path d="M754 825L739 817L751 808z" fill="#b3364a"/>
+        <path d="M406 749L375 713" stroke="#087d66" stroke-width="4"/><path d="M365 702L380 708L369 718z" fill="#087d66"/>
+        <path d="M425 860L407 898" stroke="#b3364a" stroke-width="4"/><path d="M401 912L400 895L414 901z" fill="#b3364a"/>
+        <path d="M282 702L228 725" stroke="#d98200" stroke-width="4" stroke-dasharray="9 7"/><path d="M214 731L225 718L231 732z" fill="#d98200"/>
+        <path d="M715 915L677 931" stroke="#087d66" stroke-width="4"/><path d="M664 937L674 924L680 938z" fill="#087d66"/>
+        <path d="M872 910L904 921" stroke="#b3364a" stroke-width="4"/><path d="M918 925L902 928L906 913z" fill="#b3364a"/>
+        <path d="M1502 830L1496 890" stroke="#d98200" stroke-width="4" stroke-dasharray="9 7"/><path d="M1495 905L1489 889L1504 891z" fill="#d98200"/>
+        <path d="M1566 931L1677 883" stroke="#087d66" stroke-width="4"/><path d="M1691 877L1680 890L1674 876z" fill="#087d66"/>
+        <path d="M1581 977L1653 985" stroke="#b3364a" stroke-width="4"/><path d="M1668 987L1652 993L1654 978z" fill="#b3364a"/>
+        <path d="M1871 850L1963 863" stroke="#d98200" stroke-width="4" stroke-dasharray="9 7"/><path d="M1978 865L1962 871L1964 856z" fill="#d98200"/>
+        <g font-size="28" font-weight="700" text-anchor="middle">
+          <text x="1092" y="317" fill="#b3364a">no</text>
+          <text x="1199" y="431" fill="#087d66">yes</text>
+          <text x="1051" y="548" fill="#087d66">yes</text>
+          <text x="1182" y="587" fill="#b3364a">no</text>
+          <text x="923" y="529" fill="#087d66">yes</text>
+          <text x="852" y="702" fill="#b3364a">no</text>
+          <text x="1374" y="605" fill="#087d66">yes</text>
+          <text x="1249" y="729" fill="#b3364a">no</text>
+          <text x="1346" y="775" fill="#087d66">yes</text>
+          <text x="1234" y="876" fill="#b3364a">no</text>
+          <text x="812" y="367" fill="#b3364a">no</text>
+          <text x="691" y="515" fill="#087d66">yes</text>
+          <text x="244" y="487" fill="#087d66">yes</text>
+          <text x="428" y="404" fill="#b3364a">no</text>
+          <text x="1551" y="484" fill="#b3364a">no</text>
+          <text x="1584" y="559" fill="#087d66">yes</text>
+          <text x="1799" y="465" fill="#087d66">yes</text>
+          <text x="1828" y="553" fill="#b3364a">no</text>
+          <text x="571" y="794" fill="#087d66">yes</text>
+          <text x="759" y="799" fill="#b3364a">no</text>
+          <text x="411" y="720" fill="#087d66">yes</text>
+          <text x="389" y="886" fill="#b3364a">no</text>
+          <text x="703" y="955" fill="#087d66">yes</text>
+          <text x="903" y="906" fill="#b3364a">no</text>
+          <text x="1642" y="933" fill="#087d66">yes</text>
+          <text x="1625" y="969" fill="#b3364a">no</text>
+        </g>
+        <!-- questions -->
+        <g font-size="27" text-anchor="middle" fill="#142b28">
+          <ellipse cx="1317" cy="184" rx="90" ry="57" fill="#fff7e6" stroke="#d98200" stroke-width="5"/><text x="1317" y="194" font-weight="750">START</text>
+          <ellipse cx="1017" cy="240" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="1017" y="235" >get more</text><text x="1017" y="265" >data</text>
+          <ellipse cx="1191" cy="338" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="1191" y="333" >&gt;50</text><text x="1191" y="363" >samples</text>
+          <ellipse cx="1144" cy="493" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="1144" y="488" >predicting</text><text x="1144" y="518" >a category?</text>
+          <ellipse cx="1002" cy="619" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="1002" y="614" >labeled</text><text x="1002" y="644" >data?</text>
+          <ellipse cx="1260" cy="633" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="1260" y="628" >predicting</text><text x="1260" y="658" >a quantity?</text>
+          <ellipse cx="1191" cy="788" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="1191" y="783" >just</text><text x="1191" y="813" >looking?</text>
+          <ellipse cx="1228" cy="955" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="1228" y="950" >predicting</text><text x="1228" y="980" >structure</text>
+          <ellipse cx="999" cy="955" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="999" y="950" >tough</text><text x="999" y="980" >luck</text>
+          <ellipse cx="802" cy="455" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="802" y="450" >&lt;100K</text><text x="802" y="480" >samples</text>
+          <ellipse cx="372" cy="465" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="372" y="460" >text</text><text x="372" y="490" >data?</text>
+          <ellipse cx="1456" cy="521" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="1456" y="516" >&lt;100K</text><text x="1456" y="546" >samples</text>
+          <ellipse cx="1714" cy="535" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="1714" y="518" >should few</text><text x="1714" y="545" >features be</text><text x="1714" y="572" >important?</text>
+          <ellipse cx="685" cy="726" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="685" y="709" >number of</text><text x="685" y="736" >categories</text><text x="685" y="763" >known?</text>
+          <ellipse cx="450" cy="802" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="450" y="797" >&lt;10K</text><text x="450" y="827" >samples</text>
+          <ellipse cx="791" cy="880" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="791" y="875" >&lt;10K</text><text x="791" y="905" >samples</text>
+          <ellipse cx="1490" cy="965" rx="90" ry="57" fill="#fff" stroke="#1d5fae" stroke-width="4"/><text x="1490" y="960" >&lt;10K</text><text x="1490" y="990" >samples</text>
+        </g>
+        <!-- estimators -->
+        <g font-size="27" font-weight="650" text-anchor="middle" fill="#142b28">
+          <rect x="396" y="168" width="204" height="76" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="498" y="200" >Kernel</text><text x="498" y="231" >Approximation</text>
+          <rect x="67" y="256" width="184" height="112" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="159" y="291" >SVC</text><text x="159" y="322" >Ensemble</text><text x="159" y="353" >Classifiers</text>
+          <rect x="338" y="286" width="184" height="76" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="430" y="318" >KNeighbors</text><text x="430" y="349" >Classifier</text>
+          <rect x="694" y="248" width="158" height="76" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="773" y="280" >SGD</text><text x="773" y="311" >Classifier</text>
+          <rect x="91" y="414" width="118" height="72" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="150" y="444" >Naive</text><text x="150" y="475" >Bayes</text>
+          <rect x="544" y="471" width="118" height="72" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="603" y="501" >Linear</text><text x="603" y="532" >SVC</text>
+          <rect x="1528" y="365" width="158" height="72" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1607" y="395" >SGD</text><text x="1607" y="426" >Regressor</text>
+          <rect x="1733" y="326" width="174" height="80" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1820" y="360" >Lasso</text><text x="1820" y="391" >ElasticNet</text>
+          <rect x="1988" y="364" width="204" height="112" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="2090" y="399" >SVR (rbf)</text><text x="2090" y="430" >Ensemble</text><text x="2090" y="461" >Regressors</text>
+          <rect x="1852" y="566" width="252" height="80" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1978" y="600" >RidgeRegression</text><text x="1978" y="631" >SVR (linear)</text>
+          <rect x="269" y="654" width="148" height="44" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="343" y="686" >KMeans</text>
+          <rect x="46" y="711" width="168" height="112" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="130" y="746" >Spectral</text><text x="130" y="777" >Clustering</text><text x="130" y="808" >GMM</text>
+          <rect x="304" y="916" width="158" height="72" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="383" y="946" >MiniBatch</text><text x="383" y="977" >KMeans</text>
+          <rect x="506" y="932" width="158" height="80" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="585" y="966" >MeanShift</text><text x="585" y="997" >VBGMM</text>
+          <rect x="1409" y="750" width="192" height="76" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1505" y="782" >Randomized</text><text x="1505" y="813" >PCA</text>
+          <rect x="1691" y="782" width="180" height="112" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1781" y="817" >IsoMap</text><text x="1781" y="848" >Spectral</text><text x="1781" y="879" >Embedding</text>
+          <rect x="1978" y="849" width="98" height="46" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="2027" y="882" >LLE</text>
+          <rect x="1668" y="962" width="204" height="76" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1770" y="994" >Kernel</text><text x="1770" y="1025" >Approximation</text>
+        </g>
+      </svg>
+    </figure>
+    <p class="src center">Dashed arrow: try this next if the first choice is not working. Redrawn after <a href="https://scikit-learn.org/stable/machine_learning_map.html">Choosing the right estimator</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 8</p>
+  <h1>Libraries with a sklearn-like API</h1>
+  <p class="sub">Declare, fit, predict works outside scikit-learn too</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · Time series</p>
+  <h2>Darts</h2>
+  <div class="body">
+    <p class="big"><a href="https://github.com/unit8co/darts">Darts</a> is a Python library for user-friendly <em>forecasting</em> and <em>anomaly detection</em> on time series.</p>
+    <pre class="s"><code class="language-python">import pandas as pd
+from darts import TimeSeries
+
+# Read a pandas DataFrame
+df = pd.read_csv("AirPassengers.csv", delimiter=",")
+
+# Create a TimeSeries, specifying the time and value columns
+series = TimeSeries.from_dataframe(df, "Month", "#Passengers")
+
+# Set aside the last 36 months as a validation series
+train, val = series[:-36], series[-36:]</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · Time series</p>
+  <h2>Darts: fit and predict</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:40px">
+      <pre class="s" style="padding:24px 26px"><code class="language-python" style="font-size:24px">from darts.models import ExponentialSmoothing
+
+model = ExponentialSmoothing()
+model.fit(train)
+prediction = model.predict(
+    len(val), num_samples=1000)</code></pre>
+      <figure style="--h:680px"><img src="img/darts-forecast.webp" alt="Forecast of the air passenger numbers with an uncertainty band"><figcaption>Air passengers, 1949 to 1960. Figure from the <a href="https://github.com/unit8co/darts">Darts README</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · Time series</p>
+  <h2>Darts: a table of models (excerpt 1)</h2>
+  <div class="body fill">
+    <table class="tight dt df" style="font-size:25px">
+      <tr><th>Model</th><th>Source</th><th>Univariate / multivariate</th><th>Covariates: past / future / static</th><th>Probabilistic: sampled / parameters</th><th>Multiple series</th></tr>
+      <tr><td><b>KalmanForecaster</b>, Kalman filter</td><td>N4SID paper</td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="rose">✕</span> <span class="green">✓</span> <span class="rose">✕</span></td><td class="ck"><span class="green">✓</span> <span class="rose">✕</span></td><td class="ck"><span class="rose">✕</span></td></tr>
+      <tr><td><b>Croston</b> method</td><td></td><td class="ck"><span class="green">✓</span> <span class="rose">✕</span></td><td class="ck"><span class="rose">✕</span> <span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="rose">✕</span></td></tr>
+      <tr class="hl"><td colspan="6"><b>Global Baseline Models</b> (GlobalForecastingModel)</td></tr>
+      <tr><td><b>GlobalNaiveAggregate</b></td><td></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="rose">✕</span> <span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="green">✓</span></td></tr>
+      <tr><td><b>GlobalNaiveDrift</b></td><td></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="rose">✕</span> <span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="green">✓</span></td></tr>
+      <tr><td><b>GlobalNaiveSeasonal</b></td><td></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="rose">✕</span> <span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="green">✓</span></td></tr>
+      <tr class="hl"><td colspan="6"><b>Regression Models</b> (GlobalForecastingModel)</td></tr>
+      <tr><td><b>RegressionModel</b>, wraps any sklearn regressor</td><td></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="green">✓</span></td></tr>
+      <tr><td><b>LinearRegressionModel</b></td><td></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span></td></tr>
+      <tr><td><b>RandomForest</b></td><td></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="green">✓</span></td></tr>
+      <tr><td><b>LightGBMModel</b></td><td></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span></td></tr>
+      <tr><td><b>XGBModel</b></td><td></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span></td></tr>
+      <tr><td><b>CatBoostModel</b></td><td></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · Time series</p>
+  <h2>Darts: a table of models (excerpt 2)</h2>
+  <div class="body">
+    <table class="dt" style="font-size:28px">
+      <tr><th>Model</th><th>Source</th><th>Univariate / multivariate</th><th>Covariates: past / future / static</th><th>Probabilistic: sampled / parameters</th><th>Multiple series</th></tr>
+      <tr class="hl"><td colspan="6"><b>PyTorch (Lightning)-based Models</b> (GlobalForecastingModel)</td></tr>
+      <tr><td><b>RNNModel</b> (incl. LSTM and GRU); equivalent to DeepAR in its probabilistic version</td><td>DeepAR paper</td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="rose">✕</span> <span class="green">✓</span> <span class="rose">✕</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span></td></tr>
+      <tr><td><b>BlockRNNModel</b> (incl. LSTM and GRU)</td><td></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span></td></tr>
+      <tr><td><b>NBEATSModel</b></td><td>N-BEATS paper</td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span></td></tr>
+      <tr><td><b>NHiTSModel</b></td><td>N-HiTS paper</td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span> <span class="rose">✕</span> <span class="rose">✕</span></td><td class="ck"><span class="green">✓</span> <span class="green">✓</span></td><td class="ck"><span class="green">✓</span></td></tr>
+    </table>
+    <p class="src">Rows shown in the original slide. Full list: <a href="https://github.com/unit8co/darts#forecasting-models">Darts, forecasting models</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · PyTorch</p>
+  <h2>skorch: define a PyTorch module</h2>
+  <div class="body fill" style="gap:18px">
+    <p>A scikit-learn compatible neural network library that wraps PyTorch. <a href="https://github.com/skorch-dev/skorch">skorch-dev/skorch</a></p>
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:28px">
+      <pre class="s" style="padding:22px 24px"><code class="language-python" style="font-size:24px">import numpy as np
+from sklearn.datasets import \
+    make_classification
+from torch import nn
+from skorch import NeuralNetClassifier
+
+X, y = make_classification(
+    1000, 20, n_informative=10,
+    random_state=0)
+X = X.astype(np.float32)
+y = y.astype(np.int64)</code></pre>
+      <pre class="s" style="padding:22px 24px"><code class="language-python" style="font-size:24px">class MyModule(nn.Module):
+    def __init__(self, num_units=10,
+                 nonlin=nn.ReLU()):
+        super().__init__()
+        self.dense0 = nn.Linear(20, num_units)
+        self.nonlin = nonlin
+        self.dropout = nn.Dropout(0.5)
+        self.dense1 = nn.Linear(num_units, num_units)
+        self.output = nn.Linear(num_units, 2)
+        self.softmax = nn.Softmax(dim=-1)
+
+    def forward(self, X, **kwargs):
+        X = self.nonlin(self.dense0(X))
+        X = self.dropout(X)
+        X = self.nonlin(self.dense1(X))
+        X = self.softmax(self.output(X))
+        return X</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · PyTorch</p>
+  <h2>skorch: a neural net that behaves like an estimator</h2>
+  <div class="body">
+    <div class="cols" style="gap:36px">
+      <div class="stack">
+        <h3>Fit and predict</h3>
+        <pre class="s"><code class="language-python">net = NeuralNetClassifier(
+    MyModule,
+    max_epochs=10,
+    lr=0.1,
+    # Shuffle training data on each epoch
+    iterator_train__shuffle=True,
+)
+
+net.fit(X, y)
+y_proba = net.predict_proba(X)</code></pre>
+      </div>
+      <div class="stack">
+        <h3>In a sklearn Pipeline</h3>
+        <pre class="s"><code class="language-python">from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+pipe = Pipeline([
+    ('scale', StandardScaler()),
+    ('net', net),
+])
+
+pipe.fit(X, y)
+y_proba = pipe.predict_proba(X)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · PyTorch</p>
+  <h2>skorch: with GridSearchCV</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">from sklearn.model_selection import GridSearchCV
+
+# deactivate skorch-internal train-valid split and verbose logging
+net.set_params(train_split=False, verbose=0)
+params = {
+    'lr': [0.01, 0.02],
+    'max_epochs': [10, 20],
+    'module__num_units': [10, 20],
+}
+gs = GridSearchCV(net, params, refit=False, cv=3, scoring='accuracy', verbose=2)
+
+gs.fit(X, y)
+print("best score: {:.3f}, best params: {}".format(gs.best_score_, gs.best_params_))</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · Boosting</p>
+  <h2>XGBoost</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">from xgboost import XGBClassifier
+# read data
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+data = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(data['data'], data['target'], test_size=.2)
+# create model instance
+bst = XGBClassifier(n_estimators=2, max_depth=2, learning_rate=1, objective='binary:logistic')
+# fit model
+bst.fit(X_train, y_train)
+# make predictions
+preds = bst.predict(X_test)</code></pre>
+    <p class="src">XGBoost documentation, <a href="https://xgboost.readthedocs.io/en/stable/get_started.html">Get Started with XGBoost</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · Boosting</p>
+  <h2>CatBoost</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python"># initialize data
+train_data = np.random.randint(0, 100, size=(100, 10))
+train_labels = np.random.randint(0, 2, size=(100))
+test_data = catboost_pool = Pool(train_data, train_labels)
+
+model = CatBoostClassifier(
+    iterations=2, depth=2, learning_rate=1, loss_function="Logloss", verbose=True
+)
+# train the model
+model.fit(train_data, train_labels)
+# make the prediction using the resulting model
+preds_class = model.predict(test_data)
+preds_proba = model.predict_proba(test_data)</code></pre>
+    <p class="src"><a href="https://github.com/catboost/catboost">catboost/catboost</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · Imbalanced classes, big data</p>
+  <h2>Imbalanced-learn and Dask-ML</h2>
+  <div class="body">
+    <div class="cols" style="gap:40px">
+      <div class="card green stack">
+        <h3>Imbalanced-learn</h3>
+        <p>Imbalanced-learn (imported as <code>imblearn</code>) is an open source, MIT-licensed library relying on scikit-learn (imported as <code>sklearn</code>) and provides tools when dealing with classification with <em>imbalanced classes</em>.</p>
+        <p><a href="https://github.com/scikit-learn-contrib/imbalanced-learn">scikit-learn-contrib/imbalanced-learn</a></p>
+      </div>
+      <div class="card blue stack">
+        <h3>Dask-ML</h3>
+        <pre class="s"><code class="language-python">from dask_ml.xgboost import XGBRegressor
+
+est = XGBRegressor(...)
+est.fit(train, train_labels)</code></pre>
+        <p><a href="https://github.com/dask/dask-ml">dask/dask-ml</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · Statistics</p>
+  <h2>statsmodels</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python">mod = sm.OLS(y, X)    # Describe model
+res = mod.fit()       # Fit model</code></pre>
+    <p class="big">Close to the pattern, with one difference: the data go in when the model is <em>declared</em>.</p>
+    <p class="src"><a href="https://github.com/statsmodels/statsmodels">statsmodels/statsmodels</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">sklearn-like · AutoML</p>
+  <h2>TPOT: let a search build the pipeline</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">from tpot import TPOTClassifier
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+
+digits = load_digits()
+X_train, X_test, y_train, y_test = train_test_split(digits.data, digits.target,
+                                                    train_size=0.75, test_size=0.25)
+
+tpot = TPOTClassifier(generations=5, population_size=50, verbosity=2, n_jobs=-1)
+tpot.fit(X_train, y_train)
+print(tpot.score(X_test, y_test))</code></pre>
+    <table class="tight" style="font-size:26px">
+      <tr><th>Generation</th><th class="r">1</th><th class="r">2</th><th class="r">3</th><th class="r">4</th></tr>
+      <tr><td>Pipelines tried, of 300</td><td class="r">100</td><td class="r">150</td><td class="r">200</td><td class="r">250</td></tr>
+      <tr class="hl"><td>Best internal CV score</td><td class="r"><b>0.9645</b></td><td class="r"><b>0.9681</b></td><td class="r"><b>0.9718</b></td><td class="r"><b>0.9757</b></td></tr>
+    </table>
+    <p class="src"><a href="https://github.com/EpistasisLab/tpot">EpistasisLab/tpot</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Low code</p>
+  <h2>Even less code</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card blue stack">
+        <h3>PyCaret</h3>
+        <p class="big">An open-source, <em>low-code</em> machine learning library in Python that automates machine learning workflows.</p>
+        <p><a href="https://github.com/pycaret/pycaret">pycaret/pycaret</a></p>
+      </div>
+      <div class="card amber stack">
+        <h3>Orange</h3>
+        <p class="big">Open source machine learning and data visualization: <em>data mining</em>, fruitful and fun.</p>
+        <p><a href="https://orangedatamining.com/">orangedatamining.com</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+</body>
+</html>
