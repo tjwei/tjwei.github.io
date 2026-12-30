@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>整合 Google AI 與開源生態系的個人化微調工作流</title>
+<meta name="deck" content="個人化微調工作流">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* used only in this deck
+   unit-row = machine / price bar / memory bar;  cmp = one card, several shops;  ui = app window mock-up;  tpl = template cards;  bubble = chat */
+svg.wide{width:100%;height:auto}
+.monos text{font-family:var(--mono)}
+.src code{font-size:1em}
+svg.spot{width:100%;height:auto;max-height:var(--h,560px)}
+.v{display:flex;align-items:center;gap:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.v i{display:block;height:36px;border-radius:0 9px 9px 0;background:#b9cbc5;flex:none}
+.v i.hl{background:var(--green)} .v i.mem{background:var(--violet)}
+.v.muted{color:var(--muted)}
+.v,.gname,.cmp span{white-space:nowrap}
+.unit-row{display:grid;grid-template-columns:270px 450px 1fr;gap:20px 26px;align-items:center;font-size:32px;color:var(--ink)}
+.unit-row.two{grid-template-columns:270px 420px 1fr}
+.bar-row{display:grid;grid-template-columns:var(--c,360px) 1fr;gap:10px 24px;align-items:center;font-size:32px;color:var(--ink)}
+.bar-row i{height:46px}
+.cmp{display:grid;grid-template-columns:240px 270px 1fr;gap:12px 28px;align-items:center;font-size:32px;color:var(--ink)}
+.cmp .gname{font-size:34px;align-self:center}
+.cmp hr{grid-column:1/-1;width:100%;border:0;border-top:2px solid var(--line);margin:4px 0}
+.cmp .v i{height:38px}
+.membar{display:block;height:24px;border-radius:12px;background:var(--gray-bg);border:2px solid var(--line);overflow:hidden;margin-top:9px}
+.membar i{display:block;height:100%;background:var(--green)}
+.ui{border:2px solid #cfdad6;border-radius:22px;background:#fff;padding:28px;display:flex;flex-direction:column;gap:20px;font-size:28px;line-height:1.35;color:var(--ink);box-shadow:0 10px 34px #142b2814;min-width:0}
+.ui-p{border:2px solid var(--line);border-radius:14px;padding:16px 22px}
+.ui-l{font-size:23px;color:var(--muted);display:block;margin-bottom:6px}
+.radios{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.radios .ui-l{grid-column:1/-1}
+.radios span:not(.ui-l){display:flex;align-items:center;gap:12px}
+.radios i{width:24px;height:24px;border:3px solid var(--muted);border-radius:50%;flex:none}
+.radios i.on{border-color:var(--blue);background:radial-gradient(circle,var(--blue) 45%,#fff 50%)}
+.tpl{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 22px}
+.tpl .card{padding:14px 24px 18px} .tpl svg{width:100%;height:150px;display:block} .tpl h4{font-size:26px;line-height:1.3;margin:4px 0} .tpl p{font-size:26px;line-height:1.35}
+.bubble{background:var(--blue-bg);border:2px solid var(--blue-line);border-radius:26px 26px 26px 6px;padding:22px 34px;color:var(--ink);align-self:flex-start}
+.bubble.me{background:var(--green-bg);border-color:var(--green-line);border-radius:26px 26px 6px 26px;align-self:flex-end;font-size:40px}
+table.dense th,table.dense td{padding:5px 18px;font-size:29px}
+pre.xs code{font-size:24px;line-height:1.5}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<!-- ========== 開場 ========== -->
+
+<section class="slide cover">
+  <svg class="art" viewBox="0 0 640 700" aria-hidden="true">
+    <circle cx="330" cy="340" r="296" fill="#eaf6f1"/>
+    <!-- dress form: a model being fitted -->
+    <path d="M440 520v112M368 654q0 -26 72 -26t72 26z" fill="#a85a00" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M356 250q-16 -60 34 -74q50 -14 100 0q50 14 34 74q-10 60 -22 96q10 60 30 130q-92 44 -184 0q20 -70 30 -130q-14 -44 -22 -96z" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M414 172v-24h52v24" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="440" cy="136" r="16" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- its network -->
+    <g fill="none" stroke="#6a45b0" stroke-width="5" opacity=".75"><path d="M392 232L440 300L392 372M440 300L392 300M392 300L440 372"/></g>
+    <g fill="#6a45b0"><circle cx="392" cy="232" r="12"/><circle cx="392" cy="300" r="12"/><circle cx="392" cy="372" r="12"/><circle cx="430" cy="372" r="12"/><circle cx="430" cy="300" r="12"/></g>
+    <!-- half of the jacket -->
+    <g class="a-pop" style="--d:.4s"><path d="M446 176q24 -4 44 0q50 14 34 74q-10 60 -22 96q10 60 34 134q-44 22 -90 22z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M446 176l34 60l-34 46" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="462" cy="330" r="8" fill="#e8b04a"/><circle cx="462" cy="380" r="8" fill="#e8b04a"/><circle cx="462" cy="430" r="8" fill="#e8b04a"/>
+      <path d="M514 262q-10 50 -24 86q10 62 26 120" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="12 10" stroke-linecap="round"/></g>
+    <!-- tape measure -->
+    <path class="a-draw" pathLength="1" style="--d:.7s;--t:1s" d="M262 402C300 470 330 446 356 414Q440 440 524 412" fill="none" stroke="#e8b04a" stroke-width="22" stroke-linecap="round"/>
+    <path class="a-fade" style="--d:1.6s" d="M366 408v14M390 414v10M414 418v14M438 420v10M462 419v14M486 415v10M510 409v14" stroke="#142b28" stroke-width="4"/>
+    <!-- the tailor -->
+    <g transform="translate(160 410) scale(0.98)">
+      <path d="M-58 96Q-108 60 -104 8M58 96Q92 90 104 0" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/>
+      <circle cx="-104" cy="2" r="16" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="104" cy="-8" r="16" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/><path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#1d5fae" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-16 8q16 14 32 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-84 -36h-24M84 -36h24" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-34" cy="-20" r="24" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="34" cy="-20" r="24" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-10 -20h20" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <!-- needle and thread -->
+    <path d="M58 412l-34 -96" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><path d="M24 316q-20 -50 20 -66t70 -20" fill="none" stroke="#b3364a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M20 656h600" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="eyebrow">演講 · DevFest 2025</p>
+  <h1 style="font-size:84px">整合 Google AI 與<br>開源生態系的<br>個人化微調工作流</h1>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b><br>陽明交大</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開場</p>
+  <h2>有限資源，也能有優異的結果</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:70px">
+      <div class="stack" style="gap:34px">
+        <p class="big"><b>魏澤人</b><br><a href="https://tjwei.tw">tjwei.tw</a><span class="muted">　·　</span><a href="https://github.com/tjwei">github.com/tjwei</a></p>
+        <div class="callout">有限資源下，<em>微調及客製化</em> LLM / Diffusion 模型的技術，能達到優異的結果。</div>
+      </div>
+      <!-- an ant carries a model -->
+      <svg class="spot" viewBox="0 0 600 480" aria-hidden="true">
+        <path d="M20 452h560" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <g class="a-bob"><rect x="130" y="40" width="330" height="190" rx="22" fill="#f4effc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g stroke="#6a45b0" stroke-width="5"><path d="M200 90L295 80M200 90L295 135M200 135L295 80M200 135L295 190M200 180L295 135M200 180L295 190M295 80L390 110M295 135L390 110M295 135L390 165M295 190L390 165"/></g>
+          <g fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="200" cy="90" r="15"/><circle cx="200" cy="135" r="15"/><circle cx="200" cy="180" r="15"/><circle cx="295" cy="80" r="15"/><circle cx="295" cy="135" r="15"/><circle cx="295" cy="190" r="15"/><circle cx="390" cy="110" r="15"/><circle cx="390" cy="165" r="15"/></g></g>
+        <path d="M250 330Q206 290 214 246M330 326Q372 290 364 246" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M200 376l-34 74M284 372l-10 78M330 372l20 78M236 384l-26 66" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <ellipse cx="176" cy="346" rx="66" ry="46" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="288" cy="346" rx="54" ry="38" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="394" cy="336" r="50" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M414 292q10 -36 40 -40M434 306q26 -22 50 -14" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="458" cy="250" r="8" fill="#142b28"/><circle cx="488" cy="292" r="8" fill="#142b28"/>
+        <circle cx="404" cy="326" r="13" fill="#fff"/><circle cx="408" cy="328" r="7" fill="#142b28"/><path d="M400 356q16 10 30 -4" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開場</p>
+  <h2>資源有限，創意無限：在消費級硬體上實現頂尖效能</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.5fr;gap:70px">
+      <div class="stack">
+        <svg class="spot" viewBox="0 0 480 470" aria-hidden="true">
+    <rect x="30" y="40" width="420" height="290" rx="22" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 96h420" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="68" r="8" fill="#b3364a"/><circle cx="86" cy="68" r="8" fill="#e8b04a"/><circle cx="112" cy="68" r="8" fill="#087d66"/>
+    <rect x="66" y="124" width="150" height="28" rx="9" fill="#c6dcf3"/><rect x="66" y="168" width="110" height="28" rx="9" fill="#c6dcf3"/>
+    <rect class="a-pop" style="--d:.8s" x="258" y="220" width="156" height="66" rx="18" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="336" y="264" text-anchor="middle" font-size="32" font-weight="700" fill="#fff">OK</text>
+    <g transform="translate(130 330) scale(0.72)">
+      <path d="M-58 96Q-103 127 -100 130" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-100" cy="130" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q128 52 150 -20" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="150" cy="-20" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#087d66" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-18 6q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M348 268l0 76l20 -18l16 34l18 -8l-16 -34h28z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+        <p><b>ZonUI-3B</b>：看懂螢幕、知道該按哪裡的 GUI Agent 基礎模型，在<em>單張 RTX 4090（24 GB）</em>上訓練。</p>
+      </div>
+      <div class="stack" style="gap:30px">
+        <h4>公開評測 ScreenSpot-Pro，平均準確率（%）</h4>
+        <div class="bar-row">
+          <span>GPT-4o</span><span class="v"><i class="a-grow" style="width:14px"></i>0.8</span>
+          <span>Claude Computer Use</span><span class="v"><i class="a-grow" style="--d:.1s;width:291px"></i>17.1</span>
+          <span>先前最強的 2B 模型</span><span class="v"><i class="a-grow" style="--d:.2s;width:471px"></i>27.7</span>
+          <span><b>ZonUI-3B</b></span><span class="v green"><i class="hl a-grow" style="--d:.3s;width:488px"></i>28.7</span>
+        </div>
+        <h4>ScreenSpot，平均準確率（%）</h4>
+        <table class="tight">
+          <tr><th>模型</th><th class="r">平均</th><th>模型</th><th class="r">平均</th></tr>
+          <tr><td>Qwen2.5-VL-3B</td><td class="r">55.5</td><td>Claude 3.5 Sonnet</td><td class="r">84.0</td></tr>
+          <tr><td>UI-TARS-2B</td><td class="r">82.3</td><td>Qwen2.5-VL-7B</td><td class="r">84.7</td></tr>
+          <tr><td>Gemini 2 Flash</td><td class="r">83.0</td><td style="background:var(--green-bg)"><b>ZonUI-3B</b></td><td class="r" style="background:var(--green-bg)"><b>84.9</b></td></tr>
+        </table>
+        <p class="src">Z. Hsieh, S. Yang, T.-J. Wei, “ZonUI-3B: Competitive GUI Grounding with a 3B VLM Trained on a Single Consumer GPU”，<a href="https://arxiv.org/abs/2506.23491">arXiv:2506.23491</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開場</p>
+  <h2>今天的主角：一圈一圈跑的工作流</h2>
+  <div class="body fill">
+    <canvas data-demo="loop" width="1690" height="650"></canvas>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="290" fill="#edf4fc"/>
+    <!-- GPU vending machine -->
+    <rect x="70" y="70" width="380" height="520" rx="30" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="96" y="96" width="328" height="66" rx="14" fill="#142b28"/><text x="260" y="142" text-anchor="middle" font-size="38" font-weight="780" fill="#fff">GPU / hour</text>
+    <g class="a-pop" style="--d:0.2s"><rect x="98" y="180" width="156" height="132" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(121 196) scale(0.55)"><path d="M20 98h70v16h-70z" fill="#e8b04a"/><rect width="200" height="100" rx="16" fill="#087d66"/><circle cx="56" cy="50" r="32" fill="#bfe0d3"/><path d="M56 26v48M32 50h48" stroke="#087d66" stroke-width="8" stroke-linecap="round"/><circle cx="144" cy="50" r="32" fill="#bfe0d3"/><path d="M144 26v48M120 50h48" stroke="#087d66" stroke-width="8" stroke-linecap="round"/></g><text x="176" y="296" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">T4 1.41</text></g><g class="a-pop" style="--d:0.35s"><rect x="266" y="180" width="156" height="132" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(289 196) scale(0.55)"><path d="M20 98h70v16h-70z" fill="#e8b04a"/><rect width="200" height="100" rx="16" fill="#142b28"/><circle cx="56" cy="50" r="32" fill="#bfe0d3"/><path d="M56 26v48M32 50h48" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><circle cx="144" cy="50" r="32" fill="#bfe0d3"/><path d="M144 26v48M120 50h48" stroke="#142b28" stroke-width="8" stroke-linecap="round"/></g><text x="344" y="296" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">L4 1.71</text></g><g class="a-pop" style="--d:0.5s"><rect x="98" y="326" width="156" height="132" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(121 342) scale(0.55)"><path d="M20 98h70v16h-70z" fill="#e8b04a"/><rect width="200" height="100" rx="16" fill="#6a45b0"/><circle cx="56" cy="50" r="32" fill="#bfe0d3"/><path d="M56 26v48M32 50h48" stroke="#6a45b0" stroke-width="8" stroke-linecap="round"/><circle cx="144" cy="50" r="32" fill="#bfe0d3"/><path d="M144 26v48M120 50h48" stroke="#6a45b0" stroke-width="8" stroke-linecap="round"/></g><text x="176" y="442" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">v6e 3.37</text></g><g class="a-pop" style="--d:0.65s"><rect x="266" y="326" width="156" height="132" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(289 342) scale(0.55)"><path d="M20 98h70v16h-70z" fill="#e8b04a"/><rect width="200" height="100" rx="16" fill="#b3364a"/><circle cx="56" cy="50" r="32" fill="#bfe0d3"/><path d="M56 26v48M32 50h48" stroke="#b3364a" stroke-width="8" stroke-linecap="round"/><circle cx="144" cy="50" r="32" fill="#bfe0d3"/><path d="M144 26v48M120 50h48" stroke="#b3364a" stroke-width="8" stroke-linecap="round"/></g><text x="344" y="442" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">A100 7.52</text></g>
+    <rect x="110" y="486" width="220" height="72" rx="12" fill="#142b28"/><rect x="362" y="486" width="52" height="72" rx="10" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M388 504v30" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M96 590v24M424 590v24M30 614h590" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(536 610) scale(1.05)">
+      <path d="M58 -56Q76 -40 78 -14M-58 -60Q-86 -80 -104 -94" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="78" cy="-12" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-106" cy="-96" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-14 -88q14 14 28 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <g class="a-bob"><circle cx="446" cy="420" r="22" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="446" y="430" text-anchor="middle" font-size="28" font-weight="780" fill="#142b28">$</text></g>
+  </svg>
+  <p class="no">1</p>
+  <h1>運算資源</h1>
+  <p class="sub">GPU 從哪裡來，一小時要多少錢？</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">運算資源</p>
+  <h2>Google Colab 的付費方案</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:4;gap:26px">
+      <div class="card stack"><h4>Pay As You Go</h4><p><b>US$10.49</b><br>100 compute units<br><b>US$52.49</b><br>500 compute units</p><p class="small">不用訂閱，用多少付多少；可以升級到更快的 GPU</p></div>
+      <div class="card blue stack"><h4>Colab Pro</h4><p><b>US$10.49</b> / 月<br>100 compute units</p><p class="small">更快的 GPU、記憶體更大的機器</p></div>
+      <div class="card amber stack"><h4>Colab Pro+</h4><p><b>US$52.49</b> / 月<br>600 compute units</p><p class="small">優先用到高階 GPU；瀏覽器關掉，notebook 還能在<em>背景執行</em>最多 24 小時</p></div>
+      <div class="card stack"><h4>Colab Enterprise</h4><p>用多少付多少</p><p class="small">和 BigQuery、Vertex AI 整合，notebook 存在公司的雲端</p></div>
+    </div>
+    <div class="callout">免費版也有 T4，只是受配額和當下的供應量限制。買來的 compute units <em>90 天後過期</em>。</div>
+    <p class="src"><a href="https://colab.research.google.com/signup">Colab 方案頁</a>，2025 年底的價格</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">運算資源</p>
+  <h2>選一種機器：每小時用掉幾個 compute units</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:480px 1fr;gap:60px">
+      <div class="ui">
+        <b style="font-size:32px">Change runtime type</b>
+        <div class="ui-p"><span class="ui-l">Runtime type</span>Python 3</div>
+        <div class="ui-p radios"><span class="ui-l">Hardware accelerator</span>
+          <span><i class="on"></i>CPU</span>
+          <span><i class=""></i>A100 GPU</span>
+          <span><i class=""></i>L4 GPU</span>
+          <span><i class=""></i>T4 GPU</span>
+          <span><i class=""></i>v6e-1 TPU</span>
+          <span><i class=""></i>v5e-1 TPU</span>
+        </div>
+        <div class="ui-p"><span class="ui-l">Runtime version</span>Latest (recommended)</div>
+      </div>
+      <div class="stack" style="gap:18px">
+        <div class="unit-row">
+          <b class="green">機器</b><b class="green">compute units / 小時</b><b class="violet">GPU、TPU 記憶體</b>
+          <span>CPU</span><span class="v"><i class="hl a-grow" style="--d:0.0s;width:4px"></i>0.07</span><span class="v muted">–</span>
+          <span>CPU High-RAM</span><span class="v"><i class="hl a-grow" style="--d:0.1s;width:10px"></i>0.24</span><span class="v muted">–</span>
+          <span>T4</span><span class="v"><i class="hl a-grow" style="--d:0.2s;width:59px"></i>1.41</span><span class="v"><i class="mem a-grow" style="--d:0.2s;width:48px"></i>16 GB</span>
+          <span>L4</span><span class="v"><i class="hl a-grow" style="--d:0.3s;width:72px"></i>1.71</span><span class="v"><i class="mem a-grow" style="--d:0.3s;width:72px"></i>24 GB</span>
+          <span>TPU v5e-1</span><span class="v"><i class="hl a-grow" style="--d:0.4s;width:138px"></i>3.28</span><span class="v"><i class="mem a-grow" style="--d:0.4s;width:48px"></i>16 GB</span>
+          <span>TPU v6e-1</span><span class="v"><i class="hl a-grow" style="--d:0.5s;width:142px"></i>3.37</span><span class="v"><i class="mem a-grow" style="--d:0.5s;width:96px"></i>32 GB</span>
+          <span>A100</span><span class="v"><i class="hl a-grow" style="--d:0.6s;width:316px"></i>7.52</span><span class="v"><i class="mem a-grow" style="--d:0.6s;width:240px"></i>80 GB</span>
+        </div>
+      </div>
+    </div>
+    <p>在選單的 <code>Runtime &gt; Change runtime type</code> 切換。A100 的主機 RAM 也最大，167 GB。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">運算資源</p>
+  <h2>換成美金：一小時不到一美元</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:600px 1fr;gap:70px">
+      <div class="stack" style="gap:26px">
+        <div class="callout amber">一個 compute unit 多少錢？</div>
+        <div class="card" data-step="1"><h4>Pro+，一個月</h4><p class="big">\(\dfrac{\$52.49}{600}\approx \$0.0875\)</p></div>
+        <div class="card green" data-step="2"><h4>A100，一小時</h4><p style="font-size:38px">\(7.52\times 0.0875\approx \$0.66\)</p></div>
+      </div>
+      <div class="unit-row two" data-step="2">
+        <b class="green">機器</b><b class="green">美元 / 小時</b><b class="violet">GPU、TPU 記憶體</b>
+          <span>CPU</span><span class="v"><i class="hl a-grow" style="--d:0.0s;width:4px"></i>$0.006</span><span class="v muted">–</span>
+          <span>CPU High-RAM</span><span class="v"><i class="hl a-grow" style="--d:0.1s;width:9px"></i>$0.02</span><span class="v muted">–</span>
+          <span>T4</span><span class="v"><i class="hl a-grow" style="--d:0.2s;width:52px"></i>$0.12</span><span class="v"><i class="mem a-grow" style="--d:0.2s;width:35px"></i>16 GB</span>
+          <span>L4</span><span class="v"><i class="hl a-grow" style="--d:0.3s;width:64px"></i>$0.15</span><span class="v"><i class="mem a-grow" style="--d:0.3s;width:53px"></i>24 GB</span>
+          <span>TPU v5e-1</span><span class="v"><i class="hl a-grow" style="--d:0.4s;width:125px"></i>$0.29</span><span class="v"><i class="mem a-grow" style="--d:0.4s;width:35px"></i>16 GB</span>
+          <span>TPU v6e-1</span><span class="v"><i class="hl a-grow" style="--d:0.5s;width:125px"></i>$0.29</span><span class="v"><i class="mem a-grow" style="--d:0.5s;width:70px"></i>32 GB</span>
+          <span>A100</span><span class="v"><i class="hl a-grow" style="--d:0.6s;width:284px"></i>$0.66</span><span class="v"><i class="mem a-grow" style="--d:0.6s;width:176px"></i>80 GB</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">運算資源</p>
+  <h2>600 compute units，可以開機多久？</h2>
+  <div class="body fill">
+    <canvas data-demo="burn" width="1690" height="640"></canvas>
+    <p class="center" data-step="1">\(600 \div \text{每小時的 units}\)：T4 平均一天可以開 14 小時，A100 一天不到 3 小時。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">運算資源</p>
+  <h2>vast.ai：租別人的機器，24 GB 從 $0.112 起</h2>
+  <div class="body">
+    <table>
+      <tr><th>GPU</th><th class="r">VRAM</th><th class="r">TFLOPS</th><th>位置</th><th class="r">DLPerf</th><th class="r">可靠度</th><th class="r">最長租期</th><th class="r">每小時</th></tr>
+      <tr><td>Tesla T4</td><td class="r">15 GB</td><td class="r">6.5</td><td>Czechia</td><td class="r">4.2</td><td class="r">99.89%</td><td class="r">1 個月 23 天</td><td class="r"><b>$0.153</b></td></tr>
+      <tr><td>L4</td><td class="r">22 GB</td><td class="r">24.2</td><td>Iceland</td><td class="r">25.9</td><td class="r">99.941%</td><td class="r">2 個月 19 天</td><td class="r"><b>$0.392</b></td></tr>
+      <tr class="hl"><td>RTX 3090</td><td class="r">24 GB</td><td class="r">35.3</td><td>CN</td><td class="r">45.3</td><td class="r">99.44%</td><td class="r">4 個月</td><td class="r"><b>$0.112</b></td></tr>
+      <tr class="hl"><td>RTX 3090</td><td class="r">24 GB</td><td class="r">35.3</td><td>Hungary</td><td class="r">44.6</td><td class="r">99.77%</td><td class="r">23 天</td><td class="r"><b>$0.138</b></td></tr>
+      <tr class="hl"><td>RTX 3090</td><td class="r">24 GB</td><td class="r">35.5</td><td>Quebec, CA</td><td class="r">44.6</td><td class="r">99.80%</td><td class="r">1 個月 24 天</td><td class="r"><b>$0.155</b></td></tr>
+      <tr class="hl"><td>RTX 3090</td><td class="r">24 GB</td><td class="r">35.3</td><td>France</td><td class="r">44.6</td><td class="r">99.64%</td><td class="r">1 個月 24 天</td><td class="r"><b>$0.176</b></td></tr>
+    </table>
+    <div class="callout">幾年前的消費級顯卡 RTX 3090，比 L4 快、記憶體也夠，租金<em>不到一半</em>。</div>
+    <p class="src"><a href="https://vast.ai">vast.ai</a> 搜尋結果，2025 年底的價格</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">運算資源</p>
+  <h2>vast.ai：80 GB 的 A100，$0.632 到 $1.138</h2>
+  <div class="body">
+    <table>
+      <tr><th>1× A100 SXM4 80 GB</th><th class="r">下載 / 上傳（Mbps）</th><th class="r">硬碟讀取</th><th class="r">DLPerf</th><th class="r">可靠度</th><th class="r">每小時</th></tr>
+      <tr class="hl"><td>Taiwan</td><td class="r">661 / 581</td><td class="r">5533 MB/s</td><td class="r">128.9</td><td class="r">99.26%</td><td class="r"><b>$0.632</b></td></tr>
+      <tr><td>Czechia</td><td class="r">9948 / 3490</td><td class="r">996 MB/s</td><td class="r">120.6</td><td class="r">98.8%</td><td class="r"><b>$0.990</b></td></tr>
+      <tr><td>The Netherlands</td><td class="r">9523 / 3474</td><td class="r">1511 MB/s</td><td class="r">114.7</td><td class="r">99.87%</td><td class="r"><b>$1.011</b></td></tr>
+      <tr><td>Massachusetts, US</td><td class="r">7918 / 6263</td><td class="r">10342 MB/s</td><td class="r">128.8</td><td class="r">99.55%</td><td class="r"><b>$1.045</b></td></tr>
+      <tr><td>Czechia</td><td class="r">11974 / 4303</td><td class="r">4090 MB/s</td><td class="r">131.9</td><td class="r">99.48%</td><td class="r"><b>$1.138</b></td></tr>
+    </table>
+    <div class="callout">最便宜的那台，網路也最慢：在 661 Mbps 下載 30 GB 的模型，<em>光等就要 6 分鐘</em>。</div>
+    <p class="src"><a href="https://vast.ai">vast.ai</a> 搜尋結果，2025 年底的價格；30 GB × 8 ÷ 0.661 Gbps ≈ 363 秒</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">運算資源</p>
+  <h2>Hyperstack：一次租一張，或一次租八張</h2>
+  <div class="body">
+    <table>
+      <tr><th>機型</th><th class="r">張數</th><th class="r">每小時</th><th class="r">平均一張</th><th></th></tr>
+      <tr><td>A100-80G-PCIe</td><td class="r">1</td><td class="r"><b>$1.35</b></td><td class="r">$1.35</td><td></td></tr>
+      <tr><td>A100-80G-PCIe-NVLink</td><td class="r">8</td><td class="r"><b>$11.20</b></td><td class="r">$1.40</td><td>卡和卡之間有高速連線</td></tr>
+      <tr class="hl"><td>A100-80G-PCIe-spot</td><td class="r">1</td><td class="r"><b>$1.08</b></td><td class="r">$1.08</td><td>打八折，但可能隨時被收回</td></tr>
+      <tr><td>H100-80G-PCIe</td><td class="r">1</td><td class="r"><b>$1.90</b></td><td class="r">$1.90</td><td></td></tr>
+      <tr><td>H100-80G-PCIe-NVLink</td><td class="r">8</td><td class="r"><b>$15.60</b></td><td class="r">$1.95</td><td>卡和卡之間有高速連線</td></tr>
+      <tr class="hl"><td>H100-80G-PCIe-spot</td><td class="r">1</td><td class="r"><b>$1.52</b></td><td class="r">$1.52</td><td>打八折，但可能隨時被收回</td></tr>
+    </table>
+    <p class="src"><a href="https://hyperstack.cloud/gpu-pricing">Hyperstack</a>，2025 年底的價格</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">運算資源</p>
+  <h2>glows.ai：機房在台灣</h2>
+  <div class="body fill">
+    <table class="tight">
+      <tr><th>GPU Model（NVIDIA）</th><th class="r">GPUs</th><th class="r">GPU RAM</th><th>Region</th><th class="r">可租數量</th><th class="r">vCPUs</th><th style="width:600px">Price / h（Credit）</th></tr>
+      <tr><td>GeForce RTX 4090</td><td class="r">1</td><td class="r">24 GB</td><td>TW-03</td><td class="r">8</td><td class="r">10</td><td><span class="v"><i class="hl a-grow" style="--d:0.00s;height:26px;width:30px"></i>0.490</span></td></tr>
+      <tr><td>GeForce RTX 4090</td><td class="r">1</td><td class="r">24 GB</td><td>TW-03</td><td class="r">8</td><td class="r">10</td><td><span class="v"><i class="hl a-grow" style="--d:0.07s;height:26px;width:34px"></i>0.550</span></td></tr>
+      <tr><td>GeForce RTX 4090</td><td class="r">1</td><td class="r">24 GB</td><td>TW-03</td><td class="r">8</td><td class="r">10</td><td><span class="v"><i class="hl a-grow" style="--d:0.14s;height:26px;width:35px"></i>0.560</span></td></tr>
+      <tr><td>RTX 6000 Ada</td><td class="r">1</td><td class="r">48 GB</td><td>TW-04</td><td class="r">6</td><td class="r">12</td><td><span class="v"><i class="hl a-grow" style="--d:0.21s;height:26px;width:45px"></i>0.720</span></td></tr>
+      <tr><td>L40S PCIe</td><td class="r">1</td><td class="r">48 GB</td><td>TW-04</td><td class="r">6</td><td class="r">12</td><td><span class="v"><i class="hl a-grow" style="--d:0.28s;height:26px;width:51px"></i>0.830</span></td></tr>
+      <tr><td>A100-SXM4-80GB</td><td class="r">1</td><td class="r">80 GB</td><td>TW-04</td><td class="r">8</td><td class="r">16</td><td><span class="v"><i class="hl a-grow" style="--d:0.35s;height:26px;width:74px"></i>1.200</span></td></tr>
+      <tr><td>RTX PRO 6000</td><td class="r">1</td><td class="r">96 GB</td><td>TW-04</td><td class="r">2</td><td class="r">12</td><td><span class="v"><i class="hl a-grow" style="--d:0.42s;height:26px;width:93px"></i>1.500</span></td></tr>
+      <tr><td>H100 SXM5</td><td class="r">1</td><td class="r">80 GB</td><td>TW-02</td><td class="r">6</td><td class="r">16</td><td><span class="v"><i class="hl a-grow" style="--d:0.49s;height:26px;width:184px"></i>2.960</span></td></tr>
+      <tr><td>L40S PCIe</td><td class="r">8</td><td class="r">48 GB</td><td>TW-04</td><td class="r rose">0</td><td class="r">160</td><td><span class="v"><i class="hl a-grow" style="--d:0.56s;height:26px;width:427px"></i>6.890</span></td></tr>
+    </table>
+    <p class="src"><a href="https://glows.ai">glows.ai</a> 的可租清單，2025 年底的價格</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">運算資源</p>
+  <h2>Hugging Face Spaces：也有免費的 ZeroGPU</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.55fr 1fr;gap:60px">
+      <table>
+        <tr><th>Space hardware</th><th class="r">CPU</th><th class="r">RAM</th><th class="r">VRAM</th><th class="r">每小時</th></tr>
+        <tr><td>Nvidia T4 - small</td><td class="r">4 vCPU</td><td class="r">15 GB</td><td class="r">16 GB</td><td class="r"><b>$0.40</b></td></tr>
+        <tr><td>Nvidia T4 - medium</td><td class="r">8 vCPU</td><td class="r">30 GB</td><td class="r">16 GB</td><td class="r"><b>$0.60</b></td></tr>
+        <tr><td>1x Nvidia L4</td><td class="r">8 vCPU</td><td class="r">30 GB</td><td class="r">24 GB</td><td class="r"><b>$0.80</b></td></tr>
+        <tr><td>Nvidia A100 - large</td><td class="r">12 vCPU</td><td class="r">142 GB</td><td class="r">80 GB</td><td class="r"><b>$2.50</b></td></tr>
+        <tr><td>Nvidia H100</td><td class="r">23 vCPU</td><td class="r">240 GB</td><td class="r">80 GB</td><td class="r"><b>$4.50</b></td></tr>
+        <tr class="hl"><td><b>ZeroGPU</b>（H200）</td><td class="r">dynamic</td><td class="r">dynamic</td><td class="r">70 GB</td><td class="r"><b class="green">FREE</b></td></tr>
+      </table>
+      <div class="stack">
+        <!-- one H200, many users taking turns -->
+        <svg class="spot" viewBox="0 0 560 380" aria-hidden="true">
+          <path d="M20 356h520" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+          <g transform="translate(170 30) scale(1.1)"><path d="M20 98h70v16h-70z" fill="#e8b04a"/><rect width="200" height="100" rx="16" fill="#087d66"/><circle cx="56" cy="50" r="32" fill="#bfe0d3"/><path d="M56 26v48M32 50h48" stroke="#087d66" stroke-width="8" stroke-linecap="round"/><circle cx="144" cy="50" r="32" fill="#bfe0d3"/><path d="M144 26v48M120 50h48" stroke="#087d66" stroke-width="8" stroke-linecap="round"/></g>
+          <path class="a-flow" d="M280 160v60" fill="none" stroke="#087d66" stroke-width="9"/>
+          <rect x="222" y="226" width="116" height="126" rx="14" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="280" y="280" text-anchor="middle" font-size="30" font-weight="780" fill="#087d66">換你</text><path d="M246 312h68" stroke="#087d66" stroke-width="10" stroke-linecap="round"/>
+          <g transform="translate(400 354) scale(0.72)">
+      <path d="M58 -60Q92 -70 104 -110M-58 -60Q-74 -70 -82 -92" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="104" cy="-116" r="12" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-82" cy="-96" r="12" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-14 -88q14 14 28 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g><g transform="translate(484 354) scale(0.6)">
+      <path d="M58 -60Q92 -70 104 -110M-58 -56Q-84 -40 -88 -16" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="104" cy="-116" r="12" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-88" cy="-12" r="12" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-14 -88q14 14 28 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g><g transform="translate(152 354) scale(0.72)">
+      <path d="M58 -60Q74 -50 84 -30M-58 -56Q-84 -40 -88 -16" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="84" cy="-28" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-88" cy="-12" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-14 -88q14 14 28 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g><g transform="translate(66 354) scale(0.6)">
+      <path d="M58 -60Q92 -70 104 -110M-58 -56Q-84 -40 -88 -16" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="104" cy="-116" r="12" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-88" cy="-12" r="12" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-12 -84h24" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+        </svg>
+        <p>ZeroGPU：有人按下按鈕才分配 H200，用完就讓給下一位。</p>
+      </div>
+    </div>
+    <p class="src"><a href="https://huggingface.co/docs/hub/spaces-gpus">Hugging Face Spaces GPU</a>，2025 年底的價格</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">運算資源</p>
+  <h2>同一張卡，不同地方的每小時價格</h2>
+  <div class="body fill">
+    <div class="cmp">
+      <b class="gname" style="grid-row:span 3">T4</b>
+      <span>Colab</span><span class="v"><i class="hl a-grow" style="--d:0.00s;width:46px"></i>$0.12</span>
+      <span>vast.ai</span><span class="v"><i class="a-grow" style="--d:0.08s;width:58px"></i>$0.153</span>
+      <span>HF Spaces</span><span class="v"><i class="a-grow" style="--d:0.16s;width:152px"></i>$0.40</span>
+      <hr>
+      <b class="gname" style="grid-row:span 3">L4，24 GB</b>
+      <span>Colab</span><span class="v"><i class="hl a-grow" style="--d:0.24s;width:57px"></i>$0.15</span>
+      <span>vast.ai</span><span class="v"><i class="a-grow" style="--d:0.32s;width:149px"></i>$0.392</span>
+      <span>HF Spaces</span><span class="v"><i class="a-grow" style="--d:0.40s;width:304px"></i>$0.80</span>
+      <hr>
+      <b class="gname" style="grid-row:span 5">A100，80 GB</b>
+      <span>vast.ai 最低</span><span class="v"><i class="a-grow" style="--d:0.48s;width:240px"></i>$0.632</span>
+      <span>Colab</span><span class="v"><i class="hl a-grow" style="--d:0.56s;width:251px"></i>$0.66</span>
+      <span>Hyperstack spot</span><span class="v"><i class="a-grow" style="--d:0.64s;width:410px"></i>$1.08</span>
+      <span>Hyperstack</span><span class="v"><i class="a-grow" style="--d:0.72s;width:513px"></i>$1.35</span>
+      <span>HF Spaces</span><span class="v"><i class="a-grow" style="--d:0.80s;width:950px"></i>$2.50</span>
+    </div>
+    <p class="src">整理自前面幾頁，2025 年底的價格（美元）。Colab 以 Pro+ 的 $0.0875 / unit 換算；glows.ai 以 Credit 計價，沒有列入。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">運算資源</p>
+  <h2>或是買一台，放在桌上</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3;gap:36px">
+      <div class="card center stack"><svg class="spot" viewBox="0 0 328 236" aria-hidden="true" style="--h:236px">
+      <rect x="54" y="70" width="220" height="120" rx="18" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="94" r="5" fill="#a85a00"/><circle cx="104" cy="94" r="5" fill="#a85a00"/><circle cx="128" cy="94" r="5" fill="#a85a00"/><circle cx="152" cy="94" r="5" fill="#a85a00"/><circle cx="176" cy="94" r="5" fill="#a85a00"/><circle cx="200" cy="94" r="5" fill="#a85a00"/><circle cx="224" cy="94" r="5" fill="#a85a00"/><circle cx="248" cy="94" r="5" fill="#a85a00"/><circle cx="80" cy="118" r="5" fill="#a85a00"/><circle cx="104" cy="118" r="5" fill="#a85a00"/><circle cx="128" cy="118" r="5" fill="#a85a00"/><circle cx="152" cy="118" r="5" fill="#a85a00"/><circle cx="176" cy="118" r="5" fill="#a85a00"/><circle cx="200" cy="118" r="5" fill="#a85a00"/><circle cx="224" cy="118" r="5" fill="#a85a00"/><circle cx="248" cy="118" r="5" fill="#a85a00"/><circle cx="80" cy="142" r="5" fill="#a85a00"/><circle cx="104" cy="142" r="5" fill="#a85a00"/><circle cx="128" cy="142" r="5" fill="#a85a00"/><circle cx="152" cy="142" r="5" fill="#a85a00"/><circle cx="176" cy="142" r="5" fill="#a85a00"/><circle cx="200" cy="142" r="5" fill="#a85a00"/><circle cx="224" cy="142" r="5" fill="#a85a00"/><circle cx="248" cy="142" r="5" fill="#a85a00"/><circle cx="80" cy="166" r="5" fill="#a85a00"/><circle cx="104" cy="166" r="5" fill="#a85a00"/><circle cx="128" cy="166" r="5" fill="#a85a00"/><circle cx="152" cy="166" r="5" fill="#a85a00"/><circle cx="176" cy="166" r="5" fill="#a85a00"/><circle cx="200" cy="166" r="5" fill="#a85a00"/><circle cx="224" cy="166" r="5" fill="#a85a00"/><circle cx="248" cy="166" r="5" fill="#a85a00"/><path d="M20 206h288" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M90 206v-10M238 206v-10" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg><h3>NVIDIA DGX Spark</h3><p>A Grace Blackwell AI supercomputer on your desk</p></div>
+      <div class="card center stack"><svg class="spot" viewBox="0 0 328 236" aria-hidden="true" style="--h:236px">
+      <rect x="70" y="50" width="190" height="146" rx="30" fill="#e9efed" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M100 166v-20M122 166v-20M144 160h42" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="230" cy="162" r="5" fill="#087d66"/><path d="M84 206h162" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg><h3>Mac Studio</h3><p>「硬實力賦身。」</p></div>
+      <div class="card center stack"><svg class="spot" viewBox="0 0 328 236" aria-hidden="true" style="--h:236px">
+      <rect x="84" y="44" width="160" height="160" rx="14" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="118" y="78" width="92" height="92" rx="8" fill="#142b28"/><text x="164" y="136" text-anchor="middle" font-size="34" font-weight="780" fill="#fff">395</text><path d="M100 44v-18M100 204v18M84 62h-18M244 62h18" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M126 44v-18M126 204v18M84 88h-18M244 88h18" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M152 44v-18M152 204v18M84 114h-18M244 114h18" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M178 44v-18M178 204v18M84 140h-18M244 140h18" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M204 44v-18M204 204v18M84 166h-18M244 166h18" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M230 44v-18M230 204v18M84 192h-18M244 192h18" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg><h3>AMD Ryzen AI Max+ 395</h3><p>The ultimate next gen AI PCs</p></div>
+    </div>
+    <p class="src">文字取自 NVIDIA、Apple、AMD 的產品頁，2025 年底</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="290" fill="#fff7e6"/>
+    <!-- market stall -->
+    <path d="M96 236v360M544 236v360" stroke="#a85a00" stroke-width="18" stroke-linecap="round"/>
+    <g transform="translate(320 470) scale(1.25)">
+      <path d="M58 -60Q96 -76 116 -124M-58 -60Q-96 -76 -112 -112" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="118" cy="-128" r="12" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-114" cy="-116" r="12" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-18 -90q18 20 36 0z" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M60 240l40 -130h440l40 130z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 240l40 -130h88l-22 130zM272 240l4 -130h88l4 130zM474 240l-22 -130h88l40 130z" fill="#b3364a"/><path d="M60 240l40 -130h440l40 130z" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M60 240q0 38 53 38t53 -38q0 38 53 38t53 -38q0 38 48 38t48 -38q0 38 53 38t53 -38q0 38 53 38t53 -38" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="70" y="440" width="500" height="160" rx="16" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:.3s"><rect x="96" y="390" width="120" height="92" rx="14" fill="#f4effc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="126" cy="420" r="11" fill="#6a45b0"/><circle cx="186" cy="420" r="11" fill="#6a45b0"/><circle cx="156" cy="456" r="11" fill="#6a45b0"/><path d="M126 420h60M126 420l30 36l30 -36" fill="none" stroke="#6a45b0" stroke-width="5"/></g>
+    <g class="a-pop" style="--d:.45s"><path d="M432 392h112a12 12 0 0 1 12 12v50a12 12 0 0 1 -12 12h-70l-26 20v-20h-16a12 12 0 0 1 -12 -12v-50a12 12 0 0 1 12 -12z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M446 416h84M446 440h52" stroke="#1d5fae" stroke-width="8" stroke-linecap="round"/></g>
+    <g class="a-pop" style="--d:.6s"><rect x="250" y="500" width="140" height="66" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="320" y="546" text-anchor="middle" font-size="36" font-weight="780" fill="#087d66">FREE</text></g>
+    <path d="M30 600h580" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">2</p>
+  <h1>開源工具</h1>
+  <p class="sub">畫圖、聊天、微調，都有人做好了</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開源工具</p>
+  <h2>ComfyUI：打開範本就能用</h2>
+  <div class="body fill">
+    <p>範本依用途分類：Image、Video、Audio、3D Model。影片這一類有這些：</p>
+    <div class="tpl a-stagger">
+      <div class="card"><svg viewBox="0 0 340 200" aria-hidden="true"><path d="M20 70h300M20 110h300M20 150h300M60 40v140M120 40v140M180 40v140M240 40v140" stroke="#dbe8e2" stroke-width="10"/><circle cx="200" cy="80" r="34" fill="#edf4fc" stroke="#1d5fae" stroke-width="6"/><circle cx="262" cy="128" r="22" fill="#edf4fc" stroke="#1d5fae" stroke-width="6"/><path d="M60 150h70v-20h26" fill="none" stroke="#b3364a" stroke-width="14" stroke-linecap="round"/></svg><h4>Wan2.1 Alpha T2V</h4><p class="small">文字生影片，背景透明</p></div>
+      <div class="card"><svg viewBox="0 0 340 200" aria-hidden="true"><circle cx="86" cy="60" r="22" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M86 82v50M86 98l-34 -22M86 98l34 -22M86 132l-24 40M86 132l24 40" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M146 110h48M180 94l16 16l-16 16" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="226" y="40" width="56" height="42" rx="12" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M254 82v50M254 98l-34 -22M254 98l34 -22M254 132l-24 40M254 132l24 40" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg><h4>Wan2.2 Animate</h4><p class="small">把動作套到另一個角色上</p></div>
+      <div class="card"><svg viewBox="0 0 340 200" aria-hidden="true"><circle cx="100" cy="104" r="56" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="82" cy="92" r="6" fill="#142b28"/><circle cx="118" cy="92" r="6" fill="#142b28"/><ellipse cx="100" cy="126" rx="16" ry="11" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M194 104v0M214 84v40M234 60v88M254 78v52M274 92v24M294 70v68" stroke="#6a45b0" stroke-width="10" stroke-linecap="round"/></svg><h4>HuMo</h4><p class="small">圖、聲音、文字，會對嘴</p></div>
+      <div class="card"><svg viewBox="0 0 340 200" aria-hidden="true"><rect x="110" y="66" width="110" height="80" rx="14" fill="#142b28"/><path d="M220 92l44 -24v76l-44 -24z" fill="#142b28"/><circle cx="165" cy="106" r="24" fill="#bfe0d3"/><path d="M84 106H32M50 88l-18 18l18 18M246 106h0M280 106h42M304 88l18 18l-18 18M165 54V22M147 38l18 -18l18 18M165 158v30M147 172l18 18l18 -18" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Wan 2.2 14B Fun Camera Control</h4><p class="small">指定運鏡：平移、推近、旋轉</p></div>
+      <div class="card"><svg viewBox="0 0 340 200" aria-hidden="true"><g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="80" cy="54" r="14"/><path d="M80 68v56M80 84l-32 24M80 84l32 24M80 124l-22 46M80 124l22 46"/></g><rect x="150" y="60" width="66" height="100" fill="#142b28"/><rect x="164" y="80" width="38" height="80" fill="#8aa39c"/><path d="M242 160l24 -80l26 40l28 -60" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Wan 2.2 14B Fun Control</h4><p class="small">用姿勢、深度、邊緣控制影片</p></div>
+      <div class="card"><svg viewBox="0 0 340 200" aria-hidden="true"><rect x="24" y="60" width="96" height="90" rx="10" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 138l26 -34l20 22l18 -14v26z" fill="#087d66"/><rect x="222" y="60" width="96" height="90" rx="10" fill="#142b28"/><path d="M238 138l26 -34l20 22l18 -14v26z" fill="#8fc7b5"/><circle cx="296" cy="80" r="8" fill="#e8b04a"/><path d="M140 106h60M184 90l16 16l-16 16" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Wan 2.2 14B Fun Inp</h4><p class="small">從開頭和結尾的影格生成影片</p></div>
+      <div class="card"><svg viewBox="0 0 340 200" aria-hidden="true"><rect x="20" y="66" width="76" height="80" rx="8" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58" cy="120" r="12" fill="#e8b04a"/><rect x="246" y="66" width="76" height="80" rx="8" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="284" cy="88" r="12" fill="#e8b04a"/><g fill="none" stroke="#8aa39c" stroke-width="5" stroke-dasharray="8 8"><rect x="112" y="74" width="52" height="64" rx="6"/><rect x="178" y="74" width="52" height="64" rx="6"/></g><circle cx="138" cy="112" r="8" fill="#f3dba8"/><circle cx="204" cy="98" r="8" fill="#f3dba8"/></svg><h4>Wan 2.2 14B First-Last Frame</h4><p class="small">給頭尾兩張圖，補出中間</p></div>
+      <div class="card"><svg viewBox="0 0 340 200" aria-hidden="true"><path d="M36 106v0M56 86v40M76 62v88M96 80v52M116 94v24" stroke="#6a45b0" stroke-width="10" stroke-linecap="round"/><path d="M140 106h40M166 90l16 16l-16 16" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="206" y="52" width="110" height="108" rx="14" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M244 80l40 26l-40 26z" fill="#087d66"/></svg><h4>Wan2.2-S2V</h4><p class="small">一張圖加聲音，變成影片</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開源工具</p>
+  <h2>Ollama：Chat &amp; build with open models</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:70px">
+      <div class="stack" style="gap:30px">
+        <div class="card green"><h4>在自己的機器上</h4><p>下載開源模型，馬上開始聊天，也能接進自己的程式</p></div>
+        <div class="card blue"><h4>Cloud models</h4><p>模型太大、顯卡放不下，就用雲端版</p></div>
+        <p>在 Colab 上也能跑：把 <code>~/.ollama</code> 接到 Google Drive，下載過的模型就不會消失。</p>
+      </div>
+      <!-- small model at home, big model in the cloud -->
+      <svg class="spot" viewBox="0 0 700 560" aria-hidden="true">
+        <g transform="translate(0 24)"><path d="M300 190a62 62 0 0 1 12 -122a100 100 0 0 1 188 -14a72 72 0 0 1 80 136z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="366" y="84" width="140" height="84" rx="18" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="436" y="140" text-anchor="middle" font-size="40" font-weight="780" fill="#fff">大</text></g>
+        <path class="a-flow" d="M330 326Q400 300 430 208" fill="none" stroke="#1d5fae" stroke-width="9"/>
+        <rect x="80" y="270" width="290" height="190" rx="18" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 500h350l-30 -40H80z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="108" y="324" font-size="28" style="font-family:var(--mono)" font-weight="700" fill="#142b28">$ ollama run</text>
+        <rect x="112" y="350" width="150" height="36" rx="18" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><rect x="190" y="400" width="150" height="36" rx="18" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/>
+        <g transform="translate(540 506) scale(1.0)">
+      <path d="M58 -60Q92 -70 104 -110M-58 -60Q-96 -50 -120 -30" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="104" cy="-116" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-126" cy="-28" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-14 -88q14 14 28 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+        <path d="M20 510h650" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p class="src"><a href="https://ollama.com">ollama.com</a>；怎麼選模型與量化格式，見 <a href="../../deep-generative-models-2026/local-llm/">Local LLM 投影片</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開源工具</p>
+  <h2>Unsloth：微調更快，記憶體更省</h2>
+  <div class="body fill">
+    <table class="tight dense">
+          <tr><th>Model</th><th class="r">Performance</th><th class="r">Memory use</th><th style="width:480px">剩下的記憶體用量</th></tr>
+          <tr><td>gpt-oss (20B)</td><td class="r">1.5x faster</td><td class="r">70% less</td><td><span class="membar"><i class="a-grow" style="width:30%"></i></span></td></tr>
+          <tr><td>Qwen3 (14B)</td><td class="r">2x faster</td><td class="r">70% less</td><td><span class="membar"><i class="a-grow" style="width:30%"></i></span></td></tr>
+          <tr><td>DeepSeek-OCR (3B)</td><td class="r">1.5x faster</td><td class="r">30% less</td><td><span class="membar"><i class="a-grow" style="width:70%"></i></span></td></tr>
+          <tr><td>gpt-oss (20B): GRPO</td><td class="r">2x faster</td><td class="r">80% less</td><td><span class="membar"><i class="a-grow" style="width:20%"></i></span></td></tr>
+          <tr><td>Qwen3-VL (8B): GSPO</td><td class="r">1.5x faster</td><td class="r">80% less</td><td><span class="membar"><i class="a-grow" style="width:20%"></i></span></td></tr>
+          <tr><td>Qwen3-VL (8B)</td><td class="r">2x faster</td><td class="r">50% less</td><td><span class="membar"><i class="a-grow" style="width:50%"></i></span></td></tr>
+          <tr><td>Gemma 3 (270M)</td><td class="r">1.7x faster</td><td class="r">60% less</td><td><span class="membar"><i class="a-grow" style="width:40%"></i></span></td></tr>
+          <tr><td>Gemma 3n (4B)</td><td class="r">1.5x faster</td><td class="r">50% less</td><td><span class="membar"><i class="a-grow" style="width:50%"></i></span></td></tr>
+          <tr><td>Llama 3.1 (8B)</td><td class="r">2x faster</td><td class="r">70% less</td><td><span class="membar"><i class="a-grow" style="width:30%"></i></span></td></tr>
+          <tr><td>Orpheus-TTS (3B)</td><td class="r">1.5x faster</td><td class="r">50% less</td><td><span class="membar"><i class="a-grow" style="width:50%"></i></span></td></tr>
+        </table>
+    <p class="small">每一列都有免費的 notebook，打開就能開始。GRPO、GSPO 是用強化學習訓練推理的方法。</p>
+    <p class="src"><a href="https://github.com/unslothai/unsloth">github.com/unslothai/unsloth</a>，README 的數字，2025 年底</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開源工具</p>
+  <h2>DiffSynth-Studio：微調圖像與影片模型</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;gap:70px">
+      <div class="stack" style="gap:30px">
+        <p class="big">開源的擴散模型工具箱：<br>推論、訓練 LoRA、省記憶體</p>
+        <div class="row" style="gap:16px"><span class="tag violet">GitHub Trending #1 Repository Of The Day</span></div>
+        <div class="row" style="gap:16px"><span class="tag blue">pypi v1.1.8</span><span class="tag">Apache-2.0</span></div>
+        <p><a href="https://github.com/modelscope/DiffSynth-Studio">github.com/modelscope/DiffSynth-Studio</a></p>
+      </div>
+      <!-- a mixing desk for pictures -->
+      <svg class="spot" viewBox="0 0 700 520" aria-hidden="true">
+        <rect x="30" y="230" width="640" height="250" rx="28" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <g stroke="#142b28" stroke-width="8" stroke-linecap="round"><path d="M110 270v150M200 270v150M290 270v150"/></g>
+        <rect class="a-up" x="82" y="300" width="56" height="34" rx="10" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect class="a-up" style="--d:.15s" x="172" y="370" width="56" height="34" rx="10" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect class="a-up" style="--d:.3s" x="262" y="326" width="56" height="34" rx="10" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="410" cy="320" r="38" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M410 320l18 -24" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="520" cy="320" r="38" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M520 320l-26 -12" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="614" cy="320" r="18" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <g fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="370" y="394" width="66" height="50" rx="10"/><rect x="454" y="394" width="66" height="50" rx="10"/><rect x="538" y="394" width="66" height="50" rx="10"/></g>
+        <text x="200" y="462" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">風格　主角　光線</text>
+        <path d="M250 230v-30M450 230v-30" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="190" y="20" width="320" height="182" rx="16" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M194 170q80 -70 150 -20t162 -30v62a16 16 0 0 1 -16 16H206a12 12 0 0 1 -12 -12z" fill="#087d66"/><circle cx="430" cy="76" r="24" fill="#e8b04a"/><path d="M262 168l34 -70l34 70z" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="190" y="20" width="320" height="182" rx="16" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="290" fill="#eaf6f1"/>
+    <!-- a snail with a computer for a house -->
+    <path d="M40 560h570" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M90 556q-20 -60 60 -62h270q50 -4 48 -70v-80q0 -44 46 -44t46 44v110q0 102 -110 102z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M494 304q-10 -50 -34 -72M530 304q8 -50 32 -70" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="456" cy="226" r="16" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="566" cy="228" r="16" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="460" cy="226" r="6" fill="#142b28"/><circle cx="570" cy="228" r="6" fill="#142b28"/>
+    <path d="M500 362q18 18 36 -2" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="a-bob"><rect x="104" y="210" width="300" height="230" rx="26" fill="#142b28"/><rect x="128" y="234" width="252" height="160" rx="12" fill="#eaf6f1"/><text x="150" y="282" font-size="30" font-weight="700" style="font-family:var(--mono)" fill="#087d66">/root#</text><path d="M150 312h120M150 342h170M150 372h80" stroke="#8fc7b5" stroke-width="10" stroke-linecap="round"/><path d="M130 440h248l20 54H110z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M150 208v-46h64v46M170 162v-24M194 162v-24" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M270 208q0 -70 50 -70t50 70" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <path d="M110 128q-14 -30 6 -50M150 100q-12 -30 10 -46" fill="none" stroke="#bfe0d3" stroke-width="12" stroke-linecap="round"/>
+  </svg>
+  <p class="no">3</p>
+  <h1>把 Colab 變成<br>自己的電腦</h1>
+  <p class="sub">機器每次都是新的，家當要自己帶</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Colab 變成自己的電腦</p>
+  <h2>東西放在 Drive，用捷徑接回原來的位置</h2>
+  <div class="body fill">
+        <svg class="wide" viewBox="0 0 1690 520" aria-hidden="true">
+          <text x="270" y="44" text-anchor="middle" font-size="36" font-weight="750" fill="#a85a00">Google Drive：會留下來</text><text x="1400" y="44" text-anchor="middle" font-size="36" font-weight="750" fill="#1d5fae">Colab 機器：關掉就清空</text>
+          <g data-step="1"><rect x="20" y="84" width="500" height="104" rx="18" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><text x="270" y="148" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">Ollama 的模型</text>
+          <path class="a-flow" d="M548 136H1100" fill="none" stroke="#087d66" stroke-width="8"/><path d="M572 114l-24 22l24 22" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><text x="824" y="118" text-anchor="middle" font-size="28" fill="#56716a">ollama 到這裡找模型</text>
+          <rect x="1130" y="84" width="540" height="104" rx="18" fill="#edf4fc" stroke="#1d5fae" stroke-width="5" stroke-dasharray="16 10"/><text x="1400" y="148" text-anchor="middle" font-size="34" font-weight="700" style="font-family:var(--mono)" fill="#142b28">~/.ollama</text></g>
+          <g data-step="2"><rect x="20" y="230" width="500" height="104" rx="18" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><text x="270" y="294" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">Hugging Face 的快取</text>
+          <path class="a-flow" d="M548 282H1100" fill="none" stroke="#087d66" stroke-width="8"/><path d="M572 260l-24 22l24 22" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><text x="824" y="264" text-anchor="middle" font-size="28" fill="#56716a">transformers 到這裡找模型</text>
+          <rect x="1130" y="230" width="540" height="104" rx="18" fill="#edf4fc" stroke="#1d5fae" stroke-width="5" stroke-dasharray="16 10"/><text x="1400" y="294" text-anchor="middle" font-size="34" font-weight="700" style="font-family:var(--mono)" fill="#142b28">~/.cache/huggingface</text></g>
+          <g data-step="3"><rect x="20" y="376" width="500" height="104" rx="18" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><text x="270" y="440" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">自己的程式碼</text>
+          <path class="a-flow" d="M548 428H1100" fill="none" stroke="#087d66" stroke-width="8"/><path d="M572 406l-24 22l24 22" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><text x="824" y="410" text-anchor="middle" font-size="28" fill="#56716a">改了就存回 Drive</text>
+          <rect x="1130" y="376" width="540" height="104" rx="18" fill="#edf4fc" stroke="#1d5fae" stroke-width="5" stroke-dasharray="16 10"/><text x="1400" y="440" text-anchor="middle" font-size="34" font-weight="700" style="font-family:var(--mono)" fill="#142b28">~/src</text></g>
+        </svg>
+    <div class="callout">工具照樣去原來的路徑找檔案，<code>ln -s</code> 做的捷徑會把它們<em>帶到 Drive</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Colab 變成自己的電腦</p>
+  <h2>每次開機先跑這一格</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1.9fr 1fr;gap:44px;align-items:center">
+<pre class='s'><code class="language-python">from google.colab import drive
+import os
+drive.mount('/content/drive')
+!ln -s /content/drive/MyDrive/dot_ollama/ /root/.ollama
+!ln -s /content/drive/MyDrive/huggingface /root/.cache
+!ln -s /content/drive/MyDrive/src /root/
+!mkdir -p ~/.config/pip
+!echo -e "[global]\nuser = yes" &gt; ~/.config/pip/pip.conf
+%cd /root
+!git clone --single-branch https://github.com/gpakosz/.tmux.git
+!ln -s -f .tmux/.tmux.conf
+!cp .tmux/.tmux.conf.local .</code></pre>
+      <div class="stack" style="gap:26px">
+        <div class="card green"><h4>掛載與捷徑</h4><p class="small">掛上 Drive，把模型和程式碼接回家目錄</p></div>
+        <div class="card blue"><h4>pip user = yes</h4><p class="small">套件都裝在 <code>~/.local</code>，之後可以整包打包帶走</p></div>
+        <div class="card violet"><h4>tmux</h4><p class="small">終端機分割視窗，長時間的工作放著跑</p></div>
+      </div>
+    </div>
+    <p class="muted">整格跑完 27 秒。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Colab 變成自己的電腦</p>
+  <h2>把上次裝好的環境解開</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1.6fr 1fr;gap:44px;align-items:center">
+<pre class='s'><code class="language-python"># google drive handles file mode differently
+#!git config core.fileMode false
+
+WORKSPACE = "/root/src/ComfyUI"
+os.chdir(WORKSPACE)
+
+!tar xzf /content/drive/MyDrive/colab_local.tgz -C /root
+!export &gt; /root/envs
+!export &gt;&gt; /root/.bashrc</code></pre>
+      <div class="stack" style="gap:26px">
+        <div class="card amber"><h4>檔案權限</h4><p class="small">Drive 處理檔案權限的方式不同，git 可能以為每個檔案都改過，用 <code>core.fileMode false</code> 忽略</p></div>
+        <div class="card green"><h4>一個 tgz 帶走</h4><p class="small">讀一個大檔，比在 Drive 上讀一堆小檔快</p></div>
+        <div class="card blue"><h4>環境變數</h4><p class="small">存進 <code>.bashrc</code>，終端機裡也有 notebook 的設定</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Colab 變成自己的電腦</p>
+  <h2>ComfyUI 裝在本機，外掛從 Drive 解開</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1.9fr 1fr;gap:40px;align-items:center">
+      <div class="stack" style="gap:22px">
+<pre><code class="language-python">%cd /root/
+!git clone https://github.com/comfyanonymous/ComfyUI</code></pre><pre><code class="language-python">!tar xzf src/ComfyUI/custom_nodes.tgz -C ComfyUI/</code></pre><pre><code class="language-python">%cd /root/ComfyUI/custom_nodes/
+!for i in */requirements.txt;do pip install -r "$i";done</code></pre>
+      </div>
+      <div class="stack" style="gap:26px">
+        <div class="card"><h4>1　主程式</h4><p class="small">從 GitHub 抓最新版，26,551 個物件、74 MB，幾秒鐘</p></div>
+        <div class="card"><h4>2　自己裝過的外掛</h4><p class="small">custom nodes 事先打包在 Drive</p></div>
+        <div class="card"><h4>3　外掛要的套件</h4><p class="small">一個迴圈裝完每個外掛的 requirements</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Colab 變成自己的電腦</p>
+  <h2>打開 ComfyUI 的視窗：把連接埠接出來</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1690 330" aria-hidden="true">
+      <rect x="20" y="40" width="520" height="250" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><text x="280" y="92" text-anchor="middle" font-size="34" font-weight="750" fill="#142b28">Colab 機器</text>
+      <rect x="70" y="124" width="280" height="120" rx="16" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="210" y="178" text-anchor="middle" font-size="32" font-weight="700" fill="#142b28">ComfyUI</text><text x="210" y="220" text-anchor="middle" font-size="26" fill="#56716a">等在 port 8188</text>
+      <circle cx="540" cy="184" r="40" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="540" y="195" text-anchor="middle" font-size="28" font-weight="780" fill="#087d66">8188</text><path d="M350 184h146" stroke="#087d66" stroke-width="9"/>
+      <path d="M584 156H1100M584 212H1100" stroke="#142b28" stroke-width="6"/><path class="a-flow" d="M590 184H1100" stroke="#087d66" stroke-width="10"/>
+      <text x="842" y="130" text-anchor="middle" font-size="30" fill="#56716a">serve_kernel_port_as_window</text>
+      <rect x="1110" y="30" width="560" height="270" rx="20" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M1110 84h560" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="1140" cy="58" r="8" fill="#b3364a"/><circle cx="1166" cy="58" r="8" fill="#e8b04a"/><circle cx="1192" cy="58" r="8" fill="#087d66"/><text x="1390" y="68" text-anchor="middle" font-size="26" fill="#56716a">自己的瀏覽器</text>
+      <g fill="#edf4fc" stroke="#1d5fae" stroke-width="5"><rect x="1150" y="116" width="130" height="60" rx="10"/><rect x="1150" y="210" width="130" height="60" rx="10"/><rect x="1330" y="150" width="130" height="80" rx="10"/><rect x="1510" y="130" width="130" height="130" rx="10"/></g><path d="M1280 146q26 0 50 30M1280 240q26 0 50 -30M1460 190h50" fill="none" stroke="#6a45b0" stroke-width="6"/>
+    </svg>
+<pre><code class="language-python">from google.colab import output
+output.serve_kernel_port_as_window(8188)</code></pre>
+    <p>Colab 會提醒：瀏覽器的安全性更新之後，這個函式可能失效，可以改用 <code>serve_kernel_port_as_iframe</code>。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="290" fill="#f4effc"/>
+    <!-- hair salon: the mirror shows the edited picture -->
+    <path d="M30 600h580" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="300" y="70" width="280" height="350" rx="130" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="300" y="70" width="280" height="350" rx="130" fill="none" stroke="#e8b04a" stroke-width="18"/>
+    <g class="a-pop" style="--d:.5s"><g fill="#142b28"><circle cx="372" cy="230" r="38"/><circle cx="364" cy="276" r="34"/><circle cx="380" cy="316" r="28"/><circle cx="508" cy="230" r="38"/><circle cx="516" cy="276" r="34"/><circle cx="500" cy="316" r="28"/><circle cx="400" cy="190" r="40"/><circle cx="480" cy="190" r="40"/><circle cx="440" cy="176" r="42"/></g>
+      <path d="M378 398q0 -92 62 -92t62 92q-62 18 -124 0z" fill="#33413e" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="440" cy="262" rx="52" ry="60" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M396 240h38v18q0 12 -14 12h-10q-14 0 -14 -12zM446 240h38v18q0 12 -14 12h-10q-14 0 -14 -12zM432 246h16" fill="#142b28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M424 296h32" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <!-- customer seen from the side, before -->
+    <path d="M86 598v-60M200 598v-60M66 540h160" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="40" y="330" width="44" height="214" rx="20" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="50" y="506" width="190" height="44" rx="18" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M86 508q-4 -130 66 -136t76 136z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="156" cy="306" r="68" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M92 292q0 -66 66 -66q54 0 62 52q-50 -30 -84 -6q-20 14 -44 20z" fill="#142b28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="176" cy="306" r="7" fill="#142b28"/><circle cx="206" cy="306" r="7" fill="#142b28"/><path d="M180 334q12 10 26 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- a hand with scissors from above the shelf -->
+    <rect x="290" y="450" width="300" height="24" rx="10" fill="#a85a00" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M330 474v124M550 474v124" stroke="#a85a00" stroke-width="16"/><path d="M372 448v-26h40v26zM430 448v-40h26v40zM480 448v-24h54v24z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="a-bob"><path d="M236 150l50 60M286 150l-50 60" stroke="#142b28" stroke-width="10" stroke-linecap="round"/><circle cx="230" cy="222" r="17" fill="none" stroke="#b3364a" stroke-width="10"/><circle cx="292" cy="222" r="17" fill="none" stroke="#b3364a" stroke-width="10"/></g>
+  </svg>
+  <p class="no">4</p>
+  <h1>一句話改一張照片</h1>
+  <p class="sub">用 ComfyUI 跑 Qwen-Image-Edit-2509</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">例子：Qwen-Image-Edit</p>
+  <h2>給一張照片和一句話，它把人變成搖滾歌手</h2>
+  <div class="body fill">
+    <canvas data-demo="wipe" width="1300" height="620" style="align-self:center"></canvas>
+    <p class="center">爆炸頭、墨鏡、皮衣都換上了，姿勢、構圖、背景的窗簾都留著。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">例子：Qwen-Image-Edit</p>
+  <h2>按下執行，節點一個接一個跑</h2>
+  <div class="body fill">
+    <canvas data-demo="graph" width="1690" height="650"></canvas>
+    <p class="center">輸入都到齊的節點才會跑；改了提示詞，前面沒變的節點不必重算。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">例子：Qwen-Image-Edit</p>
+  <h2>一個腳本，把四個檔案放到對的資料夾</h2>
+  <div class="body fill">
+<pre class='s'><code class="language-bash">~/src/ComfyUI# cat download_qwedit.sh
+cd /root/ComfyUI/models &amp;&amp; \
+cd diffusion_models &amp;&amp; \
+wget -nc https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/...
+cd ../vae &amp;&amp; \
+wget -nc https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/...
+cd ../loras &amp;&amp; \
+wget -nc https://huggingface.co/lightx2v/Qwen-Image-Lightning/resolve/main/...
+cd ../text_encoders &amp;&amp; \
+wget -nc https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/...</code></pre>
+    <div class="cols" style="--n:4;gap:22px">
+      <div class="card green"><h4>diffusion_models</h4><p>擴散模型<br><b>20.4 GB</b></p></div>
+      <div class="card amber"><h4>vae</h4><p>圖片編解碼<br><b>0.25 GB</b></p></div>
+      <div class="card violet"><h4>loras</h4><p>Lightning 加速<br><b>0.85 GB</b></p></div>
+      <div class="card blue"><h4>text_encoders</h4><p>讀提示詞<br><b>9.4 GB</b></p></div>
+    </div>
+    <p class="src"><code>-nc</code>：已經有的檔案不重抓。大小是 Hugging Face 上 fp8 版本（LoRA 為 bf16）的檔案，合計約 31 GB。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">例子：Qwen-Image-Edit</p>
+  <h2>31 GB 的模型，要放在哪裡？</h2>
+  <div class="body">
+    <div class="cols" style="--n:2;gap:44px">
+      <div class="card amber stack">
+        <h3>Google Drive</h3>
+        <p>東西都在，不必再下載</p>
+        <table><tr><td>第一次跑</td><td class="r"><b>900 秒</b></td></tr><tr><td>接著再跑</td><td class="r"><b>4.5 秒</b></td></tr><tr><td>重開後第二次跑</td><td class="r"><b>150 秒</b></td></tr></table>
+        <p class="small">第一次讀，每 GB 大約 25–30 秒</p>
+      </div>
+      <div class="card green stack">
+        <h3>本機硬碟（overlay）</h3>
+        <p>每次開機都要先放進去</p>
+        <table><tr><td>從本機跑</td><td class="r"><b>50 秒</b></td></tr><tr><td>先從 Drive 複製過來</td><td class="r"><b>550 秒</b></td></tr><tr><td>先從 Hugging Face 下載</td><td class="r"><b>95 秒</b></td></tr></table>
+        <p class="small"><code>df -h</code> 裡，Colab 自己的硬碟名字叫 overlay</p>
+      </div>
+    </div>
+    <div class="callout" data-step="1">等著出第一張圖，哪一條路最快？</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">例子：Qwen-Image-Edit</p>
+  <h2>比賽：開機之後，誰先畫出第一張圖</h2>
+  <div class="body fill">
+    <canvas data-demo="race" width="1690" height="640"></canvas>
+    <p class="center" data-step="1"><b>重新下載，反而最快</b>：145 秒。在 A100 上多等 755 秒，等於多花約 1.6 個 compute units。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">例子：Qwen-Image-Edit</p>
+  <h2>都從 Drive 跑，為什麼第二次快那麼多</h2>
+  <div class="body fill">
+    <canvas data-demo="again" width="1690" height="420"></canvas>
+    <div class="cols a-stagger" style="--n:3;gap:26px">
+      <div class="card rose"><h4>900 秒</h4><p class="small">檔案從雲端一塊一塊抓下來</p></div>
+      <div class="card amber"><h4>150 秒</h4><p class="small">檔案已經抓到本機，重新載入就好</p></div>
+      <div class="card green"><h4>4.5 秒</h4><p class="small">模型還在記憶體裡，只剩下畫圖</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="290" fill="#edf4fc"/>
+    <path d="M20 604h600" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- cloud with a socket -->
+    <g class="a-bob"><path transform="translate(-34 0)" d="M300 250a68 68 0 0 1 14 -134a108 108 0 0 1 204 -14a76 76 0 0 1 86 148z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="384" y="132" width="130" height="86" rx="18" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="424" cy="175" r="10" fill="#142b28"/><circle cx="474" cy="175" r="10" fill="#142b28"/></g>
+    <!-- plug in the robot's hand -->
+    
+    <g class="a-up" style="--d:.4s"><path d="M430 300v-38M466 300v-38" stroke="#142b28" stroke-width="12" stroke-linecap="round"/><path d="M402 300h92v36q0 40 -46 40t-46 -40z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M448 376C452 450 380 470 400 530S500 592 570 592" fill="none" stroke="#087d66" stroke-width="16" stroke-linecap="round"/></g>
+    <g transform="translate(200 392) scale(1)">
+      <path d="M-58 96Q-100 120 -108 150M58 96Q130 80 196 -38" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/>
+      <circle cx="-108" cy="154" r="16" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="198" cy="-44" r="16" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/><path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#6a45b0" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-20 4q20 24 40 0z" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <p class="no">5</p>
+  <h1>把 Google AI 接進來</h1>
+  <p class="sub">Gemini 和 Gemma，變成工作流裡的一個零件</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Google AI 接進來</p>
+  <h2>Colab 付費方案：不用 API key 就能叫 Gemini</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1210px 1fr;gap:50px">
+      <div class="stack" style="gap:34px">
+<pre><code class="language-python">from google.colab import ai
+response = ai.generate_text("What is the capital of France?")
+print(response)</code></pre>
+        <p>付費方案可以透過 <code>google.colab.ai</code> 免費使用多數熱門的 LLM。</p>
+        <div class="callout">寫 notebook 寫到一半，想請模型幫忙改寫提示詞、整理資料，<em>三行就好</em>。</div>
+      </div>
+      <svg class="spot" viewBox="0 0 520 480" aria-hidden="true">
+        <path d="M20 452h480" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- door without a lock -->
+        <rect x="250" y="60" width="220" height="390" rx="14" fill="#a85a00" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M250 74a14 14 0 0 1 14 -14l130 40v350h-144z" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M400 100h56v336h-56z" fill="#e8b04a"/>
+        <circle cx="370" cy="280" r="11" fill="#142b28"/>
+        <text x="322" y="220" text-anchor="middle" font-size="34" font-weight="780" fill="#087d66">請進</text>
+        <g transform="translate(128 268) scale(0.88)">
+      <path d="M-58 96Q-90 120 -96 150M58 96Q104 90 128 40" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/>
+      <circle cx="-96" cy="154" r="16" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="34" r="16" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/><path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#087d66" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-18 6q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+      </svg>
+    </div>
+    <p class="src">Colab 官方 notebook：Making the Most of your Colab Subscription</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Google AI 接進來</p>
+  <h2>有哪些模型可以用</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.2fr;gap:50px">
+      <div class="stack" style="gap:30px">
+<pre><code class="language-python"># @title List available models
+from google.colab import ai
+
+ai.list_models()</code></pre>
+        <p class="muted">2025 年底跑出來的清單。模型換得很快，用之前先列一次。</p>
+      </div>
+      <div class="cols" style="grid-template-columns:1.15fr 1fr;gap:24px">
+        <div class="card blue stack"><h4>Gemini</h4><p class="mono" style="font-size:28px;line-height:1.9">gemini-2.5-pro<br>gemini-2.5-flash<br>gemini-2.5-flash-lite<br>gemini-2.0-flash<br>gemini-2.0-flash-lite</p></div>
+        <div class="card green stack"><h4>Gemma，開放權重</h4><p class="mono" style="font-size:28px;line-height:1.9">gemma-3-27b<br>gemma-3-12b<br>gemma-3-4b<br>gemma-3-1b</p></div>
+      </div>
+    </div>
+    <p class="src">清單裡的名稱前面都有 <code>google/</code>，例如 <code>google/gemini-2.5-flash</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Google AI 接進來</p>
+  <h2>ComfyUI 也接得上商業 API</h2>
+  <div class="body fill">
+    <p>範本裡的 Closed source models：Image API、Video API、3D API、Audio API、LLM API。</p>
+    <div class="cols a-stagger" style="--n:4;gap:26px">
+      <div class="card violet stack"><h4>Lightricks</h4><h3>LTX-2</h3><p>輸入：文字、圖片</p></div>
+      <div class="card violet stack"><h4>OpenAI</h4><h3>Sora 2</h3><p>輸入：文字、圖片，聲音同步</p></div>
+      <div class="card violet stack"><h4>ByteDance</h4><h3>Seedance</h3><p>輸入：文字、圖片、頭尾影格</p></div>
+      <div class="card violet stack"><h4>Alibaba</h4><h3>Wan2.5</h3><p>輸入：文字、圖片，聲音同步</p></div>
+    </div>
+    <svg class="wide" viewBox="0 0 1690 250" aria-hidden="true">
+      <path d="M786 92a30 30 0 0 1 6 -59a50 50 0 0 1 94 -7a36 36 0 0 1 40 66z" fill="#edf4fc" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+      <path class="a-flow" d="M845 98v44" stroke="#6a45b0" stroke-width="8"/>
+      <g fill="#eaf6f1" stroke="#087d66" stroke-width="5"><rect x="150" y="146" width="330" height="92" rx="18"/><rect x="1210" y="146" width="330" height="92" rx="18"/></g><rect x="680" y="146" width="330" height="92" rx="18" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/>
+      <g font-size="32" font-weight="700" fill="#142b28" text-anchor="middle"><text x="315" y="203">本機的節點</text><text x="845" y="203">API 節點</text><text x="1375" y="203">本機的節點</text></g>
+      <path class="a-draw" pathLength="1" d="M480 192H670" stroke="#142b28" stroke-width="7"/><path class="a-draw" pathLength="1" style="--d:.8s" d="M1010 192H1200" stroke="#142b28" stroke-width="7"/><path d="M650 176l22 16l-22 16M1180 176l22 16l-22 16" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <p class="center">大的模型交給雲端，前後處理留在自己這邊，畫面上都是一樣的節點。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Google AI 接進來</p>
+  <h2>從 Google AI Studio 拿金鑰，交給 ComfyUI 的節點</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1690 420" aria-hidden="true">
+      <rect x="20" y="60" width="440" height="300" rx="24" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><text x="240" y="130" text-anchor="middle" font-size="38" font-weight="750" fill="#142b28">Google AI Studio</text><text x="240" y="180" text-anchor="middle" font-size="28" fill="#56716a">試提示詞、申請 API key</text>
+      <rect x="90" y="222" width="300" height="80" rx="40" fill="#1d5fae"/><text x="240" y="273" text-anchor="middle" font-size="32" font-weight="700" fill="#fff">Get API key</text>
+      <path class="a-draw" pathLength="1" style="--d:.3s" d="M480 210H700" stroke="#a85a00" stroke-width="8"/><path class="a-fade" style="--d:1s" d="M680 192l22 18l-22 18" fill="none" stroke="#a85a00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="a-pop" style="--d:.6s"><circle cx="560" cy="150" r="30" fill="none" stroke="#e8b04a" stroke-width="16"/><path d="M590 150h76M640 150v24M662 150v18" stroke="#e8b04a" stroke-width="16" stroke-linecap="round"/></g>
+      <g class="a-fade" style="--d:1s"><rect x="720" y="30" width="440" height="360" rx="24" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/><path d="M720 96h440" stroke="#6a45b0" stroke-width="4"/><text x="750" y="76" font-size="32" font-weight="750" fill="#142b28">Gemini API 節點</text>
+        <g fill="#fff" stroke="#dccff2" stroke-width="3"><rect x="746" y="120" width="388" height="58" rx="29"/><rect x="746" y="196" width="388" height="58" rx="29"/></g><rect x="746" y="296" width="388" height="58" rx="29" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/>
+        <g font-size="27" fill="#142b28"><text x="772" y="158">model</text><text x="1108" y="158" text-anchor="end" font-weight="700">gemini-2.5-flash</text><text x="772" y="234">input_type</text><text x="1108" y="234" text-anchor="end" font-weight="700">image</text><text x="772" y="334" font-weight="700">api_key</text><text x="1108" y="338" text-anchor="end" font-weight="700">••••••••</text></g></g>
+      <path class="a-draw" pathLength="1" style="--d:1.3s" d="M1160 210H1290" stroke="#6a45b0" stroke-width="8"/>
+      <g class="a-fade" style="--d:1.8s"><rect x="1300" y="110" width="370" height="200" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><text x="1485" y="198" text-anchor="middle" font-size="34" font-weight="750" fill="#142b28">其他 ComfyUI 節點</text><text x="1485" y="246" text-anchor="middle" font-size="28" fill="#56716a">拿文字去生圖、改圖</text></g>
+    </svg>
+    <p class="big">外掛：<a href="https://github.com/al-swaiti/ComfyUI-OllamaGemini">ComfyUI-OllamaGemini</a></p>
+    <p>金鑰等於錢包，不要留在會分享出去的 workflow 裡；Colab 有 Secrets 可以存。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Google AI 接進來</p>
+  <h2>節點也能告訴你有哪些模型</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1690 660" aria-hidden="true">
+      <path class="a-draw" pathLength="1" style="--d:.5s" d="M620 270C740 270 720 130 850 130" fill="none" stroke="#087d66" stroke-width="9"/>
+      <rect x="40" y="170" width="580" height="290" rx="20" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/><path d="M40 236h580" stroke="#6a45b0" stroke-width="4"/><circle cx="74" cy="204" r="9" fill="#6a45b0"/><text x="98" y="215" font-size="32" font-weight="750" fill="#142b28">List Available Models</text><text x="590" y="281" text-anchor="end" font-size="28" fill="#142b28">model_list</text><circle cx="620" cy="270" r="13" fill="#087d66" stroke="#142b28" stroke-width="4"/>
+      <g fill="#fff" stroke="#dccff2" stroke-width="3"><rect x="70" y="306" width="520" height="58" rx="29"/><rect x="70" y="382" width="520" height="58" rx="29"/></g><g font-size="28" fill="#142b28"><text x="98" y="345">display_gemini</text><text x="98" y="421">display_openai</text><text x="516" y="345" text-anchor="end" font-weight="700">true</text><text x="516" y="421" text-anchor="end" font-weight="700">true</text></g><circle cx="554" cy="335" r="16" fill="#087d66"/><circle cx="554" cy="411" r="16" fill="#087d66"/>
+      <text x="40" y="146" font-size="26" fill="#56716a">0.54 秒，用掉 0 B 顯示記憶體</text>
+      <rect x="850" y="20" width="800" height="620" rx="20" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><path d="M850 86h800" stroke="#087d66" stroke-width="4"/><circle cx="884" cy="54" r="9" fill="#087d66"/><text x="908" y="65" font-size="32" font-weight="750" fill="#142b28">Preview Any</text><circle cx="850" cy="130" r="13" fill="#087d66" stroke="#142b28" stroke-width="4"/><text x="880" y="140" font-size="28" fill="#142b28">source</text>
+      <rect x="878" y="160" width="744" height="456" rx="14" fill="#fff" stroke="#bfe0d3" stroke-width="3"/>
+      <g class="a-fade monos" style="--d:1s" font-size="25" fill="#142b28"><text x="900" y="204">text-embedding-004</text><text x="900" y="242">veo-2.0-generate-001</text><text x="900" y="280">veo-3.0-fast-generate-001</text><text x="900" y="318">veo-3.0-generate-001</text><text x="900" y="356">veo-3.1-fast-generate-preview</text><text x="900" y="394">veo-3.1-generate-preview</text><text x="900" y="432" fill="#56716a">…</text></g>
+      <g class="a-fade monos" style="--d:1.5s" font-size="25" fill="#142b28"><text x="900" y="484" font-weight="700" fill="#087d66">=== OpenAI Models ===</text><text x="900" y="522">deepseek-ai/deepseek-r1</text><text x="900" y="560">google/gemini-2.5-flash</text><text x="900" y="598">google/gemma-3-27b …</text></g>
+      <text x="40" y="530" font-size="30" fill="#2b423e">Gemini 那邊看得到 Veo 影片模型；</text><text x="40" y="576" font-size="30" fill="#2b423e">同一個節點也列出 OpenAI 格式的模型。</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Google AI 接進來</p>
+  <h2>Gemini API 節點：看圖寫提示詞</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1690 640" aria-hidden="true">
+    <!-- wires -->
+    <path class="a-draw" pathLength="1" style="--d:.6s" d="M440 160C520 160 500 160 580 160" fill="none" stroke="#1d5fae" stroke-width="9"/><path class="a-draw" pathLength="1" style="--d:1.8s" d="M1050 160C1120 160 1100 160 1180 160" fill="none" stroke="#087d66" stroke-width="9"/>
+    <!-- node 1 -->
+    <rect x="20" y="40" width="420" height="580" rx="20" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><path d="M20 102h420" stroke="#1d5fae" stroke-width="4"/><circle cx="52" cy="72" r="9" fill="#1d5fae"/><text x="74" y="82" font-size="30" font-weight="750" fill="#142b28">Load Image</text><text x="416" y="150" text-anchor="end" font-size="26" fill="#142b28">IMAGE</text><circle cx="440" cy="160" r="13" fill="#1d5fae" stroke="#142b28" stroke-width="4"/>
+    <g transform="translate(60 196) scale(1.12)"><rect width="300" height="300" rx="10" fill="#8fc2f0"/><path d="M0 200q70 -50 150 -26t150 -10v126a10 10 0 0 1 -10 10H10a10 10 0 0 1 -10 -10z" fill="#8bd49a"/><path d="M20 50q12 -24 36 -14q22 -14 34 10q8 22 -20 20H34q-20 0 -14 -16zM220 40q12 -20 32 -10q22 -8 28 12q2 16 -18 16h-30q-16 -2 -12 -18z" fill="#fff"/>
+        <path d="M118 104L84 26q34 0 60 44q26 -44 64 -46l-26 78" fill="#e8b04a" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/><circle cx="150" cy="112" r="42" fill="#fff7e6" stroke="#142b28" stroke-width="4"/><circle cx="136" cy="106" r="6" fill="#1d5fae"/><circle cx="164" cy="106" r="6" fill="#1d5fae"/><path d="M136 124q14 14 28 0" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round"/>
+        <path d="M112 176L60 158M188 176l52 -18M130 262v30M170 262v30" stroke="#fff7e6" stroke-width="16" stroke-linecap="round"/><path d="M126 152h48l22 112h-92z" fill="#ef9fb0" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g><text x="228" y="580" text-anchor="middle" font-size="26" fill="#56716a">example.png</text>
+    <!-- node 2 -->
+    <g class="a-fade" style="--d:1.1s"><rect x="580" y="40" width="470" height="580" rx="20" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/><path d="M580 102h470" stroke="#6a45b0" stroke-width="4"/><circle cx="612" cy="72" r="9" fill="#6a45b0"/><text x="634" y="82" font-size="30" font-weight="750" fill="#142b28">Gemini API</text><circle cx="580" cy="160" r="13" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><text x="608" y="170" font-size="26" fill="#142b28">image1</text><text x="1024" y="170" text-anchor="end" font-size="26" fill="#142b28">text</text><circle cx="1050" cy="160" r="13" fill="#087d66" stroke="#142b28" stroke-width="4"/>
+      <g font-size="26" fill="#142b28"><g fill="#fff" stroke="#dccff2" stroke-width="3"><rect x="606" y="206" width="418" height="56" rx="28"/><rect x="606" y="276" width="418" height="56" rx="28"/><rect x="606" y="346" width="418" height="56" rx="28"/></g>
+        <text x="634" y="243">input_type</text><text x="996" y="243" text-anchor="end" font-weight="700">image</text><text x="634" y="313" font-size="24">gemini_model</text><text x="996" y="313" text-anchor="end" font-weight="700" font-size="24">gemini-2.5-flash</text><text x="634" y="383">output_format</text><text x="996" y="383" text-anchor="end" font-weight="700">raw_text</text>
+        <rect x="606" y="424" width="418" height="160" rx="16" fill="#fff" stroke="#dccff2" stroke-width="3"/><text x="630" y="472">Return only the prompt</text><text x="630" y="510">text itself. No explanations</text><text x="630" y="548">or formatting.</text></g></g>
+    <!-- node 3 -->
+    <g class="a-fade" style="--d:2.4s"><rect x="1180" y="40" width="490" height="580" rx="20" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><path d="M1180 102h490" stroke="#087d66" stroke-width="4"/><circle cx="1212" cy="72" r="9" fill="#087d66"/><text x="1234" y="82" font-size="30" font-weight="750" fill="#142b28">Preview Any</text><circle cx="1180" cy="160" r="13" fill="#087d66" stroke="#142b28" stroke-width="4"/><text x="1208" y="170" font-size="26" fill="#142b28">source</text><rect x="1204" y="196" width="442" height="396" rx="16" fill="#fff" stroke="#bfe0d3" stroke-width="3"/></g>
+    <g font-size="26" fill="#142b28">
+      <text class="a-fade" style="--d:2.70s" x="1226" y="242">The image is a brightly</text><text class="a-fade" style="--d:2.95s" x="1226" y="282">colored, digitally drawn</text><text class="a-fade" style="--d:3.20s" x="1226" y="322">illustration in a simple,</text><text class="a-fade" style="--d:3.45s" x="1226" y="362">childlike style, depicting</text><text class="a-fade" style="--d:3.70s" x="1226" y="402">a stylized character</text><text class="a-fade" style="--d:3.95s" x="1226" y="442">standing in a basic</text><text class="a-fade" style="--d:4.20s" x="1226" y="482">outdoor landscape. …</text>
+    </g>
+    <text class="a-fade" style="--d:4.6s" x="1226" y="558" font-size="24" fill="#56716a">Two simple, puffy white clouds …</text>
+  </svg>
+    <p class="center">讀一張圖，請 Gemini 描述它。這段文字接給生圖的節點，就能照著再畫一張。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Google AI 接進來</p>
+  <h2>提示詞寫中文，它就用中文回答</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:430px 1fr;gap:60px">
+      <figure><svg viewBox="0 0 300 300" style="--h:430px" aria-hidden="true"><!-- redrawn example.png --><rect width="300" height="300" rx="10" fill="#8fc2f0"/><path d="M0 200q70 -50 150 -26t150 -10v126a10 10 0 0 1 -10 10H10a10 10 0 0 1 -10 -10z" fill="#8bd49a"/><path d="M20 50q12 -24 36 -14q22 -14 34 10q8 22 -20 20H34q-20 0 -14 -16zM220 40q12 -20 32 -10q22 -8 28 12q2 16 -18 16h-30q-16 -2 -12 -18z" fill="#fff"/>
+        <path d="M118 104L84 26q34 0 60 44q26 -44 64 -46l-26 78" fill="#e8b04a" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/><circle cx="150" cy="112" r="42" fill="#fff7e6" stroke="#142b28" stroke-width="4"/><circle cx="136" cy="106" r="6" fill="#1d5fae"/><circle cx="164" cy="106" r="6" fill="#1d5fae"/><path d="M136 124q14 14 28 0" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round"/>
+        <path d="M112 176L60 158M188 176l52 -18M130 262v30M170 262v30" stroke="#fff7e6" stroke-width="16" stroke-linecap="round"/><path d="M126 152h48l22 112h-92z" fill="#ef9fb0" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></svg><figcaption>example.png</figcaption></figure>
+      <div class="stack" style="gap:28px">
+        <div class="bubble me">請描述這張圖片</div>
+        <div class="bubble" data-step="1">這是一幅風格簡潔、色彩鮮明的卡通式繪圖，看起來像兒童畫作。</div>
+        <div class="bubble" data-step="1"><b>頭部：</b>眼睛是兩個圓形深藍色點，嘴巴是一條上揚的黑色曲線，呈現出微笑的表情。最引人注目的是一頭或一對巨大的、尖頂的黃色耳朵或髮型。</div>
+        <div class="bubble" data-step="1"><b>身體：</b>身穿一件簡潔的粉紅色連衣裙，裙襬及膝。雙臂向兩側水平伸展，雙腿分開站立。</div>
+      </div>
+    </div>
+    <p class="muted">gemini-2.5-flash 的回答，節錄。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">把 Google AI 接進來</p>
+  <h2>AnyNode：缺一個節點，就用一句話生出來</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1690 620" aria-hidden="true">
+    <path class="a-draw" pathLength="1" style="--d:.5s" d="M420 200H560" stroke="#1d5fae" stroke-width="9"/><path class="a-draw" pathLength="1" style="--d:1.7s" d="M1130 200H1270" stroke="#1d5fae" stroke-width="9"/>
+    <path class="a-draw" pathLength="1" style="--d:2.2s" d="M1470 432V500H1130" fill="none" stroke="#6a45b0" stroke-width="7"/><path class="a-draw" pathLength="1" style="--d:2.8s" d="M560 530H420" stroke="#a85a00" stroke-width="7"/>
+    <rect x="20" y="60" width="400" height="372" rx="20" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><path d="M20 122h400" stroke="#1d5fae" stroke-width="4"/><circle cx="52" cy="92" r="9" fill="#1d5fae"/><text x="74" y="102" font-size="30" font-weight="750" fill="#142b28">Load Image</text><g transform="translate(46 146)scale(1.16 1.02)"><g><rect width="300" height="260" rx="10" fill="#24423d" stroke="#142b28" stroke-width="0"/>
+      <path d="M150 158L150 236" fill="none" stroke="#142b28" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 158L150 236" fill="none" stroke="#f3dba8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 150Q90 158 40 116" fill="none" stroke="#142b28" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 150Q90 158 40 116" fill="none" stroke="#f3dba8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 98Q196 92 236 58" fill="none" stroke="#142b28" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 98Q196 92 236 58" fill="none" stroke="#f3dba8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 98Q108 92 74 70" fill="none" stroke="#142b28" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 98Q108 92 74 70" fill="none" stroke="#f3dba8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M128 144l12 -56h24l12 56q24 14 34 34q-70 22 -128 -4q22 -12 46 -30z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 88v-10" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="152" cy="58" r="20" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M134 52q4 -20 24 -16q18 6 12 26q-12 -14 -36 -10z" fill="#142b28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="156" cy="28" r="9" fill="#142b28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g></g>
+    <g class="a-fade" style="--d:.9s"><rect x="560" y="60" width="570" height="300" rx="20" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><path d="M560 122h570" stroke="#087d66" stroke-width="4"/><circle cx="592" cy="92" r="9" fill="#087d66"/><text x="614" y="102" font-size="30" font-weight="750" fill="#142b28">AnyNode</text><g transform="translate(760 78) scale(.17)"><path d="M84 120q-10 70 -6 82h68q4 -12 -6 -82z" fill="#fff" stroke="#142b28" stroke-width="20"/><path d="M34 126q4 -84 78 -84t78 84q-78 22 -156 0z" fill="#b3364a" stroke="#142b28" stroke-width="20"/></g><rect x="588" y="146" width="514" height="188" rx="16" fill="#fff" stroke="#bfe0d3" stroke-width="3"/>
+      <g font-size="31" fill="#142b28"><text x="614" y="198">「把圖變成黑白的</text><text x="614" y="244">反相邊緣濾鏡結果」</text></g><text x="614" y="304" font-size="25" fill="#56716a">用文字說明，節點自己寫程式去做</text></g>
+    <g class="a-fade" style="--d:2s"><rect x="1270" y="60" width="400" height="372" rx="20" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><path d="M1270 122h400" stroke="#1d5fae" stroke-width="4"/><circle cx="1302" cy="92" r="9" fill="#1d5fae"/><text x="1324" y="102" font-size="30" font-weight="750" fill="#142b28">Preview Image</text><g transform="translate(1296 146)scale(1.16 1.02)"><g><rect width="300" height="260" rx="10" fill="#fff" stroke="#142b28" stroke-width="4"/>
+      <path d="M150 158L150 236" fill="none" stroke="#142b28" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 158L150 236" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 150Q90 158 40 116" fill="none" stroke="#142b28" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 150Q90 158 40 116" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 98Q196 92 236 58" fill="none" stroke="#142b28" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 98Q196 92 236 58" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 98Q108 92 74 70" fill="none" stroke="#142b28" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 98Q108 92 74 70" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M128 144l12 -56h24l12 56q24 14 34 34q-70 22 -128 -4q22 -12 46 -30z" fill="#fff" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 88v-10" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="152" cy="58" r="20" fill="#fff" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M134 52q4 -20 24 -16q18 6 12 26q-12 -14 -36 -10z" fill="#fff" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="156" cy="28" r="9" fill="#fff" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></g></g>
+    <g class="a-fade" style="--d:2.4s"><rect x="560" y="420" width="570" height="180" rx="20" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/><path d="M560 482h570" stroke="#6a45b0" stroke-width="4"/><circle cx="592" cy="452" r="9" fill="#6a45b0"/><text x="614" y="462" font-size="30" font-weight="750" fill="#142b28">KSampler</text><text x="588" y="524" font-size="28" fill="#142b28">再把線條圖交給擴散模型，</text><text x="588" y="566" font-size="28" fill="#142b28">配上提示詞繼續生成</text></g>
+    <g class="a-fade" style="--d:3s"><rect x="20" y="476" width="400" height="110" rx="20" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><text x="220" y="544" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">Save Image</text></g>
+  </svg>
+    <p>程式碼：<a href="https://github.com/lks-ai/anynode">github.com/lks-ai/anynode</a> <span class="muted">（v0.1 beta）</span></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="290" fill="#eaf6f1"/>
+    <path d="M30 600h580" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- a snake threads the node boxes -->
+    <path d="M90 560Q30 470 130 440T330 430T520 360T440 230T300 210" fill="none" stroke="#142b28" stroke-width="66" stroke-linecap="round"/><path class="a-draw" pathLength="1" style="--t:1.4s" d="M90 560Q30 470 130 440T330 430T520 360T440 230T300 210" fill="none" stroke="#087d66" stroke-width="54" stroke-linecap="round"/>
+    <path d="M150 436q90 -20 160 -4M470 408q60 -40 40 -96" fill="none" stroke="#8fc7b5" stroke-width="12" stroke-linecap="round" stroke-dasharray="4 30"/>
+    <g fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="176" y="372" width="110" height="126" rx="16"/><rect x="376" y="340" width="110" height="126" rx="16"/></g>
+    <g fill="#6a45b0"><rect x="176" y="372" width="110" height="34" rx="14"/><rect x="376" y="340" width="110" height="34" rx="14"/></g><g fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="176" cy="440" r="11"/><circle cx="286" cy="436" r="11"/><circle cx="376" cy="414" r="11"/><circle cx="486" cy="404" r="11"/></g>
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="176" y="372" width="110" height="126" rx="16"/><rect x="376" y="340" width="110" height="126" rx="16"/></g><path d="M200 446h62M400 410h62M200 470h40M400 436h40" stroke="#dbe8e2" stroke-width="9" stroke-linecap="round"/>
+    <!-- head -->
+    <path d="M320 156q-110 -20 -160 40q-14 50 40 66q80 20 130 -8q30 -60 -10 -98z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="250" cy="176" r="24" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="244" cy="178" r="9" fill="#142b28"/><path d="M168 230q50 22 100 6" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M156 218l-44 8M112 226l-22 -10M112 226l-18 16" fill="none" stroke="#b3364a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-pop" style="--d:1.1s"><rect x="60" y="66" width="190" height="66" rx="16" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="155" y="111" text-anchor="middle" font-size="28" font-weight="700" style="font-family:var(--mono)" fill="#142b28">def run():</text></g>
+  </svg>
+  <p class="no">6</p>
+  <h1>從節點圖到 Python</h1>
+  <p class="sub">試好了，就改成可以重複跑的程式</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">從節點圖到 Python</p>
+  <h2>兩條路：直接用 Python 寫，或把圖匯出</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2;gap:44px">
+      <div class="card green stack">
+        <h3><a href="https://github.com/Chaoses-Ib/ComfyScript">ComfyScript</a></h3>
+        <p>A Python frontend and library for ComfyUI</p>
+        <svg viewBox="0 0 700 250" aria-hidden="true"><rect x="10" y="30" width="250" height="190" rx="18" fill="#fff" stroke="#087d66" stroke-width="5"/><path d="M40 74h120M40 108h180M40 142h90M40 176h150" stroke="#8fc7b5" stroke-width="11" stroke-linecap="round"/>
+          <path class="a-draw" pathLength="1" d="M280 125H400" stroke="#087d66" stroke-width="9"/><path d="M382 107l20 18l-20 18" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="430" y="60" width="250" height="130" rx="18" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/><text x="555" y="137" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">ComfyUI</text></svg>
+        <p>一個節點就是一個函式，<em>從頭用 Python 寫</em>。</p>
+        <p class="small muted">GitHub 628 stars，36 forks</p>
+      </div>
+      <div class="card blue stack" data-step="1">
+        <h3><a href="https://github.com/pydn/ComfyUI-to-Python-Extension">ComfyUI to Python</a></h3>
+        <p>把畫好的 workflow 轉成 Python 檔</p>
+        <svg viewBox="0 0 700 250" aria-hidden="true"><g fill="#f4effc" stroke="#6a45b0" stroke-width="5"><rect x="10" y="36" width="90" height="62" rx="12"/><rect x="10" y="150" width="90" height="62" rx="12"/><rect x="160" y="92" width="90" height="68" rx="12"/></g><path d="M100 67q34 0 60 44M100 181q34 0 60 -44" fill="none" stroke="#6a45b0" stroke-width="6"/>
+          <path class="a-draw" pathLength="1" d="M280 125H400" stroke="#1d5fae" stroke-width="9"/><path d="M382 107l20 18l-20 18" fill="none" stroke="#1d5fae" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="430" y="30" width="250" height="190" rx="18" fill="#fff" stroke="#1d5fae" stroke-width="5"/><path d="M460 74h120M460 108h180M460 142h90M460 176h150" stroke="#9dc0e8" stroke-width="11" stroke-linecap="round"/></svg>
+        <p>先在畫面上試，滿意了<em>再匯出來改</em>。</p>
+      </div>
+    </div>
+    <p class="src">數字取自 GitHub，2025 年底</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">從節點圖到 Python</p>
+  <h2>ComfyScript：載入模型</h2>
+  <div class="body fill">
+<pre class='xs'><code class="language-python">from comfy_script.runtime import *
+load()
+from comfy_script.runtime.nodes import *
+
+fps = 16
+fps_float = float(fps)
+vae = WanVideoVAELoader('wan_2.1_vae.safetensors', 'bf16', None)
+torch_compile_args = WanVideoTorchCompileSettings('inductor', False, 'default', False, 64, True, 128, False)
+model = WanVideoModelLoader('wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors', 'bf16', 'fp8_e4m3fn_scaled', ...)
+block_swap_args = WanVideoBlockSwap(25, False, False, False, 1, 0, False)
+model2 = WanVideoSetBlockSwap(model, block_swap_args)
+lora = WanVideoLoraSelectMulti('lightx2v_I2V_14B_480p_cfg_step_distill_rank256_bf16.safetensors', 1.0, ...)
+model2 = WanVideoSetLoRAs(model2, lora)</code></pre>
+    <div class="cols" style="--n:3;gap:24px">
+      <div class="card green"><h4>節點就是函式</h4><p class="small">參數的順序和畫面上的欄位一樣</p></div>
+      <div class="card amber"><h4>BlockSwap</h4><p class="small">一部分的層放在主機 RAM，14B 的模型也塞得進顯示卡</p></div>
+      <div class="card violet"><h4>LoRA</h4><p class="small">套上蒸餾過的 LoRA，少走幾步就能生成影片</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">從節點圖到 Python</p>
+  <h2>ComfyScript：一張圖加一句話，變成影片</h2>
+  <div class="body fill">
+<pre class='xs'><code class="language-python">image, _ = LoadImage('ComfyUI_00052_.png')
+image, width, height, _ = ImageResizeKJv2(image, 444, 592, 'lanczos', 'crop',
+                                          '0, 0, 0', 'center', 16, None, 'cpu')
+length_secs = 10
+frames_per_clip = int(length_secs * fps/2+1)
+clip_vision = CLIPVisionLoader('clip_vision_h.safetensors')
+image_embeds = WanVideoClipVisionEncode(clip_vision, image, 1.0, 1.0, 'center', 'average', True, ...)
+image_embeds2 = WanVideoImageToVideoEncode(width, height, frames_per_clip, 0.0, 1.0, 1.0, True, vae, ...)
+text_prompt = '雙手插腰，假裝出很兇很生氣的樣子'
+wan_t5_model = LoadWanVideoT5TextEncoder('umt5-xxl-enc-bf16.safetensors', 'bf16', 'offload_device', 'disabled')
+text_embeds = WanVideoTextEncodeSingle(text_prompt, wan_t5_model, True, None, False, 'gpu')</code></pre>
+    <div class="cols mid" style="grid-template-columns:1fr 1.5fr;gap:60px">
+      <!-- hands on hips, pretending to be very angry -->
+      <svg class="spot" viewBox="0 0 520 250" style="--h:250px" aria-hidden="true">
+        <path d="M20 236h480" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(260 234) scale(1.18)"><path d="M-56 -72L-112 -44L-60 -16M56 -72L112 -44L60 -16" fill="none" stroke="#142b28" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0V-112a60 60 0 0 1 120 0V0z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-36 -132l24 12M36 -132l-24 12" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-106" r="7" fill="#142b28"/><circle cx="20" cy="-106" r="7" fill="#142b28"/><path d="M-20 -76q20 -18 40 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+        <g class="a-pop" style="--d:.5s" fill="#fff" stroke="#b3364a" stroke-width="7" stroke-linejoin="round"><path d="M116 90q-34 4 -34 -22t30 -22q4 -26 32 -18t18 34q-6 28 -46 28z"/><path d="M404 90q34 4 34 -22t-30 -22q-4 -26 -32 -18t-18 34q6 28 46 28z"/></g>
+      </svg>
+      <p>改一句提示詞、換一張圖，放進 <code>for</code> 迴圈就能<em>一次跑一百組</em>，不必在畫面上點。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">從節點圖到 Python</p>
+  <h2>ComfyUI to Python：匯出的程式長這樣</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1.62fr 1fr;gap:44px;align-items:center">
+<pre class='xs'><code class="language-python">import asyncio
+import execution
+from nodes import init_extra_nodes
+import server
+# Creating a new event loop and setting it as the default loop
+loop = asyncio.new_event_loop()
+asyncio.set_event_loop(loop)
+# Creating an instance of PromptServer with the loop
+server_instance = server.PromptServer(loop)
+execution.PromptQueue(server_instance)
+# Initializing custom nodes
+await init_extra_nodes()
+inf_mode = torch.inference_mode()
+inf_mode.__enter__()
+
+wanvideovaeloader = NODE_CLASS_MAPPINGS["WanVideoVAELoader"]()
+wanvideovaeloader_100 = wanvideovaeloader.loadmodel(
+    model_name="wan_2.1_vae.safetensors", precision="bf16"
+)</code></pre>
+      <div class="stack" style="gap:26px">
+        <div class="card blue"><h4>準備環境</h4><p class="small">假裝有一個 ComfyUI 伺服器在跑，外掛節點才載得進來</p></div>
+        <div class="card green"><h4>關掉梯度</h4><p class="small">在 notebook 裡手動進入 inference mode，後面每一格都有效</p></div>
+        <div class="card violet"><h4>一個節點，兩行</h4><p class="small">先從 <code>NODE_CLASS_MAPPINGS</code> 拿類別，再呼叫它的方法</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">收尾</p>
+  <h2>每一段都可以換成自己的</h2>
+  <div class="body">
+    <table>
+      <tr><th>這一段</th><th>今天用的</th><th>可以換成</th></tr>
+      <tr><td><b class="green">算</b></td><td>Google Colab</td><td>vast.ai、Hyperstack、glows.ai、ZeroGPU，或桌上的那一台</td></tr>
+      <tr><td><b class="amber">存</b></td><td>Google Drive 放設定與程式碼</td><td>大模型直接從 Hugging Face 抓到本機</td></tr>
+      <tr><td><b class="blue">模型</b></td><td>Qwen-Image-Edit、Wan 2.2、Gemini、Gemma</td><td>Ollama 上的任何開源模型</td></tr>
+      <tr><td><b class="violet">接</b></td><td>ComfyUI 與外掛節點</td><td>ComfyScript、ComfyUI to Python</td></tr>
+      <tr><td><b class="rose">微調</b></td><td>Unsloth、DiffSynth-Studio</td><td>自己的資料，自己的模型</td></tr>
+    </table>
+    <div class="callout">資源有限沒關係：<em>按小時租、要用再下載、把設定留著</em>，一個人也能有自己的工作流。</div>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

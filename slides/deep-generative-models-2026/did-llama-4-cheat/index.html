@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did Llama 4 cheat?｜Deep Generative Model</title>
+<meta name="deck" content="Deep Generative Model · Did Llama 4 cheat?">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+  /* diagrams: boxes g b a r v n (green blue amber rose violet neutral), text t c m, lines ln */
+  .dg .tx{font-size:28px;font-weight:650;fill:#142b28;text-anchor:middle}
+  .dg .c{font-size:24px;fill:#56716a;text-anchor:middle}
+  .dg .m{font-family:KaTeX_Math,KaTeX_Main,Georgia,serif;font-style:italic;font-size:38px;fill:#142b28;text-anchor:middle}
+  .dg .s{text-anchor:start}.dg .e{text-anchor:end}
+  .dg .cg{fill:#087d66}.dg .cb{fill:#1d5fae}.dg .ca{fill:#a85a00}.dg .cr{fill:#b3364a}.dg .cv{fill:#6a45b0}.dg .cm{fill:#56716a}.dg .cw{fill:#fff}
+  .dg .ln{stroke:#56716a;stroke-width:4;fill:none}.dg .dash{stroke-dasharray:11 9}
+  .dg .lg{stroke:#087d66}.dg .lb{stroke:#1d5fae}.dg .la{stroke:#c27700}.dg .lr{stroke:#b3364a}.dg .lv{stroke:#6a45b0}
+  .dg .g{fill:#eaf6f1;stroke:#087d66;stroke-width:3}
+  .dg .b{fill:#edf4fc;stroke:#1d5fae;stroke-width:3}
+  .dg .a{fill:#fff7e6;stroke:#c27700;stroke-width:3}
+  .dg .r{fill:#fdf0f1;stroke:#b3364a;stroke-width:3}
+  .dg .v{fill:#f4effc;stroke:#6a45b0;stroke-width:3}
+  .dg .w{fill:#fff;stroke:#a9beb6;stroke-width:3}
+  .dg .z{fill:#f6f9f8;stroke:#dbe8e2;stroke-width:3}
+  .dg .L{fill:#9db4ac}.dg .G{fill:#087d66}.dg .B{fill:#1d5fae}.dg .A{fill:#d98200}.dg .R{fill:#b3364a}.dg .V{fill:#6a45b0}
+  /* illustrations: k = ink outline, n = line without fill, t = thinner line */
+  .k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+  .n{fill:none}
+  .t{stroke-width:4}
+  .eye{fill:#142b28}
+  .section:has(>.art)>.src{max-width:1000px;font-size:28px}
+  /* quoted posts and benchmark tables */
+  .quote{padding:28px 40px}.quote .who{display:flex;justify-content:space-between;align-items:baseline;gap:30px;font-size:29px;margin-bottom:14px}.quote .who span{flex:none;font-size:25px;color:var(--muted)}
+  .quote p+p{margin-top:14px}.quote>p{font-size:32px;line-height:1.48}
+  .bm td{padding:7px 14px;vertical-align:middle}.bm th{padding:7px 14px;line-height:1.25}.bm .muted{font-size:23px}.bm .us{color:var(--blue);background:var(--blue-bg);font-weight:650}
+</style>
+</head>
+<body>
+<!-- drawing parts, used with <use href="#name"> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="llama-f" viewBox="0 0 220 320">
+      <path class="k" fill="#e2c79c" d="M78 74C56 46 54 10 68 6C86 14 98 42 98 62ZM142 74C164 46 166 10 152 6C134 14 122 42 122 62Z"/>
+      <path class="k" fill="#f6e7cf" d="M56 316C40 296 56 282 46 262C38 240 56 230 54 208C52 180 66 170 72 150H148C154 170 168 180 166 208C164 230 182 240 174 262C164 282 180 296 164 316Z"/><path class="k n t" d="M86 210Q98 222 110 210M118 240Q130 252 142 240M80 262Q92 274 104 262M116 290Q128 300 140 290"/>
+      <path class="k" fill="#f6e7cf" d="M110 50C152 50 164 84 160 118C156 160 138 182 110 182C82 182 64 160 60 118C56 84 68 50 110 50Z"/>
+      <path class="k" fill="#f6e7cf" d="M72 66C64 48 82 38 92 44C98 28 122 28 128 44C140 36 156 50 148 66C142 80 128 76 122 70C114 80 104 80 98 70C92 78 76 78 72 66Z"/>
+      <ellipse fill="#fff" cx="110" cy="146" rx="30" ry="25"/><path class="eye" d="M100 132H120L110 142Z"/><path class="k n t" d="M110 142V150M110 150Q100 160 92 152M110 150Q120 160 128 152"/><circle class="eye" cx="84" cy="108" r="8"/><circle class="eye" cx="136" cy="108" r="8"/><path class="k n t" d="M72 98L78 100M148 98L142 100"/>
+    </symbol>
+    <symbol id="bot" viewBox="0 0 240 320">
+      <path class="k n" d="M120 42V26"/><circle class="k" fill="#ffd76a" cx="120" cy="17" r="12"/>
+      <rect class="k" x="16" y="84" width="26" height="54" rx="11" fill="#dccff2"/><rect class="k" x="198" y="84" width="26" height="54" rx="11" fill="#dccff2"/>
+      <rect class="k" x="100" y="170" width="40" height="34" fill="#dbe8e2"/>
+      <path class="k" fill="currentColor" d="M68 196H172Q196 196 196 220V288Q196 312 172 312H68Q44 312 44 288V220Q44 196 68 196Z"/>
+      <rect class="k" x="36" y="42" width="168" height="136" rx="42" fill="currentColor"/><rect class="k t" x="56" y="64" width="128" height="88" rx="28" fill="#fff"/>
+      <circle class="eye" cx="94" cy="102" r="10"/><circle class="eye" cx="146" cy="102" r="10"/><path class="k n t" d="M102 122Q120 138 138 122"/>
+      <circle class="k t" fill="#ffd76a" cx="120" cy="244" r="13"/><path class="k n t" d="M84 282H156"/>
+    </symbol>
+  </defs>
+</svg>
+<main class="deck">
+
+<!-- source: title of the Canva deck -->
+<section class="slide cover">
+  <p class="eyebrow">Deep Generative Model</p>
+  <h1>Did Llama 4 cheat?</h1>
+  <p class="sub">April 2025: the release, the claim, the replies, and other people’s tests</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b><br>NYCU College of AI</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- a llama takes a test; a robot looks closely at the paper -->
+    <ellipse cx="320" cy="612" rx="300" ry="20" fill="#eaf6f1"/>
+    <circle class="k" fill="#fff" cx="92" cy="96" r="60"/><path class="k n" d="M92 96V56M92 96L118 110"/><path class="k n t" d="M92 44V48M92 144V148M40 96H44M140 96H144"/>
+    <use href="#llama-f" x="150" y="96" width="248" height="361"/>
+    <path class="k" fill="#f3dba8" d="M60 440H470V476H60Z"/><path class="k n" d="M92 476V604M438 476V604"/>
+    <path class="k" fill="#fff" d="M196 408H392L410 442H178Z"/><path fill="none" stroke="#9db4ac" stroke-width="5" stroke-linecap="round" d="M222 419H316M214 431H340"/>
+    <path fill="none" stroke="#142b28" stroke-width="29" stroke-linecap="round" stroke-linejoin="round" d="M200 392Q178 420 236 420"/><path fill="none" stroke="#f6e7cf" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" d="M200 392Q178 420 236 420"/>
+    <path class="k t" fill="#ffd76a" d="M232 414L262 350L274 356L244 420Z"/>
+    <text x="426" y="150" font-size="96" font-weight="780" fill="#d98200" class="a-pop" style="--d:.5s">?</text>
+    <use href="#bot" x="420" y="300" width="212" height="283" style="color:#c6dcf3"/>
+    <path fill="none" stroke="#142b28" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M472 508Q400 500 394 442"/><path fill="none" stroke="#c6dcf3" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" d="M472 508Q400 500 394 442"/>
+    <g class="a-bob"><path class="k" d="M394 442L380 408" stroke-width="12"/><circle cx="362" cy="366" r="46" fill="#edf4fc" fill-opacity=".75" stroke="#142b28" stroke-width="8"/><path fill="none" stroke="#1d5fae" stroke-width="6" stroke-linecap="round" d="M338 356H386M342 374H376"/></g>
+  </svg>
+</section>
+
+<!-- source p. 1 -->
+<section class="slide section">
+  <p class="no">Part 1</p>
+  <h1>The release</h1>
+  <p class="sub">This lecture opened with a picture of four llamas, one for each version, drawn anew here.</p>
+  <div class="rule"></div>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- four llamas, one for each version; the fourth one has had a rough morning -->
+    <g><rect class="k" x="20" y="20" width="290" height="290" rx="20" fill="#eaf6f1"/><svg x="80" y="42" width="180" height="212" viewBox="0 0 220 259"><use href="#llama-f" width="220" height="320"/></svg><text x="42" y="288" font-size="36" font-weight="780" fill="#142b28">Llama 1</text></g>
+    <g><rect class="k" x="330" y="20" width="290" height="290" rx="20" fill="#fff7e6"/><svg x="390" y="42" width="180" height="212" viewBox="0 0 220 259"><use href="#llama-f" width="220" height="320"/></svg><path class="k t" fill="#1d5fae" d="M432 214Q480 236 528 214L524 236Q480 256 436 236Z"/><text x="352" y="288" font-size="36" font-weight="780" fill="#142b28">Llama 2</text></g>
+    <g><rect class="k" x="20" y="330" width="290" height="290" rx="20" fill="#edf4fc"/><svg x="80" y="352" width="180" height="212" viewBox="0 0 220 259"><use href="#llama-f" width="220" height="320"/></svg><g fill="none" stroke="#142b28" stroke-width="5"><circle cx="150" cy="441" r="17"/><circle cx="192" cy="441" r="17"/></g><path stroke="#142b28" stroke-width="5" d="M167 441H175"/><text x="42" y="598" font-size="36" font-weight="780" fill="#142b28">Llama 3</text></g>
+    <g><rect class="k" x="330" y="330" width="290" height="290" rx="20" fill="#f4effc"/><svg x="390" y="352" width="180" height="212" viewBox="0 0 220 259"><use href="#llama-f" width="220" height="320"/></svg><path class="k t" fill="#e2c79c" d="M446 404Q428 396 420 378Q438 384 446 380Q432 364 438 344Q450 360 460 366Q456 344 472 332Q476 352 486 362Q490 340 508 338Q504 354 508 366Q520 352 538 356Q524 368 522 382Q534 382 544 392Q526 400 514 404Q498 394 480 402Q462 394 446 404Z"/><path class="k t" fill="#8cc4ec" d="M560 420Q576 444 560 454Q544 444 560 420Z"/><text x="352" y="598" font-size="36" font-weight="780" fill="#142b28">Llama 4</text></g>
+  </svg>
+</section>
+
+<!-- source p. 2 -->
+<section class="slide">
+  <p class="eyebrow">Chatbot Arena</p>
+  <h2>The top of the leaderboard</h2>
+  <div class="body fill">
+    <table class="tight" style="font-size:28px">
+      <tr><th class="r">Rank<br>(UB)</th><th class="r">Rank<br>(StyleCtrl)</th><th>Model</th><th class="r">Arena score</th><th class="r">95% CI</th><th class="r">Votes</th><th>Organization</th><th>License</th></tr>
+      <tr><td class="r">1</td><td class="r">1</td><td style="white-space:nowrap">Gemini-2.5-Pro-Exp-03-25</td><td class="r">1439</td><td class="r">+7/−10</td><td class="r">5858</td><td>Google</td><td>Proprietary</td></tr>
+      <tr class="hl"><td class="r">2</td><td class="r">5</td><td style="white-space:nowrap"><b>Llama-4-Maverick-03-26-Experimental</b></td><td class="r">1417</td><td class="r">+13/−12</td><td class="r">2520</td><td>Meta</td><td>N/A</td></tr>
+      <tr><td class="r">2</td><td class="r">1</td><td style="white-space:nowrap">ChatGPT-4o-latest (2025-03-26)</td><td class="r">1410</td><td class="r">+8/−10</td><td class="r">4899</td><td>OpenAI</td><td>Proprietary</td></tr>
+      <tr><td class="r">2</td><td class="r">4</td><td style="white-space:nowrap">Grok-3-Preview-02-24</td><td class="r">1403</td><td class="r">+6/−6</td><td class="r">12391</td><td>xAI</td><td>Proprietary</td></tr>
+      <tr><td class="r">3</td><td class="r">2</td><td style="white-space:nowrap">GPT-4.5-Preview</td><td class="r">1398</td><td class="r">+5/−7</td><td class="r">12312</td><td>OpenAI</td><td>Proprietary</td></tr>
+      <tr><td class="r">6</td><td class="r">7</td><td style="white-space:nowrap">Gemini-2.0-Flash-Thinking-Exp-01-21</td><td class="r">1380</td><td class="r">+4/−4</td><td class="r">24298</td><td>Google</td><td>Proprietary</td></tr>
+      <tr><td class="r">6</td><td class="r">4</td><td style="white-space:nowrap">Gemini-2.0-Pro-Exp-02-05</td><td class="r">1380</td><td class="r">+4/−4</td><td class="r">20289</td><td>Google</td><td>Proprietary</td></tr>
+      <tr><td class="r">6</td><td class="r">4</td><td style="white-space:nowrap">DeepSeek-V3-0324</td><td class="r">1369</td><td class="r">+10/−10</td><td class="r">3526</td><td>DeepSeek</td><td>MIT</td></tr>
+    </table>
+    <p style="font-size:33px">Two ranks per model: the second one is computed with <em>style control</em>. The two differ for most of these models.</p>
+    <p class="src">Top rows of the Chatbot Arena leaderboard, <a href="https://lmarena.ai">lmarena.ai</a>, screenshot from April 2025</p>
+  </div>
+</section>
+
+<!-- source new: computed illustration of p. 2 -->
+<section class="slide">
+  <p class="eyebrow">Chatbot Arena</p>
+  <h2>Why some intervals are wider: the number of votes</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="votes" width="1696" height="510" role="img" aria-label="A simulated rating settles down as votes come in; the interval widths of the leaderboard follow one over the square root of the number of votes"></canvas></figure>
+    <p class="center">Every vote is one coin flip between two models. The interval shrinks like \( 1/\sqrt{n} \), and the widths in the table <em>follow this curve</em> closely.</p>
+    <p class="src">Left: simulated votes against one opponent at 1350. Right: half of each interval in the leaderboard screenshot, and the formula for evenly matched models</p>
+  </div>
+</section>
+
+<!-- source new: computed illustration of p. 2 and p. 11 -->
+<section class="slide">
+  <p class="eyebrow">Chatbot Arena</p>
+  <h2>What “style control” does</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="style" width="1696" height="520" role="img" aria-label="Five toy models are ranked from the same battles, without and with a style term; two models change places"></canvas></figure>
+    <div class="cols mid" style="gap:40px">
+      <p style="font-size:33px">Voters may like an answer for its looks. Style control adds the <em>style of each answer</em> to the regression.</p>
+      <div class="card green" style="padding:18px 32px"><div style="font-size:34px">\[ \operatorname{logit} P(i \text{ beats } j) = \theta_i - \theta_j + \beta^\top (s_i - s_j) \]</div></div>
+    </div>
+    <p class="src">Five invented models, 9,000 simulated battles, both fits by gradient ascent</p>
+  </div>
+</section>
+
+<!-- source p. 3 -->
+<section class="slide">
+  <p class="eyebrow">Llama 4</p>
+  <h2>Llama 4 is a mixture of experts</h2>
+  <div class="body fill">
+    <figure style="--h:630px">
+    <svg class="dg" viewBox="0 0 1696 640" style="--h:640px" role="img" aria-label="Llama 4 layers alternate attention and feed-forward; the feed-forward block is a mixture of 16 routed experts and one shared expert">
+      <defs><marker id="d1087" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="d11d5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker><marker id="d1567" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="a" x="60" y="530" width="230" height="60" rx="12"/>
+      <text class="tx" x="175" y="569.8">Attention</text>
+      <path class="ln" d="M175 530L175 504" marker-end="url(#d1567)"/>
+      <rect class="z" x="60" y="442" width="230" height="60" rx="12"/>
+      <text class="tx" x="175" y="481.8">FFN</text>
+      <path class="ln" d="M175 442L175 416" marker-end="url(#d1567)"/>
+      <rect class="a" x="60" y="354" width="230" height="60" rx="12"/>
+      <text class="tx" x="175" y="393.8">Attention</text>
+      <path class="ln" d="M175 354L175 328" marker-end="url(#d1567)"/>
+      <rect class="b" x="60" y="266" width="230" height="60" rx="12"/>
+      <text class="tx" x="175" y="305.8">FFN</text>
+      <path class="ln" d="M175 266L175 240" marker-end="url(#d1567)"/>
+      <rect class="a" x="60" y="178" width="230" height="60" rx="12"/>
+      <text class="tx" x="175" y="217.8">Attention</text>
+      <path class="ln" d="M175 178L175 152" marker-end="url(#d1567)"/>
+      <rect class="z" x="60" y="90" width="230" height="60" rx="12"/>
+      <text class="tx" x="175" y="129.8">FFN</text>
+      <path class="ln" d="M175 90L175 56" marker-end="url(#d1567)"/>
+      <path class="ln" d="M175 630L175 594" marker-end="url(#d1567)"/>
+      <path class="ln dash" d="M294 270L430 60" opacity=".6"/>
+      <path class="ln dash" d="M294 322L430 540" opacity=".6"/>
+      <rect class="b" x="430" y="60" width="1230" height="480" rx="24"/>
+      <text class="tx s cb" x="462" y="110" style="font-size:32px">Mixture of experts</text>
+      <rect class="w" x="470" y="170" width="800" height="340" rx="20"/>
+      <text class="tx" x="870" y="216" style="font-size:30px">Routed experts</text>
+      <rect class="g" x="500" y="256" width="170" height="72" rx="12"/>
+      <text class="tx" x="585" y="301.8">Expert 0</text>
+      <rect class="g" x="690" y="256" width="170" height="72" rx="12"/>
+      <text class="tx" x="775" y="301.8">Expert 1</text>
+      <text class="tx" x="955" y="302" style="font-size:40px">…</text>
+      <rect class="g" x="1040" y="256" width="190" height="72" rx="12"/>
+      <text class="tx" x="1135" y="301.8">Expert 15</text>
+      <rect class="a" x="760" y="420" width="220" height="64" rx="12"/>
+      <text class="tx" x="870" y="461.8">Router</text>
+      <path class="ln" d="M870 416V376H585V334" marker-end="url(#d1567)"/>
+      <path class="ln lg" d="M870 376H775V334" marker-end="url(#d1087)" stroke-width="8"/>
+      <path class="ln" d="M870 376H1135V334" marker-end="url(#d1567)"/>
+      <rect class="B" x="1390" y="256" width="220" height="72" rx="12"/>
+      <text class="tx cw" x="1500" y="301.8">Shared expert</text>
+      <rect class="a" x="760" y="574" width="220" height="56" rx="12"/>
+      <text class="tx" x="870" y="611.8">Attention</text>
+      <path class="ln" d="M870 574V490" marker-end="url(#d1567)"/>
+      <path class="ln" d="M870 556H1500V334" marker-end="url(#d1567)"/>
+      <circle class="w" cx="1330" cy="110" r="28"/>
+      <path class="ln" d="M1316 110H1344M1330 96V124"/>
+      <path class="ln lg" d="M870 170V140H1240V110H1296" marker-end="url(#d1087)"/>
+      <path class="ln lb" d="M1500 252V110H1364" marker-end="url(#d11d5)"/>
+      <path class="ln" d="M1330 80V20" marker-end="url(#d1567)"/>
+    </svg>
+    </figure>
+    <p class="center" style="font-size:33px">Every token goes to the <em>shared expert</em> and to one of the routed experts. More on MoE in <a href="../topics-moe-3d/#3">Topics</a> and in <a href="../popular-llms/#41">Popular LLMs</a>.</p>
+    <p class="src">Redrawn after the figure in <a href="https://ai.meta.com/blog/llama-4-multimodal-intelligence/">Meta AI blog, “The Llama 4 herd”</a>, April 5, 2025</p>
+  </div>
+</section>
+
+<!-- source p. 4 -->
+<section class="slide">
+  <p class="eyebrow">Meta’s own benchmarks</p>
+  <h2>Llama 4 Maverick, as reported by Meta</h2>
+  <div class="body fill">
+    <table class="bm" style="font-size:28px">
+      <tr><th>Benchmark</th><th class="center us">Llama 4<br>Maverick</th><th class="center">Gemini&nbsp;2.0<br>Flash</th><th class="center">DeepSeek<br>v3.1</th><th class="center">GPT-4o</th></tr>
+      <tr><td><b>Inference cost</b> <span class="muted">per 1M tokens, 3:1 input and output</span></td><td class="center us">$0.19–$0.49</td><td class="center"><b>$0.17</b></td><td class="center">$0.48</td><td class="center">$4.38</td></tr>
+      <tr><td><b>MMMU</b> <span class="muted">Image reasoning</span></td><td class="center us">73.4</td><td class="center">71.7</td><td class="center muted" rowspan="4" style="vertical-align:middle">No multimodal support</td><td class="center">69.1</td></tr>
+      <tr><td><b>MathVista</b> <span class="muted">Image reasoning</span></td><td class="center us">73.7</td><td class="center">73.1</td><td class="center">63.8</td></tr>
+      <tr><td><b>ChartQA</b> <span class="muted">Image understanding</span></td><td class="center us">90.0</td><td class="center">88.3</td><td class="center">85.7</td></tr>
+      <tr><td><b>DocVQA (test)</b> <span class="muted">Image understanding</span></td><td class="center us">94.4</td><td class="center">–</td><td class="center">92.8</td></tr>
+      <tr><td><b>LiveCodeBench</b> <span class="muted">Coding, 10/01/2024 to 02/01/2025</span></td><td class="center us">43.4</td><td class="center">34.5</td><td class="center"><b>45.8/49.2</b></td><td class="center">32.3</td></tr>
+      <tr><td><b>MMLU Pro</b> <span class="muted">Reasoning and knowledge</span></td><td class="center us">80.5</td><td class="center">77.6</td><td class="center"><b>81.2</b></td><td class="center">–</td></tr>
+      <tr><td><b>GPQA Diamond</b> <span class="muted">Reasoning and knowledge</span></td><td class="center us">69.8</td><td class="center">60.1</td><td class="center">68.4</td><td class="center">53.6</td></tr>
+      <tr><td><b>Multilingual MMLU</b> <span class="muted">Multilingual</span></td><td class="center us">84.6</td><td class="center">–</td><td class="center">–</td><td class="center">81.5</td></tr>
+      <tr><td><b>MTOB,&nbsp;half&nbsp;book</b> <span class="muted">Long context, eng→kgv/kgv→eng</span></td><td class="center us">54.0/46.4</td><td class="center">48.4/39.8</td><td class="center muted" rowspan="2" style="vertical-align:middle">Context window is 128K</td><td class="center muted" rowspan="2" style="vertical-align:middle">Context window is 128K</td></tr>
+      <tr><td><b>MTOB,&nbsp;full&nbsp;book</b> <span class="muted">Long context, eng→kgv/kgv→eng</span></td><td class="center us">50.8/46.7</td><td class="center">45.5/39.6</td></tr>
+    </table>
+    <p class="src">Footnote marks left out. <a href="https://ai.meta.com/blog/llama-4-multimodal-intelligence/">Meta AI blog, “The Llama 4 herd”</a>, April 5, 2025</p>
+  </div>
+</section>
+
+<!-- source p. 5 -->
+<section class="slide">
+  <p class="eyebrow">Meta’s own benchmarks</p>
+  <h2>Llama 4 Scout, as reported by Meta</h2>
+  <div class="body fill">
+    <table class="bm" style="font-size:28px">
+      <tr><th>Benchmark</th><th class="center us">Llama 4<br>Scout</th><th class="center">Llama 3.3<br>70B</th><th class="center">Llama 3.1<br>405B</th><th class="center">Gemma 3<br>27B</th><th class="center">Mistral 3.1<br>24B</th><th class="center">Gemini&nbsp;2.0<br>Flash-Lite</th></tr>
+      <tr><td><b>MMMU</b> <span class="muted"></span></td><td class="center us">69.4</td><td class="center muted" rowspan="4" style="vertical-align:middle">No multimodal support</td><td class="center muted" rowspan="4" style="vertical-align:middle">No multimodal support</td><td class="center">64.9</td><td class="center">62.8</td><td class="center">68.0</td></tr>
+      <tr><td><b>MathVista</b> <span class="muted"></span></td><td class="center us">70.7</td><td class="center">67.6</td><td class="center">68.9</td><td class="center">57.6</td></tr>
+      <tr><td><b>ChartQA</b> <span class="muted"></span></td><td class="center us">88.8</td><td class="center">76.3</td><td class="center">86.2</td><td class="center">73.0</td></tr>
+      <tr><td><b>DocVQA (test)</b> <span class="muted"></span></td><td class="center us">94.4</td><td class="center">90.4</td><td class="center">94.1</td><td class="center">91.2</td></tr>
+      <tr><td><b>LiveCodeBench</b> <span class="muted"></span></td><td class="center us">32.8</td><td class="center"><b>33.3</b></td><td class="center">27.7</td><td class="center">29.7</td><td class="center">–</td><td class="center">28.9</td></tr>
+      <tr><td><b>MMLU Pro</b> <span class="muted"></span></td><td class="center us">74.3</td><td class="center">68.9</td><td class="center">73.4</td><td class="center">67.5</td><td class="center">66.8</td><td class="center">71.6</td></tr>
+      <tr><td><b>GPQA Diamond</b> <span class="muted"></span></td><td class="center us">57.2</td><td class="center">50.5</td><td class="center">49.0</td><td class="center">42.4</td><td class="center">46.0</td><td class="center">51.5</td></tr>
+      <tr><td><b>MTOB,&nbsp;half&nbsp;book</b> <span class="muted"></span></td><td class="center us">42.2/36.6</td><td class="center muted" rowspan="2" style="vertical-align:middle">Context window is 128K</td><td class="center muted" rowspan="2" style="vertical-align:middle">Context window is 128K</td><td class="center muted" rowspan="2" style="vertical-align:middle">Context window is 128K</td><td class="center muted" rowspan="2" style="vertical-align:middle">Context window is 128K</td><td class="center">42.3/35.1</td></tr>
+      <tr><td><b>MTOB,&nbsp;full&nbsp;book</b> <span class="muted"></span></td><td class="center us">39.7/36.3</td><td class="center">35.1/30.0</td></tr>
+    </table>
+    <p class="src">MTOB: eng→kgv/kgv→eng. LiveCodeBench: 10/01/2024 to 02/01/2025. Footnote marks left out. <a href="https://ai.meta.com/blog/llama-4-multimodal-intelligence/">Meta AI blog, “The Llama 4 herd”</a>, April 5, 2025</p>
+  </div>
+</section>
+
+<!-- source p. 6 -->
+<section class="slide">
+  <p class="eyebrow">Meta’s own benchmarks</p>
+  <h2>Llama 4 Behemoth, as reported by Meta</h2>
+  <div class="body">
+    <table class="bm" style="font-size:32px">
+      <tr><th>Benchmark</th><th class="center us">Llama 4<br>Behemoth</th><th class="center">Claude<br>Sonnet 3.7</th><th class="center">Gemini 2.0<br>Pro</th><th class="center">GPT-4.5</th></tr>
+      <tr><td><b>LiveCodeBench</b> <span class="muted">Coding, 10/01/2024 to 02/01/2025</span></td><td class="center us">49.4</td><td class="center">–</td><td class="center">36.0</td><td class="center">–</td></tr>
+      <tr><td><b>MATH-500</b> <span class="muted">Reasoning and knowledge</span></td><td class="center us">95.0</td><td class="center">82.2</td><td class="center">91.8</td><td class="center">–</td></tr>
+      <tr><td><b>MMLU Pro</b> <span class="muted">Reasoning and knowledge</span></td><td class="center us">82.2</td><td class="center">–</td><td class="center">79.1</td><td class="center">–</td></tr>
+      <tr><td><b>GPQA Diamond</b> <span class="muted">Reasoning and knowledge</span></td><td class="center us">73.7</td><td class="center">68.0</td><td class="center">64.7</td><td class="center">71.4</td></tr>
+      <tr><td><b>Multilingual MMLU (OpenAI)</b> <span class="muted">Multilingual</span></td><td class="center us">85.8</td><td class="center">83.2</td><td class="center">–</td><td class="center">85.1</td></tr>
+      <tr><td><b>MMMU</b> <span class="muted">Image reasoning</span></td><td class="center us">76.1</td><td class="center">71.8</td><td class="center">72.7</td><td class="center">74.4</td></tr>
+    </table>
+    <p class="src">Footnote marks left out. <a href="https://ai.meta.com/blog/llama-4-multimodal-intelligence/">Meta AI blog, “The Llama 4 herd”</a>, April 5, 2025</p>
+  </div>
+</section>
+
+<!-- source p. 7 to 11 -->
+<section class="slide section">
+  <p class="no">Part 2</p>
+  <h1>The claim and the replies</h1>
+  <p class="sub">An anonymous post, answers from people who say they worked on the model, Meta, and the Arena team</p>
+  <div class="rule"></div>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- two speech bubbles facing each other: a claim and a reply -->
+    <ellipse cx="320" cy="612" rx="300" ry="20" fill="#fff7e6"/>
+    <path class="k" fill="#fff7e6" d="M40 60H330Q350 60 350 80V230Q350 250 330 250H150L96 304L104 250H40Q20 250 20 230V80Q20 60 40 60Z"/><path fill="none" stroke="#d98200" stroke-width="11" stroke-linecap="round" d="M62 112H300M62 154H270M62 196H210"/>
+    <path class="k a-pop" style="--d:.5s" fill="#eaf6f1" d="M320 180H600Q620 180 620 200V330Q620 350 600 350H560L570 404L506 350H320Q300 350 300 330V200Q300 180 320 180Z"/><path class="a-draw" pathLength="1" style="--d:.8s" fill="none" stroke="#087d66" stroke-width="11" stroke-linecap="round" d="M340 230H574M340 270H550M340 310H470"/>
+    <use href="#bot" x="20" y="310" width="214" height="285" style="color:#f3dba8"/><use href="#bot" x="406" y="400" width="150" height="200" style="color:#bfe0d3"/>
+  </svg>
+</section>
+
+<!-- source p. 7 -->
+<section class="slide">
+  <p class="eyebrow">The claim</p>
+  <h2>An anonymous post on a Chinese forum</h2>
+  <div class="body">
+    <div class="card amber quote"><p class="who"><b>“[职场感言] Llama 4的训练存在严重问题，已经向GenAI提交辞职”</b><span>1point3acres, April 7, 2025</span></p><p>“经过反复训练，其实内部模型的表现依然未能达到开源SOTA，甚至与之相差甚远。公司领导层建议将各个benchmark的测试集混合在post-training过程中，目的是希望能够在各项指标上交差，拿出一个“看起来可以”的结果。而如果未能在4月底的设置的deadline前达成目标，后果将不堪设想。昨日Llama 4发布之后，X和Reddit上已经有很多人实测结果非常差。”</p><p>“作为一名目前也在学术界的人，我实在无法接受这种做法。因此，已经提交离职申请，并且明确表示之后Llama 4的Technical Report中不要署上我的名字。[…]”</p></div>
+    <p class="src">Quoted from the post; its author is anonymous. <a href="https://www.1point3acres.com/bbs/thread-1122600-1-1.html">1point3acres.com, thread 1122600</a></p>
+  </div>
+</section>
+
+<!-- source p. 8 -->
+<section class="slide">
+  <p class="eyebrow">The claim</p>
+  <h2>The same post, translated on Reddit</h2>
+  <div class="body fill">
+    <div class="card amber quote"><p class="who"><b>“Serious issues in Llama 4 training. I Have Submitted My Resignation to GenAI”</b><span>r/LocalLLaMA, April 7, 2025</span></p><p>“Original post is in Chinese that can be found here. <em>Please take the following with a grain of salt.</em>”</p><p>“Despite repeated training efforts, the internal model’s performance still falls short of open-source SOTA benchmarks, lagging significantly behind. Company leadership suggested blending test sets from various benchmarks during the post-training process, aiming to meet the targets across various metrics and produce a ‘presentable’ result. Failure to achieve this goal by the end-of-April deadline would lead to dire consequences. Following yesterday’s release of Llama 4, many users on X and Reddit have already reported extremely poor real-world test results.”</p><p>“As someone currently in academia, I find this approach utterly unacceptable. Consequently, I have submitted my resignation and explicitly requested that my name be excluded from the technical report of Llama 4. […]”</p></div>
+    <p class="src">Quoted from the Reddit post, a translation of the forum post on the previous page</p>
+  </div>
+</section>
+
+<!-- source p. 9 -->
+<section class="slide">
+  <p class="eyebrow">The replies</p>
+  <h2>Two answers in the same forum thread</h2>
+  <div class="body fill">
+    <div class="card green quote"><p class="who"><b>A reply signed with a real name</b><span>295 up, 4 down</span></p><p>“这两天虚心聆听各方feedback (比如coding, creative writing等缺陷，必须改进)，希望能在下一版有提升。”</p><p>“但为了刷点而overfit测试集<em>我们从来没有做过</em>，实名 […]，两个oss model的posttraining有经手我这边。请告知哪条prompt是测试集选出来放进训练集的，我给你磕一个+道歉！”</p></div>
+    <div class="card green quote" data-step="1"><p class="who"><b>Another reply</b><span>57 up, 0 down</span></p><p>“我参与了sft和rl的datamix，<em>并没有这种情况</em>诶，楼主敢用真名来证实你说的情况么？并且指出来datamix里面哪个dataset是eval set”</p></div>
+    <p class="small"><b>In short:</b> both writers say that they worked on the post-training, deny the claim, and ask its author to name the prompt or the dataset.</p>
+    <p class="src">Replies in the same 1point3acres thread, April 2025. The name in the first reply is left out here</p>
+  </div>
+</section>
+
+<!-- source p. 10 -->
+<section class="slide">
+  <p class="eyebrow">The replies</p>
+  <h2>Meta: “that’s simply not true”</h2>
+  <div class="body fill">
+    <div class="card blue quote"><p class="who"><b>Ahmad Al-Dahle, VP of generative AI at Meta</b><span>X, 1:49 AM, Apr 8, 2025</span></p><p>“We’re glad to start getting Llama 4 in all your hands. We’re already hearing lots of great results people are getting with these models.”</p><p>“That said, we’re also hearing some reports of mixed quality across different services. Since we dropped the models as soon as they were ready, we expect it’ll take several days for all the public implementations to get dialed in. We’ll keep working through our bug fixes and onboarding partners.”</p><p>“We’ve also heard claims that we trained on test sets -- <em>that’s simply not true and we would never do that</em>. Our best understanding is that the variable quality people are seeing is due to needing to stabilize implementations.”</p><p>“We believe the Llama 4 models are a significant advancement and we’re looking forward to working with the community to unlock their value.”</p></div>
+    <p class="src">Full text of the post. Reported in <a href="https://techcrunch.com/2025/04/07/meta-exec-denies-the-company-artificially-boosted-llama-4s-benchmark-scores/">TechCrunch, April 7, 2025</a></p>
+  </div>
+</section>
+
+<!-- source p. 11 -->
+<section class="slide">
+  <p class="eyebrow">The replies</p>
+  <h2>The Arena team on the leaderboard entry</h2>
+  <div class="body fill">
+    <div class="card violet quote"><p class="who"><b>lmarena.ai (formerly lmsys.org)</b><span>X, 8:08 AM, Apr 8, 2025</span></p><p>“We’ve seen questions from the community about the latest release of Llama-4 on Arena. To ensure full transparency, we’re releasing 2,000+ head-to-head battle results for public review. This includes user prompts, model responses, and user preferences. (link in next tweet)”</p><p>“Early analysis shows <em>style and model response tone</em> was an important factor (demonstrated in style control ranking), and we are conducting a deeper analysis to understand more! (Emoji control?)”</p><p>“In addition, we’re also adding the HF version of Llama-4-Maverick to Arena, with leaderboard results published shortly. Meta’s interpretation of our policy did not match what we expect from model providers. Meta should have made it clearer that ‘Llama-4-Maverick-03-26-Experimental’ was <em>a customized model to optimize for human preference</em>. As a result of that we are updating our leaderboard policies to reinforce our commitment to fair, reproducible evaluations so this confusion doesn’t occur in the future.”</p></div>
+    <p class="src">Full text of the post, also quoted by <a href="https://simonwillison.net/2025/Apr/8/lmaren/">Simon Willison, April 8, 2025</a></p>
+  </div>
+</section>
+
+<!-- source p. 12 to 18 -->
+<section class="slide section">
+  <p class="no">Part 3</p>
+  <h1>Other people’s tests</h1>
+  <p class="sub">Long context, code, translation, and a paper on leaked benchmarks</p>
+  <div class="rule"></div>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- the same llama measured with four different instruments -->
+    <ellipse cx="320" cy="612" rx="300" ry="20" fill="#edf4fc"/>
+    <path class="k" fill="#f3dba8" d="M60 60H112V600H60Z"/><path class="k n t" d="M112 110H86M112 160H96M112 210H86M112 260H96M112 310H86M112 360H96M112 410H86M112 460H96M112 510H86M112 560H96"/>
+    <use href="#llama-f" x="190" y="150" width="250" height="364"/><path class="k" fill="#dbe8e2" d="M160 512H470V560H160Z"/><rect class="k t" x="258" y="522" width="114" height="28" rx="6" fill="#fff"/><path class="k" d="M186 560V600M444 560V600"/><path stroke="#1d5fae" stroke-width="5" stroke-linecap="round" d="M315 545V528"/>
+    <path fill="none" stroke="#b3364a" stroke-width="13" d="M238 452Q315 490 392 452"/><path fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 14" d="M238 452Q315 490 392 452"/>
+    <g class="a-bob"><circle class="k" fill="#fff" cx="540" cy="140" r="62"/><path class="k" d="M526 62H554V78H526Z"/><path class="k n" d="M540 140V98M540 140L566 152"/></g>
+    <use href="#bot" x="478" y="300" width="150" height="200" style="color:#dccff2"/><path class="k t" fill="#fff" d="M486 476H574V584H486Z"/><path fill="none" stroke="#087d66" stroke-width="7" stroke-linecap="round" d="M500 506L508 514L522 496M500 548L508 556L522 538"/><path class="k n t" d="M536 508H560M536 550H560"/>
+  </svg>
+</section>
+
+<!-- source p. 12 -->
+<section class="slide">
+  <p class="eyebrow">Long context</p>
+  <h2>Fiction.LiveBench: long context, deep comprehension</h2>
+  <div class="body fill">
+    <div class="card  quote"><p class="who"><b>A post on X</b><span>April 2025</span></p><p style="font-size:42px">“‘10m context window’<br>Well, doesn’t look good for Llama 4.”</p></div>
+    <figure style="--h:300px">
+    <svg class="dg" viewBox="0 0 1696 300" style="--h:300px" role="img" aria-label="The columns of the benchmark: from 0 to 120k tokens of story">
+      <rect class="b a-rise" style="--d:0.00s" x="60" y="240" width="110" height="4" rx="6"/>
+      <text class="tx" x="115" y="282" style="font-size:28px">0</text>
+      <rect class="b a-rise" style="--d:0.08s" x="222" y="228" width="110" height="16" rx="6"/>
+      <text class="tx" x="277" y="282" style="font-size:28px">400</text>
+      <rect class="b a-rise" style="--d:0.16s" x="384" y="218" width="110" height="26" rx="6"/>
+      <text class="tx" x="439" y="282" style="font-size:28px">1k</text>
+      <rect class="b a-rise" style="--d:0.24s" x="546" y="206" width="110" height="38" rx="6"/>
+      <text class="tx" x="601" y="282" style="font-size:28px">2k</text>
+      <rect class="b a-rise" style="--d:0.32s" x="708" y="190" width="110" height="54" rx="6"/>
+      <text class="tx" x="763" y="282" style="font-size:28px">4k</text>
+      <rect class="b a-rise" style="--d:0.40s" x="870" y="168" width="110" height="76" rx="6"/>
+      <text class="tx" x="925" y="282" style="font-size:28px">8k</text>
+      <rect class="b a-rise" style="--d:0.48s" x="1032" y="140" width="110" height="104" rx="6"/>
+      <text class="tx" x="1087" y="282" style="font-size:28px">16k</text>
+      <rect class="b a-rise" style="--d:0.56s" x="1194" y="104" width="110" height="140" rx="6"/>
+      <text class="tx" x="1249" y="282" style="font-size:28px">32k</text>
+      <rect class="b a-rise" style="--d:0.64s" x="1356" y="64" width="110" height="180" rx="6"/>
+      <text class="tx" x="1411" y="282" style="font-size:28px">60k</text>
+      <rect class="b a-rise" style="--d:0.72s" x="1518" y="18" width="110" height="226" rx="6"/>
+      <text class="tx" x="1573" y="282" style="font-size:28px">120k</text>
+      <path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M562 238h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M724 238h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M724 224h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M886 238h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M886 224h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M886 210h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M886 196h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1048 238h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1048 224h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1048 210h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1048 196h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1048 182h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1048 168h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1210 238h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1210 224h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1210 210h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1210 196h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1210 182h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1210 168h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1210 154h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1210 140h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1210 126h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1372 238h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1372 224h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1372 210h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1372 196h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1372 182h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1372 168h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1372 154h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1372 140h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1372 126h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1372 112h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1372 98h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 238h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 224h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 210h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 196h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 182h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 168h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 154h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 140h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 126h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 112h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 98h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 84h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 70h56"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 56h78"/><path stroke="#9fc1e6" stroke-width="4" stroke-linecap="round" d="M1534 42h78"/>
+    </svg>
+    <figcaption>Tokens of story that a model reads before the questions (bars not to scale)</figcaption>
+    </figure>
+    <p>The table in the post lists more than 20 models by context length, with a red frame around the two rows of <b>Llama 4 Maverick</b> and <b>Llama 4 Scout</b>.</p>
+    <p class="src">Fiction.LiveBench for Long Context Deep Comprehension</p>
+  </div>
+</section>
+
+<!-- source p. 13 -->
+<section class="slide">
+  <p class="eyebrow">Code</p>
+  <h2>DevQualityEval v1.0: preliminary results</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr;gap:48px">
+      <div class="card  quote"><p class="who"><b>The author of DevQualityEval</b><span>X, April 2025</span></p><p>“Preliminary results for Meta’s Llama v4 for DevQualityEval v1.0 DO NOT LOOK GOOD”</p><p>“It seems that both models TANKED in Java, which is a big part of the eval. Good in Go and Ruby but not TOP10 good.”</p><p>Both: “mid-range”. Maverick with better context “would make it #2”.</p><p>“Detailed analysis on Monday. Especially on what is going wrong and if it is automatically repairable.”</p></div>
+      <figure>
+    <svg class="dg" viewBox="0 0 1000 560" style="--h:560px" role="img" aria-label="DevQualityEval scores: Scout 62.5 percent overall and about 79 with better context, Maverick 68.5 and about 90">
+      <text class="tx s ca" x="20" y="34" style="font-size:30px">Llama v4 Scout 109B</text>
+      <text class="tx e" x="330" y="83" style="font-size:27px">overall score</text>
+      <rect class="a-grow" style="--d:0s" x="350" y="52" width="325" height="44" rx="6" fill="#d98200"/>
+      <text class="tx s" x="689.2" y="84" style="font-size:27px">62.53%</text>
+      <text class="tx e" x="330" y="137" style="font-size:27px">with better context</text>
+      <rect class="a-grow" style="--d:0.15s" x="350" y="106" width="411" height="44" rx="6" fill="#f3dba8"/>
+      <text class="tx s" x="774.8" y="138" style="font-size:27px">≈ 79%</text>
+      <text class="tx e" x="330" y="191" style="font-size:27px">Qwen v2.5 Plus</text>
+      <rect class="a-grow" style="--d:0.3s" x="350" y="160" width="411" height="44" rx="6" fill="#dbe8e2"/>
+      <text class="tx s" x="774.8" y="192" style="font-size:27px">≈ 79%</text>
+      <text class="tx e" x="330" y="245" style="font-size:27px">Sonnet 3.5 (06-20)</text>
+      <rect class="a-grow" style="--d:0.45s" x="350" y="214" width="411" height="44" rx="6" fill="#dbe8e2"/>
+      <text class="tx s" x="774.8" y="246" style="font-size:27px">≈ 79%</text>
+      <text class="tx s cb" x="20" y="318" style="font-size:30px">Llama v4 Maverick 400B</text>
+      <text class="tx e" x="330" y="367" style="font-size:27px">overall score</text>
+      <rect class="a-grow" style="--d:0.6s" x="350" y="336" width="356" height="44" rx="6" fill="#1d5fae"/>
+      <text class="tx s" x="720" y="368" style="font-size:27px">68.47%</text>
+      <text class="tx e" x="330" y="421" style="font-size:27px">with better context</text>
+      <rect class="a-grow" style="--d:0.75s" x="350" y="390" width="466" height="44" rx="6" fill="#c6dcf3"/>
+      <text class="tx s" x="830.4" y="422" style="font-size:27px">≈ 90%</text>
+      <text class="tx e" x="330" y="475" style="font-size:27px">o1-mini (09-12)</text>
+      <rect class="a-grow" style="--d:0.9s" x="350" y="444" width="462" height="44" rx="6" fill="#dbe8e2"/>
+      <text class="tx s" x="826.3" y="476" style="font-size:27px">≈ 89%</text>
+      <text class="tx e" x="330" y="529" style="font-size:27px">Sonnet 3.5 (10-22)</text>
+      <rect class="a-grow" style="--d:1.05s" x="350" y="498" width="464" height="44" rx="6" fill="#dbe8e2"/>
+      <text class="tx s" x="827.8" y="530" style="font-size:27px">≈ 89%</text>
+    </svg>
+    </figure>
+    </div>
+    <p class="src">Values from the post; those marked ≈ are rounded. Benchmark: <a href="https://github.com/symflower/eval-dev-quality">symflower/eval-dev-quality</a></p>
+  </div>
+</section>
+
+<!-- source p. 14 -->
+<section class="slide">
+  <p class="eyebrow">Code</p>
+  <h2>Aider polyglot coding benchmark</h2>
+  <div class="body fill">
+    <p class="big center">“Llama 4 Maverick scored <em>16%</em> on the aider polyglot coding benchmark.”</p>
+    <figure style="--h:530px">
+    <svg class="dg" viewBox="0 0 1696 600" style="--h:600px" role="img" aria-label="Aider polyglot benchmark: percent completed correctly for six models, Llama 4 Maverick 15.6">
+      <path class="ln" d="M150 490H1660" style="stroke:#dbe8e2;stroke-width:2"/>
+      <text class="c e" x="134" y="499" style="font-size:25px">0%</text>
+      <path class="ln" d="M150 382H1660" style="stroke:#dbe8e2;stroke-width:2"/>
+      <text class="c e" x="134" y="391" style="font-size:25px">20%</text>
+      <path class="ln" d="M150 274H1660" style="stroke:#dbe8e2;stroke-width:2"/>
+      <text class="c e" x="134" y="283" style="font-size:25px">40%</text>
+      <path class="ln" d="M150 166H1660" style="stroke:#dbe8e2;stroke-width:2"/>
+      <text class="c e" x="134" y="175" style="font-size:25px">60%</text>
+      <path class="ln" d="M150 58H1660" style="stroke:#dbe8e2;stroke-width:2"/>
+      <text class="c e" x="134" y="67" style="font-size:25px">80%</text>
+      <rect class="a-rise" style="--d:0.00s" x="190" y="96" width="170" height="394" rx="6" fill="#6b9fd8"/>
+      <text class="tx" x="275" y="82.3" style="font-size:32px">72.9%</text>
+      <text class="tx" x="275" y="528" style="font-size:25px">Gemini 2.5</text>
+      <text class="tx" x="275" y="560" style="font-size:25px">Pro exp-03-25</text>
+      <rect class="a-rise" style="--d:0.12s" x="436" y="164" width="170" height="326" rx="6" fill="#6b9fd8"/>
+      <text class="tx" x="521" y="149.8" style="font-size:32px">60.4%</text>
+      <text class="tx" x="521" y="528" style="font-size:25px">claude-3-7-sonnet</text>
+      <text class="tx" x="521" y="560" style="font-size:25px">(no thinking)</text>
+      <text class="tx cw" x="521" y="334.9" style="font-size:26px">$17.72</text>
+      <rect class="a-rise" style="--d:0.24s" x="682" y="192" width="170" height="298" rx="6" fill="#6b9fd8"/>
+      <text class="tx" x="767" y="178.5" style="font-size:32px">55.1%</text>
+      <text class="tx" x="767" y="528" style="font-size:25px">DeepSeek</text>
+      <text class="tx" x="767" y="560" style="font-size:25px">V3 (0324)</text>
+      <text class="tx cw" x="767" y="349.2" style="font-size:26px">$1.12</text>
+      <rect class="a-rise" style="--d:0.36s" x="928" y="392" width="170" height="98" rx="6" fill="#6b9fd8"/>
+      <text class="tx" x="1013" y="377.7" style="font-size:32px">18.2%</text>
+      <text class="tx" x="1013" y="528" style="font-size:25px">gpt-4o</text>
+      <text class="tx" x="1013" y="560" style="font-size:25px">2024-11-20</text>
+      <text class="tx cv" x="1013" y="337.7" style="font-size:26px">$6.74</text>
+      <rect class="a-rise" style="--d:0.48s" x="1174" y="401" width="170" height="89" rx="6" fill="#a9beb6"/>
+      <text class="tx" x="1259" y="387.4" style="font-size:32px">16.4%</text>
+      <text class="tx" x="1259" y="528" style="font-size:25px">Qwen2.5-Coder</text>
+      <text class="tx" x="1259" y="560" style="font-size:25px">32B-Instruct</text>
+      <rect class="a-rise" style="--d:0.60s" x="1420" y="406" width="170" height="84" rx="6" fill="#d98200"/>
+      <text class="tx" x="1505" y="391.8" style="font-size:32px">15.6%</text>
+      <text class="tx" x="1505" y="528" style="font-size:25px">Llama 4</text>
+      <text class="tx" x="1505" y="560" style="font-size:25px">Maverick</text>
+    </svg>
+    <figcaption>Percent completed correctly. Dollars: total cost of the run, where the chart shows one. Gray and orange: whole-file edit format, blue: diff-like</figcaption>
+    </figure>
+    <p class="src">Post by the author of aider, X, 4:14 AM, Apr 7, 2025. Exact values from the data file of the <a href="https://aider.chat/docs/leaderboards/">aider leaderboard</a> (<a href="https://github.com/Aider-AI/aider">Aider-AI/aider</a>)</p>
+  </div>
+</section>
+
+<!-- source p. 15 -->
+<section class="slide">
+  <p class="eyebrow">Translation</p>
+  <h2>“Llama 4 performs worse than Llama 3 at translation”</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1100px 1fr;gap:56px">
+      <figure style="--h:644px">
+    <svg class="dg" viewBox="0 0 1100 644" style="--h:644px" role="img" aria-label="Overall translation scores for Chinese: llama-3.3-70b about 8.5, Llama 4 Scout about 7.5">
+      <text class="c e" x="430" y="32" style="font-size:25px">gpt-4o-2024-08-06</text>
+      <rect class="a-grow" style="--d:0.00s" x="450" y="4" width="522" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="c s" x="986" y="32" style="font-size:25px">≈ 9.0</text>
+      <text class="c e" x="430" y="78" style="font-size:25px">quasar-alpha</text>
+      <rect class="a-grow" style="--d:0.05s" x="450" y="50" width="510" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="c s" x="974.4" y="78" style="font-size:25px">≈ 8.8</text>
+      <text class="c e" x="430" y="124" style="font-size:25px">gemini-2.0-flash-exp</text>
+      <rect class="a-grow" style="--d:0.10s" x="450" y="96" width="505" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="c s" x="968.6" y="124" style="font-size:25px">≈ 8.7</text>
+      <text class="tx e" x="430" y="170" style="font-size:25px">llama-3.3-70b-versatile</text>
+      <rect class="a-grow" style="--d:0.15s" x="450" y="142" width="493" height="36" rx="5" fill="#087d66"/>
+      <text class="tx s" x="957" y="170" style="font-size:25px">≈ 8.5</text>
+      <text class="c e" x="430" y="216" style="font-size:25px">lingvanex</text>
+      <rect class="a-grow" style="--d:0.20s" x="450" y="188" width="470" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="c s" x="933.8" y="216" style="font-size:25px">≈ 8.1</text>
+      <text class="c e" x="430" y="262" style="font-size:25px">deepl</text>
+      <rect class="a-grow" style="--d:0.25s" x="450" y="234" width="470" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="c s" x="933.8" y="262" style="font-size:25px">≈ 8.1</text>
+      <text class="c e" x="430" y="308" style="font-size:25px">claude-3-5-sonnet-20241022</text>
+      <rect class="a-grow" style="--d:0.30s" x="450" y="280" width="470" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="c s" x="933.8" y="308" style="font-size:25px">≈ 8.1</text>
+      <text class="c e" x="430" y="354" style="font-size:25px">gemma-3-27b-it</text>
+      <rect class="a-grow" style="--d:0.35s" x="450" y="326" width="458" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="c s" x="922.2" y="354" style="font-size:25px">≈ 7.9</text>
+      <text class="tx e" x="430" y="400" style="font-size:25px">Llama 4 Scout</text>
+      <rect class="a-grow" style="--d:0.40s" x="450" y="372" width="435" height="36" rx="5" fill="#d98200"/>
+      <text class="tx s" x="899" y="400" style="font-size:25px">≈ 7.5</text>
+      <text class="c e" x="430" y="446" style="font-size:25px">gemma2-9b-it</text>
+      <rect class="a-grow" style="--d:0.45s" x="450" y="418" width="423" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="c s" x="887.4" y="446" style="font-size:25px">≈ 7.3</text>
+      <text class="c e" x="430" y="492" style="font-size:25px">qwen-2.5-32b</text>
+      <rect class="a-grow" style="--d:0.50s" x="450" y="464" width="406" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="c s" x="870" y="492" style="font-size:25px">≈ 7.0</text>
+      <text class="tx e" x="430" y="538" style="font-size:25px">llama-3.1-8b-instant</text>
+      <rect class="a-grow" style="--d:0.55s" x="450" y="510" width="365" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="tx s" x="829.4" y="538" style="font-size:25px">≈ 6.3</text>
+      <text class="c e" x="430" y="584" style="font-size:25px">mistral-saba-24b</text>
+      <rect class="a-grow" style="--d:0.60s" x="450" y="556" width="296" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="c s" x="759.8" y="584" style="font-size:25px">≈ 5.1</text>
+      <text class="c e" x="430" y="630" style="font-size:25px">mistral-small-latest</text>
+      <rect class="a-grow" style="--d:0.65s" x="450" y="602" width="290" height="36" rx="5" fill="#c9d8d2"/>
+      <text class="c s" x="754" y="630" style="font-size:25px">≈ 5.0</text>
+    </svg>
+    </figure>
+      <div class="stack" style="gap:28px"><p class="big">Overall score, <em>Chinese</em></p><p>The page has a tab for each language: Esperanto, French, German, Hungarian, Italian, Japanese, Korean, …</p><p>Its other columns are coherence, idiomaticity, accuracy, and refusal rate.</p></div>
+    </div>
+    <p class="src">Headline and first column of a translation benchmark page, screenshot from April 2025. Scores read from the picture, to about ±0.1</p>
+  </div>
+</section>
+
+<!-- source p. 16 -->
+<section class="slide">
+  <p class="eyebrow">Code</p>
+  <h2>KCORES 大模型竞技场: 写代码评测</h2>
+  <div class="body">
+    <div class="card  quote"><p class="who"><b>KCORES 大模型竞技场</b><span>X, April 2025</span></p><p>“评测结果是：llama-4-maverick 这个 402B 的大模型，大概跟 Qwen-QwQ-32B 写代码水平一致，而 llama-4-scout 则近似于 Grok2 或者文心 4.5…”</p><p>“当然多模态和长文本水平目前未知，本评测专注写代码，所以建议看其他评测或者实际使用体验。总之不建议用 llama-4 写代码了，翻译长文本或者多模态或许可以试试。”</p></div>
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h4>What it tests</h4><p>Real-world programming tasks, scored by people, for example 20 bouncing balls</p></div>
+      <div class="card green"><h4>Where</h4><p><a href="https://github.com/KCORES/kcores-llm-arena">github.com/KCORES/kcores-llm-arena</a></p></div>
+    </div>
+    <p class="src">Excerpts from the post that announced the results</p>
+  </div>
+</section>
+
+<!-- source p. 17 -->
+<section class="slide">
+  <p class="eyebrow">Leaked benchmarks</p>
+  <h2>What if test questions are already in the training data?</h2>
+  <div class="body fill">
+    <figure style="--h:320px">
+    <svg class="dg" viewBox="0 0 1696 330" style="--h:330px" role="img" aria-label="Inference-time decontamination: leaked test questions are rewritten before the model answers them">
+      <defs><marker id="d6567" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="w" x="20" y="110" width="250" height="110" rx="12"/>
+      <text class="tx" x="145" y="158">Benchmark</text>
+      <text class="tx" x="145" y="191.6">question</text>
+      <path class="ln" d="M276 165L350 165" marker-end="url(#d6567)"/>
+      <rect class="a" x="358" y="100" width="270" height="130" rx="12"/>
+      <text class="tx" x="493" y="158">Leaked into the</text>
+      <text class="tx" x="493" y="191.6">training data?</text>
+      <path class="ln" d="M632 165H720" marker-end="url(#d6567)"/>
+      <text class="tx ca" x="676" y="148" style="font-size:26px">yes</text>
+      <rect class="g" x="728" y="110" width="260" height="110" rx="12"/>
+      <text class="tx" x="858" y="158">Rewrite,</text>
+      <text class="tx" x="858" y="191.6">same difficulty</text>
+      <path class="ln" d="M992 165L1066 165" marker-end="url(#d6567)"/>
+      <rect class="b" x="1074" y="110" width="240" height="110" rx="12"/>
+      <text class="tx" x="1194" y="158">Model</text>
+      <text class="tx" x="1194" y="191.6">answers</text>
+      <path class="ln" d="M1318 165L1392 165" marker-end="url(#d6567)"/>
+      <rect class="v" x="1400" y="110" width="270" height="110" rx="12"/>
+      <text class="tx" x="1535" y="158">Less inflated</text>
+      <text class="tx" x="1535" y="191.6">score</text>
+      <path class="ln" d="M493 234V290H1194V228" marker-end="url(#d6567)"/>
+      <text class="c" x="840" y="276" style="font-size:26px">no</text>
+    </svg>
+    </figure>
+    <div class="cols">
+      <div class="card green"><h4>The paper</h4><p style="font-size:32px">“Inference-Time Decontamination: Reusing Leaked Benchmarks for Large Language Model Evaluation”</p></div>
+      <div class="card amber"><h4>Its proof of concept uses Llama 2</h4><p style="font-size:32px">The researchers <em>trained Llama 2 themselves</em> on leaked test data, on purpose, to get a model with a high contamination rate.</p></div>
+    </div>
+    <p>Two benchmarks: <b>MMLU</b> (14,042 questions, of which 850 were sampled: 50 from each of 17 categories) and <b>GSM8K</b> (1,319 questions).</p>
+    <p class="src">Zhu et al., Fudan University and Zhejiang University, 2024. <a href="https://arxiv.org/abs/2406.13990">arXiv:2406.13990</a>, Findings of EMNLP 2024</p>
+  </div>
+</section>
+
+<!-- source p. 18 -->
+<section class="slide">
+  <p class="eyebrow">Independent evaluation</p>
+  <h2>Artificial Analysis updates its scores</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.32fr 1fr;gap:52px">
+      <div class="card violet quote"><p class="who"><b>Artificial Analysis</b><span>X, April 2025</span></p><p>“Llama 4 Intelligence Index Update: <em>We have now replicated Meta’s claimed values</em> for MMLU Pro and GPQA Diamond, pushing our Intelligence Index scores for both Scout and Maverick higher”</p><p>“We noted in our first post 48 hours ago that we noticed discrepancies between our measured results and Meta’s claimed scores […]”</p><p>“After further experiments and close review, we have decided that […] we will allow Llama 4’s answer style of ‘The best answer is A’ as legitimate answer for our multi-choice evals”</p></div>
+      <figure>
+    <svg class="dg" viewBox="0 0 820 520" style="--h:520px" role="img" aria-label="Artificial Analysis Intelligence Index before and after the update: Scout 36 to 43, Maverick 49 to 50">
+      <rect class="a-rise" style="--d:0.0s" x="70" y="171" width="130" height="259" rx="6" fill="#f3dba8"/>
+      <text class="tx" x="135" y="156.8" style="font-size:36px">36</text>
+      <text class="c" x="135" y="464" style="font-size:25px">first post</text>
+      <rect class="a-rise" style="--d:0.3s" x="220" y="120" width="130" height="310" rx="6" fill="#d98200"/>
+      <text class="tx" x="285" y="106.4" style="font-size:36px">43</text>
+      <text class="c" x="285" y="464" style="font-size:25px">update</text>
+      <text class="tx" x="210" y="508" style="font-size:30px">Scout</text>
+      <rect class="a-rise" style="--d:0.3s" x="460" y="77" width="130" height="353" rx="6" fill="#c6dcf3"/>
+      <text class="tx" x="525" y="63.2" style="font-size:36px">49</text>
+      <text class="c" x="525" y="464" style="font-size:25px">first post</text>
+      <rect class="a-rise" style="--d:0.6s" x="610" y="70" width="130" height="360" rx="6" fill="#1d5fae"/>
+      <text class="tx" x="675" y="56" style="font-size:36px">50</text>
+      <text class="c" x="675" y="464" style="font-size:25px">update</text>
+      <text class="tx" x="600" y="508" style="font-size:30px">Maverick</text>
+      <path class="ln" d="M40 430H790"/>
+    </svg>
+    <figcaption>Artificial Analysis Intelligence Index</figcaption>
+    </figure>
+    </div>
+    <p class="src">Excerpts from the post. Its stated principle: no unfair penalty for models that get the content right but format answers differently. The jump comes from 2 of the 7 evals in the index and is largest for Scout</p>
+  </div>
+</section>
+
+<!-- source new: computed illustration of p. 18 -->
+<section class="slide">
+  <p class="eyebrow">Independent evaluation</p>
+  <h2>The answer format changes the score</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="parse" width="1696" height="530" role="img" aria-label="Six model outputs are read by two patterns: the first finds three correct answers, the second finds five"></canvas></figure>
+    <div class="cols">
+      <pre class="s"><code>^Answer: ([A-D])$</code></pre>
+      <pre class="s"><code>^(?:Answer:|The best answer is) ([A-D])$</code></pre>
+    </div>
+    <p class="src">Six invented outputs, read by the two regular expressions as the slide runs</p>
+  </div>
+</section>
+
+<!-- source new: summary of p. 2 to 18 -->
+<section class="slide">
+  <p class="eyebrow">April 2025</p>
+  <h2>Who said what, and when</h2>
+  <div class="body fill">
+    <figure style="--h:640px">
+    <svg class="dg" viewBox="0 0 1696 640" style="--h:640px" role="img" aria-label="Timeline of April 2025">
+      <path class="ln" d="M210 20V620" style="stroke:#dbe8e2;stroke-width:8"/>
+      <text class="tx e" x="176" y="56" style="font-size:29px">Apr 5</text>
+      <circle class="B" cx="210" cy="46" r="15"/>
+      <rect class="b" x="252" y="9" width="1424" height="74" rx="14"/>
+      <text class="tx s" x="280" y="56" style="font-size:28px">Meta</text>
+      <text class="c s" x="600" y="56" style="font-size:28px" fill="#2b423e">Llama 4 is released, with benchmark tables</text>
+      <text class="tx e" x="176" y="147" style="font-size:29px">Apr 7</text>
+      <circle class="A" cx="210" cy="137" r="15"/>
+      <rect class="a" x="252" y="100" width="1424" height="74" rx="14"/>
+      <text class="tx s" x="280" y="147" style="font-size:28px">Forum, Reddit</text>
+      <text class="c s" x="600" y="147" style="font-size:28px" fill="#2b423e">An anonymous post claims that test sets were blended into post-training</text>
+      <text class="tx e" x="176" y="238" style="font-size:29px">Apr 7 on</text>
+      <circle class="G" cx="210" cy="228" r="15"/>
+      <rect class="g" x="252" y="191" width="1424" height="74" rx="14"/>
+      <text class="tx s" x="280" y="238" style="font-size:28px">Forum</text>
+      <text class="c s" x="600" y="238" style="font-size:28px" fill="#2b423e">Two replies from people who say they worked on it deny the claim</text>
+      <text class="tx e" x="176" y="329" style="font-size:29px">Apr 7</text>
+      <circle class="L" cx="210" cy="319" r="15"/>
+      <rect class="z" x="252" y="282" width="1424" height="74" rx="14"/>
+      <text class="tx s" x="280" y="329" style="font-size:28px">aider</text>
+      <text class="c s" x="600" y="329" style="font-size:28px" fill="#2b423e">16% on the polyglot coding benchmark</text>
+      <text class="tx e" x="176" y="420" style="font-size:29px">Apr 8</text>
+      <circle class="B" cx="210" cy="410" r="15"/>
+      <rect class="b" x="252" y="373" width="1424" height="74" rx="14"/>
+      <text class="tx s" x="280" y="420" style="font-size:28px">Meta</text>
+      <text class="c s" x="600" y="420" style="font-size:28px" fill="#2b423e">“that’s simply not true and we would never do that”</text>
+      <text class="tx e" x="176" y="511" style="font-size:29px">Apr 8</text>
+      <circle class="V" cx="210" cy="501" r="15"/>
+      <rect class="v" x="252" y="464" width="1424" height="74" rx="14"/>
+      <text class="tx s" x="280" y="511" style="font-size:28px">lmarena.ai</text>
+      <text class="c s" x="600" y="511" style="font-size:28px" fill="#2b423e">“a customized model to optimize for human preference”</text>
+      <text class="tx e" x="176" y="602" style="font-size:29px">later</text>
+      <circle class="V" cx="210" cy="592" r="15"/>
+      <rect class="v" x="252" y="555" width="1424" height="74" rx="14"/>
+      <text class="tx s" x="280" y="602" style="font-size:28px">Artificial Analysis</text>
+      <text class="c s" x="600" y="602" style="font-size:28px" fill="#2b423e">“We have now replicated Meta’s claimed values for MMLU Pro […]”</text>
+    </svg>
+    </figure>
+    <p class="src">Dates and times as shown in the screenshots, on the forum page, and in the aider data file. The Artificial Analysis post carries no date in the screenshot; it says “48 hours” after their first post</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>
