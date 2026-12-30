@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>軟體實作：善用工具思考模式</title>
+<meta name="deck" content="軟體實作：善用工具思考模式">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* 插圖共用的筆觸：k 是墨色外框，n 是只有線、沒有填色 */
+.k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+.n{fill:none}
+.t{stroke-width:4}
+.eye{fill:#142b28}
+.nb{white-space:nowrap}
+.pix{image-rendering:pixelated}
+.cmp{display:grid;gap:26px;align-items:end}
+.cmp figure{gap:10px}
+.cmp figcaption{font-size:30px;font-weight:700;color:var(--ink)}
+.say{border:2px solid var(--line);border-radius:20px;padding:13px 26px;font-size:32px;line-height:1.4;background:#fff}
+.say b{color:var(--blue)}
+</style>
+</head>
+<body>
+
+<!-- 重複使用的插圖零件，用 <use href="#名稱"> 取用；小人的顏色由 style="color:…" 決定 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="blob" viewBox="0 0 200 240">
+      <path class="k" fill="currentColor" d="M100 12C156 12 178 56 178 104V210Q178 232 156 232H44Q22 232 22 210V104C22 56 44 12 100 12Z"/>
+      <circle class="eye" cx="74" cy="94" r="9"/><circle class="eye" cx="126" cy="94" r="9"/>
+      <path class="k n" d="M80 120Q100 138 120 120"/>
+    </symbol>
+    <symbol id="blob-o" viewBox="0 0 200 240">
+      <path class="k" fill="currentColor" d="M100 12C156 12 178 56 178 104V210Q178 232 156 232H44Q22 232 22 210V104C22 56 44 12 100 12Z"/>
+      <circle class="eye" cx="74" cy="94" r="9"/><circle class="eye" cx="126" cy="94" r="9"/>
+      <ellipse class="eye" cx="100" cy="126" rx="10" ry="12"/>
+    </symbol>
+    <symbol id="pigeon" viewBox="0 0 300 250">
+      <path class="n" stroke="#c9552f" stroke-width="9" stroke-linecap="round" d="M128 200V236M162 200V236M112 238H148M146 238H182"/>
+      <path class="k" fill="#93a9ba" d="M22 196L74 172C62 120 118 86 168 96C186 74 184 34 218 32C246 30 262 50 258 76C254 112 250 140 236 166C218 206 164 216 126 206L30 214C16 214 12 202 22 196Z"/>
+      <path fill="#5fa58f" d="M184 90C204 98 232 100 252 92C250 104 249 114 245 126C222 132 192 122 180 102Z"/>
+      <path class="k" fill="#6d8598" d="M88 150C124 116 182 126 200 154C182 188 126 194 66 190Z"/>
+      <path class="k n" d="M112 160L160 172M96 174L140 184"/>
+      <path class="k t" fill="#e8a13c" d="M257 66L290 82L256 92Z"/>
+      <circle class="k t" fill="#fff" cx="230" cy="62" r="12"/><circle class="eye" cx="233" cy="62" r="5"/>
+    </symbol>
+    <symbol id="dog" viewBox="-8 -10 136 136">
+      <path fill="#c98d4a" stroke="#8a5a26" stroke-width="3" d="M18 40C10 14 22 6 42 22ZM102 40C110 14 98 6 78 22Z"/>
+      <circle cx="60" cy="64" r="47" fill="#e6b271" stroke="#8a5a26" stroke-width="3"/>
+      <ellipse cx="60" cy="86" rx="25" ry="20" fill="#f6dcb4"/>
+      <circle cx="42" cy="58" r="9.5" fill="#2a2140"/><circle cx="78" cy="57" r="9.5" fill="#2a2140"/>
+      <ellipse cx="60" cy="78" rx="10" ry="8" fill="#2a2140"/>
+      <circle cx="45" cy="55" r="3" fill="#fff"/><circle cx="81" cy="54" r="3" fill="#fff"/>
+      <path d="M60 86V93M60 93Q53 99 47 94M60 93Q67 99 73 94" fill="none" stroke="#8a5a26" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="muffin" viewBox="-8 -9 136 136">
+      <path fill="#e6b271" stroke="#8a5a26" stroke-width="3" d="M18 40C10 22 24 10 40 20C52 8 72 8 82 20C98 12 110 24 102 40C116 54 112 78 100 88C94 106 74 114 60 110C44 114 26 106 20 88C8 76 6 54 18 40Z"/>
+      <path d="M34 84Q60 100 88 82" fill="none" stroke="#d39a55" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="40" cy="56" r="10" fill="#2a2140"/><circle cx="79" cy="59" r="10" fill="#2a2140"/><circle cx="59" cy="80" r="9.5" fill="#2a2140"/>
+      <path d="M36 54q4-5 8 0M75 57q4-5 8 0M55 78q4-5 8 0" fill="none" stroke="#6b5f9c" stroke-width="2.5"/>
+      <g fill="#c98d4a"><circle cx="60" cy="36" r="3"/><circle cx="92" cy="42" r="3"/><circle cx="28" cy="72" r="3"/><circle cx="78" cy="96" r="3"/><circle cx="46" cy="28" r="2.5"/></g>
+    </symbol>
+    <symbol id="cat" viewBox="0 0 240 240">
+      <path class="k" fill="#f3c98f" d="M48 92L44 24L98 56Q120 50 142 56L196 24L192 92C214 140 196 208 120 210C44 208 26 140 48 92Z"/>
+      <path fill="#d99a4e" d="M106 56H134L120 92ZM84 60L98 57L96 80ZM156 60L142 57L144 80Z"/>
+      <circle class="eye" cx="86" cy="122" r="10"/><circle class="eye" cx="154" cy="122" r="10"/>
+      <path class="eye" d="M110 142H130L120 153Z"/><path class="k n t" d="M120 153V162M120 162Q108 176 96 166M120 162Q132 176 144 166M58 142L24 134M58 156L26 162M182 142L216 134M182 156L214 162"/>
+    </symbol>
+    <symbol id="gear" viewBox="-60 -60 120 120">
+      <path class="k t" fill="currentColor" d="M-10-52H10L14-38L28-32L41-39L52-26L43-14L46-2L58 6L52 24L37 24L28 34L30 49L13 55L3 43H-9L-20 54L-36 45L-33 30L-42 20L-57 18V-1L-43-7L-39-20L-47-33L-34-46L-21-39Z"/>
+      <circle class="k t" fill="#fff" r="17"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">資料科學軟體與計算實作</p>
+  <h1>軟體實作：<br>善用工具思考模式</h1>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b><br>Tzer-jen Wei</p>
+  <svg class="art" viewBox="0 0 640 700" aria-hidden="true">
+    <path class="k" fill="#bfe0d3" d="M120 350L150 270H490L520 350Z"/>
+    <g transform="rotate(-14 200 330)"><rect class="k" x="172" y="190" width="58" height="240" rx="8" fill="#ffd76a"/><path class="k n t" d="M172 220h22M172 250h34M172 280h22M172 310h34M172 340h22"/></g>
+    <g transform="rotate(16 440 330)"><path class="k" fill="#c6dcf3" d="M424 440V262C396 250 390 208 418 188V226L440 238L462 226V188C490 208 484 250 456 262V440Z"/></g>
+    <g transform="rotate(4 500 360)"><path class="k" fill="#f2c9cf" d="M486 440V290H514V440Z"/><path class="k" fill="#b3364a" d="M480 292C476 262 492 256 500 228C508 256 524 262 520 292Z"/></g>
+    <rect class="k" x="90" y="390" width="460" height="230" rx="30" fill="#2f9d80"/>
+    <rect class="k" x="90" y="440" width="460" height="36" fill="#087d66"/>
+    <rect class="k" x="284" y="424" width="72" height="68" rx="12" fill="#ffd76a"/><circle class="eye" cx="320" cy="456" r="9"/>
+    <circle class="eye" cx="230" cy="536" r="13"/><circle class="eye" cx="410" cy="536" r="13"/><path class="k n" d="M282 556Q320 592 358 556"/>
+    <g class="a-bob"><path class="k" fill="#fff3c9" d="M320 32C376 32 412 74 412 122C412 160 390 176 374 204H266C250 176 228 160 228 122C228 74 264 32 320 32Z"/>
+      <path class="k" fill="#dbe8e2" d="M274 206H366V232Q366 250 346 250H294Q274 250 274 232Z"/><path class="k n t" d="M276 226H364"/>
+      <circle class="eye" cx="292" cy="116" r="9"/><circle class="eye" cx="348" cy="116" r="9"/><path class="k n" d="M302 142Q320 158 338 142"/></g>
+    <g class="a-stagger" stroke="#d98200" stroke-width="10" stroke-linecap="round"><path d="M190 60L160 38"/><path d="M178 122H142"/><path d="M450 60L480 38"/><path d="M462 122H498"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">心智模式</p>
+  <h2>一個故事</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr">
+      <ul>
+        <li><b>英屬哥倫比亞大學</b>
+          <ul><li>路易斯．戴勞理爾、艾倫．薛羅，以及卡爾．威曼</li></ul></li>
+        <li><b>2002 年在科羅拉多大學</b>
+          <ul><li>大一物理學</li></ul></li>
+        <li><b>分成兩組各 270 人</b>
+          <ul><li>傳統教學組</li><li>創新教學組</li></ul></li>
+      </ul>
+      <svg viewBox="0 0 780 560" aria-hidden="true">
+        <rect x="10" y="20" width="365" height="420" rx="26" fill="#edf4fc" stroke="#c6dcf3" stroke-width="4"/>
+        <rect x="405" y="20" width="365" height="420" rx="26" fill="#fff7e6" stroke="#f3dba8" stroke-width="4"/>
+        <g style="color:#c6dcf3"><use href="#blob" x="40" y="60" width="90" height="108"/><use href="#blob" x="148" y="60" width="90" height="108"/><use href="#blob" x="256" y="60" width="90" height="108"/><use href="#blob" x="40" y="180" width="90" height="108"/><use href="#blob" x="148" y="180" width="90" height="108"/><use href="#blob" x="256" y="180" width="90" height="108"/><use href="#blob" x="40" y="300" width="90" height="108"/><use href="#blob" x="148" y="300" width="90" height="108"/><use href="#blob" x="256" y="300" width="90" height="108"/></g>
+        <g style="color:#ffd76a"><use href="#blob" x="435" y="60" width="90" height="108"/><use href="#blob" x="543" y="60" width="90" height="108"/><use href="#blob" x="651" y="60" width="90" height="108"/><use href="#blob" x="435" y="180" width="90" height="108"/><use href="#blob" x="543" y="180" width="90" height="108"/><use href="#blob" x="651" y="180" width="90" height="108"/><use href="#blob" x="435" y="300" width="90" height="108"/><use href="#blob" x="543" y="300" width="90" height="108"/><use href="#blob" x="651" y="300" width="90" height="108"/></g>
+        <text x="192" y="494" font-size="34" font-weight="700" fill="#1d5fae" text-anchor="middle">傳統教學組</text><text x="588" y="494" font-size="34" font-weight="700" fill="#a85a00" text-anchor="middle">創新教學組</text>
+        <text x="192" y="540" font-size="30" fill="#56716a" text-anchor="middle">270 人</text><text x="588" y="540" font-size="30" fill="#56716a" text-anchor="middle">270 人</text>
+      </svg>
+    </div>
+    <p class="statement" data-step="1">結果…</p>
+    <p class="src">from《刻意練習》</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">心智模式 · 一個故事</p>
+  <h2>前十一週，兩組一模一樣</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:4">
+      <div class="card center"><h4>兩次期中考</h4><p>平均分數完全相同</p></div>
+      <div class="card center"><h4>標準化測驗</h4><p>班級平均一模一樣</p></div>
+      <div class="card center"><h4>出席率</h4><p>完全相同</p></div>
+      <div class="card center"><h4>參與程度</h4><p>毫無差異</p></div>
+    </div>
+    <div class="cols" style="--n:2" data-step="1">
+      <div class="card blue"><h4>第十二週 · 傳統教學組</h4><p>照往常方式上課：電腦簡報，每回五十分鐘，在大型演講廳。</p></div>
+      <div class="card amber"><h4>第十二週 · 創新教學組</h4><p>課前先讀三、四頁。上課分組討論「提點問題」、傳送答案，再一起討論為什麼。</p></div>
+    </div>
+    <p class="src">整理自《刻意練習》</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">心智模式</p>
+  <h2>創新教學組的重點</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <div class="stack" style="gap:56px">
+        <p class="statement">目標<span class="rose">並非</span>灌輸學生<span class="rose">知識</span></p>
+        <p class="statement" data-step="1">而是要練習物理學家的<span class="green">思考方式</span></p>
+      </div>
+      <svg viewBox="0 0 640 620" aria-hidden="true">
+        <g><path class="k" fill="#dbe8e2" d="M112 70H288L228 166V214H172V166Z"/>
+          <rect class="k t" x="126" y="14" width="66" height="44" rx="5" fill="#c6dcf3" transform="rotate(-14 160 36)"/><rect class="k t" x="206" y="6" width="66" height="44" rx="5" fill="#f2c9cf" transform="rotate(12 240 28)"/>
+          <svg x="100" y="216" width="200" height="240" style="color:#dbe8e2"><use href="#blob-o"/></svg></g>
+        <g data-step="1"><svg x="360" y="216" width="200" height="240" style="color:#ffd76a"><use href="#blob"/></svg>
+          <ellipse class="n" cx="460" cy="118" rx="124" ry="42" stroke="#087d66" stroke-width="6" transform="rotate(24 460 118)"/><ellipse class="n" cx="460" cy="118" rx="124" ry="42" stroke="#087d66" stroke-width="6" transform="rotate(-24 460 118)"/>
+          <circle cx="460" cy="118" r="17" fill="#b3364a"/><circle cx="350" cy="68" r="11" fill="#1d5fae"/><circle cx="573" cy="68" r="11" fill="#1d5fae"/></g>
+        <g data-step="1"><path d="M92 250L312 440M312 250L92 440" stroke="#b3364a" stroke-width="12" stroke-linecap="round" opacity=".85"/></g>
+        <path class="k n" d="M60 470H600"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">心智模式</p>
+  <h2>創新教學組的重點</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <div class="stack" style="gap:56px">
+        <p class="statement">焦點<span class="rose">不是</span>放在<span class="rose">技術</span></p>
+        <p class="statement" data-step="1">而是科學家的<span class="green">心智模式</span></p>
+      </div>
+      <svg viewBox="0 0 640 560" aria-hidden="true">
+        <path class="k" fill="#eaf6f1" d="M330 40C468 40 560 128 560 246C560 330 516 380 500 424V520H292V462H232Q196 462 198 424L200 376L152 356Q140 350 148 336L190 266C186 132 236 40 330 40Z"/>
+        <g data-step="1"><g style="color:#ffd76a"><use href="#gear" x="286" y="96" width="128" height="128"/></g><g style="color:#c6dcf3"><use href="#gear" x="388" y="178" width="128" height="128"/></g><g style="color:#f2c9cf"><use href="#gear" x="276" y="232" width="110" height="110"/></g></g>
+        <circle class="eye" cx="228" cy="280" r="11"/><path class="k n" d="M206 404H250"/>
+        <g transform="translate(20 398) rotate(-28)" opacity=".9"><path class="k t" fill="#dbe8e2" d="M34 40V110H58V40C78 30 80 4 62-10V18H30V-10C12 4 14 30 34 40Z"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">心智模式</p>
+  <h2>心智模型的差別</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr">
+      <div class="stack" style="gap:44px">
+        <p class="muted">Orson Scott Card 的小說</p>
+        <div class="row a-stagger" style="gap:22px;flex-wrap:nowrap">
+          <div class="card blue center" style="flex:1;padding:40px 14px"><h3>Ender’s Game</h3></div>
+          <div class="card violet center" style="flex:1;padding:40px 14px"><h3>Speaker for the Dead</h3></div>
+          <div class="card amber center" style="flex:1;padding:40px 14px"><h3>Ender’s Shadow</h3></div>
+        </div>
+        <div class="center" style="border:6px solid var(--ink);border-radius:18px;overflow:hidden;width:620px;align-self:center">
+          <p style="background:var(--rose);color:#fff;font-weight:800;font-size:52px;line-height:1.5">CAUTION</p>
+          <p style="font-size:44px;font-weight:700;color:var(--ink);line-height:1.35;padding:18px">THE ENEMY’S GATE<br>IS DOWN</p>
+        </div>
+      </div>
+      <canvas data-demo="gate" width="640" height="660"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">心智模式</p>
+  <h2>同樣的觀測，兩種心智模型</h2>
+  <div class="body fill">
+    <canvas data-demo="planets" width="1660" height="640" style="width:100%"></canvas>
+    <p class="center">對哥白尼來說，「日心說」最重要的意義就是<em>「一切都恰到好處地兜在一起」</em>：沒有不必要的巧合。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">心智模式</p>
+  <h2>Impossible Dovetail Box</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr">
+      <canvas data-demo="dovetail" width="880" height="680"></canvas>
+      <div class="stack" style="gap:40px">
+        <p class="statement">兩面都有鳩尾榫，<br>要怎麼打開？</p>
+        <div class="callout" data-step="1">榫槽其實是<em>斜的</em>，沿對角線推開。</div>
+        <p class="muted">延伸閱讀：《在沒有問題裡找問題》</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">心智模式</p>
+  <h2>道理我都懂，但鴿子為什麼這麼大</h2>
+  <div class="body fill">
+    <svg viewBox="0 0 1690 740" aria-hidden="true">
+      <rect x="4" y="4" width="1682" height="732" rx="28" fill="#edf4fc" stroke="#142b28" stroke-width="6"/>
+      <g fill="#fff" stroke="#c6dcf3" stroke-width="4"><rect x="720" y="4" width="130" height="430"/><rect x="960" y="4" width="130" height="430"/><rect x="1200" y="4" width="130" height="430"/><rect x="1440" y="4" width="130" height="430"/></g>
+      <path d="M7 434H1683V706Q1683 733 1656 733H34Q7 733 7 706Z" fill="#eef1ee"/>
+      <path d="M7 434H1683" stroke="#c6dcf3" stroke-width="5"/>
+      <g style="color:#f3dba8"><use href="#blob" x="980" y="318" width="140" height="168"/></g>
+      <g style="color:#c6dcf3"><use href="#blob-o" x="1130" y="370" width="100" height="120"/></g>
+      <g style="color:#f2c9cf"><use href="#blob" x="1290" y="306" width="150" height="180"/></g>
+      <g style="color:#bfe0d3"><use href="#blob-o" x="1470" y="330" width="130" height="156"/></g>
+      <use href="#pigeon" x="90" y="40" width="800" height="680"/>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">心智模式</p>
+  <h2>熱心的網友努力解釋</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:.86fr 1fr;gap:50px">
+      <div class="stack" style="gap:14px">
+        <p class="say">哇，鴿子好大，這不科學</p>
+        <p class="say"><b>鴿子站在牆上</b></p>
+        <p class="say">怎麼會有這麼大的鴿子</p>
+        <p class="say"><b>都說了是鴿子站在牆上！</b></p>
+        <p class="say" data-step="1">原來是這樣，可是為什麼鴿子看起來那麼大</p>
+        <p class="say" data-step="1">圖解好棒～ 鴿子到底吃了啥長得這麼大？</p>
+        <p class="say" data-step="2">啊～明白了，不過這鴿子可真夠大啊</p>
+        <p class="say" data-step="2">是一隻很大的鴿子站在牆上…</p>
+      </div>
+      <canvas data-demo="pigeon" width="900" height="640"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="eyebrow">心智模式</p>
+  <h1>功能固著</h1>
+  <p class="sub">Functional Fixedness</p>
+  <svg class="art" viewBox="0 0 640 600" aria-hidden="true">
+    <!-- 什麼都看成釘子的鎚子 -->
+    <g transform="rotate(-18 250 250)" class="a-pop"><rect class="k" x="222" y="190" width="56" height="300" rx="22" fill="#e7c48d"/><path class="k" fill="#93a9ba" d="M120 90H330Q388 96 398 150L372 146Q356 178 330 190H120Q104 190 104 174V106Q104 90 120 90Z"/><circle class="k t" fill="#fff" cx="196" cy="134" r="20"/><circle class="k t" fill="#fff" cx="264" cy="134" r="20"/><circle class="eye" cx="202" cy="138" r="9"/><circle class="eye" cx="270" cy="138" r="9"/><path class="k n" d="M212 168Q230 178 248 168"/></g>
+    <path class="k" fill="#e7c48d" d="M40 520H600V566H40Z"/>
+    <path class="k" fill="#dbe8e2" d="M100 420H156V436H138V520H118V436H100Z"/>
+    <g><path class="k" fill="#ffd76a" d="M420 520V388L450 336L480 388V520Z"/><path class="k n t" d="M420 392H480M440 392V520M460 392V520"/><circle class="eye" cx="438" cy="430" r="6"/><circle class="eye" cx="462" cy="430" r="6"/><ellipse class="eye" cx="450" cy="452" rx="6" ry="8"/></g>
+    <g><rect class="k" x="520" y="330" width="60" height="190" rx="8" fill="#c6dcf3"/><path class="k n t" d="M520 356h20M520 384h30M520 480h20"/><circle class="eye" cx="544" cy="424" r="6"/><circle class="eye" cx="566" cy="424" r="6"/><path class="k n t" d="M546 450q9-8 18 0"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">心智模式 · 功能固著</p>
+  <h2>蠟燭問題</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:.72fr 1fr 1fr;gap:40px">
+      <div class="stack">
+        <p class="num amber">1945</p>
+        <h3>K. Duncker</h3>
+        <p>用圖釘、蠟燭和火柴，<br>把蠟燭固定在牆上。</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 620 560" aria-hidden="true">
+          <path class="k" fill="#f6f9f8" d="M20 470H600V540H20Z"/>
+          <g><path class="k" fill="#d7b98a" d="M180 380L240 330H440L390 380Z"/><path class="k" fill="#c39c62" d="M180 380H390V462H180Z"/><path class="k" fill="#a98249" d="M390 380L440 330V410L390 462Z"/>
+            <g class="k t" fill="#ffd76a"><ellipse cx="250" cy="358" rx="20" ry="9"/><ellipse cx="300" cy="350" rx="20" ry="9"/><ellipse cx="350" cy="360" rx="20" ry="9"/><ellipse cx="290" cy="372" rx="20" ry="9"/></g></g>
+          <g><path class="k n" d="M520 172V140"/><path class="k" fill="#fdf0f1" d="M488 172H552V462H488Z"/><path class="k t" fill="#fff" d="M488 172H552V204Q538 232 528 206Q516 194 510 214Q498 232 488 200Z"/></g>
+          <g transform="translate(6 -10) rotate(-12 90 420)"><path class="k" fill="#f2c9cf" d="M40 380H140V462H40Z"/><path class="k t" fill="#fff" d="M50 330H130V382H50Z"/><path class="n" stroke="#b3364a" stroke-width="9" stroke-linecap="round" d="M62 326V322M78 326V322M94 326V322M110 326V322"/><path class="k n t" d="M62 332V380M78 332V380M94 332V380M110 332V380"/></g>
+        </svg>
+        <figcaption>題目</figcaption>
+      </figure>
+      <figure data-step="1">
+        <svg viewBox="0 0 620 560" aria-hidden="true">
+          <path class="k" fill="#edf4fc" d="M60 20H560V540H60Z"/>
+          <path class="k" fill="#d7b98a" d="M170 370H450V420H170Z"/><path class="k" fill="#c39c62" d="M170 420H450L420 462H200Z"/>
+          <path class="k" fill="#e9d3ae" d="M170 290H450V372H170Z"/><circle class="k t" fill="#ffd76a" cx="200" cy="330" r="13"/><circle class="k t" fill="#ffd76a" cx="420" cy="330" r="13"/>
+          <path class="k n" d="M310 150V122"/><path class="k" fill="#fdf0f1" d="M278 150H342V412H278Z"/><path class="k t" fill="#fff" d="M278 150H342V182Q328 210 318 184Q306 172 300 192Q288 210 278 178Z"/>
+          <path class="a-bob" fill="#ffb52e" stroke="#d98200" stroke-width="5" d="M310 56C338 86 338 118 310 122C282 118 282 86 310 56Z"/>
+        </svg>
+        <figcaption>盒子不只是裝圖釘的，也可以是燭台</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">心智模式 · 功能固著</p>
+  <h2>氣壓計故事</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:50px">
+      <div class="stack" style="gap:26px">
+        <p class="big">給你一個氣壓計，怎麼量大樓的高度？</p>
+        <ol style="gap:.7em">
+          <li data-step="1">量樓頂和地面的<em>氣壓差</em></li>
+          <li data-step="2">從樓頂綁繩子垂下來，<em>量繩子的長度</em></li>
+          <li data-step="2">從樓頂丟下去，<em>計時</em>：\( h=\tfrac12 gt^2 \)</li>
+          <li data-step="2">比較氣壓計和大樓的<em>影子</em></li>
+          <li data-step="3">送給管理員，<em>問他</em>這棟樓多高</li>
+        </ol>
+      </div>
+      <svg viewBox="0 0 800 740" aria-hidden="true">
+        <path class="k n" d="M20 710H780"/>
+        <path class="k" fill="#edf4fc" d="M440 710V230H700V710Z"/><path class="k" fill="#c6dcf3" d="M480 230V130H660V230Z"/><path class="k" fill="#edf4fc" d="M530 130V74H610V130Z"/><path class="k n" d="M570 74V22"/>
+        <g fill="#fff" class="k t"><path d="M474 270h42v44h-42zM548 270h42v44h-42zM622 270h42v44h-42zM474 346h42v44h-42zM548 346h42v44h-42zM622 346h42v44h-42zM474 422h42v44h-42zM548 422h42v44h-42zM622 422h42v44h-42zM474 498h42v44h-42zM548 498h42v44h-42zM622 498h42v44h-42z"/></g>
+        <path class="k" fill="#ffd76a" d="M528 710V600H612V710Z"/>
+        <g stroke="#56716a" stroke-width="8" stroke-linecap="round" fill="none"><path class="a-draw" pathLength="1" d="M390 704V80"/><path d="M356 74H424M356 706H424M372 104L390 80L408 104M372 680L390 704L408 680"/></g>
+        <text x="340" y="410" font-size="44" font-weight="700" fill="#56716a" text-anchor="middle">h ?</text>
+        <svg x="60" y="470" width="200" height="240" style="color:#f3dba8"><use href="#blob-o"/></svg>
+        <path class="k n" d="M230 620Q262 600 270 566"/>
+        <circle class="k" fill="#fff" cx="276" cy="516" r="50"/><path class="k n t" d="M276 482V492M276 540V550M242 516H252M300 516H310M276 516L294 492"/><circle class="eye" cx="276" cy="516" r="6"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NumPy 畫圖</p>
+  <h2>這些程式在做什麼？</h2>
+  <div class="body fill">
+    <canvas data-demo="slice" width="1690" height="700" style="width:100%"></canvas>
+    <p class="src">程式出自 <a href="https://github.com/tjwei/NCTU_IOG5017">tjwei/NCTU_IOG5017</a> 的 2018_Week07_Paint.ipynb。藍框是來源，黃框是貼上的位置</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="eyebrow">NumPy 畫圖</p>
+  <h1>？？？</h1>
+  <p class="statement green" data-step="1" style="color:var(--green);margin-top:40px">NumPy</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <use href="#pigeon" x="20" y="150" width="560" height="470"/>
+    <g fill="#1d5fae" font-weight="800" text-anchor="middle"><text class="a-pop" x="330" y="150" font-size="130" transform="rotate(-12 330 120)">?</text><text class="a-pop" style="--d:.2s" x="470" y="130" font-size="170">?</text><text class="a-pop" style="--d:.4s" x="590" y="190" font-size="120" transform="rotate(14 590 160)">?</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NumPy 畫圖</p>
+  <h2>一行不等式，一顆愛心</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr .95fr;gap:44px">
+      <pre class="s"><code class="language-python">img[...]=0
+X = (x-400)/200
+Y = -(y-300)/200
+img[(X**2+Y**2-1)**3-X**2 * Y**3&lt;0]= (1,0,0)
+
+plt.imshow(img, interpolation="bilinear")</code></pre>
+      <canvas data-demo="heart" width="820" height="690"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NumPy 畫圖</p>
+  <h2>用不等式畫臉</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <pre class="s"><code class="language-python">#eye
+eyex, eyey = 200, 340
+eyeball = (x-eyex)**2 + 0.6*(y-eyey)**2&lt;40**2
+img[M(eyeball)]=1
+iris = (x-(eyex+5))**2 + 0.5*(y-(eyey+5))**2
+img[M(iris&lt;30**2)]=0
+img[M(iris&lt;24**2)]=(0.15, 0.25, 0.45)
+pupil = 0.8* (y-(eyey-10))**2 + (x-(eyex+5))**2
+img[M(pupil&lt;20**2)]=0
+reflection1 = 1.4 * (y-(eyey+27))**2 + (x-(eyex+5))**2
+img[M(reflection1&lt;12**2)] = (0.65,0.75,0.9)
+reflection2_l = 1.4 * (y-(eyey-25))**2 + \
+                (x-(eyex-10))**2 &lt; 10**2
+img[reflection2_l] = 1</code></pre>
+      <figure>
+        <canvas data-demo="face" width="560" height="653"></canvas>
+        <figcaption><code>M()</code> 把右半邊鏡射到左半邊。臉型與嘴巴照同樣的方法重寫</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NumPy 畫圖</p>
+  <h2>改兩個參數，就有 24 種表情</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 330px;gap:44px">
+      <canvas data-demo="faces" width="1080" height="740" style="width:min(100%,1080px);justify-self:center"></canvas>
+      <div class="stack" style="gap:50px">
+        <div class="card blue"><h4>由左到右</h4><p>嘴巴張多大</p></div>
+        <div class="card amber"><h4>由上到下</h4><p>嘴角的弧度</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NumPy 畫圖</p>
+  <h2>幽浮也是幾個橢圓</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:44px">
+      <pre class="s"><code class="language-python"># 光束
+beam = (y&gt;300) &amp; (abs(x-400)&lt;60+.42*(y-300))
+img[beam] = .68*img[beam] + .32*light
+
+# 玻璃罩
+img[(x-400)**2+1.1*(y-215)**2&lt;115**2] = glass
+
+# 船身：兩個橢圓疊在一起
+body = lambda cy, b: \
+  ((x-400)/215)**2 + ((y-cy)/b)**2 &lt; 1
+img[body(265, 58)] = dark_red
+img[body(250, 46)] = red</code></pre>
+      <figure style="--h:640px"><img src="img/ufo.webp" alt="NumPy 畫的幽浮，光束裡有一隻點陣蝸牛"><figcaption>被抓走的蝸牛等一下還會出場</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Matplotlib</p>
+  <h2>Matplotlib 圖表繪製</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:60px">
+      <figure style="--h:600px"><img src="img/abs-sin.svg" alt="sin x 與 |x|"><figcaption>\( \sin x \) 與 \( |x| \)</figcaption></figure>
+      <figure style="--h:640px"><img src="img/anscombe.svg" alt="Anscombe 四重奏"><figcaption>Anscombe’s quartet：四組資料的迴歸線都是 \( y = 0.5x + 3 \)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Matplotlib</p>
+  <h2>正經的統計圖</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:50px">
+      <figure style="--h:600px"><img src="img/violin.svg" alt="腦網路相關係數的提琴圖"><figcaption>violin plot：腦網路之間的相關係數</figcaption></figure>
+      <figure style="--h:600px"><img src="img/box.svg" alt="每天帳單金額的盒鬚圖"><figcaption>box plot：星期幾、有沒有抽菸與帳單金額</figcaption></figure>
+    </div>
+    <p class="src center">資料：seaborn 內建的 brain_networks 與 tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Matplotlib</p>
+  <h2>五邊形、五芒星、星星</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:28px">
+      <figure><svg viewBox="0 0 400 400" style="max-height:430px"><path d="M20 200H380M200 20V380" stroke="#dbe8e2" stroke-width="3"/><path class="a-draw" style="--t:1.2s" pathLength="1" d="M370 200L252.5 38.3L62.5 100.1V299.9L252.5 361.7Z" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linejoin="round"/></svg></figure>
+      <figure><svg viewBox="0 0 400 400" style="max-height:430px"><path d="M20 200H380M200 20V380" stroke="#dbe8e2" stroke-width="3"/><path class="a-draw" style="--t:1.2s;--d:1.2s" pathLength="1" d="M370 200L62.5 100.1L252.5 361.7V38.3L62.5 299.9Z" fill="none" stroke="#b3364a" stroke-width="7" stroke-linejoin="round"/></svg></figure>
+      <figure><svg viewBox="0 0 400 400" style="max-height:430px"><path d="M20 200H380M200 20V380" stroke="#dbe8e2" stroke-width="3"/><path class="a-draw" style="--t:1.2s;--d:2.4s" pathLength="1" d="M390 200L276.9 144.2L258.7 19.3L170.6 109.6L46.3 88.3L105 200L46.3 311.7L170.6 290.4L258.7 380.7L276.9 255.8Z" fill="none" stroke="#d98200" stroke-width="7" stroke-linejoin="round"/></svg></figure>
+    </div>
+    <div class="cols" style="--n:3;gap:28px">
+      <pre class="s" style="padding:18px 18px"><code class="language-python">t = np.linspace(0, 2*np.pi, 6)
+plt.plot(np.cos(t), np.sin(t))</code></pre>
+      <pre class="s" style="padding:18px 18px"><code class="language-python">t = np.linspace(0, 4*np.pi, 6)
+plt.plot(np.cos(t), np.sin(t))</code></pre>
+      <pre class="s" style="padding:18px 18px"><code class="language-python">t = np.linspace(0, 2*np.pi, 11)
+r = np.array([2,1]*5+[2])
+plt.plot(r*np.cos(t), r*np.sin(t))</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Matplotlib</p>
+  <h2>所以可以畫魔法陣</h2>
+  <div class="body fill">
+    <canvas data-demo="magic" width="1400" height="690" style="margin:0 auto"></canvas>
+    <p class="src center">完整做法：<a href="../../data-science-2026/matplotlib/">Visualization with Matplotlib</a> 投影片，與 <a href="https://github.com/tjwei/DataScienceSoftware2024/blob/main/03-matplotlib_intro/04-magic-circle.ipynb">04-magic-circle.ipynb</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Matplotlib</p>
+  <h2>統計圖表工具畫的風景</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr;gap:50px">
+      <pre class="s"><code class="language-python">x = np.linspace(-10, 10, 600)
+
+# 彩虹
+th = np.linspace(0, np.pi, 300)
+ax.fill(np.r_[r*np.cos(th), (r-.55)*np.cos(th[::-1])],
+        np.r_[r*np.sin(th), (r-.55)*np.sin(th[::-1])]
+        - 1.5)
+
+# 河
+river = -5.6 + np.sin(x/10*np.pi)
+ax.fill_between(x, river-.7, river+.7)
+
+# 太陽
+r = 1.15 + .22*np.cos(12*t)
+ax.fill(-7.5 + r*np.cos(t), 7.5 + r*np.sin(t))</code></pre>
+      <figure style="--h:700px"><img src="img/landscape.svg" alt="用 Matplotlib 畫的山、河、彩虹和太陽"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習</p>
+  <h2>機器學習／分類</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:56px">
+      <svg viewBox="0 0 1040 712" aria-hidden="true">
+        <!-- 順序：狗 鬆 狗 狗 鬆 狗／鬆 狗 鬆 鬆 狗 鬆／狗 鬆 狗 鬆 鬆 狗／鬆 狗 狗 鬆 狗 鬆 -->
+        <g><use href="#dog" x="8" y="8" width="160" height="160"/><use href="#muffin" x="181" y="8" width="160" height="160"/><use href="#dog" x="354" y="8" width="160" height="160"/><use href="#dog" x="527" y="8" width="160" height="160"/><use href="#muffin" x="700" y="8" width="160" height="160"/><use href="#dog" x="873" y="8" width="160" height="160"/>
+          <use href="#muffin" x="8" y="181" width="160" height="160"/><use href="#dog" x="181" y="181" width="160" height="160"/><use href="#muffin" x="354" y="181" width="160" height="160"/><use href="#muffin" x="527" y="181" width="160" height="160"/><use href="#dog" x="700" y="181" width="160" height="160"/><use href="#muffin" x="873" y="181" width="160" height="160"/>
+          <use href="#dog" x="8" y="354" width="160" height="160"/><use href="#muffin" x="181" y="354" width="160" height="160"/><use href="#dog" x="354" y="354" width="160" height="160"/><use href="#muffin" x="527" y="354" width="160" height="160"/><use href="#muffin" x="700" y="354" width="160" height="160"/><use href="#dog" x="873" y="354" width="160" height="160"/>
+          <use href="#muffin" x="8" y="527" width="160" height="160"/><use href="#dog" x="181" y="527" width="160" height="160"/><use href="#dog" x="354" y="527" width="160" height="160"/><use href="#muffin" x="527" y="527" width="160" height="160"/><use href="#dog" x="700" y="527" width="160" height="160"/><use href="#muffin" x="873" y="527" width="160" height="160"/></g>
+        <g data-step="1" fill="none" stroke-width="8"><g stroke="#1d5fae"><rect x="8" y="8" width="160" height="160" rx="18"/><rect x="354" y="8" width="160" height="160" rx="18"/><rect x="527" y="8" width="160" height="160" rx="18"/><rect x="873" y="8" width="160" height="160" rx="18"/><rect x="181" y="181" width="160" height="160" rx="18"/><rect x="700" y="181" width="160" height="160" rx="18"/><rect x="8" y="354" width="160" height="160" rx="18"/><rect x="354" y="354" width="160" height="160" rx="18"/><rect x="873" y="354" width="160" height="160" rx="18"/><rect x="181" y="527" width="160" height="160" rx="18"/><rect x="354" y="527" width="160" height="160" rx="18"/><rect x="700" y="527" width="160" height="160" rx="18"/></g>
+          <g stroke="#d98200"><rect x="181" y="8" width="160" height="160" rx="18"/><rect x="700" y="8" width="160" height="160" rx="18"/><rect x="8" y="181" width="160" height="160" rx="18"/><rect x="354" y="181" width="160" height="160" rx="18"/><rect x="527" y="181" width="160" height="160" rx="18"/><rect x="873" y="181" width="160" height="160" rx="18"/><rect x="181" y="354" width="160" height="160" rx="18"/><rect x="527" y="354" width="160" height="160" rx="18"/><rect x="700" y="354" width="160" height="160" rx="18"/><rect x="8" y="527" width="160" height="160" rx="18"/><rect x="527" y="527" width="160" height="160" rx="18"/><rect x="873" y="527" width="160" height="160" rx="18"/></g></g>
+      </svg>
+      <div class="stack" style="gap:44px">
+        <p class="statement">狗，還是<br>藍莓鬆餅？</p>
+        <div class="stack" data-step="1"><p><span class="tag blue">狗</span>　12 隻</p><p><span class="tag amber">藍莓鬆餅</span>　12 個</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習</p>
+  <h2>同一份資料，兩種邊界</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:50px">
+      <figure style="--h:620px"><img src="img/iris-rbf.svg" alt="RBF kernel SVM 的邊界"><figcaption>SVM，RBF kernel</figcaption></figure>
+      <figure style="--h:620px"><img src="img/iris-linear.svg" alt="線性 SVM 的邊界"><figcaption>SVM，linear kernel</figcaption></figure>
+    </div>
+    <p class="src center">scikit-learn 的 iris 資料集，取 setosa 與 versicolor 兩類</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習</p>
+  <h2>每一塊顏色就是一個答案</h2>
+  <div class="body fill">
+    <figure style="--h:690px"><img src="img/iris-knn.svg" alt="KNN 三類分類的決策區域"><figcaption>3-Class classification (k = 15, weights = 'uniform')，iris 資料集</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習</p>
+  <h2>那麼，點陣圖呢？</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.6fr 1fr;gap:50px">
+      <canvas data-demo="depix" width="924" height="700"></canvas>
+      <div class="stack a-stagger" style="gap:30px">
+        <div class="card blue"><h4>一個像素</h4><p>一筆訓練資料</p></div>
+        <div class="card amber"><h4>座標 \( (x, y) \)</h4><p>輸入的特徵</p></div>
+        <div class="card green"><h4>顏色</h4><p>要預測的類別</p></div>
+        <p>再問分類器：像素<em>和像素之間</em>是什麼顏色？</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習</p>
+  <h2>SVM 自己畫出輪廓</h2>
+  <div class="body fill">
+    <canvas data-demo="svm" width="1690" height="680" style="width:100%"></canvas>
+    <p class="src">RBF kernel，C = 1000，在自製的點陣圖上以 scikit-learn 重新計算</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習</p>
+  <h2>神經網路也可以</h2>
+  <div class="body fill">
+    <canvas data-demo="nn" width="1690" height="680" style="width:100%"></canvas>
+    <p class="src">隱藏層 (256, 64)，L-BFGS，設定同課程的 <a href="https://github.com/tjwei/DataScienceSoftware2024/tree/main/04-machine_learning">A1-Poltting_8bit.ipynb</a>，在自製的點陣圖上重新計算</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習</p>
+  <h2>比較一下</h2>
+  <div class="body fill">
+    <div class="cmp" style="grid-template-columns:repeat(3,1fr);gap:20px 34px;width:1530px;margin:0 auto">
+      <figure style="--h:318px"><img class="pix" src="img/snail-px.webp" alt="原圖"><figcaption>原圖</figcaption></figure>
+      <figure style="--h:318px"><img src="img/snail-bic.webp" alt="平滑放大"><figcaption>平滑放大（bicubic）</figcaption></figure>
+      <figure style="--h:318px"><img src="img/snail-dep.webp" alt="Depixel"><figcaption>Depixel</figcaption></figure>
+      <figure style="--h:318px"><img src="img/snail-svm.webp" alt="SVM"><figcaption>SVM</figcaption></figure>
+      <figure style="--h:318px"><img src="img/snail-nn.webp" alt="神經網路"><figcaption>Neural Network</figcaption></figure>
+      <p class="src" style="align-self:center;font-size:24px">Depixel 是專門處理點陣圖的演算法：<br><a href="https://johanneskopf.de/publications/pixelart/">Kopf &amp; Lischinski, Depixelizing Pixel Art, SIGGRAPH 2011</a><br>這幾頁用自己寫的簡化版，在自製的圖上重新計算</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習 · 比較一下</p>
+  <h2>機器人</h2>
+  <div class="body fill">
+    <div class="cmp" style="grid-template-columns:repeat(4,1fr)">
+      <figure><img src="img/robot-nn.webp" alt=""><figcaption>Neural Network</figcaption></figure>
+      <figure><img src="img/robot-svm.webp" alt=""><figcaption>SVM</figcaption></figure>
+      <figure><img src="img/robot-dep.webp" alt=""><figcaption>Depixel</figcaption></figure>
+      <figure><img class="pix" src="img/robot-px.webp" alt=""><figcaption>原圖</figcaption></figure>
+    </div>
+    <p class="src center">在自製的點陣圖上重新計算</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習 · 比較一下</p>
+  <h2>鉛筆</h2>
+  <div class="body fill">
+    <div class="cmp" style="grid-template-columns:repeat(4,1fr)">
+      <figure><img src="img/pencil-nn.webp" alt=""><figcaption>Neural Network</figcaption></figure>
+      <figure><img src="img/pencil-svm.webp" alt=""><figcaption>SVM</figcaption></figure>
+      <figure><img src="img/pencil-dep.webp" alt=""><figcaption>Depixel</figcaption></figure>
+      <figure><img class="pix" src="img/pencil-px.webp" alt=""><figcaption>原圖</figcaption></figure>
+    </div>
+    <p class="src center">在自製的點陣圖上重新計算</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習 · 比較一下</p>
+  <h2>只有黑白，就更像在猜謎</h2>
+  <div class="body fill">
+    <div class="cmp" style="grid-template-columns:repeat(4,1fr);gap:14px 44px;width:1560px;margin:0 auto">
+      <figure style="--h:300px"><img class="pix" src="img/al1-px.webp" alt="黑白貓臉原圖"></figure>
+      <figure style="--h:300px"><img src="img/al1-nn.webp" alt=""></figure>
+      <figure style="--h:300px"><img src="img/al1-svm.webp" alt=""></figure>
+      <figure style="--h:300px"><img src="img/al1-dep.webp" alt=""></figure>
+      <figure style="--h:300px"><img class="pix" src="img/al2-px.webp" alt="黑白咖啡杯原圖"><figcaption>原圖</figcaption></figure>
+      <figure style="--h:300px"><img src="img/al2-nn.webp" alt=""><figcaption>Neural Network</figcaption></figure>
+      <figure style="--h:300px"><img src="img/al2-svm.webp" alt=""><figcaption>SVM</figcaption></figure>
+      <figure style="--h:300px"><img src="img/al2-dep.webp" alt=""><figcaption>Depixel</figcaption></figure>
+    </div>
+    <p class="src center">在自製的點陣圖上重新計算</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習 · 比較一下</p>
+  <h2>文字</h2>
+  <div class="body fill">
+    <div class="cmp" style="grid-template-columns:repeat(4,1fr)">
+      <figure><img src="img/abc-nn.webp" alt=""><figcaption>Neural Network</figcaption></figure>
+      <figure><img src="img/abc-svm.webp" alt=""><figcaption>SVM</figcaption></figure>
+      <figure><img src="img/abc-dep.webp" alt=""><figcaption>Depixel</figcaption></figure>
+      <figure><img class="pix" src="img/abc-px.webp" alt=""><figcaption>原圖</figcaption></figure>
+    </div>
+    <p class="src center">在自製的點陣圖上重新計算</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器學習 · 比較一下</p>
+  <h2>點陣字變成書法</h2>
+  <div class="body fill">
+    <div class="cmp" style="grid-template-columns:repeat(4,1fr);gap:80px;width:1500px;margin:0 auto">
+      <figure style="--h:640px"><img class="pix" src="img/han1-px.webp" alt="永恆，點陣字"><figcaption>點陣字</figcaption></figure>
+      <figure style="--h:640px"><img src="img/han1-svm.webp" alt="永恆，SVM"><figcaption>SVM</figcaption></figure>
+      <figure style="--h:640px"><img class="pix" src="img/han2-px.webp" alt="久遠，點陣字"><figcaption>點陣字</figcaption></figure>
+      <figure style="--h:640px"><img src="img/han2-svm.webp" alt="久遠，SVM"><figcaption>SVM</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習</p>
+  <h2>數學教育，不限定用法</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:60px">
+      <div class="stack a-stagger" style="gap:36px">
+        <div class="card green"><h3>數數</h3></div>
+        <div class="card blue"><h3>加減乘除</h3></div>
+        <div class="card amber"><h3>微積分</h3></div>
+      </div>
+      <svg viewBox="0 0 800 680" aria-hidden="true">
+        <rect class="k" x="330" y="40" width="440" height="440" rx="20" fill="#eaf6f1"/><path class="k n" d="M550 40V480M330 260H770"/>
+        <g class="k n" stroke-width="16" style="stroke-width:16"><path d="M440 104V196M394 150H486"/><path d="M614 150H706"/><path d="M406 336L474 404M474 336L406 404"/><path d="M614 352H706M614 390H706"/></g>
+        <path class="k n" d="M400 480L380 640M700 480L720 640"/>
+        <svg x="60" y="336" width="260" height="312" style="color:#ffd76a"><use href="#blob"/></svg>
+        <path class="k n" d="M282 500Q340 470 392 420"/><circle class="k" fill="#ffd76a" cx="396" cy="416" r="16"/>
+        <path class="k n" d="M30 650H780"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="eyebrow">用工具去學習</p>
+  <h1>用工具去學習</h1>
+  <svg class="art" viewBox="0 0 640 780" aria-hidden="true">
+    <!-- 站著不知道手該放哪裡的浣熊 -->
+    <ellipse cx="320" cy="716" rx="290" ry="40" fill="#edf4fc"/>
+    <g><path class="k" fill="#a08c78" d="M402 640C520 664 596 596 566 492C558 462 512 470 516 502C528 566 482 590 400 574Z"/><path fill="none" stroke="#4d4238" stroke-width="26" d="M468 582L478 640M520 540L560 566M520 492L570 480"/><path class="k n" d="M402 640C520 664 596 596 566 492C558 462 512 470 516 502C528 566 482 590 400 574"/></g>
+    <path class="k" fill="#a08c78" d="M222 330C190 430 184 560 206 690H292L300 640H340L348 690H434C456 560 450 430 418 330Z"/>
+    <path fill="#e8dccb" d="M262 350C240 440 240 540 262 620H378C400 540 400 440 378 350Z"/>
+    <path class="k" fill="#4d4238" d="M200 690H296V716H188Q184 696 200 690ZM344 690H440Q456 696 452 716H344Z"/>
+    <path class="k" fill="#a08c78" d="M186 116C170 62 214 46 250 84ZM454 116C470 62 426 46 390 84Z"/>
+    <path class="k" fill="#a08c78" d="M320 66C420 66 480 128 482 208C484 292 410 346 320 346C230 346 156 292 158 208C160 128 220 66 320 66Z"/>
+    <path fill="#f4ece0" d="M320 158C360 120 430 132 462 180L456 246C420 290 380 300 320 322C260 300 220 290 184 246L178 180C210 132 280 120 320 158Z"/>
+    <path fill="#4d4238" d="M298 186C262 150 206 164 172 214C196 260 262 262 296 232ZM342 186C378 150 434 164 468 214C444 260 378 262 344 232Z"/>
+    <path fill="#a08c78" d="M306 90H334L328 186H312Z"/>
+    <circle cx="252" cy="208" r="22" fill="#fff"/><circle cx="388" cy="208" r="22" fill="#fff"/><circle class="eye" cx="258" cy="210" r="12"/><circle class="eye" cx="382" cy="210" r="12"/>
+    <path class="eye" d="M294 250H346Q342 280 320 280Q298 280 294 250Z"/><path class="k n" d="M320 280V298M320 298H296M320 298H344"/>
+    <path class="k" fill="#a08c78" d="M218 380C214 440 236 480 292 500L306 470C274 452 262 424 268 380ZM422 380C426 440 404 480 348 500L334 470C366 452 378 424 372 380Z"/>
+    <path class="k" fill="#4d4238" d="M286 462C312 452 330 470 322 496C312 520 284 516 276 498ZM354 462C328 452 312 470 318 498C328 522 356 516 364 498Z"/>
+    <g><rect class="k" x="40" y="600" width="110" height="120" rx="12" fill="#c6dcf3"/><rect class="k t" x="56" y="614" width="78" height="26" rx="5" fill="#fff"/><g class="eye"><circle cx="70" cy="662" r="7"/><circle cx="95" cy="662" r="7"/><circle cx="120" cy="662" r="7"/><circle cx="70" cy="692" r="7"/><circle cx="95" cy="692" r="7"/><circle cx="120" cy="692" r="7"/></g></g>
+    <path class="k" fill="#ffd76a" d="M486 722H620V600ZM560 698H596V666Z" fill-rule="evenodd"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習</p>
+  <h2>2011</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr;gap:60px">
+      <div class="stack" style="gap:40px">
+        <p class="statement"><span class="green">50 行 Python</span><br>寫的 SVM 中文手寫辨識</p>
+        <p><span class="tag blue">Python 3</span></p>
+      </div>
+      <svg viewBox="0 0 840 680" aria-hidden="true">
+        <rect x="6" y="6" width="828" height="668" rx="20" fill="#f6f9f8" stroke="#142b28" stroke-width="6"/><path d="M9 64H831" stroke="#142b28" stroke-width="5"/><circle cx="40" cy="36" r="11" fill="#b3364a"/><circle cx="74" cy="36" r="11" fill="#ffc93c"/><circle cx="108" cy="36" r="11" fill="#2f9d80"/>
+        <rect x="36" y="90" width="768" height="110" rx="10" fill="#fff" stroke="#dbe8e2" stroke-width="4"/><text class="a-fade" style="--d:3.4s" x="60" y="172" font-size="76" fill="#142b28">時</text>
+        <rect x="36" y="226" width="430" height="420" fill="#fbf7e4" stroke="#dbcfa0" stroke-width="4"/><path d="M251 226V646M36 436H466" stroke="#e3b7bd" stroke-width="4"/>
+        <g fill="none" stroke="#142b28" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+          <path class="a-draw" style="--t:.35s;--d:.3s" pathLength="1" d="M94 330L92 540"/><path class="a-draw" style="--t:.4s;--d:.6s" pathLength="1" d="M94 334L196 322L192 534"/><path class="a-draw" style="--t:.25s;--d:.95s" pathLength="1" d="M96 428L190 420"/><path class="a-draw" style="--t:.25s;--d:1.15s" pathLength="1" d="M94 528L190 520"/>
+          <path class="a-draw" style="--t:.25s;--d:1.45s" pathLength="1" d="M262 330L404 314"/><path class="a-draw" style="--t:.25s;--d:1.65s" pathLength="1" d="M332 268L330 398"/><path class="a-draw" style="--t:.3s;--d:1.9s" pathLength="1" d="M240 408L436 388"/><path class="a-draw" style="--t:.3s;--d:2.2s" pathLength="1" d="M252 472L426 454"/><path class="a-draw" style="--t:.4s;--d:2.45s" pathLength="1" d="M372 414L374 586Q372 616 336 592"/><path class="a-draw" style="--t:.2s;--d:2.85s" pathLength="1" d="M282 508L306 544"/></g>
+        <g class="a-stagger" font-size="50" fill="#142b28" text-anchor="middle"><g class="a-fade" style="--d:3.1s"><rect x="500" y="226" width="96" height="78" rx="12" fill="#bfe0d3" stroke="#087d66" stroke-width="5"/><text x="548" y="284">時</text></g><g><text x="548" y="372" fill="#93a9a2">詩</text></g><g><text x="548" y="458" fill="#93a9a2">持</text></g><g><text x="548" y="544" fill="#93a9a2">峙</text></g><g><text x="548" y="630" fill="#93a9a2">待</text></g></g>
+        <g font-size="28" fill="#56716a" text-anchor="middle"><rect x="640" y="226" width="164" height="78" rx="12" fill="#fff" stroke="#dbe8e2" stroke-width="4"/><text x="722" y="275">del</text><rect x="640" y="322" width="164" height="78" rx="12" fill="#fff" stroke="#dbe8e2" stroke-width="4"/><text x="722" y="371">，</text><rect x="640" y="418" width="164" height="78" rx="12" fill="#fff" stroke="#dbe8e2" stroke-width="4"/><text x="722" y="467">。</text><rect x="640" y="514" width="164" height="78" rx="12" fill="#fff" stroke="#dbe8e2" stroke-width="4"/><text x="722" y="563">？</text></g>
+      </svg>
+    </div>
+    <p class="src">程式畫面的示意圖</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習</p>
+  <h2>PySX</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:60px">
+      <div class="stack" style="gap:34px">
+        <p class="statement" style="font-size:60px">Pysx: A Psx emulator written in python</p>
+        <div class="callout amber" data-step="1">Should be: “why you should <b>not</b> write a psx emulator in python”</div>
+        <p class="big" data-step="2">But you already know why.<br>So let’s talk about <em>why I wrote it</em>.</p>
+        <p class="src">PyCon TW 2012：<a href="http://weijr-note.blogspot.com/2012/06/pycontw-2012-pysx.html">weijr-note.blogspot.com/2012/06/pycontw-2012-pysx.html</a></p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 760 640" aria-hidden="true">
+          <!-- 用 Python 模擬的遊戲機：示意 -->
+          <rect class="k" x="150" y="40" width="460" height="330" rx="28" fill="#2b423e"/><rect class="k" x="182" y="70" width="396" height="250" rx="14" fill="#0c1220"/>
+          <g fill="none" stroke="#8ff3e8" stroke-width="6"><path class="a-draw" pathLength="1" style="--t:2.5s" d="M210 270L290 190L340 236L420 140L550 270Z"/></g><circle cx="500" cy="126" r="24" fill="#ffd76a"/>
+          <text x="206" y="112" font-size="26" fill="#8ff3e8" style="font-family:var(--mono)">PySX</text>
+          <path class="k" fill="#dbe8e2" d="M330 370H430V420H330Z"/>
+          <path class="k" fill="#dbe8e2" d="M190 420H570Q592 420 592 442V500H168V442Q168 420 190 420Z"/><circle class="k t" fill="#93a9ba" cx="380" cy="446" r="16"/><rect class="k t" x="470" y="436" width="80" height="22" rx="11" fill="#b3364a"/>
+          <circle class="k" fill="#ffd76a" cx="240" cy="520" r="26"/><circle class="k" fill="#ffd76a" cx="520" cy="520" r="26"/>
+          <path class="k n" d="M592 470Q620 466 640 486"/>
+          <path class="k n" d="M20 560H740"/>
+        </svg>
+        <figcaption>示意圖</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習</p>
+  <h2>遊戲主機模擬</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2;gap:50px">
+      <div class="card stack" style="gap:20px;font-size:38px">
+        <p>My plan is writing a javascript/webgl psx emulator.</p>
+        <p>Sounds like a cool project.</p>
+        <p data-step="1">But I know nothing about Psx emulation.</p>
+        <p data-step="2"><b>Python</b> is my tool for <em>understanding</em>.</p>
+        <p data-step="2">So my first step is writing a psx emulator in python.</p>
+      </div>
+      <div class="stack" style="gap:34px;justify-content:center">
+        <div class="card green"><h4>第一遍</h4><h3>用 Python 實做一遍</h3></div>
+        <svg viewBox="0 0 800 60" height="60" aria-hidden="true"><path d="M400 4V50M378 30L400 52L422 30" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="card blue"><h4>第二遍</h4><h3>後來 JS 實作還學了</h3><div class="row" style="margin-top:20px"><span class="tag blue mono">wasm</span><span class="tag blue mono">localStorage</span><span class="tag blue mono">worker</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習</p>
+  <h2>PyCon CN 遠端演講</h2>
+  <div class="body fill">
+    <svg viewBox="0 0 1690 740" aria-hidden="true">
+      <rect x="4" y="4" width="1682" height="732" rx="28" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="4"/>
+      <g fill="#dbe8e2" stroke="#142b28" stroke-width="5"><path d="M330 8V44M560 8V44M1130 8V44M1360 8V44" /><path d="M300 44H360L376 86H284ZM530 44H590L606 86H514ZM1100 44H1160L1176 86H1084ZM1330 44H1390L1406 86H1314Z"/></g>
+      <path class="k" fill="#0e4f42" d="M100 120H1590V560H100Z"/><rect class="k" x="520" y="150" width="650" height="390" fill="#edf4fc"/>
+      <svg x="706" y="210" width="270" height="324" style="color:#ffd76a"><use href="#blob"/></svg>
+      <!-- 眼鏡 -->
+      <g class="k n t"><circle cx="806" cy="337" r="28"/><circle cx="876" cy="337" r="28"/><path d="M834 337H848"/></g>
+      <path class="k n" d="M738 470Q690 450 666 420"/><rect class="k" x="556" y="300" width="170" height="130" rx="8" fill="#a5764a"/><rect class="k t" x="576" y="318" width="130" height="94" fill="#c6dcf3"/><path class="k n t" d="M596 392L628 350L652 378L668 360L690 392"/>
+      <rect class="k t" x="950" y="440" width="196" height="76" rx="8" fill="#fff"/><text x="1048" y="494" font-size="50" font-weight="800" text-anchor="middle" fill="#1d5fae">Bagle</text>
+      <g fill="#3b6b60"><circle cx="230" cy="470" r="18"/><circle cx="310" cy="470" r="18"/><circle cx="390" cy="470" r="18"/><circle cx="1290" cy="470" r="18"/><circle cx="1370" cy="470" r="18"/><circle cx="1450" cy="470" r="18"/></g>
+      <text x="310" y="350" font-size="52" font-weight="700" fill="#8ff3e8" text-anchor="middle">PyCon</text><text x="1380" y="350" font-size="52" font-weight="700" fill="#8ff3e8" text-anchor="middle">CN</text>
+      <g fill="#2b423e"><path d="M60 734C60 640 90 610 150 610S240 640 240 734ZM300 734C300 660 330 636 380 636S460 660 460 734ZM520 734C520 630 550 600 610 600S700 630 700 734ZM780 734C780 664 806 640 856 640S932 664 932 734ZM1000 734C1000 640 1030 610 1090 610S1180 640 1180 734ZM1250 734C1250 664 1276 640 1326 640S1402 664 1402 734ZM1460 734C1460 630 1490 600 1550 600S1640 630 1640 734Z"/></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習</p>
+  <h2>玩 LeapMotion／CV</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:60px">
+      <canvas data-demo="leap" width="1000" height="680"></canvas>
+      <div class="stack" style="gap:36px">
+        <p class="statement">手揮一揮，<br>方塊就轉</p>
+        <p>用感應器或攝影機抓到手的位置，再換算成方塊的角度。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習</p>
+  <h2>不知道為了學什麼而寫的象棋程式</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:60px">
+      <div class="stack" style="gap:44px">
+        <h3>學到的第一課</h3>
+        <div class="card amber"><p class="statement">不要用中文寫程式</p></div>
+        <div class="card rose" data-step="1"><p class="statement">不正確的物件化</p></div>
+      </div>
+      <pre style="border-left-color:#d98200"><code class="language-python"># 示意，請勿模仿
+class 棋子:
+    def 可以走嗎(自己, 目的地):
+        ...
+
+class 馬(棋子):
+    def 拐馬腳嗎(自己):
+        ...
+
+class 棋盤(馬, 車, 炮):   # 棋盤是一種馬？
+    ...</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習</p>
+  <h2>不知道為了學什麼而寫的象棋程式</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:360px 1fr;gap:50px">
+      <div class="stack a-stagger" style="gap:20px">
+        <div class="card green" style="padding:22px 30px"><h3>Tree Search</h3></div>
+        <div class="card green" style="padding:22px 30px"><h3>Neural Network</h3></div>
+        <div class="card amber" style="padding:22px 30px"><h3>Bitboard</h3></div>
+        <div class="card green" style="padding:22px 30px"><h3>演化學習</h3></div>
+        <div class="card green" style="padding:22px 30px"><h3>遊戲機器人</h3></div>
+      </div>
+      <canvas data-demo="bitboard" width="1290" height="680"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習</p>
+  <h2>猜數字遊戲</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:56px">
+      <div class="stack" style="gap:34px">
+        <div class="card"><p class="big">以前的 BBS 有小遊戲可以賺金幣</p></div>
+        <div class="card amber" data-step="1"><p class="big">發現前兩位數字<em>奇偶相間</em></p></div>
+        <div class="card green" data-step="2"><ul><li>利用第二位和第三位的奇偶機率，猜出演算法</li><li>然後回找<em>亂數種子</em></li></ul></div>
+      </div>
+      <figure>
+        <canvas data-demo="parity" width="860" height="600"></canvas>
+        <figcaption>模擬：<code>s = (1103515245*s + 12345) % 2**31</code>，取 <code>s % 10</code>，重複就重抽。下方是十萬題的比例</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習 · 猜數字遊戲</p>
+  <h2>看幾題，就知道種子</h2>
+  <div class="body fill">
+    <canvas data-demo="seed" width="1690" height="620" style="width:100%"></canvas>
+    <p class="small muted">模擬情境：開機時用當天的秒數當種子，所以只有 24 × 60 × 60 = 86,400 種可能。每看到一題的答案，就刪掉對不上的種子。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習 · 猜數字遊戲</p>
+  <h2>GPU 計算：比誰的 hash 最小</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:56px">
+      <div class="stack" style="gap:34px">
+        <div style="background:#0c1220;border-radius:20px;padding:34px 40px;color:#7dffb0" class="mono">
+          <p style="font-size:40px;font-weight:700">Leaderboard</p>
+          <p class="small" style="margin:8px 0 20px">lowest 10 hashes</p>
+          <p style="font-size:36px;color:#fff"><span style="color:#ffd76a">000000000000</span>6acaa11ba1e…</p>
+          <p style="font-size:32px;margin-top:10px">Name: tjw</p>
+        </div>
+        <div class="callout">前 12 碼都是 0，平均要試 \(16^{12} \approx 2.8\times 10^{14}\) 次。</div>
+      </div>
+      <div>
+        <h4 style="margin-bottom:14px">自己試：SHA-256 找到的最小值</h4>
+        <table class="tight">
+          <thead><tr><th class="r">試到第幾次</th><th>目前最小的 hash</th></tr></thead>
+          <tbody class="mono a-stagger" style="font-size:28px">
+            <tr><td class="r">1</td><td>5bf88e42b6608e35…</td></tr>
+            <tr><td class="r">16</td><td><b class="amber">00</b>29e887fbac0085…</td></tr>
+            <tr><td class="r">125</td><td><b class="amber">000</b>c5042ca174ff7…</td></tr>
+            <tr><td class="r">85,491</td><td><b class="amber">0000</b>ef23666605fa…</td></tr>
+            <tr><td class="r">1,130,960</td><td><b class="amber">00000</b>bb1b9eacb6c…</td></tr>
+            <tr><td class="r">5,776,932</td><td><b class="amber">000000</b>ac74307e76…</td></tr>
+          </tbody>
+        </table>
+        <p class="src" style="margin-top:16px">輸入是 "tool-thinking:1"、"tool-thinking:2"…，CPU 一路試下去的真實結果</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習 · 因為喜歡看書</p>
+  <h2>簡體轉繁體 pdf</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 150px 1fr;gap:34px">
+      <div style="border:3px solid var(--line);border-radius:10px;padding:54px 60px;min-height:560px;box-shadow:0 14px 40px #142b2814" class="stack">
+        <p class="center rose" style="font-size:40px;font-weight:700">第二章　读书</p>
+        <p style="font-size:36px;line-height:1.9">他从书架后面发现一本旧书，头发上都是灰尘。皇后的故事还没读完，他干脆把整本书转成 pdf，躲在被窝里继续看。</p>
+      </div>
+      <svg viewBox="0 0 150 120" aria-hidden="true"><path class="a-draw" pathLength="1" d="M10 60H132M100 26L136 60L100 94" fill="none" stroke="#087d66" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div style="border:3px solid var(--green-line);border-radius:10px;padding:54px 60px;min-height:560px;box-shadow:0 14px 40px #142b2814" class="stack" data-step="1">
+        <p class="center rose" style="font-size:40px;font-weight:700">第二章　讀書</p>
+        <p style="font-size:36px;line-height:1.9">他從書架<em>後</em>面<em>發</em>現一本舊書，頭<em>髮</em>上都是灰塵。皇<em>后</em>的故事還沒讀完，他<em>乾</em>脆把整本書轉成 pdf，躲在被窩裡繼續看。</p>
+      </div>
+    </div>
+    <p class="center" data-step="1">同一個「发」要看上下文，才知道是「<em>發</em>現」還是「頭<em>髮</em>」。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習 · 因為喜歡看書</p>
+  <h2>Kindle DXG</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:60px">
+      <div class="stack" style="gap:40px">
+        <p class="statement">在 Kindle DXG 上<br><span class="green">打中文</span></p>
+        <div style="border:4px solid var(--ink);border-radius:60px;padding:16px 40px;display:flex;justify-content:space-between;align-items:center;font-size:42px;color:var(--ink)"><span>哈囉|</span><span class="tag">find</span></div>
+        <div style="display:flex;font-size:40px;color:var(--ink)"><span style="background:#93a9ba;padding:8px 24px">中半HSU</span><span style="border:3px solid var(--line);padding:5px 28px;flex:1">世界▌</span></div>
+      </div>
+      <svg viewBox="0 0 760 720" aria-hidden="true">
+        <rect class="k" x="120" y="10" width="520" height="700" rx="44" fill="#4a5a57"/><rect class="k" x="164" y="60" width="432" height="500" rx="8" fill="#f3f4ee"/>
+        <g stroke="#b9c2bd" stroke-width="9" stroke-linecap="round"><path d="M200 110H470M200 146H560M200 182H540M200 218H560M200 254H420M200 440H560M200 476H520M200 512H550"/></g>
+        <g class="a-pop"><rect class="k" x="188" y="276" width="384" height="190" rx="16" fill="#fff"/><g font-size="25" fill="#142b28"><text x="212" y="316">Basic Web is running low</text><text x="212" y="348">on memory. Please restart</text><text x="212" y="380">your device from Settings.</text></g><rect x="330" y="406" width="100" height="42" rx="21" fill="#142b28"/><text x="380" y="436" font-size="24" fill="#fff" text-anchor="middle">close</text></g>
+        <g fill="#dbe8e2"><rect x="184" y="600" width="34" height="24" rx="6"/><rect x="228" y="600" width="34" height="24" rx="6"/><rect x="272" y="600" width="34" height="24" rx="6"/><rect x="316" y="600" width="34" height="24" rx="6"/><rect x="360" y="600" width="34" height="24" rx="6"/><rect x="404" y="600" width="34" height="24" rx="6"/><rect x="448" y="600" width="34" height="24" rx="6"/><rect x="492" y="600" width="34" height="24" rx="6"/><rect x="536" y="600" width="34" height="24" rx="6"/><rect x="200" y="634" width="34" height="24" rx="6"/><rect x="244" y="634" width="34" height="24" rx="6"/><rect x="288" y="634" width="34" height="24" rx="6"/><rect x="332" y="634" width="100" height="24" rx="6"/><rect x="442" y="634" width="34" height="24" rx="6"/><rect x="486" y="634" width="34" height="24" rx="6"/><rect x="530" y="634" width="34" height="24" rx="6"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習 · 因為教學、演講</p>
+  <h2>PPT → LyX → Beamer</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2;gap:50px">
+      <div style="border:3px solid var(--line);border-radius:12px;padding:36px 44px" class="stack">
+        <span class="tag amber" style="align-self:flex-start">PPT</span>
+        <h3 class="center" style="font-family:serif">向量、矩陣、線性系統</h3>
+        <ul class="small" style="line-height:1.5;gap:.35em">
+          <li><span class="rose">向量</span>是<span class="blue">向量空間</span>這個帶有結構的<span class="blue">集合</span>中的<span class="rose">元素</span></li>
+          <li>「佈於體(field)F上的向量空間V」的意思是</li>
+          <li>V是一個加法群(additive group)</li>
+          <li>對任意λ、μ屬於F，對任意的u、v屬於V，恆有 λu屬於V，λ(μu)=(λμ)u，(λ+μ)u=λu+μu，λ(u+v)=λu+λv</li>
+          <li>若用1表示F的乘法單位元素，則對任意的v屬於V，1v=v</li>
+          <li>例子：歐氏n維空間 Rn是向量空間</li>
+        </ul>
+      </div>
+      <div style="border:3px solid var(--violet-line);border-radius:12px;overflow:hidden" class="stack" data-step="1">
+        <p style="background:var(--violet-bg);color:var(--violet);font-weight:700;padding:14px 30px">向量、矩陣、線性系統</p>
+        <div style="padding:6px 40px 30px" class="stack">
+          <span class="tag violet" style="align-self:flex-start">Beamer</span>
+          <ul class="small" style="line-height:1.5;gap:.35em">
+            <li><span class="rose">向量</span>是<span class="blue">向量空間</span>這個帶有結構的<span class="blue">集合</span>中的<span class="rose">元素</span></li>
+            <li>「佈於體 (field) \(\mathbb F\) 上的向量空間 \(V\)」的意思是</li>
+            <li>\(V\) 是一個加法群 (additive group)</li>
+            <li>對任意 \(\lambda,\mu\in\mathbb F\)，對任意的 \(\mathbf u,\mathbf v\in V\)，恆有 <span class="nb">\(\lambda\mathbf u\in V\)，</span><span class="nb">\(\lambda(\mu\mathbf u)=(\lambda\mu)\mathbf u\)，</span><span class="nb">\((\lambda+\mu)\mathbf u=\lambda\mathbf u+\mu\mathbf u\)，</span><span class="nb">\(\lambda(\mathbf u+\mathbf v)=\lambda\mathbf u+\lambda\mathbf v\)</span></li>
+            <li>若用 \(1\) 表示 \(\mathbb F\) 的乘法單位元素，則對任意的 <span class="nb">\(\mathbf v\in V\)，</span><span class="nb">\(1\mathbf v=\mathbf v\)</span></li>
+            <li>例子：歐氏 \(n\) 維空間 \(\mathbb R^n\) 是向量空間</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="src">2011 秋，線性代數第一章</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習 · 因為教學、演講</p>
+  <h2>LyX → pandoc → reveal.js</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 70px 1fr 70px 1fr;gap:20px">
+      <div class="card stack"><h4>LyX</h4><p><b>問題 3</b></p><p>Let \(X\) be an infinite set. If \(\mathcal T\) is a topology on \(X\) such that every infinite subset of \(X\) is closed, prove that \(\mathcal T\) is the discrete topology.</p><p style="color:#1596a8">COLORaaa</p></div>
+      <svg viewBox="0 0 70 60" aria-hidden="true"><path class="a-draw" pathLength="1" d="M4 30H60M42 12L62 30L42 48" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <pre class="s" style="padding:26px 24px;align-self:stretch" data-step="1"><code class="language-markdown">問題 3 {#問題-3 .unnumbered}
+------
+
+Let $X$ be an infinite set.
+If $\mathcal{T}$ is a
+topology on $X$ such that
+every infinite subset of
+$X$ is closed, prove that
+$\mathcal{T}$ is the
+discrete topology.
+
+&lt;span style="color: cyan;"
+&gt;COLORaaa&lt;/span&gt;</code></pre>
+      <svg viewBox="0 0 70 60" aria-hidden="true" data-step="2"><path d="M4 30H60M42 12L62 30L42 48" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="card blue stack center" data-step="2" style="background:linear-gradient(#edf4fc,#d7e9f7);align-self:stretch;justify-content:center"><h4>reveal.js</h4><h3>問題 3</h3><p style="font-size:32px">Let \(X\) be an infinite set. If \(\mathcal T\) is a topology on \(X\) such that every infinite subset of \(X\) is closed, prove that \(\mathcal T\) is the discrete topology.</p><p style="font-size:32px;color:#1596a8">COLORaaa</p></div>
+    </div>
+    <p class="center" data-step="2">同一份內容，換工具不用重打。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習 · 因為教學、演講</p>
+  <h2>修復 PyCon TW 的錄影</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:50px">
+      <canvas data-demo="repair" width="1100" height="619"></canvas>
+      <div class="stack" style="gap:32px">
+        <p>錄到的畫面又暗又藍。</p>
+        <p>模擬的做法：拿一小塊<em>已知正確顏色</em>的畫面來對照。</p>
+        <p>用最小平方法解出顏色變換，再套到整個畫面。</p>
+      </div>
+    </div>
+    <p class="src">在自製畫面上模擬的結果：左邊是還原，右邊是錄到的樣子</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用工具去學習</p>
+  <h2>全部放在一起</h2>
+  <div class="body fill">
+    <div class="cols a-stagger" style="--n:4;gap:28px">
+      <figure class="card" style="padding:22px"><svg viewBox="0 0 300 190"><rect class="k" x="50" y="14" width="200" height="124" rx="12" fill="#0c1220"/><path d="M70 120L120 70L150 98L190 44L234 120Z" fill="none" stroke="#8ff3e8" stroke-width="5"/><path class="k" fill="#dbe8e2" d="M90 156H210V178H90Z"/></svg><figcaption>主機模擬</figcaption></figure>
+      <figure class="card" style="padding:22px"><svg viewBox="0 0 300 190"><g fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round"><circle cx="150" cy="95" r="84"/><circle cx="150" cy="95" r="62"/><path d="M150 33L186.4 145.2L91 75.8H209L113.6 145.2Z"/></g></svg><figcaption>魔法陣</figcaption></figure>
+      <figure class="card" style="padding:22px"><svg viewBox="0 0 300 190"><rect class="k" x="70" y="10" width="160" height="170" fill="#fbf7e4"/><path d="M150 10V180M70 95H230" stroke="#e3b7bd" stroke-width="4"/><text x="150" y="148" font-size="136" text-anchor="middle" fill="#142b28">時</text></svg><figcaption>手寫辨識</figcaption></figure>
+      <figure class="card" style="padding:22px"><svg viewBox="0 0 300 190"><path class="k n" d="M84 20H60V170H84M216 20H240V170H216"/><g font-size="38" font-weight="700" fill="#1d5fae" text-anchor="middle"><text x="104" y="64">1</text><text x="150" y="64">0</text><text x="196" y="64">½</text><text x="104" y="110">0</text><text x="150" y="110">1</text><text x="196" y="110">2</text><text x="104" y="156">0</text><text x="150" y="156">0</text><text x="196" y="156">0</text></g></svg><figcaption>分數的列運算</figcaption></figure>
+      <figure class="card" style="padding:22px"><svg viewBox="0 0 300 190"><rect class="k" x="40" y="16" width="220" height="130" rx="8" fill="#edf4fc"/><svg x="105" y="38" width="90" height="108" style="color:#ffd76a"><use href="#blob"/></svg><path fill="#2b423e" d="M50 188C50 160 90 160 90 188ZM130 188C130 160 170 160 170 188ZM210 188C210 160 250 160 250 188Z"/></svg><figcaption>遠端演講</figcaption></figure>
+      <figure class="card" style="padding:22px"><svg viewBox="0 0 300 190"><rect class="k" x="70" y="6" width="160" height="176" rx="10" fill="#c6dcf3"/><path class="k" fill="#2f9d80" d="M176 8H212V66H176ZM176 126H212V180H176Z"/><circle class="k" fill="#ffd76a" cx="118" cy="92" r="17"/><path class="k t" fill="#fff" d="M134 88L150 94L134 100Z"/><circle class="eye" cx="122" cy="88" r="3.5"/></svg><figcaption>遊戲機器人</figcaption></figure>
+      <figure class="card" style="padding:22px"><svg viewBox="0 0 300 190"><path class="k" fill="#ffe7d6" d="M150 10C204 10 222 50 218 92C214 130 176 160 150 180C124 160 86 130 82 92C78 50 96 10 150 10Z"/><ellipse class="eye" cx="122" cy="96" rx="11" ry="15"/><ellipse class="eye" cx="178" cy="96" rx="11" ry="15"/><circle cx="118" cy="90" r="4" fill="#fff"/><circle cx="174" cy="90" r="4" fill="#fff"/><path class="k n t" d="M136 136Q150 146 164 136"/></svg><figcaption>不等式畫的臉</figcaption></figure>
+      <figure class="card" style="padding:22px"><svg viewBox="0 0 300 190"><g class="k t"><path fill="#d8405a" d="M150 16L190 36L150 56L110 36Z"/><path fill="#2e9e6e" d="M190 36L230 56L190 76L150 56ZM110 36L150 56L110 76L70 56Z"/><path fill="#2d6fd0" d="M150 56L190 76L150 96L110 76Z"/><path fill="#2e9e6e" d="M70 56L110 76V122L70 102Z"/><path fill="#d8405a" d="M110 76L150 96V142L110 122Z"/><path fill="#d8405a" d="M70 102L110 122V168L70 148Z"/><path fill="#2d6fd0" d="M110 122L150 142V186L110 168Z"/><path fill="#2d6fd0" d="M150 96L190 76V122L150 142Z"/><path fill="#d8405a" d="M190 76L230 56V102L190 122Z"/><path fill="#2e9e6e" d="M150 142L190 122V168L150 186Z"/><path fill="#2d6fd0" d="M190 122L230 102V148L190 168Z"/></g></svg><figcaption>用手轉方塊</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="eyebrow">用工具去學習</p>
+  <h1>Does it really work?</h1>
+  <svg class="art" viewBox="0 0 640 560" aria-hidden="true">
+    <!-- 半信半疑的熊 -->
+    <path class="k" fill="#a9763f" d="M120 420C60 330 150 250 320 250C520 250 640 360 600 510H60Q80 440 120 420Z"/>
+    <circle class="k" fill="#a9763f" cx="150" cy="130" r="54"/><circle fill="#7a5128" cx="150" cy="130" r="26"/><circle class="k" fill="#a9763f" cx="450" cy="130" r="54"/><circle fill="#7a5128" cx="450" cy="130" r="26"/>
+    <path class="k" fill="#b9854a" d="M300 84C430 84 500 170 500 280C500 390 420 450 300 450C180 450 100 390 100 280C100 170 170 84 300 84Z"/>
+    <ellipse class="k" cx="300" cy="352" rx="104" ry="78" fill="#ecd3ac"/><path class="eye" d="M258 306H342Q338 352 300 352Q262 352 258 306Z"/><path class="k n" d="M300 352V382M300 382Q276 398 258 388M300 382Q324 390 346 376"/>
+    <circle fill="#fff" cx="212" cy="246" r="26"/><circle fill="#fff" cx="388" cy="246" r="26"/><circle class="eye" cx="220" cy="252" r="13"/><circle class="eye" cx="396" cy="252" r="13"/><path fill="#b9854a" d="M182 214H244V242H182ZM358 214H420V240H358Z"/><path class="k n" d="M182 243H242M358 241H418"/><path class="k n" d="M178 206Q206 190 240 204M356 184Q388 164 424 180"/>
+    <path class="k" fill="#a9763f" d="M60 510C50 450 120 424 250 440C330 448 400 446 450 470C480 486 470 510 440 512Z"/><path class="k n t" d="M416 474L430 492M386 466L402 486"/>
+    <path class="k n" d="M20 512H620"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維</p>
+  <h2>科學家的思維</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2;gap:34px">
+      <div class="card green"><h3>成長性思維</h3><p class="muted">vs 固定性思維</p></div>
+      <div class="card blue"><h3>具象化</h3><p class="muted">First Principles Thinking</p></div>
+      <div class="card violet"><h3>決心</h3><p class="muted">強顏歡笑</p></div>
+      <div class="card amber" data-step="1"><h3 class="amber" style="font-size:56px">擁抱不確定性</h3></div>
+    </div>
+    <svg viewBox="0 0 1690 330" height="330" aria-hidden="true">
+      <path class="k n" d="M40 312H1650"/>
+      <!-- 盆栽、方塊、笑著撐住、骰子 -->
+      <g><path class="k" fill="#c39c62" d="M190 230H310L292 312H208Z"/><path class="k n" stroke-width="8" d="M250 230V120"/><path class="k" fill="#8fd0b9" d="M250 150C190 150 170 110 170 80C220 80 250 104 250 150ZM250 120C250 70 290 50 332 50C332 96 306 124 250 120Z"/><circle class="eye" cx="236" cy="262" r="6"/><circle class="eye" cx="264" cy="262" r="6"/><path class="k n t" d="M242 280q8 8 16 0"/></g>
+      <g><path class="k" fill="#c6dcf3" d="M560 160L660 110L760 160V262L660 312L560 262Z"/><path class="k n" d="M560 160L660 210L760 160M660 210V312"/><circle class="eye" cx="596" cy="224" r="6"/><circle class="eye" cx="626" cy="238" r="6"/><path class="k n t" d="M600 252q12 14 22 10"/></g>
+      <g><svg x="960" y="110" width="168" height="202" style="color:#dccff2"><use href="#blob"/></svg><path class="k" fill="#dbe8e2" d="M930 30H1160V92H930Z"/><path class="k n" d="M984 180Q960 150 962 96M1106 180Q1130 150 1128 96"/><path fill="#9cc9f0" class="k t" d="M1106 150C1120 172 1118 186 1106 186S1092 172 1106 150Z"/></g>
+      <g data-step="1"><g class="a-bob"><rect class="k" x="1350" y="130" width="130" height="130" rx="24" fill="#ffd76a" transform="rotate(14 1415 195)"/><g class="eye" transform="rotate(14 1415 195)"><circle cx="1382" cy="162" r="10"/><circle cx="1448" cy="162" r="10"/><circle cx="1415" cy="195" r="10"/><circle cx="1382" cy="228" r="10"/><circle cx="1448" cy="228" r="10"/></g></g><text x="1540" y="180" font-size="90" font-weight="800" fill="#a85a00">?</text></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維</p>
+  <h2>成長性思維、固定性思維</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2;gap:50px">
+      <div class="card stack" style="align-items:center;gap:30px">
+        <svg viewBox="0 0 420 380" height="380" aria-hidden="true"><path class="k" fill="#dbe8e2" d="M210 30C312 30 372 96 372 182C372 240 342 276 330 306V360H180V322H138Q112 322 114 296L116 262L82 248Q74 244 80 234L110 184C108 90 146 30 210 30Z"/><path class="k" fill="#93a9ba" d="M222 300V206C190 194 182 146 214 122V166L240 180L266 166V122C298 146 290 194 258 206V300Z"/><circle class="eye" cx="136" cy="196" r="9"/><path class="k n" d="M118 284H146"/></svg>
+        <h3>固定性思維</h3><p class="center">基本能力、智力、天賦才能是固定的</p>
+      </div>
+      <div class="card green stack" style="align-items:center;gap:30px" data-step="1">
+        <svg viewBox="0 0 420 380" height="380" aria-hidden="true"><path class="k" fill="#bfe0d3" d="M210 100C300 100 360 130 368 196C372 244 342 276 330 306V360H180V322H138Q112 322 114 296L116 262L82 248Q74 244 80 234L110 184C114 130 146 100 210 100Z"/><path class="k n" d="M240 250V60M240 216Q214 214 200 240M240 190Q272 190 288 220M240 250Q222 252 214 276M240 250Q262 252 272 278"/><path class="k" fill="#2f9d80" d="M240 96C196 92 176 64 176 30C216 34 240 56 240 96ZM240 72C240 34 268 12 312 14C310 54 284 76 240 72Z"/><circle class="eye" cx="136" cy="196" r="9"/><path class="k n" d="M118 280Q132 294 148 282"/></svg>
+        <h3>成長性思維</h3><p class="center">能力是可以被培養、改進的</p>
+      </div>
+    </div>
+    <p class="src center">Carol Dweck，《心態致勝》(Mindset)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維 · 成長性思維</p>
+  <h2>用爬樹評斷一條魚</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:50px">
+      <div class="stack" style="gap:34px">
+        <p class="statement" style="font-size:58px">每個人都是天才。但如果你用<span class="green">爬樹的能力</span>評斷一條魚，牠將終其一生覺得自己是個笨蛋。</p>
+        <p class="muted">亞伯特．愛因斯坦（Albert Einstein），相對論之父</p>
+        <p class="src">摘自政大新生訓練的投影片</p>
+      </div>
+      <svg viewBox="0 0 760 720" aria-hidden="true">
+        <path class="k" fill="#c39c62" d="M430 700C450 560 440 460 420 330H540C530 460 540 560 580 700Z"/><path class="k n" d="M470 440L472 520M506 400L504 470"/>
+        <path class="k" fill="#8fd0b9" d="M480 20C560 0 640 40 650 110C720 130 730 230 670 270C660 340 560 370 500 340C440 380 330 350 320 270C250 240 260 140 330 120C340 50 410 10 480 20Z"/>
+        <circle cx="380" cy="190" r="16" fill="#b3364a"/><circle cx="560" cy="130" r="16" fill="#b3364a"/><circle cx="600" cy="250" r="16" fill="#b3364a"/><circle cx="470" cy="260" r="16" fill="#b3364a"/>
+        <path class="k n" d="M30 700H740"/>
+        <g><path class="k" fill="#ffb86b" d="M110 600L40 548V652Z"/><path class="k" fill="#ffb86b" d="M100 600C130 540 250 530 320 600C250 672 130 660 100 600Z"/><path class="k" fill="#ffd76a" d="M190 548C200 510 240 506 262 516L250 556Z"/><path class="k n t" d="M236 570Q218 600 236 632"/><circle class="k t" fill="#fff" cx="274" cy="590" r="16"/><circle class="eye" cx="280" cy="584" r="7"/><path class="k n t" d="M300 624Q288 616 278 626"/><path fill="#9cc9f0" class="k t" d="M318 548C330 568 328 580 318 580S306 568 318 548Z"/></g>
+        <path d="M150 696Q210 676 270 696" fill="none" stroke="#9cc9f0" stroke-width="12" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維 · 成長性思維</p>
+  <h2>動物學校</h2>
+  <div class="body fill">
+    <p>所有的動物都參加了<em>每一項</em>課程。</p>
+    <table>
+      <thead><tr><th></th><th>跑步</th><th>爬行</th><th>游泳</th><th>飛行</th></tr></thead>
+      <tbody>
+        <tr><td><b>鴨子</b></td><td class="rose">慘不忍睹，留校練到腳都磨破</td><td></td><td class="green">比老師還優秀</td><td>剛好及格</td></tr>
+        <tr><td><b>兔子</b></td><td class="green">開學時名列前茅</td><td></td><td class="rose">神經衰弱</td><td></td></tr>
+        <tr><td><b>小松鼠</b></td><td>剛好及格</td><td>本來優異，抽筋後七十分</td><td></td><td class="rose">老師要求從地面起飛</td></tr>
+        <tr><td><b>老鷹</b></td><td></td><td class="rose">第一個到樹頂，但堅持用自己的方式</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="row" style="flex-wrap:nowrap;gap:50px;justify-content:center" data-step="1">
+      <svg viewBox="0 0 460 250" height="240" style="flex:none;width:442px" aria-hidden="true">
+        <path d="M40 170C90 110 140 220 200 170S300 110 344 130" fill="none" stroke="#142b28" stroke-width="58" stroke-linecap="round"/><path d="M40 170C90 110 140 220 200 170S300 110 344 130" fill="none" stroke="#7aa88f" stroke-width="46" stroke-linecap="round"/>
+        <path class="k" fill="#7aa88f" d="M320 92C380 80 432 100 436 134C434 164 370 176 320 162Z"/><path d="M322 98V158" stroke="#7aa88f" stroke-width="14"/><circle class="k t" fill="#fff" cx="380" cy="116" r="13"/><circle class="eye" cx="384" cy="116" r="6"/><path class="k n t" d="M396 146Q414 148 424 138"/>
+        <path class="k" fill="#2b423e" d="M298 62L378 30L458 62L378 94Z"/><path class="k n t" d="M440 68V104"/><circle cx="440" cy="110" r="8" fill="#ffc93c"/>
+      </svg>
+      <div><p class="statement">畢業代表：<span class="green">鰻魚</span></p><p>游泳、跑步、爬行表現極佳，還稍微會飛，平均分數高。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維</p>
+  <h2>找到你的熱情所在，是個爛建議</h2>
+  <div class="body fill">
+    <svg viewBox="0 0 1690 740" aria-hidden="true">
+      <rect x="4" y="4" width="1682" height="732" rx="28" fill="#edf4fc"/>
+      <path fill="#f3dba8" d="M4 330L240 240L460 310L700 220L960 310L1240 230L1686 330V708Q1686 736 1658 736H32Q4 736 4 708Z"/>
+      <path fill="#e7c48d" d="M4 330H1686V708Q1686 736 1658 736H32Q4 736 4 708Z"/>
+      <path class="k" fill="#4a5a57" d="M812 330H878L1420 733H270Z"/>
+      <path stroke="#fff" stroke-width="7" d="M845 340V356"/><path stroke="#fff" stroke-width="10" d="M845 376V400"/>
+      <g fill="#fff" font-weight="800" text-anchor="middle"><text x="845" y="500" font-size="76" textLength="320" lengthAdjust="spacingAndGlyphs">FOLLOW YOUR</text><text x="845" y="660" font-size="150" textLength="610" lengthAdjust="spacingAndGlyphs">PASSION</text></g>
+      <circle cx="1330" cy="130" r="58" fill="#ffd76a" class="k"/>
+      <!-- 迷路的人和指向四面八方的路標 -->
+      <g><path class="k" fill="#c39c62" d="M222 300H246V620H222Z"/><path class="k" fill="#fff" d="M120 300H300L332 328L300 356H120Z"/><path class="k" fill="#fff" d="M350 380H170L138 408L170 436H350Z"/><text x="212" y="341" font-size="34" font-weight="700" text-anchor="middle" fill="#142b28">熱情</text><text x="254" y="421" font-size="34" font-weight="700" text-anchor="middle" fill="#142b28">熱情？</text></g>
+      <svg x="262" y="462" width="160" height="192" style="color:#bfe0d3"><use href="#blob-o"/></svg>
+      <g data-step="1"><g transform="rotate(-7 1450 520)"><rect class="k" x="1230" y="400" width="420" height="190" rx="18" fill="#fdf0f1"/><text x="1440" y="478" font-size="52" font-weight="800" text-anchor="middle" fill="#b3364a">此路不通</text><text x="1440" y="548" font-size="38" font-weight="600" text-anchor="middle" fill="#142b28">是個爛建議</text></g></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維</p>
+  <h2>只要夠深入，什麼都有趣</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:60px">
+      <div class="stack" style="gap:44px">
+        <p class="statement">“Everything is interesting if you go into it <span class="green">deeply enough</span>”</p>
+        <p class="big">― Richard Feynman</p>
+      </div>
+      <figure>
+        <canvas data-demo="mandel" width="860" height="640"></canvas>
+        <figcaption>\( z \leftarrow z^2 + c \)，一直放大下去（Mandelbrot 集合）</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維</p>
+  <h2>決心：強顏歡笑</h2>
+  <div class="body fill">
+    <svg viewBox="0 0 1690 740" aria-hidden="true">
+      <!-- 舞台上被貓咬住手還在笑的人 -->
+      <rect class="k" x="4" y="4" width="1682" height="732" rx="28" fill="#2b423e"/>
+      <g fill="#35524d"><path d="M80 8H160V600H80ZM300 8H380V600H300ZM520 8H600V600H520ZM740 8H820V600H740ZM960 8H1040V600H960ZM1180 8H1260V600H1180ZM1400 8H1480V600H1400Z"/></g>
+      <path fill="#fff" opacity=".13" d="M760 8H930L1190 640H500Z"/>
+      <path class="k" fill="#a5764a" d="M8 600H1682V706Q1682 732 1656 732H34Q8 732 8 706Z"/>
+      <ellipse cx="845" cy="640" rx="360" ry="34" fill="#c99a68"/>
+      <g><path class="k" fill="#2f9d80" d="M380 350H520V386H380Z"/><path class="k n" stroke-width="10" d="M396 386L370 646M504 386L530 646M386 520H516"/></g>
+      <svg x="690" y="238" width="336" height="403" style="color:#c6dcf3"><use href="#blob"/></svg>
+      <path fill="#9cc9f0" class="k t" d="M978 280C1000 312 998 334 978 334S956 312 978 280Z"/>
+      <!-- 麥克風手 -->
+      <path d="M740 520Q690 500 726 460" fill="none" stroke="#142b28" stroke-width="34" stroke-linecap="round"/><path d="M740 520Q690 500 726 460" fill="none" stroke="#c6dcf3" stroke-width="22" stroke-linecap="round"/><g transform="rotate(24 750 446)"><rect class="k" x="734" y="440" width="28" height="80" rx="10" fill="#142b28"/><circle class="k" cx="748" cy="426" r="26" fill="#93a9ba"/></g>
+      <!-- 被咬的手 -->
+      <path d="M984 520L1190 440" fill="none" stroke="#142b28" stroke-width="38" stroke-linecap="round"/><path d="M984 520L1190 440" fill="none" stroke="#c6dcf3" stroke-width="26" stroke-linecap="round"/>
+      <g class="a-bob"><path class="k" fill="#f3c98f" d="M1230 470C1210 560 1220 610 1258 634C1310 640 1330 560 1310 470Z"/><path class="k n" stroke-width="16" d="M1296 610C1350 640 1380 590 1360 550"/><path class="k" fill="#f3c98f" d="M1186 380L1190 320L1236 350Q1262 342 1288 352L1336 324L1336 388C1354 436 1330 486 1262 486C1220 486 1186 470 1180 440Z"/>
+        <path class="k n t" d="M1222 400L1246 410M1304 402L1282 412"/><circle class="eye" cx="1240" cy="420" r="7"/><circle class="eye" cx="1288" cy="420" r="7"/><path class="k t" fill="#fff" d="M1176 430L1190 452L1204 434L1216 456L1228 438Z"/><path class="k n t" d="M1332 440L1370 432M1330 454L1368 462"/></g>
+      <text x="845" y="708" font-size="60" font-weight="700" text-anchor="middle" fill="#fff" stroke="#142b28" stroke-width="10" paint-order="stroke">「我的貓會咬人」</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維</p>
+  <h2>具象化</h2>
+  <div class="body fill">
+    <div class="stack" style="gap:22px">
+      <div class="card green" style="padding:22px 38px"><p class="statement" style="font-size:54px">What I cannot create, I do not understand.</p></div>
+      <div class="card" style="padding:22px 38px" data-step="1"><p class="big">I always live without knowing. That is easy. <em>How you get to know</em> is what I want to know.</p></div>
+      <div class="card" style="padding:22px 38px" data-step="2"><p class="big">The first principle is that you must not <em>fool yourself</em> – and you are the easiest person to fool.</p></div>
+      <div class="card blue" style="padding:22px 38px" data-step="3"><h3>Feynman technique</h3></div>
+    </div>
+    <p class="src">Richard Feynman</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維</p>
+  <h2>代表性的物理學家</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:50px">
+      <div class="stack" style="gap:36px">
+        <p style="font-size:54px;line-height:1.45;color:var(--ink)">I don’t know <b>what’s the matter</b> with <span class="amber">people</span>:<br><span class="amber">They</span> don’t learn by <b>understanding</b>,<br><span class="amber">They</span> learn by some other way ―<br>by rote or something.<br><span class="amber">Their</span> knowledge is so <b class="rose">fragile</b>!</p>
+        <p class="src">Richard Feynman，《別鬧了，費曼先生》</p>
+      </div>
+      <svg viewBox="0 0 640 700" aria-hidden="true">
+        <!-- 蛋殼知識：背得很滿，一敲就裂 -->
+        <path class="k" fill="#c39c62" d="M200 600H440L410 680H230Z"/>
+        <path class="k" fill="#fffaf0" d="M320 90C440 90 520 260 520 400C520 530 430 610 320 610C210 610 120 530 120 400C120 260 200 90 320 90Z"/>
+        <g fill="#56716a" font-size="40" font-weight="600" text-anchor="middle" style="font-family:var(--mono)"><text x="284" y="212">F=ma</text><text x="252" y="276">E=mc²</text><text x="316" y="346">PV=nRT</text></g>
+        <circle class="eye" cx="262" cy="428" r="13"/><circle class="eye" cx="378" cy="428" r="13"/><ellipse class="eye" cx="320" cy="482" rx="14" ry="18"/>
+        <path class="k n a-draw" pathLength="1" style="--d:.9s" d="M424 146L392 194L430 224L396 264L444 296"/><path class="k n t a-draw" pathLength="1" style="--d:1.3s" d="M430 224L474 232M392 194L356 188"/>
+        <g class="a-pop" style="--d:.6s"><g transform="rotate(24 520 110)"><rect class="k" x="500" y="100" width="26" height="150" rx="10" fill="#e7c48d" transform="rotate(-72 513 110)"/><rect class="k" x="462" y="64" width="50" height="96" rx="10" fill="#93a9ba"/></g></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維 · 擁抱不確定性</p>
+  <h2>擁抱不確定性</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;gap:60px">
+      <svg viewBox="0 0 640 640" aria-hidden="true">
+        <!-- 抱著問號的人 -->
+        <path class="k n" d="M40 600H600"/>
+        <svg x="130" y="196" width="340" height="408" style="color:#c6dcf3"><use href="#blob"/></svg>
+        <text x="430" y="560" font-size="440" font-weight="800" fill="#ffd76a" stroke="#142b28" stroke-width="10" text-anchor="middle" paint-order="stroke">?</text>
+        <g fill="none" stroke-linecap="round"><path d="M190 470Q330 560 480 430" stroke="#142b28" stroke-width="44"/><path d="M190 470Q330 560 480 430" stroke="#c6dcf3" stroke-width="32"/></g>
+        <g class="a-pop" style="--d:.4s"><path fill="#f2a3ae" class="k t" d="M150 130C130 96 84 112 90 150C94 180 130 196 150 214C170 196 206 180 210 150C216 112 170 96 150 130Z"/></g>
+      </svg>
+      <div class="stack" style="gap:36px">
+        <p class="statement"><i>The Meaning of It All</i></p>
+        <ul class="big">
+          <li>The <b class="rose">Uncertainty</b> of Science</li>
+          <li>The <b class="rose">Uncertainty</b> of Values</li>
+          <li>This Unscientific Age</li>
+        </ul>
+        <p class="src">Richard P. Feynman，中譯《這個不科學的年代！》</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維 · 擁抱不確定性</p>
+  <h2>擁抱不確定性</h2>
+  <div class="body fill">
+    <div class="stack" style="gap:20px">
+      <p class="statement amber" style="color:var(--amber)">It is imperative in science to doubt;</p>
+      <p class="big" style="padding-left:80px">it is absolutely necessary, for progress in science,</p>
+      <p class="statement green" style="color:var(--green)">to have uncertainty</p>
+      <p class="big" style="padding-left:80px">as a fundamental part of your <b>inner nature</b>.</p>
+      <p class="src">Richard Feynman</p>
+    </div>
+    <div class="callout" data-step="1">科學的根本是<em>好奇心</em>，好奇心的根本是<em>未知</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維 · 擁抱不確定性</p>
+  <h2>小孩子才做選擇題</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2">
+      <div class="card rose stack">
+        <h3>False Dilemma</h3>
+        <svg viewBox="0 0 700 250" aria-hidden="true"><path class="k n" d="M40 230H500"/><path class="k" fill="#c39c62" d="M340 230V60H364V230Z"/><path class="k" fill="#fff" d="M330 60H190L156 88L190 116H330Z"/><path class="k" fill="#fff" d="M374 60H514L548 88L514 116H374Z"/><text x="252" y="102" font-size="38" font-weight="700" text-anchor="middle" fill="#142b28">A</text><text x="452" y="102" font-size="38" font-weight="700" text-anchor="middle" fill="#142b28">B</text><svg x="80" y="122" width="90" height="108" style="color:#c6dcf3"><use href="#blob-o"/></svg><g data-step="1"><path class="k" fill="#ffd76a" d="M340 60V20H364V60Z"/><circle class="k" fill="#ffd76a" cx="352" cy="20" r="14"/><path class="a-draw" pathLength="1" d="M560 210C620 190 610 140 570 130S560 60 640 50" fill="none" stroke="#087d66" stroke-width="10" stroke-linecap="round"/><text x="600" y="240" font-size="30" fill="#087d66" font-weight="700" text-anchor="middle">還有別的路</text></g></svg>
+      </div>
+      <div class="card green stack">
+        <h3>大量的正反意見，PMI</h3>
+        <table class="tight"><tbody><tr><td><b class="green">P</b>lus</td><td>好的</td></tr><tr><td><b class="rose">M</b>inus</td><td>壞的</td></tr><tr><td><b class="blue">I</b>nteresting</td><td>有趣的</td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="callout amber" data-step="2">檢驗一流智力的標準，就是看你能不能在頭腦中<b>同時存在兩種相反的想法</b>，還維持正常行事的能力。──費茲傑羅</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">科學家的思維 · 擁抱不確定性</p>
+  <h2>事實都有不確定性</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:60px">
+      <div class="stack" style="gap:36px">
+        <p class="statement">事實都有<span class="green">前提</span>、有<span class="green">條件</span></p>
+        <div class="card"><p class="big">「根據新聞上說…」</p></div>
+        <div class="card" data-step="1"><p class="big">「我認為有下雨，<br>是因為我看到的景象」</p></div>
+      </div>
+      <svg viewBox="0 -100 720 740" style="max-height:740px" aria-hidden="true">
+        <!-- 從窗戶看到的雨，其實是有人在樓上澆花 -->
+        <rect class="k" x="60" y="60" width="420" height="500" rx="14" fill="#edf4fc"/><path class="k n" d="M270 60V560M60 310H480"/>
+        <g data-step="1"><g stroke="#6aa7dd" stroke-width="8" stroke-linecap="round"><path d="M120 110L110 150M190 90L180 130M330 120L320 160M420 96L410 136M150 210L140 250M230 180L220 220M360 220L350 260M440 200L430 240M110 360L100 400M200 340L190 380M320 370L310 410M410 350L400 390M160 460L150 500M350 480L340 520M440 450L430 490"/></g></g>
+        <svg x="520" y="350" width="184" height="221" style="color:#ffd76a"><use href="#blob-o"/></svg><path class="k n" d="M20 566H710"/>
+        <g data-step="1"><path class="k n" d="M418 -56Q484 -54 418 24"/><path class="k" fill="#2f9d80" d="M296 -30L214 -66L204 -44L298 14Z"/><path class="k" fill="#2f9d80" d="M290 -70H424L410 40H304Z"/><path class="k" fill="#087d66" d="M226 -84L190 -22L176 -34L214 -92Z"/><g stroke="#6aa7dd" stroke-width="8" stroke-linecap="round"><path d="M176 -4L170 24M150 -20L142 8M196 4L192 34"/></g></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="eyebrow">科學家的思維</p>
+  <h1>休息一下</h1>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- 石虎與咖啡 -->
+    <path class="k" fill="#c9a06a" d="M470 540C560 540 600 470 570 400C560 376 530 388 536 412C552 462 520 492 460 486Z"/><path d="M500 536L494 490M548 500L516 470M574 440L536 440" stroke="#5a3d20" stroke-width="12" stroke-linecap="round"/>
+    <path class="k" fill="#d8b17c" d="M190 330C140 420 130 500 140 590H480C496 500 480 410 430 330Z"/>
+    <path class="k" fill="#d8b17c" d="M172 150C150 90 156 50 196 48C228 52 250 84 258 110ZM448 150C470 90 464 50 424 48C392 52 370 84 362 110Z"/><circle cx="196" cy="86" r="11" fill="#fff"/><circle cx="424" cy="86" r="11" fill="#fff"/>
+    <path class="k" fill="#d8b17c" d="M310 96C416 96 474 160 474 238C474 324 404 370 310 370C216 370 146 324 146 238C146 160 204 96 310 96Z"/>
+    <path d="M262 104L270 206M358 104L350 206" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M286 102L290 190M334 102L330 190M236 116L240 176M384 116L380 176" stroke="#5a3d20" stroke-width="11" stroke-linecap="round"/>
+    <path fill="#fff" d="M310 262C360 262 392 286 384 318C370 344 250 344 236 318C228 286 260 262 310 262Z"/>
+    <circle class="k t" fill="#e9f3c8" cx="236" cy="236" r="25"/><circle class="k t" fill="#e9f3c8" cx="384" cy="236" r="25"/><circle class="eye" cx="240" cy="238" r="13"/><circle class="eye" cx="380" cy="238" r="13"/>
+    <path fill="#b5615f" class="k t" d="M290 270H330L310 288Z"/><path class="k n t" d="M310 288V304M310 304Q292 320 278 308M310 304Q328 320 342 308M214 296L150 284M214 310L154 318M406 296L470 284M406 310L466 318"/>
+    <g fill="#5a3d20"><ellipse cx="190" cy="430" rx="17" ry="11"/><ellipse cx="180" cy="490" rx="17" ry="11"/><ellipse cx="184" cy="550" rx="17" ry="11"/><ellipse cx="430" cy="420" rx="17" ry="11"/><ellipse cx="446" cy="480" rx="17" ry="11"/><ellipse cx="440" cy="545" rx="17" ry="11"/><ellipse cx="230" cy="398" rx="14" ry="9"/><ellipse cx="392" cy="396" rx="14" ry="9"/></g>
+    <path class="k" fill="#fff" d="M236 430H384V520Q384 560 344 560H276Q236 560 236 520Z"/><path class="k n" d="M384 450H410Q430 450 430 474Q430 506 384 506"/><path fill="#7a4a26" d="M242 434H378V448H242Z"/>
+    <path class="k" fill="#d8b17c" d="M214 500C214 476 254 474 262 494C268 514 240 528 224 522ZM406 500C406 476 366 474 358 494C352 514 380 528 396 522Z"/>
+    <g class="k n a-bob" stroke="#93a9ba" style="stroke:#93a9ba"><path d="M280 412Q268 398 280 386T280 360M312 412Q300 398 312 386T312 360M344 412Q332 398 344 386T344 360"/></g>
+    <path class="k n" d="M40 592H610"/><circle class="k" fill="#fff" cx="84" cy="516" r="56"/><path class="k n" d="M84 516V478M84 516L108 530"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">小孩子才做選擇題</p>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:40px">
+      <div class="stack" style="gap:60px">
+        <p class="statement" style="font-size:110px">數學重不重要？</p>
+        <p class="statement green" data-step="1" style="font-size:86px;color:var(--green)">小孩子<br>　　才做選擇題</p>
+      </div>
+      <svg viewBox="0 0 640 620" aria-hidden="true">
+        <path class="k n" d="M30 590H610"/>
+        <svg x="200" y="330" width="216" height="259" style="color:#ffd76a"><use href="#blob-o"/></svg>
+        <!-- 兩顆按鈕 -->
+        <g><rect class="k" x="40" y="60" width="250" height="150" rx="26" fill="#eaf6f1"/><text x="165" y="156" font-size="66" font-weight="800" fill="#087d66" text-anchor="middle">重要</text><rect class="k" x="340" y="60" width="270" height="150" rx="26" fill="#fdf0f1"/><text x="475" y="156" font-size="66" font-weight="800" fill="#b3364a" text-anchor="middle">不重要</text></g>
+        <path class="k n" d="M222 470Q160 420 166 250M394 470Q470 420 472 250"/>
+        <g data-step="1"><path d="M24 40L306 230M306 40L24 230" stroke="#56716a" stroke-width="12" stroke-linecap="round"/><path d="M324 40L626 230M626 40L324 230" stroke="#56716a" stroke-width="12" stroke-linecap="round"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">小孩子才做選擇題</p>
+  <h2>換個問法</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:2;gap:36px">
+      <div class="card green"><p class="statement" style="font-size:54px">有什麼用數學的方法</p></div>
+      <div class="card blue"><p class="statement" style="font-size:54px">在哪裡可以用到數學</p></div>
+      <div class="card amber"><p class="statement" style="font-size:54px">要怎麼讓數學重要</p></div>
+      <div class="card violet"><p class="statement" style="font-size:54px">有哪些數學是可以用的</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">小孩子才做選擇題</p>
+  <div class="body">
+    <p class="statement center" style="font-size:110px">要學哪個框架？</p>
+    <div class="cols" style="--n:3;gap:50px">
+      <div class="card amber center" style="padding:60px 20px"><h3 style="font-size:56px">TensorFlow</h3></div>
+      <div class="card violet center" style="padding:60px 20px"><h3 style="font-size:56px">Lightning</h3></div>
+      <div class="card rose center" style="padding:60px 20px"><h3 style="font-size:56px">PyTorch</h3></div>
+    </div>
+    <p class="statement center" data-step="1" style="font-size:86px;color:var(--green)">小孩子才做選擇題</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="eyebrow">讀書與實驗</p>
+  <h1>要怎麼讀書、論文</h1>
+  <svg class="art" viewBox="0 0 640 700" aria-hidden="true">
+    <!-- 書堆上讀書的人 -->
+    <g><rect class="k" x="90" y="590" width="460" height="70" rx="12" fill="#c6dcf3"/><path class="k n t" d="M130 590V660"/><rect class="k" x="130" y="524" width="400" height="66" rx="12" fill="#f2c9cf"/><path class="k n t" d="M490 524V590"/><rect class="k" x="110" y="462" width="390" height="62" rx="12" fill="#bfe0d3"/><path class="k n t" d="M150 462V524"/></g>
+    <svg x="190" y="156" width="256" height="307" style="color:#ffd76a"><use href="#blob"/></svg>
+    <path class="k" fill="#fff" d="M318 356C280 330 210 330 170 346V446C210 430 280 432 318 456C356 432 426 430 466 446V346C426 330 356 330 318 356Z"/><path class="k n" d="M318 356V456"/><path class="n" stroke="#93a9ba" stroke-width="6" stroke-linecap="round" d="M196 376Q246 362 290 380M196 402Q246 388 290 406M442 376Q392 362 346 380M442 402Q392 388 346 406"/>
+    <circle class="k" fill="#ffd76a" cx="172" cy="400" r="17"/><circle class="k" fill="#ffd76a" cx="466" cy="400" r="17"/>
+    <g class="a-bob"><path class="k" fill="#edf4fc" d="M470 40C530 20 600 50 600 100C600 150 540 170 500 160L462 186L468 148C430 120 430 60 470 40Z"/><text x="518" y="126" font-size="74" font-weight="800" fill="#1d5fae" text-anchor="middle">!</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">讀書與實驗</p>
+  <h2>常規性的建議</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3">
+      <div class="card stack"><h3>Textbooks</h3><h3>Lecture Notes</h3><h3>Papers</h3></div>
+      <div class="card rose stack"><h3>技術性的東西</h3><p class="big">看<em>官方</em>文件</p></div>
+      <div class="card blue stack"><h3>理解</h3><p class="big"><em>問題、目的、方法</em></p></div>
+    </div>
+    <div class="card amber row" style="flex-wrap:nowrap;gap:60px;padding:20px 60px">
+      <svg viewBox="0 0 460 330" height="320" style="width:446px;flex:none" aria-hidden="true">
+        <!-- 戴高帽的古人讀書 -->
+        <path class="k" fill="#fff" d="M150 330C140 220 170 190 230 186C290 190 320 220 310 330Z"/><path class="k n t" d="M230 190L212 250L230 330M230 190L250 250"/>
+        <circle class="k" fill="#f6d3b4" cx="230" cy="138" r="54"/><path class="k" fill="#2b423e" d="M176 112Q230 84 284 112L280 30Q230 12 180 30Z"/><path class="k n t" d="M200 28L204 100M260 28L256 100"/>
+        <circle class="eye" cx="212" cy="140" r="6"/><circle class="eye" cx="248" cy="140" r="6"/><path class="k n t" d="M230 158Q214 156 204 168M230 158Q246 156 256 168M220 172Q230 180 240 172M230 184V206"/>
+        <path class="k" fill="#fbf3e2" d="M60 214H180V274H60Z" transform="rotate(8 120 244)"/><path class="k n t" d="M84 226L80 266M108 230L104 270M132 233L128 273M156 236L152 276"/><circle class="k t" fill="#f6d3b4" cx="184" cy="260" r="14"/>
+        <path class="k" fill="#2f9d80" d="M400 330V110H416V330ZM430 330V160H446V330Z"/><path class="k t" fill="#8fd0b9" d="M400 150L352 136L396 170ZM430 200L380 196L426 222ZM416 130L456 100L420 156Z"/>
+      </svg>
+      <p class="statement">蘇東坡讀書法</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">讀書與實驗</p>
+  <h2>讀的時候，腦袋要做的事</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2;gap:36px">
+      <div class="card green stack"><p class="big"><b>學習作者的思維</b></p>
+        <svg viewBox="0 0 700 170" aria-hidden="true"><svg x="60" y="20" width="125" height="150" style="color:#bfe0d3"><use href="#blob"/></svg><svg x="500" y="20" width="125" height="150" style="color:#ffd76a"><use href="#blob"/></svg><path class="a-flow" d="M210 80H470" stroke="#087d66" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M452 60L476 80L452 100" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="card blue stack"><p class="big"><b>了解問題後，產生大量的意見</b></p>
+        <svg viewBox="0 0 700 170" aria-hidden="true"><svg x="290" y="30" width="116" height="140" style="color:#c6dcf3"><use href="#blob"/></svg><g class="a-stagger" stroke="#142b28" stroke-width="5"><rect x="30" y="20" width="110" height="52" rx="16" fill="#fff"/><rect x="150" y="90" width="110" height="52" rx="16" fill="#fff7e6"/><rect x="430" y="16" width="110" height="52" rx="16" fill="#fff7e6"/><rect x="560" y="60" width="110" height="52" rx="16" fill="#fff"/><rect x="430" y="100" width="110" height="52" rx="16" fill="#fdf0f1"/></g></svg></div>
+      <div class="card amber stack"><p class="big"><b>建立<span class="rose">故事性</span>與<span class="rose">對比性</span></b></p>
+        <svg viewBox="0 0 700 170" aria-hidden="true"><path d="M40 140C120 140 140 40 220 60S300 150 350 120" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round"/><circle cx="40" cy="140" r="12" fill="#a85a00"/><circle cx="350" cy="120" r="12" fill="#a85a00"/><rect x="440" y="20" width="110" height="130" rx="14" fill="#fff" stroke="#142b28" stroke-width="6"/><rect x="560" y="20" width="110" height="130" rx="14" fill="#142b28" stroke="#142b28" stroke-width="6"/></svg></div>
+      <div class="card violet stack"><p class="big"><b>具象化內容，產生意義</b></p>
+        <svg viewBox="0 0 700 170" aria-hidden="true"><text x="150" y="110" font-size="66" font-weight="700" fill="#6a45b0" text-anchor="middle" style="font-family:var(--mono)">x²+y²=1</text><path d="M330 90H430M410 68L434 90L410 112" fill="none" stroke="#6a45b0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M480 90H640M560 14V166" stroke="#dccff2" stroke-width="5"/><circle class="a-draw" pathLength="1" style="--d:.5s" cx="560" cy="90" r="62" fill="none" stroke="#6a45b0" stroke-width="8"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">讀書與實驗</p>
+  <h2>具象化的方式</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:50px">
+      <ul class="big" style="gap:.55em">
+        <li>注意每個物件的 <em><i>shape</i></em></li>
+        <li>所有人都只能想像<em>二維、三維</em></li>
+        <li>每個抽象概念綁住<em>大量的例子</em>
+          <ul><li>建立<b class="rose">不是</b>的例子</li></ul></li>
+        <li>各種方法視覺化</li>
+        <li>動手、教人</li>
+      </ul>
+      <svg viewBox="0 0 760 660" aria-hidden="true">
+        <!-- 這是椅子、這不是椅子 -->
+        <rect x="6" y="6" width="748" height="300" rx="24" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="4"/><text x="36" y="56" font-size="34" font-weight="700" fill="#087d66">是椅子</text>
+        <g class="k"><path fill="#e7c48d" d="M90 96H112V190H190V270H170V214H112V270H90Z"/><path fill="#c6dcf3" d="M320 110Q400 90 440 130V200H320Z"/><path fill="none" d="M340 200L326 272M420 200L436 272M380 200V272"/><path fill="#f2c9cf" d="M560 150Q560 110 610 110H660Q706 110 706 150V250H560Z"/><path fill="#fdf0f1" d="M590 190H676V250H590Z"/></g>
+        <g data-step="1"><rect x="6" y="340" width="748" height="314" rx="24" fill="#fdf0f1" stroke="#f2c9cf" stroke-width="4"/><text x="36" y="392" font-size="34" font-weight="700" fill="#b3364a">不是椅子</text>
+          <g class="k"><path fill="#e7c48d" d="M70 470H240V494H224V610H204V494H106V610H86V470Z"/><path fill="#8fd0b9" d="M340 600V500Q340 440 390 440T440 500V600Z"/><path fill="none" d="M340 520Q310 520 310 490M440 540Q470 540 470 506"/></g>
+          <svg x="550" y="420" width="190" height="190"><use href="#cat"/></svg></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">讀書與實驗 · 具象化的方式</p>
+  <h2>遇到公式，先縮成二維</h2>
+  <div class="body fill">
+    <div class="card center" style="padding:4px 30px">\[ d^2(F,G)=\underbrace{|\mu_X-\mu_Y|^2}_{\text{平均差多少}}+\underbrace{\operatorname{tr}\!\left[\Sigma_X+\Sigma_Y-2(\Sigma_X\Sigma_Y)^{1/2}\right]}_{\text{形狀差多少}} \]</div>
+    <canvas data-demo="frechet" width="1690" height="500" style="width:96%;margin:0 auto"></canvas>
+    <p class="src center">shape：\( \mu \) 是 \(n\) 維向量，\( \Sigma \) 是 \( n\times n \) 矩陣，\( d^2 \) 是一個數字。圖中 \( n=2 \)，數值即時計算</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">讀書與實驗</p>
+  <h2>實驗的方法</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 90px 1fr 90px 1fr;gap:16px">
+      <div class="card blue center" style="padding:50px 20px"><p class="statement blue">實驗</p></div>
+      <p class="center small muted">用來<br>回答</p>
+      <div class="card rose center" style="padding:50px 20px"><p class="statement rose">問題</p></div>
+      <p class="center small muted">用來</p>
+      <div class="card amber center" style="padding:50px 20px"><p class="statement amber">決策</p></div>
+    </div>
+    <div class="cols" style="--n:2" data-step="1">
+      <div class="card"><p class="big">所以腦中要有各種不同的可能情形</p></div>
+      <div class="card"><p class="big">心中要能盤點不確定性</p></div>
+    </div>
+    <div class="callout" data-step="2">先跑<em>便宜的實驗</em>，降低不確定性。前提是要能<em>察覺</em>不確定性。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">讀書與實驗 · 實驗的方法</p>
+  <h2>先跑便宜的實驗，降低不確定性</h2>
+  <div class="body fill">
+    <canvas data-demo="ab" width="1690" height="640" style="width:100%"></canvas>
+    <p class="small muted">模擬兩個模型：真正的正確率 A 是 62%，B 是 72%。每多測一題，曲線就窄一點，要選哪個也就清楚一點。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">讀書與實驗</p>
+  <h2>實驗的方法</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:50px">
+      <ul class="big" style="gap:.9em">
+        <li>結論不要跳太快
+          <ul><li>思考各種可能</li></ul></li>
+        <li data-step="1">盡量先不要太複雜
+          <ul><li>腦中能掌握、模擬流程</li><li>切割成小問題</li></ul></li>
+        <li data-step="3">從簡單、好的結果開始<em>向外探索</em></li>
+      </ul>
+      <svg viewBox="0 0 800 700" aria-hidden="true">
+        <g id="boulder"><path class="k" fill="#dbe8e2" d="M250 60H550Q610 60 610 120V230Q610 290 550 290H250Q190 290 190 230V120Q190 60 250 60Z"/><circle class="eye" cx="350" cy="160" r="13"/><circle class="eye" cx="450" cy="160" r="13"/><path class="k n" d="M330 130L366 140M470 130L434 140M360 220Q400 196 440 220"/><text x="400" y="38" font-size="36" font-weight="700" fill="#56716a" text-anchor="middle">大問題</text></g>
+        <g data-step="2"><g fill="none" stroke="#56716a" stroke-width="6" stroke-linecap="round"><path d="M300 300L120 410M360 300L306 410M440 300L494 410M500 300L680 410"/></g>
+          <g class="k"><rect x="30" y="420" width="160" height="150" rx="34" fill="#bfe0d3"/><rect x="223" y="420" width="160" height="150" rx="34" fill="#c6dcf3"/><rect x="417" y="420" width="160" height="150" rx="34" fill="#f3dba8"/><rect x="610" y="420" width="160" height="150" rx="34" fill="#f2c9cf"/></g>
+          <g class="eye"><circle cx="86" cy="482" r="8"/><circle cx="134" cy="482" r="8"/><circle cx="279" cy="482" r="8"/><circle cx="327" cy="482" r="8"/><circle cx="473" cy="482" r="8"/><circle cx="521" cy="482" r="8"/><circle cx="666" cy="482" r="8"/><circle cx="714" cy="482" r="8"/></g><path class="k n t" d="M96 512q14 14 28 0M289 512q14 14 28 0M483 512q14 14 28 0M676 512q14 14 28 0"/>
+          <g font-size="32" font-weight="700" fill="#142b28" text-anchor="middle"><text x="110" y="616">小問題</text><text x="303" y="616">小問題</text><text x="497" y="616">小問題</text><text x="690" y="616">小問題</text></g></g>
+        <g data-step="3"><path d="M30 660H760M738 642L764 660L738 678" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <h1>下課</h1>
+  <svg class="art" viewBox="0 0 640 680" aria-hidden="true">
+    <!-- 打呵欠的貓 -->
+    <path class="k" fill="#fff" d="M200 400C150 480 140 560 146 640H494C500 560 490 480 440 400Z"/><path fill="#2b423e" d="M404 420C450 470 480 540 482 632H420C430 560 420 480 404 420Z"/>
+    <path class="k n" d="M260 640V560M380 640V560"/>
+    <path class="k" fill="#fff" d="M150 190L128 60L236 110ZM490 190L512 60L404 110Z"/><path fill="#2b423e" d="M476 150L500 80L420 116Z"/>
+    <path class="k" fill="#fff" d="M320 92C440 92 516 160 516 270C516 400 430 456 320 456C210 456 124 400 124 270C124 160 200 92 320 92Z"/>
+    <path fill="#2b423e" d="M372 100C450 114 508 170 512 258C470 262 420 240 396 200C382 172 372 136 372 100Z"/>
+    <path class="k n" d="M186 226Q216 204 246 226" /><path d="M394 226Q424 204 454 226" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path class="k n t" d="M200 232L190 246M216 236V252M232 232L240 246"/>
+    <path fill="#f2a3ae" class="k t" d="M300 236H340L320 256Z"/>
+    <path class="k" fill="#8c2738" d="M320 268C384 268 412 306 408 352C404 402 366 430 320 430C274 430 236 402 232 352C228 306 256 268 320 268Z"/><path fill="#f2a3ae" d="M320 356C360 356 384 376 382 394C368 414 344 424 320 424C296 424 272 414 258 394C256 376 280 356 320 356Z"/><path fill="#fff" d="M262 284L274 312L290 274ZM378 284L366 312L350 274Z"/>
+    <path class="k n t" d="M176 292L84 270M174 312L80 316M464 292L556 270M466 312L560 316"/>
+    <path class="k n" d="M60 642H590"/>
+    <g fill="#93a9ba" font-weight="800"><text class="a-fade" style="--d:.4s" x="540" y="150" font-size="56">z</text><text class="a-fade" style="--d:.8s" x="578" y="96" font-size="44">z</text></g>
+  </svg>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>
