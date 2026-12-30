@@ -7,6 +7,15 @@
 <meta name="deck" content="Data Science 2025 · PyTorch Optimization">
 <link rel="up" href="../">
 <link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* illustrations: k = ink outline, n = line without fill, t = thinner line */
+.k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+.n{fill:none}
+.t{stroke-width:4}
+.eye{fill:#142b28}
+svg .m{font-family:var(--mono);font-weight:700}
+.spot{display:block;width:100%;height:auto}
+</style>
 </head>
 <body>
 <main class="deck">
@@ -17,13 +26,17 @@
   <p class="sub">Modern PyTorch: acceleration &amp; optimization.<br>A deep dive into high-performance deep learning.</p>
   <div class="rule"></div>
   <p class="by"><b>Tzer-jen Wei</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 540H624"/><g transform="translate(300 538) scale(1.12)"><path class="k" fill="#bfe0d3" d="M-150 -74L-196 -54L-150 -46Z"/><g class="k" fill="#bfe0d3"><path d="M-120 -60h54v52q0 8 -8 8h-40q-8 0 -8 -8Z"/><path d="M46 -60h54v52q0 8 -8 8h-40q-8 0 -8 -8Z"/></g><path class="k" fill="#bfe0d3" d="M110 -92C150 -92 150 -170 196 -178C244 -184 266 -150 258 -118C250 -88 214 -82 190 -86C176 -60 150 -52 116 -50Z"/><circle class="eye" cx="212" cy="-140" r="9"/><path class="k n t" d="M222 -112q14 6 24 -6"/><path class="k n t" d="M160 -152L196 -150"/><circle class="k" cx="212" cy="-140" r="21" fill="#c6dcf3" opacity=".85"/><circle class="eye" cx="215" cy="-140" r="8"/>
+    <path class="k" fill="#5fa58f" d="M-156 -54C-150 -170 -80 -218 0 -218S140 -170 146 -54Z"/><path class="k n t" d="M-104 -56L-74 -128L-10 -140L52 -128L88 -56M-74 -128L-96 -182M52 -128L78 -186M-10 -140V-216"/><path class="k" fill="#ffd76a" d="M-166 -62H156Q166 -62 164 -52Q160 -40 148 -40H-158Q-170 -40 -172 -52Q-172 -62 -166 -62Z"/></g><g transform="translate(300 266) scale(1.02)"><path class="k a-bob" fill="#ffb52e" d="M-118 -24L-206 0L-118 24L-150 0Z" style="stroke:#d98200"/><path class="k" fill="#b3364a" d="M-84 -34L-120 -62L-40 -34ZM-84 34L-120 62L-40 34Z"/><path class="k" fill="#fff" d="M-110 -34H60C100 -30 130 -12 140 0C130 12 100 30 60 34H-110Z"/><path class="k" fill="#b3364a" d="M70 -33C104 -28 130 -12 140 0C130 12 104 28 70 33Z"/><circle class="k t" cx="20" cy="0" r="16" fill="#c6dcf3"/></g><path class="k n t" d="M250 300v18M350 300v18"/><path class="n" stroke="#087d66" stroke-width="9" stroke-linecap="round" d="M20 420H90M40 460H84M16 500H70"/>
+  </svg>
 </section>
 
 <section class="slide">
   <p class="eyebrow">Introduction</p>
   <h2>The performance challenge</h2>
   <div class="body">
-    <div class="cols" style="--n:3">
+    <div class="cols a-stagger" style="--n:3">
       <div class="card amber"><h4>Model size</h4><p>State-of-the-art models, especially LLMs, have billions or even trillions of parameters. They need immense memory and compute.</p></div>
       <div class="card blue"><h4>Data volume</h4><p>Training on terabytes of data is common. Data loading and preprocessing can become a significant bottleneck.</p></div>
       <div class="card rose"><h4>Python overhead</h4><p>Eager execution is flexible but slow. The GIL and operator dispatch limit single-threaded performance.</p></div>
@@ -36,13 +49,17 @@
   <p class="no">1</p>
   <h1>Hardware &amp; Backends</h1>
   <p class="sub">Interfacing with the silicon</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 604H624"/><g class="k n" style="stroke-width:12"><path d="M300 236v-34M300 512v34"/><path d="M348 236v-34M348 512v34"/><path d="M396 236v-34M396 512v34"/><path d="M444 236v-34M444 512v34"/><path d="M492 236v-34M492 512v34"/><path d="M540 236v-34M540 512v34"/><path d="M264 276h-34M576 276h34"/><path d="M264 327h-34M576 327h34"/><path d="M264 378h-34M576 378h34"/><path d="M264 429h-34M576 429h34"/><path d="M264 480h-34M576 480h34"/></g><rect class="k" x="264" y="236" width="312" height="276" rx="30" fill="#5fa58f"/><rect class="k" x="306" y="276" width="228" height="196" rx="18" fill="#142b28"/><g><circle cx="378" cy="352" r="20" fill="#fff"/><circle cx="462" cy="352" r="20" fill="#fff"/><circle class="eye" cx="372" cy="355" r="9"/><circle class="eye" cx="456" cy="355" r="9"/><path d="M390 406q30 26 60 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g><path class="k n" style="stroke-width:9" d="M360 546V600M480 546V600"/><path class="k n" style="stroke-width:14" d="M346 600h24M470 600h24"/>
+    <g transform="translate(120 602) scale(1)"><path class="k" fill="#ffd76a" d="M0 -220C56 -220 78 -176 78 -128V-22Q78 0 56 0H-56Q-78 0 -78 -22V-128C-78 -176 -56 -220 0 -220Z"/><g transform="translate(0 -138)"><circle class="eye" cx="-26" r="8.5"/><circle class="eye" cx="26" r="8.5"/><ellipse class="eye" cy="26" rx="7" ry="9"/></g></g><path class="k" fill="#b3364a" d="M172 470L226 430V526L172 494Z"/><g class="a-bob"><path class="k" fill="#fff" d="M60 90H300Q322 90 322 112V166Q322 188 300 188H170L132 236L128 188H60Q38 188 38 166V112Q38 90 60 90Z"/><text class="m" x="180" y="154" font-size="40" text-anchor="middle" fill="#1d5fae">.to(…)</text></g>
+  </svg>
 </section>
 
 <section class="slide">
   <p class="eyebrow">Hardware &amp; Backends</p>
   <h2>Core hardware backends</h2>
   <div class="body">
-    <div class="cols" style="--n:3">
+    <div class="cols a-stagger" style="--n:3">
       <div class="card green stack">
         <h3>NVIDIA CUDA</h3>
         <p>The industry standard. The <code>torch.cuda</code> API provides comprehensive control.</p>
@@ -89,7 +106,7 @@ elif torch.backends.mps.is_available():
 else:
     device = torch.device("cpu")
     print("Using CPU")</code></pre>
-    <p>The rest of the script only talks to <code>device</code>, so it runs on any of the three.</p>
+    <p data-step="1">The rest of the script only talks to <code>device</code>, so it runs on any of the three.</p>
   </div>
 </section>
 
@@ -121,6 +138,13 @@ print(f"Loss computed on: {loss.device}")</code></pre>
   <p class="no">2</p>
   <h1>Memory Management</h1>
   <p class="sub">Fitting bigger models</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 596H624"/><path class="k n" style="stroke-width:14" d="M260 594V604M480 594V604"/>
+    <g transform="rotate(-7 200 380)"><rect class="k" x="150" y="330" width="440" height="80" rx="26" fill="#c6dcf3"/><path class="k n" style="stroke-width:14" d="M320 330C320 292 420 292 420 330" opacity="0"/></g><rect class="k" x="150" y="400" width="440" height="190" rx="26" fill="#c6dcf3"/><path class="k n t" d="M230 402V588M510 402V588"/><rect class="k" x="336" y="392" width="68" height="44" rx="8" fill="#ffd76a"/>
+    <g><path class="k" fill="#f2c9cf" d="M120 380L160 366L182 404L134 424Z"/><path class="k" fill="#bfe0d3" d="M572 344l44 -4 4 46 -40 6Z"/><path class="k" fill="#dccff2" d="M590 396l36 10 -10 34 -26 -6Z"/></g>
+    <g transform="rotate(-7 380 330)"><g class="a-bob"><g transform="translate(372 338) scale(1)"><path class="k" fill="#ffd76a" d="M0 -220C56 -220 78 -176 78 -128V-22Q78 0 56 0H-56Q-78 0 -78 -22V-128C-78 -176 -56 -220 0 -220Z"/><g transform="translate(0 -138)"><circle class="eye" cx="-26" r="8.5"/><circle class="eye" cx="26" r="8.5"/><path class="k n t" d="M-11 25h22"/></g></g><path class="k n" d="M302 270Q260 290 252 330M442 270Q484 290 492 326"/><path class="k n t" d="M300 116l-20 -24M372 96v-32M444 116l20 -24" style="stroke:#b3364a"/></g></g>
+    <text x="370" y="534" font-size="54" font-weight="800" text-anchor="middle" fill="#1d5fae">VRAM</text>
+  </svg>
 </section>
 
 <section class="slide">
@@ -129,8 +153,8 @@ print(f"Loss computed on: {loss.device}")</code></pre>
   <div class="body">
     <div class="callout">Automatically uses faster, half-precision (<em>FP16 or BF16</em>) for most operations, while keeping critical parts, like weight updates, in full <em>FP32</em>.</div>
     <div class="cols">
-      <div class="card green"><div class="num">~50%</div><p class="big">less memory for activations and gradients</p></div>
-      <div class="card blue"><div class="num blue">3x+</div><p class="big">speedup on Tensor Cores</p></div>
+      <div class="card green a-pop"><div class="num">~50%</div><p class="big">less memory for activations and gradients</p></div>
+      <div class="card blue a-pop" style="--d:.3s"><div class="num blue">3x+</div><p class="big">speedup on Tensor Cores</p></div>
     </div>
   </div>
 </section>
@@ -139,46 +163,7 @@ print(f"Loss computed on: {loss.device}")</code></pre>
   <p class="eyebrow">Memory Management</p>
   <h2>AMP: the two tools</h2>
   <div class="body fill">
-    <figure style="--h:340px">
-      <svg viewBox="-3 -3 1726 346" role="img" aria-label="AMP training step: autocast covers the forward pass and loss, GradScaler scales the loss and unscales the gradients">
-        <rect x="0" y="70" width="544" height="260" rx="20" fill="#fff" stroke="#087d66" stroke-width="3" stroke-dasharray="10 8"/>
-        <text x="272" y="48" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre">torch.autocast</text>
-        <rect x="12" y="150" width="226" height="120" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
-        <text x="125" y="188.4" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">Forward pass</text>
-        <text x="125" y="218.4" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">FP16 or FP32,</text>
-        <text x="125" y="248.4" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">per operation</text>
-        <path d="M242.0 210.0 L293.0 210.0" fill="none" stroke="#56716a" stroke-width="4"/>
-        <polygon points="302.0,210.0 288.5,203.5 288.5,216.5" fill="#56716a"/>
-        <rect x="306" y="150" width="226" height="120" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
-        <text x="419" y="218.4" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">Loss</text>
-        <path d="M536.0 210.0 L587.0 210.0" fill="none" stroke="#56716a" stroke-width="4"/>
-        <polygon points="596.0,210.0 582.5,203.5 582.5,216.5" fill="#56716a"/>
-        <rect x="600" y="150" width="226" height="120" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
-        <text x="713" y="203.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650">Scale loss up</text>
-        <text x="713" y="233.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650">loss × S</text>
-        <path d="M830.0 210.0 L881.0 210.0" fill="none" stroke="#56716a" stroke-width="4"/>
-        <polygon points="890.0,210.0 876.5,203.5 876.5,216.5" fill="#56716a"/>
-        <rect x="894" y="150" width="226" height="120" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-        <text x="1007" y="203.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">Backward pass</text>
-        <text x="1007" y="233.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">scaled gradients</text>
-        <path d="M1124.0 210.0 L1175.0 210.0" fill="none" stroke="#56716a" stroke-width="4"/>
-        <polygon points="1184.0,210.0 1170.5,203.5 1170.5,216.5" fill="#56716a"/>
-        <rect x="1188" y="150" width="226" height="120" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
-        <text x="1301" y="203.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650">Unscale</text>
-        <text x="1301" y="233.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650">gradients ÷ S</text>
-        <path d="M1418.0 210.0 L1469.0 210.0" fill="none" stroke="#56716a" stroke-width="4"/>
-        <polygon points="1478.0,210.0 1464.5,203.5 1464.5,216.5" fill="#56716a"/>
-        <rect x="1482" y="150" width="226" height="120" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-        <text x="1595" y="203.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="650">Optimizer step</text>
-        <text x="1595" y="233.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="650">FP32 weights</text>
-        <path d="M713.0 80.0 L713.0 135.0" fill="none" stroke="#6a45b0" stroke-width="3" stroke-dasharray="10 8"/>
-        <polygon points="713.0,144.0 719.5,130.5 706.5,130.5" fill="#6a45b0"/>
-        <path d="M1301.0 80.0 L1301.0 135.0" fill="none" stroke="#6a45b0" stroke-width="3" stroke-dasharray="10 8"/>
-        <polygon points="1301.0,144.0 1307.5,130.5 1294.5,130.5" fill="#6a45b0"/>
-        <path d="M713 80 H1301" fill="none" stroke="#6a45b0" stroke-width="3" stroke-dasharray="10 8"/>
-        <text x="1007" y="48" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre">GradScaler</text>
-      </svg>
-    </figure>
+    <canvas data-demo="amp" width="1696" height="450" role="img" aria-label="AMP training step: autocast covers the forward pass and loss, GradScaler scales the loss and unscales the gradients. A small gradient becomes zero in FP16 unless it is scaled"></canvas>
     <div class="cols">
       <div class="card green"><h4><code>torch.autocast</code></h4><p>A context manager that selects the appropriate precision (FP16 or FP32) for each operation within its scope.</p></div>
       <div class="card violet"><h4><code>torch.cuda.amp.GradScaler</code></h4><p>Prevents FP16 gradients from underflowing (becoming zero): scale the loss up, unscale the gradients before the optimizer step.</p></div>
@@ -240,88 +225,7 @@ for inputs, labels in data_loader:
         <li>Slower training, but much larger models and batch sizes.</li>
         <li>Enabled via <code>torch.utils.checkpoint.checkpoint</code></li>
       </ul>
-      <figure style="--h:620px">
-        <svg viewBox="-3 -3 762 608" role="img" aria-label="Standard training keeps all activations; checkpointing keeps a few and recomputes the rest">
-          <text x="0" y="40" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">Standard: store every activation</text>
-          <rect x="0" y="70" width="112" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-          <text x="56" y="115.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">layer 1</text>
-          <path d="M114.0 107.0 L148.0 107.0" fill="none" stroke="#56716a" stroke-width="4"/>
-          <polygon points="157.0,107.0 143.5,100.5 143.5,113.5" fill="#56716a"/>
-          <path d="M56.0 148.0 L56.0 177.0" fill="none" stroke="#56716a" stroke-width="3"/>
-          <polygon points="56.0,186.0 62.5,172.5 49.5,172.5" fill="#56716a"/>
-          <rect x="8" y="190" width="96" height="58" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-          <text x="56" y="226.7" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">kept</text>
-          <rect x="160" y="70" width="112" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-          <text x="216" y="115.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">layer 2</text>
-          <path d="M274.0 107.0 L308.0 107.0" fill="none" stroke="#56716a" stroke-width="4"/>
-          <polygon points="317.0,107.0 303.5,100.5 303.5,113.5" fill="#56716a"/>
-          <path d="M216.0 148.0 L216.0 177.0" fill="none" stroke="#56716a" stroke-width="3"/>
-          <polygon points="216.0,186.0 222.5,172.5 209.5,172.5" fill="#56716a"/>
-          <rect x="168" y="190" width="96" height="58" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-          <text x="216" y="226.7" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">kept</text>
-          <rect x="320" y="70" width="112" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-          <text x="376" y="115.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">layer 3</text>
-          <path d="M434.0 107.0 L468.0 107.0" fill="none" stroke="#56716a" stroke-width="4"/>
-          <polygon points="477.0,107.0 463.5,100.5 463.5,113.5" fill="#56716a"/>
-          <path d="M376.0 148.0 L376.0 177.0" fill="none" stroke="#56716a" stroke-width="3"/>
-          <polygon points="376.0,186.0 382.5,172.5 369.5,172.5" fill="#56716a"/>
-          <rect x="328" y="190" width="96" height="58" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-          <text x="376" y="226.7" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">kept</text>
-          <rect x="480" y="70" width="112" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-          <text x="536" y="115.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">layer 4</text>
-          <path d="M594.0 107.0 L628.0 107.0" fill="none" stroke="#56716a" stroke-width="4"/>
-          <polygon points="637.0,107.0 623.5,100.5 623.5,113.5" fill="#56716a"/>
-          <path d="M536.0 148.0 L536.0 177.0" fill="none" stroke="#56716a" stroke-width="3"/>
-          <polygon points="536.0,186.0 542.5,172.5 529.5,172.5" fill="#56716a"/>
-          <rect x="488" y="190" width="96" height="58" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-          <text x="536" y="226.7" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">kept</text>
-          <rect x="640" y="70" width="112" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-          <text x="696" y="115.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">layer 5</text>
-          <path d="M696.0 148.0 L696.0 177.0" fill="none" stroke="#56716a" stroke-width="3"/>
-          <polygon points="696.0,186.0 702.5,172.5 689.5,172.5" fill="#56716a"/>
-          <rect x="648" y="190" width="96" height="58" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-          <text x="696" y="226.7" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">kept</text>
-          <text x="0" y="360" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">Checkpointed: discard, then re-compute</text>
-          <rect x="0" y="390" width="112" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-          <text x="56" y="435.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">layer 1</text>
-          <path d="M114.0 427.0 L148.0 427.0" fill="none" stroke="#56716a" stroke-width="4"/>
-          <polygon points="157.0,427.0 143.5,420.5 143.5,433.5" fill="#56716a"/>
-          <path d="M56.0 468.0 L56.0 497.0" fill="none" stroke="#56716a" stroke-width="3"/>
-          <polygon points="56.0,506.0 62.5,492.5 49.5,492.5" fill="#56716a"/>
-          <rect x="8" y="510" width="96" height="58" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-          <text x="56" y="546.7" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">kept</text>
-          <rect x="160" y="390" width="112" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-          <text x="216" y="435.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">layer 2</text>
-          <path d="M274.0 427.0 L308.0 427.0" fill="none" stroke="#56716a" stroke-width="4"/>
-          <polygon points="317.0,427.0 303.5,420.5 303.5,433.5" fill="#56716a"/>
-          <path d="M216.0 468.0 L216.0 497.0" fill="none" stroke="#56716a" stroke-width="3"/>
-          <polygon points="216.0,506.0 222.5,492.5 209.5,492.5" fill="#56716a"/>
-          <rect x="168" y="510" width="96" height="58" rx="14" fill="#ffffff" stroke="#142b28" stroke-width="3" stroke-dasharray="10 8"/>
-          <text x="216" y="546.7" font-size="22" fill="#56716a" text-anchor="middle" font-weight="650">freed</text>
-          <rect x="320" y="390" width="112" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-          <text x="376" y="435.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">layer 3</text>
-          <path d="M434.0 427.0 L468.0 427.0" fill="none" stroke="#56716a" stroke-width="4"/>
-          <polygon points="477.0,427.0 463.5,420.5 463.5,433.5" fill="#56716a"/>
-          <path d="M376.0 468.0 L376.0 497.0" fill="none" stroke="#56716a" stroke-width="3"/>
-          <polygon points="376.0,506.0 382.5,492.5 369.5,492.5" fill="#56716a"/>
-          <rect x="328" y="510" width="96" height="58" rx="14" fill="#ffffff" stroke="#142b28" stroke-width="3" stroke-dasharray="10 8"/>
-          <text x="376" y="546.7" font-size="22" fill="#56716a" text-anchor="middle" font-weight="650">freed</text>
-          <rect x="480" y="390" width="112" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-          <text x="536" y="435.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">layer 4</text>
-          <path d="M594.0 427.0 L628.0 427.0" fill="none" stroke="#56716a" stroke-width="4"/>
-          <polygon points="637.0,427.0 623.5,420.5 623.5,433.5" fill="#56716a"/>
-          <path d="M536.0 468.0 L536.0 497.0" fill="none" stroke="#56716a" stroke-width="3"/>
-          <polygon points="536.0,506.0 542.5,492.5 529.5,492.5" fill="#56716a"/>
-          <rect x="488" y="510" width="96" height="58" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-          <text x="536" y="546.7" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">kept</text>
-          <rect x="640" y="390" width="112" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-          <text x="696" y="435.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">layer 5</text>
-          <path d="M696.0 468.0 L696.0 497.0" fill="none" stroke="#56716a" stroke-width="3"/>
-          <polygon points="696.0,506.0 702.5,492.5 689.5,492.5" fill="#56716a"/>
-          <rect x="648" y="510" width="96" height="58" rx="14" fill="#ffffff" stroke="#142b28" stroke-width="3" stroke-dasharray="10 8"/>
-          <text x="696" y="546.7" font-size="22" fill="#56716a" text-anchor="middle" font-weight="650">freed</text>
-        </svg>
-      </figure>
+      <canvas data-demo="ckpt" width="760" height="600" role="img" aria-label="Standard training keeps all activations; checkpointing keeps a few and recomputes the rest"></canvas>
     </div>
   </div>
 </section>
@@ -336,28 +240,7 @@ for inputs, labels in data_loader:
         <li>Data moves to the GPU only when it is needed for computation.</li>
         <li>Slowed by the PCIe bus, but it enables training truly massive models that would never fit in VRAM.</li>
       </ul>
-      <figure style="--h:560px">
-        <svg viewBox="-3 -3 846 486" role="img" aria-label="CPU offloading: parameters, gradients and optimizer states live in system RAM and move over PCIe">
-          <rect x="0" y="30" width="300" height="440" rx="22" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
-          <text x="150" y="80" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">GPU VRAM</text>
-          <rect x="30" y="190" width="240" height="120" rx="14" fill="#ffffff" stroke="#142b28" stroke-width="3"/>
-          <text x="150" y="243.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">what is needed</text>
-          <text x="150" y="273.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">right now</text>
-          <rect x="500" y="30" width="340" height="440" rx="22" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
-          <text x="670" y="80" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">System RAM</text>
-          <rect x="530" y="115" width="280" height="88" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-          <text x="670" y="168.1" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="650">parameters</text>
-          <rect x="530" y="227" width="280" height="88" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-          <text x="670" y="280.1" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="650">gradients</text>
-          <rect x="530" y="339" width="280" height="88" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-          <text x="670" y="392.1" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="650">optimizer states</text>
-          <path d="M321.0 250.0 L479.0 250.0" fill="none" stroke="#b3364a" stroke-width="6"/>
-          <polygon points="488.0,250.0 474.5,243.5 474.5,256.5" fill="#b3364a"/>
-          <polygon points="312.0,250.0 325.5,256.5 325.5,243.5" fill="#b3364a"/>
-          <text x="400" y="222" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="700">PCIe bus</text>
-          <text x="400" y="296" font-size="24" fill="#b3364a" text-anchor="middle">slow link</text>
-        </svg>
-      </figure>
+      <canvas data-demo="offload" width="840" height="480" role="img" aria-label="CPU offloading: parameters, gradients and optimizer states live in system RAM and move over PCIe when needed"></canvas>
     </div>
   </div>
 </section>
@@ -403,6 +286,11 @@ output.sum().backward()</code></pre>
   <p class="no">3</p>
   <h1>Compilation</h1>
   <p class="sub">From eager Python to fused kernels</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 600H624"/><g class="a-stagger"><g><rect class="k" x="70" y="24" width="96" height="56" rx="12" fill="#c6dcf3"/><text class="m" x="118" y="61" font-size="26" text-anchor="middle" fill="#142b28">mul</text></g><g><rect class="k" x="180" y="60" width="96" height="56" rx="12" fill="#f3dba8"/><text class="m" x="228" y="97" font-size="26" text-anchor="middle" fill="#142b28">add</text></g><g><rect class="k" x="300" y="18" width="96" height="56" rx="12" fill="#bfe0d3"/><text class="m" x="348" y="55" font-size="26" text-anchor="middle" fill="#142b28">relu</text></g><g><rect class="k" x="60" y="96" width="96" height="56" rx="12" fill="#dccff2"/><text class="m" x="108" y="133" font-size="26" text-anchor="middle" fill="#142b28">exp</text></g></g>
+    <path class="k" fill="#fff" d="M60 180H400L330 268H130Z"/><rect class="k" x="80" y="268" width="300" height="300" rx="34" fill="#5fa58f"/><g transform="translate(230 360)"><circle class="eye" cx="-45" r="12.75"/><circle class="eye" cx="45" r="12.75"/><path class="k t" fill="#fff" d="M-25.5 27.0h51.0q-4.5 28.5 -25.5 28.5t-25.5 -28.5Z"/></g><circle class="k" cx="132" cy="500" r="24" fill="#ffd76a"/><path class="k n t" d="M132 500V484"/><path class="k" fill="#b3364a" d="M178 486h56v28h-56Z"/><path class="k n" style="stroke-width:9" d="M120 568V598M340 568V598"/>
+    <path class="k" fill="#fff" d="M380 440H436V508H380Z"/><path class="k n" style="stroke-width:9" d="M420 552H616"/><circle class="k" cx="450" cy="574" r="18" fill="#fff"/><circle class="k" cx="586" cy="574" r="18" fill="#fff"/><g class="a-pop" style="--d:.7s"><rect class="k" x="450" y="452" width="158" height="96" rx="18" fill="#ffd76a"/><g transform="translate(529 492)"><circle class="eye" cx="-23.4" r="7.65"/><circle class="eye" cx="23.4" r="7.65"/><path class="k n t" d="M-12.6 19.8q12.6 11.700000000000001 25.2 0"/></g></g>
+  </svg>
 </section>
 
 <section class="slide">
@@ -444,7 +332,7 @@ output.sum().backward()</code></pre>
         <rect x="1528" y="56" width="140" height="84" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
         <text x="1598" y="91.95" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">read/write</text>
         <text x="1598" y="119.45" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">memory</text>
-        <text x="0" y="226" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">torch.compile</text>
+        <g data-step="1"><text x="0" y="226" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">torch.compile</text>
         <rect x="0" y="248" width="110" height="84" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
         <text x="55" y="297.7" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">dispatch</text>
         <rect x="118" y="248" width="500" height="84" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
@@ -454,8 +342,8 @@ output.sum().backward()</code></pre>
         <text x="696" y="311.45" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">memory</text>
         <path d="M0.0 372.0 L1681.0 372.0" fill="none" stroke="#56716a" stroke-width="3"/>
         <polygon points="1690.0,372.0 1676.5,365.5 1676.5,378.5" fill="#56716a"/>
-        <text x="1690" y="408" font-size="24" fill="#56716a" text-anchor="end">time (schematic)</text>
-      </svg>
+        <text x="1690" y="408" font-size="24" fill="#56716a" text-anchor="end">time (schematic)</text></g>
+</svg>
     </figure>
   </div>
 </section>
@@ -468,28 +356,28 @@ output.sum().backward()</code></pre>
       <svg viewBox="-3 -3 1752 166" role="img" aria-label="Python to Dynamo to AOT Autograd to Inductor to fused kernels">
         <rect x="4" y="10" width="290" height="96" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
         <text x="149" y="69.2" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">Your Python</text>
-        <path d="M300.0 58.0 L351.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
+        <g class="a-fade" style="--d:0.30s"><path d="M300.0 58.0 L351.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
         <polygon points="360.0,58.0 346.5,51.5 346.5,64.5" fill="#56716a"/>
         <rect x="366" y="10" width="290" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-        <text x="511" y="69.2" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700">Dynamo</text>
-        <path d="M662.0 58.0 L713.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
+        <text x="511" y="69.2" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700">Dynamo</text></g>
+<g class="a-fade" style="--d:0.65s"><path d="M662.0 58.0 L713.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
         <polygon points="722.0,58.0 708.5,51.5 708.5,64.5" fill="#56716a"/>
         <rect x="728" y="10" width="290" height="96" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
-        <text x="873" y="69.2" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="700">AOT Autograd</text>
-        <path d="M1024.0 58.0 L1075.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
+        <text x="873" y="69.2" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="700">AOT Autograd</text></g>
+<g class="a-fade" style="--d:1.00s"><path d="M1024.0 58.0 L1075.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
         <polygon points="1084.0,58.0 1070.5,51.5 1070.5,64.5" fill="#56716a"/>
         <rect x="1090" y="10" width="290" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
-        <text x="1235" y="69.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">Inductor</text>
-        <path d="M1386.0 58.0 L1437.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
+        <text x="1235" y="69.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">Inductor</text></g>
+<g class="a-fade" style="--d:1.35s"><path d="M1386.0 58.0 L1437.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
         <polygon points="1446.0,58.0 1432.5,51.5 1432.5,64.5" fill="#56716a"/>
         <rect x="1452" y="10" width="290" height="96" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
         <text x="1597" y="69.2" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="700">Fused kernels</text>
         <text x="692" y="146" font-size="24" fill="#56716a" text-anchor="middle">FX Graph</text>
         <text x="1054" y="146" font-size="24" fill="#56716a" text-anchor="middle">+ gradients</text>
-        <text x="1416" y="146" font-size="24" fill="#56716a" text-anchor="middle">C++/Triton</text>
-      </svg>
+        <text x="1416" y="146" font-size="24" fill="#56716a" text-anchor="middle">C++/Triton</text></g>
+</svg>
     </figure>
-    <div class="cols" style="--n:4;gap:24px;font-size:32px">
+    <div class="cols a-stagger" style="--n:4;gap:24px;font-size:32px">
       <div class="card blue"><h4>Dynamo</h4><p>Safely captures Python bytecode into an FX Graph. “Graph breaks” on complex code it can’t handle.</p></div>
       <div class="card violet"><h4>AOT Autograd</h4><p>Traces the backward pass (gradients) ahead of time.</p></div>
       <div class="card green"><h4>Inductor</h4><p>The default backend. Converts the graph into fast C++/Triton code. Triton is a Python-based language for writing GPU kernels.</p></div>
@@ -564,7 +452,7 @@ loss = train_step(model, inputs, labels)</code></pre>
         <polygon points="316.0,266.0 302.5,259.5 302.5,272.5" fill="#56716a"/>
         <path d="M150.0 304.0 L150.0 377.0" fill="none" stroke="#56716a" stroke-width="4"/>
         <polygon points="150.0,386.0 156.5,372.5 143.5,372.5" fill="#56716a"/>
-        <rect x="975" y="150" width="715" height="545" rx="20" fill="#fbfdfc" stroke="#56716a" stroke-width="3" stroke-dasharray="4 8"/>
+        <g data-step="1"><rect x="975" y="150" width="715" height="545" rx="20" fill="#fbfdfc" stroke="#56716a" stroke-width="3" stroke-dasharray="4 8"/>
         <text x="1665" y="190" font-size="26" fill="#56716a" text-anchor="end" font-weight="700">Cached</text>
         <rect x="660" y="80" width="180" height="64" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
         <text x="750" y="120.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre">foo(...)</text>
@@ -619,8 +507,8 @@ loss = train_step(model, inputs, labels)</code></pre>
         <polygon points="1396.0,632.0 1382.5,625.5 1382.5,638.5" fill="#56716a"/>
         <text x="1285" y="640" font-size="24" fill="#56716a" text-anchor="middle">call</text>
         <text x="1118" y="384" font-size="22" fill="#142b28" text-anchor="start">dynamic bytecode</text>
-        <text x="1118" y="414" font-size="22" fill="#142b28" text-anchor="start">analysis + transform</text>
-      </svg>
+        <text x="1118" y="414" font-size="22" fill="#142b28" text-anchor="start">analysis + transform</text></g>
+</svg>
       <figcaption>Redrawn from the PyTorch docs, <a href="https://github.com/pytorch/pytorch/blob/main/docs/source/user_guide/torch_compiler/torch.compiler_dynamo_overview.md">Dynamo Overview</a></figcaption>
     </figure>
   </div>
@@ -644,7 +532,7 @@ loss = train_step(model, inputs, labels)</code></pre>
         <rect x="111.60000000000001" y="170" width="157.8" height="32" rx="6" fill="none" stroke="#b3364a" stroke-width="3"/>
         <rect x="125.4" y="206" width="148.0" height="32" rx="6" fill="none" stroke="#1d5fae" stroke-width="3"/>
         <rect x="166.8" y="242" width="79.0" height="32" rx="6" fill="none" stroke="#a85a00" stroke-width="3"/>
-        <text x="1040" y="28" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">Subgraph functions</text>
+        <g data-step="1"><text x="1040" y="28" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">Subgraph functions</text>
         <rect x="780" y="46" width="520" height="134" rx="12" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
         <text x="800" y="86" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">def __compiled_fn_0(a, b):</text>
         <text x="800" y="122" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    x = a / (torch.abs(a) + 1)</text>
@@ -661,8 +549,8 @@ loss = train_step(model, inputs, labels)</code></pre>
         <path d="M276.4 222.0 L767.0 259.3" fill="none" stroke="#1d5fae" stroke-width="4"/>
         <polygon points="776.0,260.0 763.0,252.5 762.0,265.5" fill="#1d5fae"/>
         <path d="M248.8 258.0 L767.4 409.5" fill="none" stroke="#a85a00" stroke-width="4"/>
-        <polygon points="776.0,412.0 764.9,402.0 761.2,414.5" fill="#a85a00"/>
-        <text x="270" y="418" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">Optimized code</text>
+        <polygon points="776.0,412.0 764.9,402.0 761.2,414.5" fill="#a85a00"/></g>
+<g data-step="2"><text x="270" y="418" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">Optimized code</text>
         <rect x="0" y="436" width="560" height="242" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
         <text x="20" y="476" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">def toy_example(a, b):</text>
         <text x="20" y="512" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    __temp_1 = __compiled_fn_0(a, b)</text>
@@ -684,8 +572,8 @@ loss = train_step(model, inputs, labels)</code></pre>
         <path d="M938.0 594.0 L575.0 594.0" fill="none" stroke="#56716a" stroke-width="5"/>
         <polygon points="566.0,594.0 579.5,600.5 579.5,587.5" fill="#56716a"/>
         <rect x="660" y="562" width="190" height="64" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
-        <text x="755" y="601.7" font-size="22" fill="#b3364a" text-anchor="middle" font-weight="650">guard function</text>
-      </svg>
+        <text x="755" y="601.7" font-size="22" fill="#b3364a" text-anchor="middle" font-weight="650">guard function</text></g>
+</svg>
       <figcaption>Redrawn from the PyTorch docs, <a href="https://github.com/pytorch/pytorch/blob/main/docs/source/user_guide/torch_compiler/torch.compiler_dynamo_overview.md">Dynamo Overview</a></figcaption>
     </figure>
   </div>
@@ -706,7 +594,7 @@ def fn(a):
 fn(torch.randn(8))</code></pre>
     <div class="stack">
       <p>With <code>dynamic=True</code> the size is a symbol <code>s0</code>. The <code>if</code> on it becomes a <em>guard</em> of the compiled code.</p>
-    <pre><code class="language-text">eval 2*s0 &gt;= 16 [guard added]</code></pre>
+    <pre data-step="1"><code class="language-text">eval 2*s0 &gt;= 16 [guard added]</code></pre>
       <p class="src">Example and log line: <a href="https://github.com/pytorch/pytorch/blob/main/docs/source/user_guide/torch_compiler/torch.compiler_dynamo_deepdive.md">PyTorch docs, Dynamo Deep-Dive</a></p>
     </div>
     </div>
@@ -735,24 +623,24 @@ fn(torch.randn(8))</code></pre>
       <svg viewBox="-3 -3 1626 366" role="img" aria-label="A PyTorch model exported to ONNX runs on ONNX Runtime, TensorRT or OpenVINO">
         <rect x="4" y="130" width="300" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
         <text x="154" y="190.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650">PyTorch model</text>
-        <rect x="520" y="130" width="300" height="100" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <g class="a-fade" style="--d:0.40s"><rect x="520" y="130" width="300" height="100" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
         <text x="670" y="190.5" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre">model.onnx</text>
         <path d="M310.0 180.0 L505.0 180.0" fill="none" stroke="#56716a" stroke-width="5"/>
         <polygon points="514.0,180.0 500.5,173.5 500.5,186.5" fill="#56716a"/>
-        <text x="412" y="158" font-size="24" fill="#56716a" text-anchor="middle" style="font-family:var(--mono);white-space:pre">export()</text>
-        <rect x="1150" y="10" width="460" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="412" y="158" font-size="24" fill="#56716a" text-anchor="middle" style="font-family:var(--mono);white-space:pre">export()</text></g>
+<g class="a-fade" style="--d:0.75s"><rect x="1150" y="10" width="460" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
         <text x="1380" y="65.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">ONNX Runtime (ORT)</text>
         <path d="M826.0 180.0 L1135.6 58.3" fill="none" stroke="#56716a" stroke-width="5"/>
-        <polygon points="1144.0,55.0 1129.0,53.9 1133.8,66.0" fill="#56716a"/>
-        <rect x="1150" y="135" width="460" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <polygon points="1144.0,55.0 1129.0,53.9 1133.8,66.0" fill="#56716a"/></g>
+<g class="a-fade" style="--d:1.10s"><rect x="1150" y="135" width="460" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
         <text x="1380" y="190.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">TensorRT (NVIDIA)</text>
         <path d="M826.0 180.0 L1135.0 180.0" fill="none" stroke="#56716a" stroke-width="5"/>
-        <polygon points="1144.0,180.0 1130.5,173.5 1130.5,186.5" fill="#56716a"/>
-        <rect x="1150" y="260" width="460" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <polygon points="1144.0,180.0 1130.5,173.5 1130.5,186.5" fill="#56716a"/></g>
+<g class="a-fade" style="--d:1.45s"><rect x="1150" y="260" width="460" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
         <text x="1380" y="315.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">OpenVINO (Intel)</text>
         <path d="M826.0 180.0 L1135.6 301.7" fill="none" stroke="#56716a" stroke-width="5"/>
-        <polygon points="1144.0,305.0 1133.8,294.0 1129.0,306.1" fill="#56716a"/>
-        <text x="985" y="60" font-size="26" fill="#56716a" text-anchor="middle">inference engines</text>
+        <polygon points="1144.0,305.0 1133.8,294.0 1129.0,306.1" fill="#56716a"/></g>
+<text x="985" y="60" font-size="26" fill="#56716a" text-anchor="middle">inference engines</text>
       </svg>
     </figure>
     <div class="cols">
@@ -803,13 +691,25 @@ print("ONNX model exported!")</code></pre>
   <p class="no">4</p>
   <h1>Distributed Training &amp; Scaling</h1>
   <p class="sub">Going multi-GPU &amp; multi-node</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M10 604H630"/><g class="a-bob"><g><path class="k" fill="#ffd76a" d="M150 150h270v270h-270Z"/><path class="k" fill="#fff3c9" d="M150 150l97.2 -81h270l-97.2 81Z"/><path class="k" fill="#e8bd4a" d="M420 150l97.2 -81v270l-97.2 81Z"/><g transform="translate(285.0 263.4)"><circle class="eye" cx="-58.9091" r="20.8636"/><circle class="eye" cx="58.9091" r="20.8636"/><path class="k n t" d="M-34.36363636363637 54.0q34.36363636363637 31.90909090909091 68.72727272727273 0"/></g></g></g>
+    <g transform="translate(96 602) scale(0.716667)"><path class="k n" stroke-width="7" d="M-62 -146C-104 -152 -112 -190 -106 -222M62 -146C104 -152 112 -190 106 -222M-30 -54V-8M30 -54V-8"/><path class="k n" style="stroke-width:12" d="M-44 -5h26M18 -5h26"/><circle class="k" cx="-106" cy="-232" r="12" fill="#bfe0d3"/><circle class="k" cx="106" cy="-232" r="12" fill="#bfe0d3"/>
+    <rect class="k" x="-64" y="-176" width="128" height="124" rx="26" fill="#bfe0d3"/><rect class="k t" x="-45" y="-146" width="90" height="62" rx="10" fill="#fff"/><g transform="translate(0 -115)"></g>
+    <path class="k n" d="M0 -284v-22"/><circle class="k t" cx="0" cy="-312" r="10" fill="#ffd76a"/><rect class="k" x="-72" y="-284" width="144" height="100" rx="32" fill="#fff"/><g transform="translate(0 -242)"><circle class="eye" cx="-28.5" r="8.075"/><circle class="eye" cx="28.5" r="8.075"/><path class="k t" fill="#fff" d="M-16.15 17.099999999999998h32.3q-2.8499999999999996 18.05 -16.15 18.05t-16.15 -18.05Z"/></g></g><g transform="translate(250 602) scale(0.716667)"><path class="k n" stroke-width="7" d="M-62 -146C-104 -152 -112 -190 -106 -222M62 -146C104 -152 112 -190 106 -222M-30 -54V-8M30 -54V-8"/><path class="k n" style="stroke-width:12" d="M-44 -5h26M18 -5h26"/><circle class="k" cx="-106" cy="-232" r="12" fill="#c6dcf3"/><circle class="k" cx="106" cy="-232" r="12" fill="#c6dcf3"/>
+    <rect class="k" x="-64" y="-176" width="128" height="124" rx="26" fill="#c6dcf3"/><rect class="k t" x="-45" y="-146" width="90" height="62" rx="10" fill="#fff"/><g transform="translate(0 -115)"></g>
+    <path class="k n" d="M0 -284v-22"/><circle class="k t" cx="0" cy="-312" r="10" fill="#ffd76a"/><rect class="k" x="-72" y="-284" width="144" height="100" rx="32" fill="#fff"/><g transform="translate(0 -242)"><circle class="eye" cx="-28.5" r="8.075"/><circle class="eye" cx="28.5" r="8.075"/><path class="k n t" d="M-13.299999999999999 20.9q13.299999999999999 12.35 26.599999999999998 0"/></g></g><g transform="translate(404 602) scale(0.716667)"><path class="k n" stroke-width="7" d="M-62 -146C-104 -152 -112 -190 -106 -222M62 -146C104 -152 112 -190 106 -222M-30 -54V-8M30 -54V-8"/><path class="k n" style="stroke-width:12" d="M-44 -5h26M18 -5h26"/><circle class="k" cx="-106" cy="-232" r="12" fill="#dccff2"/><circle class="k" cx="106" cy="-232" r="12" fill="#dccff2"/>
+    <rect class="k" x="-64" y="-176" width="128" height="124" rx="26" fill="#dccff2"/><rect class="k t" x="-45" y="-146" width="90" height="62" rx="10" fill="#fff"/><g transform="translate(0 -115)"></g>
+    <path class="k n" d="M0 -284v-22"/><circle class="k t" cx="0" cy="-312" r="10" fill="#ffd76a"/><rect class="k" x="-72" y="-284" width="144" height="100" rx="32" fill="#fff"/><g transform="translate(0 -242)"><circle class="eye" cx="-28.5" r="8.075"/><circle class="eye" cx="28.5" r="8.075"/><path class="k n t" d="M-13.299999999999999 20.9q13.299999999999999 12.35 26.599999999999998 0"/></g></g><g transform="translate(552 602) scale(0.716667)"><path class="k n" stroke-width="7" d="M-62 -146C-104 -152 -112 -190 -106 -222M62 -146C104 -152 112 -190 106 -222M-30 -54V-8M30 -54V-8"/><path class="k n" style="stroke-width:12" d="M-44 -5h26M18 -5h26"/><circle class="k" cx="-106" cy="-232" r="12" fill="#f2c9cf"/><circle class="k" cx="106" cy="-232" r="12" fill="#f2c9cf"/>
+    <rect class="k" x="-64" y="-176" width="128" height="124" rx="26" fill="#f2c9cf"/><rect class="k t" x="-45" y="-146" width="90" height="62" rx="10" fill="#fff"/><g transform="translate(0 -115)"></g>
+    <path class="k n" d="M0 -284v-22"/><circle class="k t" cx="0" cy="-312" r="10" fill="#ffd76a"/><rect class="k" x="-72" y="-284" width="144" height="100" rx="32" fill="#fff"/><g transform="translate(0 -242)"><circle class="eye" cx="-28.5" r="8.075"/><circle class="eye" cx="28.5" r="8.075"/><path class="k t" fill="#fff" d="M-16.15 17.099999999999998h32.3q-2.8499999999999996 18.05 -16.15 18.05t-16.15 -18.05Z"/></g></g>
+  </svg>
 </section>
 
 <section class="slide">
   <p class="eyebrow">Distributed Training &amp; Scaling</p>
   <h2>Distributed training concepts</h2>
   <div class="body">
-    <div class="cols" style="--n:3">
+    <div class="cols a-stagger" style="--n:3">
       <div class="card green stack">
         <h3>DDP</h3>
         <p class="mono small">DistributedDataParallel</p>
@@ -837,103 +737,25 @@ print("ONNX model exported!")</code></pre>
       <div class="card green stack">
         <h3>DDP</h3>
         <p class="small" style="min-height:84px">Distributed Data-Parallel</p>
-        <figure style="--h:240px">
-          <svg viewBox="-3 -3 356 246" role="img" aria-label="ddp">
-            <rect x="10" y="34" width="150" height="196" rx="14" fill="#fff" stroke="#56716a" stroke-width="3"/>
-            <text x="85" y="24" font-size="24" fill="#56716a" text-anchor="middle">GPU 0</text>
-            <rect x="24" y="48" width="122" height="34" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-            <rect x="24" y="92" width="122" height="34" rx="6" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-            <rect x="24" y="136" width="122" height="34" rx="6" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
-            <rect x="24" y="180" width="122" height="34" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
-            <rect x="190" y="34" width="150" height="196" rx="14" fill="#fff" stroke="#56716a" stroke-width="3"/>
-            <text x="265" y="24" font-size="24" fill="#56716a" text-anchor="middle">GPU 1</text>
-            <rect x="204" y="48" width="122" height="34" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-            <rect x="204" y="92" width="122" height="34" rx="6" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-            <rect x="204" y="136" width="122" height="34" rx="6" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
-            <rect x="204" y="180" width="122" height="34" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
-          </svg>
-        </figure>
+        <canvas data-demo="ddp" width="350" height="240" role="img" aria-label="Two GPUs, each with a full copy of the model"></canvas>
         <p class="small">Full copy of the model on each GPU</p>
       </div>
       <div class="card blue stack">
         <h3>FSDP</h3>
         <p class="small" style="min-height:84px">Fully Sharded Data-Parallel Training</p>
-        <figure style="--h:240px">
-          <svg viewBox="-3 -3 356 246" role="img" aria-label="fsdp">
-            <rect x="10" y="34" width="150" height="196" rx="14" fill="#fff" stroke="#56716a" stroke-width="3"/>
-            <text x="85" y="24" font-size="24" fill="#56716a" text-anchor="middle">GPU 0</text>
-            <rect x="24" y="48" width="122" height="34" rx="6" fill="none" stroke="#dbe8e2" stroke-width="3"/>
-            <rect x="24" y="48" width="61" height="34" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-            <rect x="24" y="92" width="122" height="34" rx="6" fill="none" stroke="#dbe8e2" stroke-width="3"/>
-            <rect x="24" y="92" width="61" height="34" rx="6" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-            <rect x="24" y="136" width="122" height="34" rx="6" fill="none" stroke="#dbe8e2" stroke-width="3"/>
-            <rect x="24" y="136" width="61" height="34" rx="6" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
-            <rect x="24" y="180" width="122" height="34" rx="6" fill="none" stroke="#dbe8e2" stroke-width="3"/>
-            <rect x="24" y="180" width="61" height="34" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
-            <rect x="190" y="34" width="150" height="196" rx="14" fill="#fff" stroke="#56716a" stroke-width="3"/>
-            <text x="265" y="24" font-size="24" fill="#56716a" text-anchor="middle">GPU 1</text>
-            <rect x="204" y="48" width="122" height="34" rx="6" fill="none" stroke="#dbe8e2" stroke-width="3"/>
-            <rect x="265" y="48" width="61" height="34" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-            <rect x="204" y="92" width="122" height="34" rx="6" fill="none" stroke="#dbe8e2" stroke-width="3"/>
-            <rect x="265" y="92" width="61" height="34" rx="6" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-            <rect x="204" y="136" width="122" height="34" rx="6" fill="none" stroke="#dbe8e2" stroke-width="3"/>
-            <rect x="265" y="136" width="61" height="34" rx="6" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
-            <rect x="204" y="180" width="122" height="34" rx="6" fill="none" stroke="#dbe8e2" stroke-width="3"/>
-            <rect x="265" y="180" width="61" height="34" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
-          </svg>
-        </figure>
+        <canvas data-demo="fsdp" width="350" height="240" role="img" aria-label="Two GPUs, each stores half of every layer and gathers the other half for the computation"></canvas>
         <p class="small">Each GPU stores a shard of everything</p>
       </div>
       <div class="card violet stack">
         <h3>TP</h3>
         <p class="small" style="min-height:84px">Tensor Parallel</p>
-        <figure style="--h:240px">
-          <svg viewBox="-3 -3 356 246" role="img" aria-label="tp">
-            <rect x="10" y="34" width="150" height="196" rx="14" fill="#fff" stroke="#56716a" stroke-width="3"/>
-            <text x="85" y="24" font-size="24" fill="#56716a" text-anchor="middle">GPU 0</text>
-            <rect x="24" y="48" width="122" height="34" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-            <text x="85" y="73.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">left half</text>
-            <rect x="24" y="92" width="122" height="34" rx="6" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-            <text x="85" y="117.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="650">left half</text>
-            <rect x="24" y="136" width="122" height="34" rx="6" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
-            <text x="85" y="161.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650">left half</text>
-            <rect x="24" y="180" width="122" height="34" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
-            <text x="85" y="205.4" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">left half</text>
-            <rect x="190" y="34" width="150" height="196" rx="14" fill="#fff" stroke="#56716a" stroke-width="3"/>
-            <text x="265" y="24" font-size="24" fill="#56716a" text-anchor="middle">GPU 1</text>
-            <rect x="204" y="48" width="122" height="34" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-            <text x="265" y="73.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">right half</text>
-            <rect x="204" y="92" width="122" height="34" rx="6" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-            <text x="265" y="117.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="650">right half</text>
-            <rect x="204" y="136" width="122" height="34" rx="6" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
-            <text x="265" y="161.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650">right half</text>
-            <rect x="204" y="180" width="122" height="34" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
-            <text x="265" y="205.4" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">right half</text>
-          </svg>
-        </figure>
+        <canvas data-demo="tp" width="350" height="240" role="img" aria-label="Two GPUs, each computes half of every layer"></canvas>
         <p class="small">Each layer is computed in pieces</p>
       </div>
       <div class="card amber stack">
         <h3>PP</h3>
         <p class="small" style="min-height:84px">Pipeline Parallel</p>
-        <figure style="--h:240px">
-          <svg viewBox="-3 -3 356 246" role="img" aria-label="pp">
-            <rect x="10" y="34" width="150" height="196" rx="14" fill="#fff" stroke="#56716a" stroke-width="3"/>
-            <text x="85" y="24" font-size="24" fill="#56716a" text-anchor="middle">GPU 0</text>
-            <rect x="24" y="48" width="122" height="34" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
-            <text x="85" y="73.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">layer 1</text>
-            <rect x="24" y="92" width="122" height="34" rx="6" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
-            <text x="85" y="117.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="650">layer 2</text>
-            <rect x="190" y="34" width="150" height="196" rx="14" fill="#fff" stroke="#56716a" stroke-width="3"/>
-            <text x="265" y="24" font-size="24" fill="#56716a" text-anchor="middle">GPU 1</text>
-            <rect x="204" y="136" width="122" height="34" rx="6" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
-            <text x="265" y="161.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650">layer 3</text>
-            <rect x="204" y="180" width="122" height="34" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
-            <text x="265" y="205.4" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">layer 4</text>
-            <path d="M152.0 112.0 L193.1 146.2" fill="none" stroke="#56716a" stroke-width="4"/>
-            <polygon points="200.0,152.0 193.8,138.3 185.4,148.4" fill="#56716a"/>
-          </svg>
-        </figure>
+        <canvas data-demo="pp" width="350" height="240" role="img" aria-label="GPU 0 runs layers 1 and 2, then GPU 1 runs layers 3 and 4"></canvas>
         <p class="small">Each GPU runs a stage of layers</p>
       </div>
     </div>
@@ -947,8 +769,8 @@ print("ONNX model exported!")</code></pre>
     <table style="font-size:36px">
       <tr><th style="width:56%">Situation</th><th>Use</th></tr>
       <tr><td>The model <b>fits in a single GPU</b>, but you want to easily scale up training using multiple GPUs</td><td><em>DistributedDataParallel</em> (DDP)</td></tr>
-      <tr><td>The model <b>cannot fit on one GPU</b></td><td><em>FullyShardedDataParallel</em> (FSDP)</td></tr>
-      <tr><td>You reach <b>scaling limitations with FSDP</b></td><td><em>Tensor Parallel</em> (TP) and/or <em>Pipeline Parallel</em> (PP)</td></tr>
+      <tr data-step="1"><td>The model <b>cannot fit on one GPU</b></td><td><em>FullyShardedDataParallel</em> (FSDP)</td></tr>
+      <tr data-step="2"><td>You reach <b>scaling limitations with FSDP</b></td><td><em>Tensor Parallel</em> (TP) and/or <em>Pipeline Parallel</em> (PP)</td></tr>
     </table>
     <p class="src">Source: <a href="https://docs.pytorch.org/tutorials/beginner/dist_overview.html">PyTorch Distributed Overview</a></p>
   </div>
@@ -1175,160 +997,7 @@ for inputs, labels in train_loader:
   <p class="eyebrow">Distributed Training &amp; Scaling</p>
   <h2>FSDP: all-reduce = reduce-scatter + all-gather</h2>
   <div class="body fill">
-    <figure style="--h:650px">
-      <svg viewBox="-3 -3 1702 646" role="img" aria-label="All-reduce equals reduce-scatter followed by all-gather">
-        <text x="226" y="32" font-size="34" fill="#142b28" text-anchor="middle" font-weight="700">All-reduce</text>
-        <text x="226" y="78" font-size="24" fill="#56716a" text-anchor="middle">GPUs</text>
-        <path d="M226.0 346.0 L226.0 377.0" fill="none" stroke="#56716a" stroke-width="6"/>
-        <polygon points="226.0,386.0 232.5,372.5 219.5,372.5" fill="#56716a"/>
-        <text x="848" y="32" font-size="34" fill="#142b28" text-anchor="middle" font-weight="700">Reduce-scatter</text>
-        <text x="848" y="78" font-size="24" fill="#56716a" text-anchor="middle">GPUs</text>
-        <path d="M848.0 346.0 L848.0 377.0" fill="none" stroke="#56716a" stroke-width="6"/>
-        <polygon points="848.0,386.0 854.5,372.5 841.5,372.5" fill="#56716a"/>
-        <text x="1470" y="32" font-size="34" fill="#142b28" text-anchor="middle" font-weight="700">All-gather</text>
-        <text x="1470" y="78" font-size="24" fill="#56716a" text-anchor="middle">GPUs</text>
-        <path d="M1470.0 346.0 L1470.0 377.0" fill="none" stroke="#56716a" stroke-width="6"/>
-        <polygon points="1470.0,386.0 1476.5,372.5 1463.5,372.5" fill="#56716a"/>
-        <text x="537" y="240" font-size="84" fill="#087d66" text-anchor="middle" font-weight="700">=</text>
-        <text x="1159" y="240" font-size="84" fill="#087d66" text-anchor="middle" font-weight="700">+</text>
-        <rect x="0" y="100" width="104" height="232" fill="#edf4fc" stroke="#56716a" stroke-width="2"/>
-        <text x="52" y="227.9" font-size="34" fill="#142b28" text-anchor="middle" font-weight="650">A</text>
-        <rect x="0" y="400" width="104" height="232" fill="#1d5fae" stroke="#56716a" stroke-width="2"/>
-        <text x="52" y="476.1" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">A</text>
-        <text x="52" y="509.7" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+B</text>
-        <text x="52" y="543.3" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+C</text>
-        <text x="52" y="576.9" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+D</text>
-        <rect x="622" y="100" width="104" height="58" fill="#fdf0f1" stroke="#56716a" stroke-width="2"/>
-        <text x="674" y="137.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">A0</text>
-        <rect x="622" y="400" width="104" height="58" fill="#b3364a" stroke="#56716a" stroke-width="2"/>
-        <text x="674" y="424.38" font-size="22" fill="#fff" text-anchor="middle" font-weight="650">A0+B0</text>
-        <text x="674" y="449.02" font-size="22" fill="#fff" text-anchor="middle" font-weight="650">+C0+D0</text>
-        <rect x="622" y="158" width="104" height="58" fill="#fdf0f1" stroke="#56716a" stroke-width="2"/>
-        <text x="674" y="195.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">A1</text>
-        <rect x="622" y="458" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="622" y="216" width="104" height="58" fill="#fdf0f1" stroke="#56716a" stroke-width="2"/>
-        <text x="674" y="253.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">A2</text>
-        <rect x="622" y="516" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="622" y="274" width="104" height="58" fill="#fdf0f1" stroke="#56716a" stroke-width="2"/>
-        <text x="674" y="311.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">A3</text>
-        <rect x="622" y="574" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1244" y="100" width="104" height="58" fill="#f4effc" stroke="#56716a" stroke-width="2"/>
-        <text x="1296" y="138.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">A</text>
-        <rect x="1244" y="400" width="104" height="58" fill="#f4effc" stroke="#56716a" stroke-width="2"/>
-        <text x="1296" y="438.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">A</text>
-        <rect x="1244" y="158" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1244" y="458" width="104" height="58" fill="#dccff2" stroke="#56716a" stroke-width="2"/>
-        <text x="1296" y="496.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">B</text>
-        <rect x="1244" y="216" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1244" y="516" width="104" height="58" fill="#b79ce3" stroke="#56716a" stroke-width="2"/>
-        <text x="1296" y="554.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">C</text>
-        <rect x="1244" y="274" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1244" y="574" width="104" height="58" fill="#8d6acb" stroke="#56716a" stroke-width="2"/>
-        <text x="1296" y="612.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">D</text>
-        <rect x="116" y="100" width="104" height="232" fill="#c6dcf3" stroke="#56716a" stroke-width="2"/>
-        <text x="168" y="227.9" font-size="34" fill="#142b28" text-anchor="middle" font-weight="650">B</text>
-        <rect x="116" y="400" width="104" height="232" fill="#1d5fae" stroke="#56716a" stroke-width="2"/>
-        <text x="168" y="476.1" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">A</text>
-        <text x="168" y="509.7" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+B</text>
-        <text x="168" y="543.3" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+C</text>
-        <text x="168" y="576.9" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+D</text>
-        <rect x="738" y="100" width="104" height="58" fill="#f2c9cf" stroke="#56716a" stroke-width="2"/>
-        <text x="790" y="137.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">B0</text>
-        <rect x="738" y="400" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="738" y="158" width="104" height="58" fill="#f2c9cf" stroke="#56716a" stroke-width="2"/>
-        <text x="790" y="195.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">B1</text>
-        <rect x="738" y="458" width="104" height="58" fill="#b3364a" stroke="#56716a" stroke-width="2"/>
-        <text x="790" y="482.38" font-size="22" fill="#fff" text-anchor="middle" font-weight="650">A1+B1</text>
-        <text x="790" y="507.02" font-size="22" fill="#fff" text-anchor="middle" font-weight="650">+C1+D1</text>
-        <rect x="738" y="216" width="104" height="58" fill="#f2c9cf" stroke="#56716a" stroke-width="2"/>
-        <text x="790" y="253.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">B2</text>
-        <rect x="738" y="516" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="738" y="274" width="104" height="58" fill="#f2c9cf" stroke="#56716a" stroke-width="2"/>
-        <text x="790" y="311.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">B3</text>
-        <rect x="738" y="574" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1360" y="100" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1360" y="400" width="104" height="58" fill="#f4effc" stroke="#56716a" stroke-width="2"/>
-        <text x="1412" y="438.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">A</text>
-        <rect x="1360" y="158" width="104" height="58" fill="#dccff2" stroke="#56716a" stroke-width="2"/>
-        <text x="1412" y="196.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">B</text>
-        <rect x="1360" y="458" width="104" height="58" fill="#dccff2" stroke="#56716a" stroke-width="2"/>
-        <text x="1412" y="496.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">B</text>
-        <rect x="1360" y="216" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1360" y="516" width="104" height="58" fill="#b79ce3" stroke="#56716a" stroke-width="2"/>
-        <text x="1412" y="554.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">C</text>
-        <rect x="1360" y="274" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1360" y="574" width="104" height="58" fill="#8d6acb" stroke="#56716a" stroke-width="2"/>
-        <text x="1412" y="612.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">D</text>
-        <rect x="232" y="100" width="104" height="232" fill="#8db8e6" stroke="#56716a" stroke-width="2"/>
-        <text x="284" y="227.9" font-size="34" fill="#142b28" text-anchor="middle" font-weight="650">C</text>
-        <rect x="232" y="400" width="104" height="232" fill="#1d5fae" stroke="#56716a" stroke-width="2"/>
-        <text x="284" y="476.1" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">A</text>
-        <text x="284" y="509.7" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+B</text>
-        <text x="284" y="543.3" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+C</text>
-        <text x="284" y="576.9" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+D</text>
-        <rect x="854" y="100" width="104" height="58" fill="#e39aa5" stroke="#56716a" stroke-width="2"/>
-        <text x="906" y="137.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">C0</text>
-        <rect x="854" y="400" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="854" y="158" width="104" height="58" fill="#e39aa5" stroke="#56716a" stroke-width="2"/>
-        <text x="906" y="195.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">C1</text>
-        <rect x="854" y="458" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="854" y="216" width="104" height="58" fill="#e39aa5" stroke="#56716a" stroke-width="2"/>
-        <text x="906" y="253.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">C2</text>
-        <rect x="854" y="516" width="104" height="58" fill="#b3364a" stroke="#56716a" stroke-width="2"/>
-        <text x="906" y="540.38" font-size="22" fill="#fff" text-anchor="middle" font-weight="650">A2+B2</text>
-        <text x="906" y="565.02" font-size="22" fill="#fff" text-anchor="middle" font-weight="650">+C2+D2</text>
-        <rect x="854" y="274" width="104" height="58" fill="#e39aa5" stroke="#56716a" stroke-width="2"/>
-        <text x="906" y="311.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">C3</text>
-        <rect x="854" y="574" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1476" y="100" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1476" y="400" width="104" height="58" fill="#f4effc" stroke="#56716a" stroke-width="2"/>
-        <text x="1528" y="438.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">A</text>
-        <rect x="1476" y="158" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1476" y="458" width="104" height="58" fill="#dccff2" stroke="#56716a" stroke-width="2"/>
-        <text x="1528" y="496.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">B</text>
-        <rect x="1476" y="216" width="104" height="58" fill="#b79ce3" stroke="#56716a" stroke-width="2"/>
-        <text x="1528" y="254.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">C</text>
-        <rect x="1476" y="516" width="104" height="58" fill="#b79ce3" stroke="#56716a" stroke-width="2"/>
-        <text x="1528" y="554.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">C</text>
-        <rect x="1476" y="274" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1476" y="574" width="104" height="58" fill="#8d6acb" stroke="#56716a" stroke-width="2"/>
-        <text x="1528" y="612.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">D</text>
-        <rect x="348" y="100" width="104" height="232" fill="#4f8fd0" stroke="#56716a" stroke-width="2"/>
-        <text x="400" y="227.9" font-size="34" fill="#142b28" text-anchor="middle" font-weight="650">D</text>
-        <rect x="348" y="400" width="104" height="232" fill="#1d5fae" stroke="#56716a" stroke-width="2"/>
-        <text x="400" y="476.1" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">A</text>
-        <text x="400" y="509.7" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+B</text>
-        <text x="400" y="543.3" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+C</text>
-        <text x="400" y="576.9" font-size="30" fill="#fff" text-anchor="middle" font-weight="650">+D</text>
-        <rect x="970" y="100" width="104" height="58" fill="#d06f7e" stroke="#56716a" stroke-width="2"/>
-        <text x="1022" y="137.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">D0</text>
-        <rect x="970" y="400" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="970" y="158" width="104" height="58" fill="#d06f7e" stroke="#56716a" stroke-width="2"/>
-        <text x="1022" y="195.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">D1</text>
-        <rect x="970" y="458" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="970" y="216" width="104" height="58" fill="#d06f7e" stroke="#56716a" stroke-width="2"/>
-        <text x="1022" y="253.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">D2</text>
-        <rect x="970" y="516" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="970" y="274" width="104" height="58" fill="#d06f7e" stroke="#56716a" stroke-width="2"/>
-        <text x="1022" y="311.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650">D3</text>
-        <rect x="970" y="574" width="104" height="58" fill="#b3364a" stroke="#56716a" stroke-width="2"/>
-        <text x="1022" y="598.38" font-size="22" fill="#fff" text-anchor="middle" font-weight="650">A3+B3</text>
-        <text x="1022" y="623.02" font-size="22" fill="#fff" text-anchor="middle" font-weight="650">+C3+D3</text>
-        <rect x="1592" y="100" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1592" y="400" width="104" height="58" fill="#f4effc" stroke="#56716a" stroke-width="2"/>
-        <text x="1644" y="438.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">A</text>
-        <rect x="1592" y="158" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1592" y="458" width="104" height="58" fill="#dccff2" stroke="#56716a" stroke-width="2"/>
-        <text x="1644" y="496.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">B</text>
-        <rect x="1592" y="216" width="104" height="58" fill="#fff" stroke="#56716a" stroke-width="2"/>
-        <rect x="1592" y="516" width="104" height="58" fill="#b79ce3" stroke="#56716a" stroke-width="2"/>
-        <text x="1644" y="554.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">C</text>
-        <rect x="1592" y="274" width="104" height="58" fill="#8d6acb" stroke="#56716a" stroke-width="2"/>
-        <text x="1644" y="312.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">D</text>
-        <rect x="1592" y="574" width="104" height="58" fill="#8d6acb" stroke="#56716a" stroke-width="2"/>
-        <text x="1644" y="612.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">D</text>
-      </svg>
-    </figure>
+    <canvas data-demo="allreduce" width="1696" height="640" role="img" aria-label="All-reduce equals reduce-scatter followed by all-gather"></canvas>
     <p class="src center">Redrawn from the <a href="https://docs.pytorch.org/tutorials/intermediate/FSDP1_tutorial.html">PyTorch FSDP1 tutorial</a>, FSDP sharding</p>
   </div>
 </section>
@@ -1337,7 +1006,7 @@ for inputs, labels in train_loader:
   <p class="eyebrow">Distributed Training &amp; Scaling</p>
   <h2>Third-party: Hugging Face <code>accelerate</code></h2>
   <div class="body">
-    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:56px">
+    <div class="cols mid a-stagger" style="grid-template-columns:1fr 1fr;gap:56px">
       <div class="stack">
         <h3>Abstracting the boilerplate</h3>
         <p>A high-level library that simplifies scaling. It abstracts away the complex setup for:</p>
@@ -1398,7 +1067,7 @@ for inputs, labels in data_loader:
     accelerator.backward(loss)
 
     optimizer.step()</code></pre>
-    <p><code>loss.backward()</code> becomes <code>accelerator.backward(loss)</code>, and the <code>.to(device)</code> calls are gone.</p>
+    <p data-step="1"><code>loss.backward()</code> becomes <code>accelerator.backward(loss)</code>, and the <code>.to(device)</code> calls are gone.</p>
   </div>
 </section>
 
@@ -1420,5 +1089,7 @@ for inputs, labels in data_loader:
 
 </main>
 <script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
 </body>
 </html>
