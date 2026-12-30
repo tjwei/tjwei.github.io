@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用密碼學來秘密分享與保護隱私｜魏澤人</title>
+<meta name="deck" content="用密碼學來秘密分享與保護隱私">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* used only in this deck
+   spot = drawing inside a slide;  rules = numbered protocol steps;  sudoku = the puzzle grid;  bits = a two by two table of the garbled gate */
+svg.spot{width:100%;height:auto;max-height:var(--h,560px)}
+.slide>.body.fill{gap:22px}
+.rules{display:flex;flex-direction:column;gap:18px;list-style:none;padding:0;counter-reset:s}
+.rules>li{counter-increment:s;display:grid;grid-template-columns:62px 1fr;gap:22px;align-items:center;background:var(--gray-bg);border:2px solid var(--line);border-radius:18px;padding:18px 26px}
+.rules>li::before{content:counter(s);width:58px;height:58px;border-radius:50%;background:var(--green);color:#fff;font-weight:750;display:grid;place-items:center;font-size:30px}
+.rules>li.blue{color:inherit;background:var(--blue-bg);border-color:var(--blue-line)}.rules>li.blue::before{background:var(--blue)}
+.rules>li.rose{color:inherit;background:var(--rose-bg);border-color:var(--rose-line)}.rules>li.rose::before{background:var(--rose)}
+table.mid td,table.mid th{text-align:center;vertical-align:middle}
+table.mono td{font-family:var(--mono)}
+.sum{font:750 96px/1.2 var(--mono);color:var(--ink);text-align:center;letter-spacing:-.02em}
+table.sudoku{border-collapse:collapse;border:6px solid var(--ink);width:auto;margin:0 auto}
+table.sudoku td{vertical-align:middle;width:66px;height:66px;padding:0;border:2px solid #9db0a9;text-align:center;font-size:36px;font-weight:650;color:var(--ink);line-height:1}
+table.sudoku td:nth-child(3n):not(:last-child){border-right:6px solid var(--ink)}table.sudoku tr:nth-child(3n):not(:last-child) td{border-bottom:6px solid var(--ink)}
+table.bits{width:auto;margin:0 auto;font-size:38px}table.bits th{white-space:nowrap}table.bits th,table.bits td{padding:12px 20px;text-align:center}table.bits th:first-child,table.bits td:first-child{border-right:3px solid var(--ink)}
+</style>
+</head>
+<body>
+<!-- the playing cards used on the slides: #cS spade, #cH heart, and cards lying face down: #cA blue (A), #cB green (B), #c0 red (0), #cU after the swap, when nobody knows which is which -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="cS"><rect x="-54" y="-70" width="108" height="140" rx="15" fill="#fff" stroke="#142b28" stroke-width="5"/><path transform="scale(1.25)" d="M0 -36C-8 -18 -34 -6 -34 12A16 16 0 0 0 -6 20Q-6 30 -15 36H15Q6 30 6 20A16 16 0 0 0 34 12C34 -6 8 -18 0 -36z" fill="#142b28"/></g>
+  <g id="cH"><rect x="-54" y="-70" width="108" height="140" rx="15" fill="#fff" stroke="#142b28" stroke-width="5"/><path transform="scale(1.3)" d="M0 30C-46 -6 -30 -36 -12 -32Q-2 -30 0 -18Q2 -30 12 -32C30 -36 46 -6 0 30z" fill="#b3364a"/></g>
+  <g id="cA"><rect x="-54" y="-70" width="108" height="140" rx="15" fill="#c6dcf3" stroke="#142b28" stroke-width="5"/><path d="M-36 -14L-8 -52M-36 30L22 -52M-22 52L36 -30M8 52L36 14" stroke="#1d5fae" stroke-width="7" stroke-linecap="round"/></g>
+  <g id="cB"><rect x="-54" y="-70" width="108" height="140" rx="15" fill="#bfe0d3" stroke="#142b28" stroke-width="5"/><path d="M-36 -14L-8 -52M-36 30L22 -52M-22 52L36 -30M8 52L36 14" stroke="#087d66" stroke-width="7" stroke-linecap="round"/></g>
+  <g id="c0"><rect x="-54" y="-70" width="108" height="140" rx="15" fill="#f2c9cf" stroke="#142b28" stroke-width="5"/><path d="M-36 -14L-8 -52M-36 30L22 -52M-22 52L36 -30M8 52L36 14" stroke="#b3364a" stroke-width="7" stroke-linecap="round"/></g>
+  <g id="cU"><rect x="-54" y="-70" width="108" height="140" rx="15" fill="#eef2f0" stroke="#142b28" stroke-width="5"/><path d="M-36 -14L-8 -52M-36 30L22 -52M-22 52L36 -30M8 52L36 14" stroke="#9db0a9" stroke-width="7" stroke-linecap="round"/></g>
+</defs></svg>
+<main class="deck">
+
+<section class="slide cover">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="330" r="300" fill="#eaf6f1"/><!-- the fox listens from behind the wall -->
+    <g transform="translate(318 236)"><path d="M-66 -30L-58 -98L-18 -66M66 -30L58 -98L18 -66" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-72 20Q-76 -66 0 -68T72 20Q40 66 0 66T-72 20z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-72 20Q-40 -2 0 40Q40 -2 72 20Q40 66 0 66T-72 20z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-28" cy="-12" r="8" fill="#142b28"/><circle cx="28" cy="-12" r="8" fill="#142b28"/><ellipse cx="0" cy="42" rx="12" ry="9" fill="#142b28"/><path d="M-52 -38L-12 -28M52 -38L12 -28" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <rect x="196" y="276" width="248" height="334" rx="20" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M196 356h248M196 442h248M196 528h248M282 278v78M372 356v86M282 442v86M372 528v80" stroke="#a85a00" stroke-width="5" opacity=".55"/><circle cx="262" cy="282" r="15" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="376" cy="282" r="15" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(110 606) scale(1)"><path d="M58 -66Q97 -92 100 -150" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="-150" r="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-114" r="7" fill="#142b28"/><circle cx="30" cy="-114" r="7" fill="#142b28"/><path d="M-10 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(530 606) scale(1)"><path d="M-58 -66Q-97 -92 -100 -150" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-100" cy="-150" r="14" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-30" cy="-114" r="7" fill="#142b28"/><circle cx="14" cy="-114" r="7" fill="#142b28"/><path d="M-26 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g class="a-pop" style="--d:.3s"><g transform="translate(210 430) rotate(-10) scale(0.86)"><rect x="-54" y="-75" width="108" height="150" rx="15" fill="#2f8f7c" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-40" y="-60" width="80" height="120" rx="8" fill="none" stroke="#bfe0d3" stroke-width="5"/><path d="M-18 0L0 -26L18 0L0 26z" fill="none" stroke="#bfe0d3" stroke-width="5"/></g></g><g class="a-pop" style="--d:.5s"><g transform="translate(428 430) rotate(10) scale(0.86)"><rect x="-54" y="-75" width="108" height="150" rx="15" fill="#2f8f7c" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-40" y="-60" width="80" height="120" rx="8" fill="none" stroke="#bfe0d3" stroke-width="5"/><path d="M-18 0L0 -26L18 0L0 26z" fill="none" stroke="#bfe0d3" stroke-width="5"/></g></g><g class="a-bob"><g transform="translate(320 470) scale(1.05)"><path d="M-34 -8V-44a34 34 0 0 1 68 0V-8" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><rect x="-58" y="-10" width="116" height="92" rx="20" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="28" r="11" fill="#142b28"/><path d="M0 30v24" stroke="#142b28" stroke-width="11" stroke-linecap="round"/></g></g>
+    <g class="a-pop" style="--d:.8s"><path transform="translate(92 150) scale(1.5)" d="M0 30C-46 -6 -30 -36 -12 -32Q-2 -30 0 -18Q2 -30 12 -32C30 -36 46 -6 0 30z" fill="#b3364a"/><path transform="translate(550 150) scale(1.5)" d="M0 -36C-8 -18 -34 -6 -34 12A16 16 0 0 0 -6 20Q-6 30 -15 36H15Q6 30 6 20A16 16 0 0 0 34 12C34 -6 8 -18 0 -36z" fill="#142b28"/></g><path d="M40 606H600" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="eyebrow">演講 · GMC 2024</p>
+  <h1>用密碼學來<br>秘密分享與<br>保護隱私</h1>
+  <p class="sub">從去識別化，到用撲克牌做秘密計算</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b>　陽明交大</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私</p>
+  <h2>深度學習</h2>
+  <div class="body">
+    <svg class="spot" style="--h:470px" viewBox="0 0 1690 470" aria-hidden="true">
+      <!-- devices → cloud → model -->
+      <g><rect x="60" y="120" width="120" height="210" rx="20" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="78" y="146" width="84" height="138" rx="6" fill="#fff"/><circle cx="120" cy="306" r="9" fill="#142b28"/><rect x="220" y="160" width="230" height="140" rx="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="238" y="178" width="194" height="104" rx="6" fill="#fff"/><path d="M200 324H470" stroke="#142b28" stroke-width="20" stroke-linecap="round"/><path d="M258 250l34 -40l30 26l28 -44l46 58z" fill="#087d66"/><path d="M96 190h48M96 218h48M96 246h28" stroke="#1d5fae" stroke-width="9" stroke-linecap="round"/></g>
+      <path class="a-flow" d="M500 236H640M1040 236H1180" stroke="#087d66" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M630 212l30 24l-30 24M1170 212l30 24l-30 24" fill="none" stroke="#087d66" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <path transform="translate(700 330) scale(1.15)" d="M20 0H230Q280 0 280 -44T236 -88Q226 -154 158 -152T82 -104Q26 -114 10 -66T20 0z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g fill="#1d5fae"><rect x="770" y="262" width="52" height="38" rx="6"/><rect x="838" y="262" width="52" height="38" rx="6"/><rect x="906" y="262" width="52" height="38" rx="6"/></g>
+      <g stroke="#b9a3e0" stroke-width="5"><path d="M1290 130L1430 90"/><path d="M1290 130L1430 187"/><path d="M1290 130L1430 285"/><path d="M1290 130L1430 382"/><path d="M1290 236L1430 90"/><path d="M1290 236L1430 187"/><path d="M1290 236L1430 285"/><path d="M1290 236L1430 382"/><path d="M1290 342L1430 90"/><path d="M1290 342L1430 187"/><path d="M1290 342L1430 285"/><path d="M1290 342L1430 382"/><path d="M1430 90L1570 236"/><path d="M1430 187L1570 236"/><path d="M1430 285L1570 236"/><path d="M1430 382L1570 236"/></g><circle cx="1290" cy="130" r="28" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="1290" cy="236" r="28" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="1290" cy="342" r="28" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="1430" cy="90" r="28" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="1430" cy="187" r="28" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="1430" cy="285" r="28" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="1430" cy="382" r="28" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="1570" cy="236" r="28" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="255" y="464" font-size="42" font-weight="700" text-anchor="middle" fill="#142b28">每個人的資料</text><text x="862" y="464" font-size="42" font-weight="700" text-anchor="middle" fill="#1d5fae">雲端及共享</text><text x="1430" y="464" font-size="42" font-weight="700" text-anchor="middle" fill="#6a45b0">深度學習</text>
+    </svg>
+    <p class="big center">模型要學得好，就需要<em>很多人的資料</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私</p>
+  <h2>雲端及共享</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:590px" viewBox="0 0 1690 580" aria-hidden="true"><!-- the cloud, and the shared services around it -->
+      <path transform="translate(610 330) scale(1.9)" d="M20 0H210Q250 0 250 -36T212 -72Q204 -124 146 -122T76 -84Q26 -94 12 -54T20 0z" fill="#fff7e6" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M760 340V400M850 340V400M940 340V400" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="716" y="404" width="62" height="100" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M738 488h18" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="800" y="410" width="110" height="74" rx="10" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M786 498H924" stroke="#142b28" stroke-width="12" stroke-linecap="round"/><rect x="940" y="410" width="96" height="70" rx="10" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M988 480v18M964 500h48" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="845" y="250" font-size="60" font-weight="780" text-anchor="middle" fill="#a85a00">雲端</text>
+      <g class="a-stagger">
+        <g><g transform="translate(150 170)"><rect x="-86" y="-66" width="172" height="104" rx="18" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-40 36l-14 34l40 -32" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path transform="translate(-50 -14) scale(1.15)" d="M0 -20l6 13l14 2l-10 10l3 14l-13 -7l-13 7l3 -14l-10 -10l14 -2z" fill="#e8b04a"/><path transform="translate(0 -14) scale(1.15)" d="M0 -20l6 13l14 2l-10 10l3 14l-13 -7l-13 7l3 -14l-10 -10l14 -2z" fill="#e8b04a"/><path transform="translate(50 -14) scale(1.15)" d="M0 -20l6 13l14 2l-10 10l3 14l-13 -7l-13 7l3 -14l-10 -10l14 -2z" fill="#dbe8e2"/></g><text x="150" y="278" font-size="32" font-weight="700" text-anchor="middle" fill="#6a45b0">食評</text></g>
+        <g><g transform="translate(150 440)"><path d="M-92 26V-10Q-90 -22 -74 -24L-50 -66H42L70 -24Q92 -22 92 0V26z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-32 -26l14 -24h22v24z M22 -26v-24h12l16 24z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-48" cy="30" r="22" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-48" cy="30" r="6" fill="#142b28"/><circle cx="48" cy="30" r="22" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="48" cy="30" r="6" fill="#142b28"/></g><text x="150" y="548" font-size="32" font-weight="700" text-anchor="middle" fill="#6a45b0">共乘</text></g>
+        <g><g transform="translate(470 110)"><circle cx="-54" cy="24" r="34" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-54" cy="24" r="6" fill="#142b28"/><circle cx="54" cy="24" r="34" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="54" cy="24" r="6" fill="#142b28"/><path d="M-54 24L-22 -34H34L4 24zM-22 -34L4 24M54 24L34 -34L26 -58H48M-34 -40H-8" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><text x="470" y="218" font-size="32" font-weight="700" text-anchor="middle" fill="#6a45b0">單車</text></g>
+        <g><g transform="translate(1220 110)"><path d="M-100 10H100M-84 10V56M84 10V56" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-74" y="-44" width="62" height="46" rx="6" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="14" y="-44" width="62" height="46" rx="6" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -60V8" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><text x="1220" y="218" font-size="32" font-weight="700" text-anchor="middle" fill="#6a45b0">共同工作空間</text></g>
+        <g><g transform="translate(1540 170)"><path d="M-90 50V-50M-90 26H90V50M90 26V-2Q90 -14 76 -14H-90" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-78" y="-44" width="58" height="28" rx="10" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-86 -12H76Q86 -12 86 0V24H-86z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><text x="1540" y="278" font-size="32" font-weight="700" text-anchor="middle" fill="#6a45b0">住宿</text></g>
+        <g><g transform="translate(1540 440)"><circle cx="-54" cy="34" r="24" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-54" cy="34" r="6" fill="#142b28"/><circle cx="58" cy="34" r="24" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58" cy="34" r="6" fill="#142b28"/><path d="M-82 14Q-78 -14 -40 -14H-4V14H26L40 -34L26 -62H54" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-84 -14H-8Q-4 -32 -20 -32H-70Q-84 -30 -84 -14z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><text x="1540" y="548" font-size="32" font-weight="700" text-anchor="middle" fill="#6a45b0">共享機車</text></g>
+        <g><g transform="translate(1220 440)"><rect x="-82" y="-56" width="164" height="110" rx="24" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -28L34 -1L-22 26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><text x="1220" y="548" font-size="32" font-weight="700" text-anchor="middle" fill="#6a45b0">影音</text></g></g>
+    </svg>
+    <p class="big center" data-step="1">資料離開了自己的手，<em>隱私</em>怎麼辦？</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私</p>
+  <h2>我們是怎麼用網路的？</h2>
+  <div class="body">
+    <svg class="spot" style="--h:520px" viewBox="0 0 1690 520" aria-hidden="true">
+      
+    <g transform="translate(150 430) scale(1.25)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g><rect x="480" y="250" width="150" height="96" rx="18" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="512" cy="298" r="9" fill="#087d66"/><circle cx="542" cy="298" r="9" fill="#e8b04a"/><path d="M572 298h34" stroke="#142b28" stroke-width="7" stroke-linecap="round"/></g><g><rect x="760" y="250" width="150" height="96" rx="18" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="792" cy="298" r="9" fill="#087d66"/><circle cx="822" cy="298" r="9" fill="#e8b04a"/><path d="M852 298h34" stroke="#142b28" stroke-width="7" stroke-linecap="round"/></g><g><rect x="1040" y="250" width="150" height="96" rx="18" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="1072" cy="298" r="9" fill="#087d66"/><circle cx="1102" cy="298" r="9" fill="#e8b04a"/><path d="M1132 298h34" stroke="#142b28" stroke-width="7" stroke-linecap="round"/></g>
+      <path class="a-flow" d="M262 300H470M640 300H750M920 300H1030M1200 300H1350" stroke="#087d66" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <rect x="1360" y="130" width="230" height="300" rx="22" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M1390 196h170M1390 262h170M1390 328h170" stroke="#6a45b0" stroke-width="16" stroke-linecap="round"/><path d="M60 434H1630" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <g data-step="1">
+    <g transform="translate(830 214) scale(0.95)"><path d="M-58 -66Q-91 -22 -88 -10" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-88" cy="-10" r="14" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 -66Q91 -22 88 -10" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="88" cy="-10" r="14" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-23 -90h46q-4 26 -23 26t-23 -26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M812 224h36" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+      <text x="150" y="500" font-size="40" font-weight="700" text-anchor="middle" fill="#087d66">我</text><text x="835" y="500" font-size="40" font-weight="700" text-anchor="middle" fill="#1d5fae">沿路別人的機器</text><text x="1475" y="500" font-size="40" font-weight="700" text-anchor="middle" fill="#6a45b0">網站</text>
+    </svg>
+    <p class="big center" data-step="1">訊息一路經過別人手上。這件事，<em>等一下再回來</em>。</p>
+  </div>
+</section>
+
+<!-- ========== 先來說一下隱私保護 ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#edf4fc"/><!-- everybody recognises the disguise -->
+    <g transform="translate(262 606) scale(1.75)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#dccff2" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-24" cy="-114" r="25" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="-114" r="25" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-114" r="7" fill="#142b28"/><circle cx="28" cy="-114" r="7" fill="#142b28"/><path d="M-12 -96q12 -10 24 0q4 22 -12 22t-12 -22z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -70q-14 -10 -36 4q-8 6 -16 0q6 24 32 18q14 -4 20 -10q6 6 20 10q26 6 32 -18q-8 6 -16 0q-22 -14 -36 -4z" fill="#142b28"/><rect x="-46" y="-40" width="92" height="34" rx="7" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="-14" font-size="25" font-weight="750" text-anchor="middle" fill="#b3364a">7 號</text></g>
+    <g transform="translate(532 606) scale(0.92)"><path d="M-58 -66Q-58 -131 -22 -228" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-22" cy="-228" r="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-34" cy="-114" r="7" fill="#142b28"/><circle cx="10" cy="-114" r="7" fill="#142b28"/><path d="M-35 -90h46q-4 26 -23 26t-23 -26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g class="a-bob"><path d="M452 330L520 404" stroke="#142b28" stroke-width="26" stroke-linecap="round"/><circle cx="392" cy="262" r="92" fill="#ffffff" fill-opacity=".35" stroke="#142b28" stroke-width="13"/><path d="M340 226q16 -28 46 -30" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/></g>
+    <circle cx="510" cy="396" r="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 606H600" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">1</p>
+  <h1>先來說一下隱私保護</h1>
+  <p class="sub">去識別化，以及「去去識別化」</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私保護</p>
+  <h2>去識別化 De-identification</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h3>Pseudonymization 擬匿名化</h3><p class="big" style="margin:14px 0 26px">把真名換成暫時性的 ID</p>
+        <table class="tight"><tr><th>姓名</th><th></th><th>ID</th><th>看診</th></tr><tr><td>居民 A</td><td>→</td><td class="mono blue">7F3A</td><td>過敏</td></tr><tr><td>居民 B</td><td>→</td><td class="mono blue">C21E</td><td>骨折</td></tr><tr><td>居民 C</td><td>→</td><td class="mono blue">09B4</td><td>氣喘</td></tr></table></div>
+      <div class="card green"><h3>K-anonymization K-匿名化</h3><p class="big" style="margin:14px 0 26px">在查詢之下，能鎖定的對象至少有 K 個個體</p>
+        <svg class="spot" viewBox="0 0 700 210" aria-hidden="true"><rect x="16" y="14" width="668" height="182" rx="90" fill="#fff" stroke="#087d66" stroke-width="7" stroke-dasharray="22 16"/><g transform="translate(110 176) scale(.98)"><path d="M-42 0V-70a42 42 0 0 1 84 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-68" r="5" fill="#142b28"/><circle cx="14" cy="-68" r="5" fill="#142b28"/><path d="M-10 -48h20" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(230 176) scale(.98)"><path d="M-42 0V-70a42 42 0 0 1 84 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-68" r="5" fill="#142b28"/><circle cx="14" cy="-68" r="5" fill="#142b28"/><path d="M-10 -48h20" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(350 176) scale(.98)"><path d="M-42 0V-70a42 42 0 0 1 84 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-68" r="5" fill="#142b28"/><circle cx="14" cy="-68" r="5" fill="#142b28"/><path d="M-10 -48h20" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(470 176) scale(.98)"><path d="M-42 0V-70a42 42 0 0 1 84 0V0z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-68" r="5" fill="#142b28"/><circle cx="14" cy="-68" r="5" fill="#142b28"/><path d="M-10 -48h20" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(590 176) scale(.98)"><path d="M-42 0V-70a42 42 0 0 1 84 0V0z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-68" r="5" fill="#142b28"/><circle cx="14" cy="-68" r="5" fill="#142b28"/><path d="M-10 -48h20" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私保護</p>
+  <h2>K-匿名化：把欄位變粗，直到找不到單一的人</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 90px 1fr;gap:20px">
+      <div><h4 class="rose">原始資料：每個人都獨一無二</h4><table class="mid"><tr><th>郵遞區號</th><th>年齡</th><th>診斷</th></tr><tr><td>30010</td><td>23</td><td>過敏</td></tr><tr><td>30013</td><td>27</td><td>氣喘</td></tr><tr><td>30018</td><td>29</td><td>過敏</td></tr><tr><td>30050</td><td>41</td><td>骨折</td></tr><tr><td>30056</td><td>45</td><td>糖尿病</td></tr><tr><td>30059</td><td>48</td><td>氣喘</td></tr></table></div>
+      <p class="num center" style="font-size:80px">→</p>
+      <div data-step="1"><h4>K = 3：每一種組合都有 3 個人</h4><table class="mid"><tr><th>郵遞區號</th><th>年齡</th><th>診斷</th></tr><tr class="hl"><td rowspan="3">3001*</td><td rowspan="3">20 到 29</td><td>過敏</td></tr><tr class="hl"><td>氣喘</td></tr><tr class="hl"><td>過敏</td></tr><tr><td rowspan="3">3005*</td><td rowspan="3">40 到 49</td><td>骨折</td></tr><tr><td>糖尿病</td></tr><tr><td>氣喘</td></tr></table></div>
+    </div>
+    <p class="src center">六筆自編的示範資料</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私保護</p>
+  <h2>去去識別化 Re-identification</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:60px">
+      <div class="stack"><p class="statement">把名字拿掉，<br>就認不出來了嗎？</p><p class="big muted">AKA De-Anonymization</p></div>
+      <svg class="spot" style="--h:560px" viewBox="0 0 620 560" aria-hidden="true"><!-- puzzle: two tables click together and a face appears -->
+        <path d="M40 120H290V230a42 42 0 1 1 0 84V440H40z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path class="a-up" d="M330 120H580V440H330V314a42 42 0 1 0 0 -84z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M80 190h140M80 250h110M80 310h140M80 370h90" stroke="#1d5fae" stroke-width="14" stroke-linecap="round"/><path d="M430 190h110M430 370h110M440 310h100M440 250h70" stroke="#a85a00" stroke-width="14" stroke-linecap="round"/>
+        <g data-step="1"><circle cx="310" cy="280" r="104" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="276" cy="262" r="10" fill="#142b28"/><circle cx="344" cy="262" r="10" fill="#142b28"/><ellipse cx="310" cy="318" rx="15" ry="19" fill="#142b28"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私保護</p>
+  <h2>90 年代 GIC 醫療紀錄</h2>
+  <div class="body">
+    <p class="big">麻州替州政府員工買保險的機構 GIC，把就醫紀錄提供給研究者，並做了<em>去識別化</em>：</p>
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card rose center"><h3>姓名</h3><p class="num rose">✕</p><p>移除</p></div>
+      <div class="card rose center"><h3>住址</h3><p class="num rose">✕</p><p>移除</p></div>
+      <div class="card rose center"><h3>社會安全號碼</h3><p class="num rose">✕</p><p>移除</p></div>
+    </div>
+    <p class="big center" data-step="1">這樣夠了嗎？</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私保護</p>
+  <h2>破解：花了 20 美元</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.15fr 1fr;gap:50px">
+      <ol class="rules">
+        <li><p>資料裡還有<em>郵遞區號、出生日期、性別</em></p></li>
+        <li><p>當時還是研究生的 Latanya Sweeney，花 20 美元買了劍橋市的<em>選民名冊</em></p></li>
+        <li><p>兩邊一比對，找到了<em>州長</em>本人的就醫紀錄</p></li>
+      </ol>
+      <div class="stack" style="justify-content:center"><div class="card amber"><h4>類似的手法</h4><p>1997 年：研究者用選民資料破解醫療紀錄</p><p style="margin-top:14px">2001 年：Sweeney 用華盛頓州的選民紀錄，對出 <b>43%</b> 的匿名住院紀錄</p></div><p class="big center">拿掉名字，<em>不等於</em>匿名</p></div>
+    </div>
+    <p class="src">整理自 <a href="https://en.wikipedia.org/wiki/Data_re-identification">Data re-identification</a>，Wikipedia</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私保護</p>
+  <h2>比對兩張表，名字就回來了</h2>
+  <div class="body fill">
+    <canvas data-demo="linkage" width="1696" height="640" style="margin:0 auto"></canvas>
+    <p class="src center">自編的示範資料：左表沒有名字，右表沒有病歷</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私保護</p>
+  <h2>2006 年：AOL 搜尋資料</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:60px">
+      <div class="stack"><p class="big">使用者名稱都換成了編號。</p><p class="big">可是<em>搜尋紀錄本身</em>就會說話。</p><div class="card rose" data-step="1"><p>兩位紐約時報記者順著線索，找到編號 <b>4417749</b> 是 62 歲的 Thelma Arnold。她承認那些搜尋是自己打的。</p></div></div>
+      <svg class="spot" style="--h:560px" viewBox="0 0 800 560" aria-hidden="true"><!-- search boxes lead to one person --><g class="a-up" style="--d:0.10s"><rect x="30" y="30" width="430" height="92" rx="46" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="84" cy="72" r="17" fill="none" stroke="#1d5fae" stroke-width="8"/><path d="M96 85l14 14" stroke="#1d5fae" stroke-width="9" stroke-linecap="round"/><path d="M136 76h250" stroke="#c6dcf3" stroke-width="16" stroke-linecap="round"/></g><g class="a-up" style="--d:0.28s"><rect x="30" y="156" width="430" height="92" rx="46" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="84" cy="198" r="17" fill="none" stroke="#1d5fae" stroke-width="8"/><path d="M96 211l14 14" stroke="#1d5fae" stroke-width="9" stroke-linecap="round"/><path d="M136 202h180" stroke="#f3dba8" stroke-width="16" stroke-linecap="round"/></g><g class="a-up" style="--d:0.46s"><rect x="30" y="282" width="430" height="92" rx="46" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="84" cy="324" r="17" fill="none" stroke="#1d5fae" stroke-width="8"/><path d="M96 337l14 14" stroke="#1d5fae" stroke-width="9" stroke-linecap="round"/><path d="M136 328h280" stroke="#bfe0d3" stroke-width="16" stroke-linecap="round"/></g><g class="a-up" style="--d:0.64s"><rect x="30" y="408" width="430" height="92" rx="46" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="84" cy="450" r="17" fill="none" stroke="#1d5fae" stroke-width="8"/><path d="M96 463l14 14" stroke="#1d5fae" stroke-width="9" stroke-linecap="round"/><path d="M136 454h210" stroke="#dccff2" stroke-width="16" stroke-linecap="round"/></g><path class="a-draw" pathLength="1" style="--d:.8s" d="M470 76Q570 90 580 230M470 202Q540 210 570 260M470 328Q540 320 570 310M470 454Q570 440 580 340" fill="none" stroke="#b3364a" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(680 400) scale(1.35)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><ellipse cx="0" cy="-78" rx="9" ry="11" fill="#142b28"/></g><path d="M560 404H790" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </div>
+    <p class="src">Barbaro, Zeller, “A Face Is Exposed for AOL Searcher No. 4417749”, The New York Times, 2006</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私保護</p>
+  <h2>手機定位資料，有多難「去匿名」？</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:430px 1fr;gap:46px">
+      <div class="stack"><p class="num">4 個點</p><p>150 萬人、15 個月的手機紀錄裡，只要知道一個人出現過的 <em>4 個地點與時間</em>，就能唯一鎖定 95% 的人。</p><p class="src">Larry Hardesty, <a href="https://news.mit.edu/2013/how-hard-it-de-anonymize-cellphone-data">“How hard is it to ‘de-anonymize’ cellphone data?”</a>, MIT News；de Montjoye et al., “Unique in the Crowd”, 2013</p></div>
+      <div>    <canvas data-demo="traces" width="1210" height="640" style="margin:0 auto"></canvas><p class="src center">右邊是模擬的 600 人小鎮，每人一天 24 個（地點，時間）</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私保護</p>
+  <h2>連基因也能找回姓氏</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr;gap:70px">
+      <svg class="spot" style="--h:600px" viewBox="0 0 560 600" aria-hidden="true"><!-- a helix with a name tag -->
+        <path d="M120 40H280" stroke="#bfe0d3" stroke-width="13" stroke-linecap="round"/><path d="M144 74H256" stroke="#c6dcf3" stroke-width="13" stroke-linecap="round"/><path d="M177 108H223" stroke="#f3dba8" stroke-width="13" stroke-linecap="round"/><path d="M214 142H186" stroke="#f2c9cf" stroke-width="13" stroke-linecap="round"/><path d="M249 176H151" stroke="#bfe0d3" stroke-width="13" stroke-linecap="round"/><path d="M275 210H125" stroke="#c6dcf3" stroke-width="13" stroke-linecap="round"/><path d="M289 244H111" stroke="#f3dba8" stroke-width="13" stroke-linecap="round"/><path d="M287 278H113" stroke="#f2c9cf" stroke-width="13" stroke-linecap="round"/><path d="M271 312H129" stroke="#bfe0d3" stroke-width="13" stroke-linecap="round"/><path d="M243 346H157" stroke="#c6dcf3" stroke-width="13" stroke-linecap="round"/><path d="M207 380H193" stroke="#f3dba8" stroke-width="13" stroke-linecap="round"/><path d="M170 414H230" stroke="#f2c9cf" stroke-width="13" stroke-linecap="round"/><path d="M139 448H261" stroke="#bfe0d3" stroke-width="13" stroke-linecap="round"/><path d="M117 482H283" stroke="#c6dcf3" stroke-width="13" stroke-linecap="round"/><path d="M110 516H290" stroke="#f3dba8" stroke-width="13" stroke-linecap="round"/><path d="M118 550H282" stroke="#f2c9cf" stroke-width="13" stroke-linecap="round"/>
+        <path class="a-draw" pathLength="1" style="--t:1.4s" d="M113 20L114 26L117 32L119 38L123 44L126 50L130 56L135 62L139 68L144 74L150 80L155 86L161 92L167 98L173 104L180 110L186 116L193 122L199 128L206 134L212 140L219 146L225 152L231 158L237 164L243 170L249 176L254 182L259 188L264 194L269 200L273 206L276 212L280 218L283 224L285 230L287 236L288 242L289 248L290 254L290 260L290 266L289 272L287 278L285 284L283 290L280 296L277 302L274 308L270 314L265 320L260 326L255 332L250 338L245 344L239 350L233 356L226 362L220 368L214 374L207 380L200 386L194 392L187 398L181 404L174 410L168 416L162 422L156 428L151 434L145 440L140 446L135 452L131 458L127 464L123 470L120 476L117 482L115 488L113 494L112 500L111 506L110 512L110 518L111 524L111 530L113 536L115 542L117 548L120 554L123 560L127 566L131 572L135 578L140 584" fill="none" stroke="#087d66" stroke-width="15" stroke-linecap="round"/><path class="a-draw" pathLength="1" style="--t:1.4s" d="M287 20L286 26L283 32L281 38L277 44L274 50L270 56L265 62L261 68L256 74L250 80L245 86L239 92L233 98L227 104L220 110L214 116L207 122L201 128L194 134L188 140L181 146L175 152L169 158L163 164L157 170L151 176L146 182L141 188L136 194L131 200L127 206L124 212L120 218L117 224L115 230L113 236L112 242L111 248L110 254L110 260L110 266L111 272L113 278L115 284L117 290L120 296L123 302L126 308L130 314L135 320L140 326L145 332L150 338L155 344L161 350L167 356L174 362L180 368L186 374L193 380L200 386L206 392L213 398L219 404L226 410L232 416L238 422L244 428L249 434L255 440L260 446L265 452L269 458L273 464L277 470L280 476L283 482L285 488L287 494L288 500L289 506L290 512L290 518L289 524L289 530L287 536L285 542L283 548L280 554L277 560L273 566L269 572L265 578L260 584" fill="none" stroke="#1d5fae" stroke-width="15" stroke-linecap="round"/>
+        <g class="a-pop" style="--d:1s"><path d="M288 300L356 340" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="340" y="320" width="206" height="116" rx="20" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="366" cy="378" r="10" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="458" y="398" font-size="54" font-weight="800" text-anchor="middle" fill="#142b28">姓 ?</text></g>
+      </svg>
+      <div class="stack"><p class="statement" style="font-size:58px">匿名基因體，<br>加上公開的族譜資料庫</p><p class="big">從 Y 染色體上的標記推出<em>姓氏</em>，再配合年齡、地區等資訊找到人。</p><p class="src">Gymrek et al., “Identifying personal genomes by surname inference”, Science, 2013</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">隱私保護</p>
+  <h2>Netflix 百萬獎金</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h3>2007 年：百萬美金徵求最強推薦系統</h3><p style="margin-top:16px">公開大量評分資料讓大家訓練，使用者名稱和電影名稱都去識別化了。</p>
+        <table class="mid tight" style="margin-top:20px"><tr><th>使用者</th><th>電影</th><th>評分</th><th>日期</th></tr><tr><td class="mono">使用者 27</td><td class="mono">電影 5</td><td>3</td><td>2005-09-04</td></tr><tr><td class="mono">使用者 27</td><td class="mono">電影 81</td><td>5</td><td>2005-09-11</td></tr></table></div>
+      <div class="card rose" data-step="1"><h3>只要兩部電影</h3><p class="num rose" style="margin:10px 0">68%</p><p>知道一個人評價過的<em>兩部電影</em>，包含評分和誤差三天內的日期，就能找出 68% 的使用者。</p></div>
+    </div>
+    <p class="src">Narayanan, Shmatikov, <a href="https://arxiv.org/abs/cs/0610105">“Robust De-anonymization of Large Sparse Datasets”</a>, 2008</p>
+  </div>
+</section>
+
+<!-- ========== 密碼學與隱私 ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#f4effc"/><!-- with you or without you: the published bars look the same -->
+    <g transform="translate(96 470) scale(0.62)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(208 470) scale(0.62)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(432 470) scale(0.62)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(544 470) scale(0.62)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(320 470) scale(.62)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#fff" stroke="#a85a00" stroke-width="8" stroke-dasharray="20 16" stroke-linecap="round"/><text x="0" y="-58" font-size="110" font-weight="800" text-anchor="middle" fill="#a85a00">?</text></g><path d="M40 474H600" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="a-bob"><path transform="translate(76 232) scale(1)" d="M20 0H210Q250 0 250 -36T212 -72Q204 -124 146 -122T76 -84Q26 -94 12 -54T20 0z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path transform="translate(330 190) scale(0.92)" d="M20 0H210Q250 0 250 -36T212 -72Q204 -124 146 -122T76 -84Q26 -94 12 -54T20 0z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <path d="M130 268v44M200 268v66M270 268v44M400 226v66M470 226v90M540 226v60" stroke="#6a45b0" stroke-width="9" stroke-dasharray="4 20" stroke-linecap="round"/>
+    <text x="320" y="570" font-size="54" font-weight="760" text-anchor="middle" fill="#6a45b0">有你沒你，結果沒差</text>
+  </svg>
+  <p class="no">2</p>
+  <h1>密碼學 ≠ 隱私</h1>
+  <p class="sub">隱私可以有定義嗎？</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>隱私，理論上的定義？</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:2"><div class="card blue center"><p class="statement" style="font-size:58px">密碼學？</p></div><div class="card violet center"><p class="statement" style="font-size:58px">零知識？</p></div></div>
+    <h3>一些早期的嘗試</h3>
+    <table><tr><td class="mono" style="width:190px"><b>1977</b></td><td>Dalenius：看了統計資料，不該讓人對任何個人多知道什麼</td></tr><tr><td class="mono"><b>1979</b></td><td>Query Privacy：從查詢下手，限制能問什麼</td></tr><tr class="hl"><td class="mono"><b>2003</b></td><td>Nissim、Dinur 證明了<b>一些定義方向行不通</b></td></tr></table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>Differential Privacy 差分隱私</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.35fr 1fr;gap:46px">
+      <div class="stack"><p>2006 年 Cynthia Dwork 等人給出定義：對任何只差一個人的兩份資料 \(D_1, D_2\)，和任何一組可能的結果 \(S\)，</p><div class="card green" style="font-size:44px">\[\Pr[\mathcal A(D_1)\in S]\;\le\; e^{\varepsilon}\,\Pr[\mathcal A(D_2)\in S]\]</div><p>這樣的隨機演算法 \(\mathcal A\) 滿足 <b>ε-differential privacy</b>。ε 越小，保護越強。</p></div>
+      <div class="stack" style="justify-content:center"><div class="card amber center"><p class="statement">有你沒你，<br>結果沒差</p></div><p class="center">2016 TCC Test-of-Time Award<br>2017 Gödel Prize</p></div>
+    </div>
+    <p class="src">Dwork, McSherry, Nissim, Smith, “Calibrating Noise to Sensitivity in Private Data Analysis”, TCC 2006</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>ε 就是兩條曲線能差多少</h2>
+  <div class="body fill">
+    <canvas data-demo="laplace" width="1696" height="600" style="margin:0 auto"></canvas>
+    <p class="center small">答案加上 Laplace 雜訊 \(\frac{\varepsilon}{2}e^{-\varepsilon|x|}\)：真實答案差 1，任何一點的高度比都不超過 \(e^{\varepsilon}\)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>例子：身高</h2>
+  <div class="body fill">
+    <canvas data-demo="height" width="1696" height="600" style="margin:0 auto"></canvas>
+    <p class="center small">只公布平均值也會洩漏：相減就是你。加了雜訊，60 次的答案散得到處都是。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>Fundamental Law of Information Recovery</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:60px">
+      <div class="stack"><p class="big">對太多問題給出<em>太準確</em>的答案，隱私就會被徹底摧毀。</p><div class="callout">雜訊是必要的</div><p class="muted">Dinur、Nissim（2003）：每個答案都只有一點點誤差時，把所有答案合起來解，可以還原幾乎整個資料庫。</p></div>
+      <svg class="spot" style="--h:520px" viewBox="0 0 620 520" aria-hidden="true"><!-- a jar of answers cracks --><path d="M170 90H450V150Q520 190 520 260V420Q520 490 450 490H170Q100 490 100 420V260Q100 190 170 150z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="150" y="50" width="320" height="54" rx="16" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path class="a-draw" pathLength="1" style="--d:.6s" d="M310 150L270 230L340 290L280 360L330 430" fill="none" stroke="#b3364a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g font-size="60" font-weight="800" text-anchor="middle"><text x="190" y="270" fill="#087d66">12</text><text x="420" y="250" fill="#6a45b0">7</text><text x="190" y="380" fill="#a85a00">31</text><text x="430" y="370" fill="#1d5fae">19</text><text x="200" y="460" fill="#b3364a">4</text><text x="420" y="460" fill="#087d66">26</text></g></svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>雜訊不夠大，整張表會被還原</h2>
+  <div class="body fill">
+    <canvas data-demo="recon" width="1696" height="570" style="margin:0 auto"></canvas>
+    <p class="src center">模擬：60 人的隨機資料，用最小平方法解 240 個帶雜訊的答案，每種雜訊重複 6 次取平均</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>局部雜訊：先加雜訊，再交出去</h2>
+  <div class="body">
+    <p class="big">假設要做民調，保護隱私的<em>隨機回應</em>：請先丟一個銅板。</p>
+    <svg class="spot" style="--h:500px" viewBox="0 0 1690 500" aria-hidden="true">
+      <circle cx="170" cy="250" r="86" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="170" cy="250" r="62" fill="none" stroke="#a85a00" stroke-width="7"/><text x="170" y="276" font-size="72" font-weight="800" text-anchor="middle" fill="#a85a00">?</text><text x="170" y="400" font-size="38" font-weight="700" text-anchor="middle" fill="#142b28">第一次丟</text>
+      <g data-step="1"><path d="M270 210L520 110M270 290L520 390" stroke="#56716a" stroke-width="7" stroke-linecap="round"/><text x="390" y="110" font-size="36" font-weight="700" text-anchor="middle" fill="#087d66">人頭</text><text x="390" y="410" font-size="36" font-weight="700" text-anchor="middle" fill="#1d5fae">十元</text>
+      <rect x="530" y="40" width="1080" height="130" rx="24" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="5"/><text x="580" y="122" font-size="48" font-weight="750" fill="#087d66">誠實回答</text>
+      <circle cx="620" cy="390" r="66" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="620" y="412" font-size="58" font-weight="800" text-anchor="middle" fill="#a85a00">?</text><path d="M700 360L840 320M700 420L840 460" stroke="#56716a" stroke-width="7" stroke-linecap="round"/><text x="620" y="306" font-size="36" font-weight="700" text-anchor="middle" fill="#142b28">再丟一次</text></g>
+      <g data-step="1"><rect x="850" y="262" width="760" height="100" rx="24" fill="#edf4fc" stroke="#c6dcf3" stroke-width="5"/><text x="890" y="328" font-size="40" font-weight="720" fill="#1d5fae">人頭：不管真相，都答「是」</text><rect x="850" y="390" width="760" height="100" rx="24" fill="#edf4fc" stroke="#c6dcf3" stroke-width="5"/><text x="890" y="456" font-size="40" font-weight="720" fill="#1d5fae">十元：不管真相，都答「否」</text></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>每個人都能否認，整體卻算得回來</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h3>整體：反推真實比例</h3><p style="margin-top:14px">真實比例 \(p\)，收到「是」的比例 \(\lambda\)：</p><div style="font-size:42px">\[\lambda=\tfrac12\,p+\tfrac14\]</div><div data-step="1" style="font-size:42px">\[\hat p = 2\lambda-\tfrac12\]</div></div>
+      <div class="card green"><h3>個人：這就是差分隱私</h3><table class="mid" style="margin-top:14px"><tr><th>真相</th><th>答「是」</th><th>答「否」</th></tr><tr><td>是</td><td>3/4</td><td>1/4</td></tr><tr><td>否</td><td>1/4</td><td>3/4</td></tr></table><div data-step="2" style="font-size:42px">\[e^{\varepsilon}=\frac{3/4}{1/4}=3,\quad \varepsilon=\ln 3\approx 1.1\]</div></div>
+    </div>
+    <p class="big center" data-step="2">你答「是」，沒有人能確定那是真話還是銅板。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>隨機回應：一千個人的民調</h2>
+  <div class="body fill">
+    <canvas data-demo="rr" width="1696" height="620" style="margin:0 auto"></canvas>
+    <p class="src center">模擬的結果：1000 人，真實比例設為 30%</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>機器學習也可以：訓練時加雜訊</h2>
+  <div class="body fill">
+    <canvas data-demo="dpsgd" width="1696" height="610" style="margin:0 auto"></canvas>
+    <p class="src center">DP-SGD 的一步：Abadi et al., <a href="https://arxiv.org/abs/1607.00133">“Deep Learning with Differential Privacy”</a>, 2016</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>實際使用的例子</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:130px">年份</th><th style="width:360px">單位</th><th>用途</th></tr>
+      <tr><td class="mono"><b>2008</b></td><td>U.S. Census Bureau</td><td>呈現通勤模式</td></tr>
+      <tr><td class="mono"><b>2014</b></td><td>Google RAPPOR</td><td>遙測統計，例如了解有多少使用者的設定被惡意軟體綁架（<a href="https://github.com/google/rappor">有開源實作</a>）</td></tr>
+      <tr><td class="mono"><b>2015</b></td><td>Google</td><td>分享歷史交通統計</td></tr>
+      <tr><td class="mono"><b>2016</b></td><td>Apple</td><td>宣布在 iOS 10 用差分隱私改進個人助理</td></tr>
+      <tr><td class="mono"><b>2019</b></td><td>Privitar Lens</td><td>使用差分隱私的 API</td></tr>
+    </table>
+    <p class="src">整理自 <a href="https://en.wikipedia.org/wiki/Differential_privacy">Differential privacy</a>，Wikipedia</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>Google 的相關工作</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:2">
+      <div class="card green"><h3>RAPPOR</h3><p>Learning Statistics with Privacy, aided by the Flip of a Coin</p><p class="muted" style="margin-top:10px">就是剛才的丟銅板</p></div>
+      <div class="card blue"><h3>Prochlo</h3><p>Strong Privacy for Analytics in the Crowd</p></div>
+      <div class="card violet"><h3>TensorFlow Privacy</h3><p><a href="https://github.com/tensorflow/privacy">github.com/tensorflow/privacy</a></p></div>
+      <div class="card amber"><h3>Responsible AI Practices</h3><p>Google AI 的隱私實務建議</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>RAPPOR：送出去的是一條雜訊</h2>
+  <div class="body fill">
+    <canvas data-demo="rappor" width="1696" height="600" style="margin:0 auto"></canvas>
+    <p class="src center">模擬：用 Erlingsson et al., <a href="https://arxiv.org/abs/1407.6981">“RAPPOR: Randomized Aggregatable Privacy-Preserving Ordinal Response”</a>, 2014 的參數（256 位元，f = 0.5、p = 0.5、q = 0.75）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>TensorFlow Privacy</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:570px" viewBox="0 0 1690 570" aria-hidden="true"><!-- two data sets that differ by one person, two models, one puzzled detective -->
+      <g transform="translate(80 150)"><circle cx="0" cy="-34" r="26" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-46 50V34Q-46 4 -14 4H14Q46 4 46 34V50z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(230 150)"><path d="M-58 -60V60A58 18 0 0 0 58 60V-60" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-58 22V60A58 18 0 0 0 58 60V22A58 18 0 0 1 -58 22z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-58 -20A58 18 0 0 0 58 -20" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="0" cy="-60" rx="58" ry="18" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M320 150H430M408 130L430 150L408 170" fill="none" stroke="#56716a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="456" y="84" width="300" height="132" rx="24" fill="#fff7e6" stroke="#f3dba8" stroke-width="5"/><text x="606" y="144" font-size="38" font-weight="760" text-anchor="middle" fill="#a85a00">TensorFlow</text><text x="606" y="190" font-size="38" font-weight="760" text-anchor="middle" fill="#a85a00">Privacy</text><path d="M782 150H892M870 130L892 150L870 170" fill="none" stroke="#56716a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(1020 150)"><path d="M-70 -40L0 -56M-70 -40L0 -19M-70 -40L0 19M-70 -40L0 56M-70 0L0 -56M-70 0L0 -19M-70 0L0 19M-70 0L0 56M-70 40L0 -56M-70 40L0 -19M-70 40L0 19M-70 40L0 56M0 -56L70 0M0 -19L70 0M0 19L70 0M0 56L70 0" stroke="#1d5fae" stroke-width="3" opacity=".5"/><circle cx="-70" cy="-40" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="-70" cy="0" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="-70" cy="40" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="0" cy="-56" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="0" cy="-19" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="0" cy="19" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="0" cy="56" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="70" cy="0" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/></g><text x="1020" y="62" font-size="34" font-weight="700" text-anchor="middle" fill="#1d5fae">Model 1</text>
+      <g transform="translate(80 430)"><circle cx="0" cy="-34" r="26" fill="#e6eeeb" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-46 50V34Q-46 4 -14 4H14Q46 4 46 34V50z" fill="#e6eeeb" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-52 -62L52 54M52 -62L-52 54" stroke="#b3364a" stroke-width="11" stroke-linecap="round"/></g><g transform="translate(230 430)"><path d="M-58 -60V60A58 18 0 0 0 58 60V-60" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-58 22V60A58 18 0 0 0 58 60V22A58 18 0 0 1 -58 22z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-58 -20A58 18 0 0 0 58 -20" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="0" cy="-60" rx="58" ry="18" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M320 430H430M408 410L430 430L408 450" fill="none" stroke="#56716a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="456" y="364" width="300" height="132" rx="24" fill="#fff7e6" stroke="#f3dba8" stroke-width="5"/><text x="606" y="424" font-size="38" font-weight="760" text-anchor="middle" fill="#a85a00">TensorFlow</text><text x="606" y="470" font-size="38" font-weight="760" text-anchor="middle" fill="#a85a00">Privacy</text><path d="M782 430H892M870 410L892 430L870 450" fill="none" stroke="#56716a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(1020 430)"><path d="M-70 -40L0 -56M-70 -40L0 -19M-70 -40L0 19M-70 -40L0 56M-70 0L0 -56M-70 0L0 -19M-70 0L0 19M-70 0L0 56M-70 40L0 -56M-70 40L0 -19M-70 40L0 19M-70 40L0 56M0 -56L70 0M0 -19L70 0M0 19L70 0M0 56L70 0" stroke="#1d5fae" stroke-width="3" opacity=".5"/><circle cx="-70" cy="-40" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="-70" cy="0" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="-70" cy="40" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="0" cy="-56" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="0" cy="-19" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="0" cy="19" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="0" cy="56" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><circle cx="70" cy="0" r="14" fill="#1d5fae" stroke="#142b28" stroke-width="4"/></g><text x="1020" y="342" font-size="34" font-weight="700" text-anchor="middle" fill="#1d5fae">Model 2</text>
+      <path d="M1140 70Q1190 70 1190 120V240Q1190 290 1240 290Q1190 290 1190 340V460Q1190 510 1140 510" fill="none" stroke="#142b28" stroke-width="13" stroke-linecap="round"/>
+      <g data-step="1">
+    <g transform="translate(1490 520) scale(1.25)"><path d="M-58 -66Q-80 -47 -66 -60" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-66" cy="-60" r="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-34" cy="-114" r="7" fill="#142b28"/><circle cx="10" cy="-114" r="7" fill="#142b28"/><path d="M-27 -80h30" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-52 -166Q-50 -218 0 -218T52 -166z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-86 -164H86" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><path d="M-104 -92L-70 -62" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-134" cy="-122" r="40" fill="#fff" fill-opacity=".6" stroke="#142b28" stroke-width="10"/></g><g class="a-bob"><text x="1290" y="150" font-size="80" font-weight="800" text-anchor="middle" fill="#b3364a">?</text><text x="1370" y="96" font-size="96" font-weight="800" text-anchor="middle" fill="#6a45b0">?</text><text x="1470" y="150" font-size="70" font-weight="800" text-anchor="middle" fill="#1d5fae">?</text></g><path d="M1360 524H1640" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    </svg>
+    <p class="big center" data-step="1">少了一個人，訓練出來的模型<em>看不出差別</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>MNIST Example</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:64px">
+      <figure><img src="img/mnist-outliers.webp" alt="MNIST 訓練資料裡一百多個寫法很特別的手寫數字"><figcaption>圖：<a href="https://blog.tensorflow.org/2019/03/introducing-tensorflow-privacy-learning.html">Introducing TensorFlow Privacy</a>，TensorFlow Blog，2019</figcaption></figure>
+      <div class="stack"><p class="statement" style="font-size:54px">MNIST 裡寫法<br>很特別的數字</p><div class="callout">With TensorFlow Privacy, models can learn from such outliers, <em>without memorizing them in any way</em>.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>分散式計算：資料不出門</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card rose"><h3>把資料集中起來算</h3><svg class="spot" style="--h:400px" viewBox="0 0 700 400" aria-hidden="true"><rect x="270" y="20" width="160" height="130" rx="18" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M296 60h108M296 104h108" stroke="#b3364a" stroke-width="14" stroke-linecap="round"/><path class="a-flow" d="M110 270L290 166" stroke="#b3364a" stroke-width="8" fill="none"/>
+    <g transform="translate(110 390) scale(0.78)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path class="a-flow" d="M350 270L350 166" stroke="#b3364a" stroke-width="8" fill="none"/>
+    <g transform="translate(350 390) scale(0.78)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path class="a-flow" d="M590 270L410 166" stroke="#b3364a" stroke-width="8" fill="none"/>
+    <g transform="translate(590 390) scale(0.78)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="180" y="200" width="54" height="42" rx="6"/><rect x="323" y="200" width="54" height="42" rx="6"/><rect x="466" y="200" width="54" height="42" rx="6"/></g></svg><p class="center">送出去的是<b>資料</b></p></div>
+      <div class="card green"><h3>各自算，再合起來</h3><svg class="spot" style="--h:400px" viewBox="0 0 700 400" aria-hidden="true"><rect x="270" y="20" width="160" height="130" rx="18" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M296 60h108M296 104h108" stroke="#087d66" stroke-width="14" stroke-linecap="round"/><path class="a-flow" d="M110 270L290 166" stroke="#087d66" stroke-width="8" fill="none"/>
+    <g transform="translate(110 390) scale(0.78)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><rect x="144" y="346" width="54" height="42" rx="6" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path class="a-flow" d="M350 270L350 166" stroke="#087d66" stroke-width="8" fill="none"/>
+    <g transform="translate(350 390) scale(0.78)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><rect x="384" y="346" width="54" height="42" rx="6" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path class="a-flow" d="M590 270L410 166" stroke="#087d66" stroke-width="8" fill="none"/>
+    <g transform="translate(590 390) scale(0.78)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><rect x="624" y="346" width="54" height="42" rx="6" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="207" cy="220" r="22"/><circle cx="350" cy="220" r="22"/><circle cx="493" cy="220" r="22"/></g></svg><p class="center">送出去的是<b>計算結果</b></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>Federated Learning：一圈又一圈</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:560px" viewBox="0 0 1690 640" aria-hidden="true"><!-- A personal update, B many updates together, C the agreed change, then again -->
+      <g transform="translate(892 54)"><rect x="-40" y="-40" width="80" height="80" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle r="19" fill="#1d5fae"/></g><text x="1110" y="66" font-size="32" font-weight="700" text-anchor="middle" fill="#1d5fae">共用的模型</text><path d="M892 108V146" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round"/><path d="M878 134L892 150L906 134" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(726 224) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(822 224) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(918 224) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(1014 224) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(1110 224) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(713 237) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(809 237) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(905 237) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(1001 237) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(1097 237) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(700 250) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(796 250) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(892 250) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(988 250) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(1084 250) scale(0.92)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g>
+      <g data-step="1"><path d="M630 250H420" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 18"/><path d="M436 236L418 250L436 264" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(330 250) scale(1.1)"><rect x="-38" y="-64" width="76" height="128" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-4" r="19" fill="#1d5fae"/><path d="M-10 48h20" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></g><path d="M262 196Q210 250 262 306" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round"/><path d="M240 296L264 308L270 282" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><text x="170" y="268" font-size="60" font-weight="800" text-anchor="middle" fill="#087d66">A</text><path d="M330 336V452" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round"/><path d="M316 438L330 456L344 438" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(330 510)"><rect x="-40" y="-40" width="80" height="80" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-19" y="-19" width="38" height="38" rx="5" fill="#087d66"/></g><path d="M388 510H640" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round"/><path d="M624 496L642 510L624 524" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g data-step="2"><path d="M796 352L760 432M892 352V438M988 352L1024 432" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round"/><path d="M752 412L757 436L778 424M878 424L892 442L906 424M1006 424L1027 436L1032 412" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(700 510)"><rect x="-40" y="-40" width="80" height="80" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-19" y="-19" width="38" height="38" rx="5" fill="#087d66"/></g><g transform="translate(796 510)"><rect x="-40" y="-40" width="80" height="80" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26L26 0L0 26L-26 0z" fill="#e8b04a"/></g><g transform="translate(892 510)"><rect x="-40" y="-40" width="80" height="80" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path transform="scale(1.35)" d="M0 -20l6 13l14 2l-10 10l3 14l-13 -7l-13 7l3 -14l-10 -10l14 -2z" fill="#a85a00"/></g><g transform="translate(988 510)"><rect x="-40" y="-40" width="80" height="80" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26L26 0L0 26L-26 0z" fill="#6a45b0"/></g><g transform="translate(1084 510)"><rect x="-40" y="-40" width="80" height="80" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-26" y="-13" width="52" height="26" rx="13" fill="#b3364a"/></g><text x="892" y="622" font-size="60" font-weight="800" text-anchor="middle" fill="#a85a00">B</text><path d="M1140 510H1260" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round"/><path d="M1244 496L1262 510L1244 524" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g data-step="3"><path transform="translate(1276 566) scale(.95)" d="M20 0H210Q250 0 250 -36T212 -72Q204 -124 146 -122T76 -84Q26 -94 12 -54T20 0z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(1400 520)"><path d="M0 -26L26 0L0 26L-26 0z" fill="#087d66"/></g><path d="M1400 436V326" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round"/><path d="M1386 344L1400 324L1414 344" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(1400 262)"><rect x="-40" y="-40" width="80" height="80" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26L26 0L0 26L-26 0z" fill="#087d66"/></g><text x="1510" y="284" font-size="60" font-weight="800" text-anchor="middle" fill="#6a45b0">C</text><path d="M1340 262H1180" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round"/><path d="M1196 248L1178 262L1196 276" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg>
+    <div class="cols" style="--n:3"><p class="center" data-step="1"><b class="green">A</b>　手機用自己的資料改進模型</p><p class="center" data-step="2"><b class="amber">B</b>　很多人的更新合在一起</p><p class="center" data-step="3"><b class="violet">C</b>　變成共用模型的改進，再重來</p></div>
+    <p class="src center">依 Google Research, <a href="https://research.google/blog/federated-learning-collaborative-machine-learning-without-centralized-training-data/">“Federated Learning”</a>, 2017 的圖重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>五支手機合出一條線</h2>
+  <div class="body fill">
+    <canvas data-demo="fedavg" width="1696" height="620" style="margin:0 auto"></canvas>
+    <p class="src center">Federated Averaging 的模擬：五支手機，資料範圍各不相同，8 輪後合出同一條線</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差分隱私</p>
+  <h2>例子：手機輸入法</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr;gap:70px">
+      <svg class="spot" style="--h:640px" viewBox="0 0 460 640" aria-hidden="true"><rect x="70" y="16" width="320" height="608" rx="44" fill="#fff" stroke="#142b28" stroke-width="9"/><path d="M190 48h80" stroke="#142b28" stroke-width="10" stroke-linecap="round"/><path d="M104 90h190a20 20 0 0 1 20 20v44a20 20 0 0 1 -20 20H140l-30 26v-26a20 20 0 0 1 -20 -20v-44a20 20 0 0 1 14 -20z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="124" y="146" font-size="36" font-weight="700" fill="#142b28">晚餐吃</text>
+        <g class="a-stagger"><g><rect x="88" y="330" width="88" height="54" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="132" y="368" font-size="32" font-weight="700" text-anchor="middle" fill="#142b28">麵</text></g><g><rect x="186" y="330" width="88" height="54" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="230" y="368" font-size="32" font-weight="700" text-anchor="middle" fill="#142b28">飯</text></g><g><rect x="284" y="330" width="88" height="54" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="328" y="368" font-size="32" font-weight="700" text-anchor="middle" fill="#142b28">鍋</text></g></g>
+        <rect x="88" y="404" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="137" y="404" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="186" y="404" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="235" y="404" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="284" y="404" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="333" y="404" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="88" y="454" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="137" y="454" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="186" y="454" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="235" y="454" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="284" y="454" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="333" y="454" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="88" y="504" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="137" y="504" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="186" y="504" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="235" y="504" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="284" y="504" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="333" y="504" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="88" y="554" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="137" y="554" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="186" y="554" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="235" y="554" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="284" y="554" width="40" height="40" rx="8" fill="#c6dcf3"/><rect x="333" y="554" width="40" height="40" rx="8" fill="#c6dcf3"/></svg>
+      <div class="stack"><p class="big">輸入法要猜得準，需要大家<em>真的打過的字</em>。</p><ol class="rules"><li><p>手機下載目前的模型</p></li><li><p>用自己手機上的紀錄改進它</p></li><li><p>只把更新加密送回去，和很多人的更新平均</p></li></ol><p class="src">Google 在 2017 年 4 月介紹 Gboard 的做法：<a href="https://research.google/blog/federated-learning-collaborative-machine-learning-without-centralized-training-data/">“Federated Learning: Collaborative Machine Learning without Centralized Training Data”</a></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 安全與密碼學 ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#f4effc"/>
+    <g transform="translate(196 606) scale(1.2)"><path d="M-58 -66Q-93 -27 -92 -20" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-92" cy="-20" r="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 -66Q105 -101 116 -168" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="116" cy="-168" r="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-114" r="7" fill="#142b28"/><circle cx="30" cy="-114" r="7" fill="#142b28"/><path d="M-10 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-84 -166Q-30 -186 -12 -312Q-4 -340 22 -318Q54 -296 60 -262Q66 -190 88 -166z" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-112 -164Q0 -136 114 -166" fill="none" stroke="#142b28" stroke-width="26" stroke-linecap="round"/><path d="M-112 -164Q0 -136 114 -166" fill="none" stroke="#6a45b0" stroke-width="14" stroke-linecap="round"/><path d="M10 -246l9 18l20 3l-15 14l4 20l-18 -10l-18 10l4 -20l-15 -14l20 -3z" fill="#e8b04a"/></g>
+    <path d="M340 404L430 300" stroke="#142b28" stroke-width="15" stroke-linecap="round"/><path d="M424 308l8 -10" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M380 606V452H588V606z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M362 416H606V456H362z" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M484 456v150" stroke="#142b28" stroke-width="6"/>
+    <g class="a-bob"><g transform="translate(500 250) rotate(68) scale(1.25)"><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#142b28" stroke-width="24" stroke-linecap="round"/><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#e8b04a" stroke-width="12" stroke-linecap="round"/><circle r="34" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle r="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g></g><g class="a-pop" style="--d:.6s" fill="#e8b04a"><path d="M400 200l8 20l20 8l-20 8l-8 20l-8 -20l-20 -8l20 -8zM586 330l7 17l17 7l-17 7l-7 17l-7 -17l-17 -7l17 -7zM590 150l7 17l17 7l-17 7l-7 17l-7 -17l-17 -7l17 -7z"/></g><path d="M40 606H600" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">3</p>
+  <h1>安全與密碼學</h1>
+  <p class="sub">再回到剛才的問題</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全與密碼學</p>
+  <h2>密碼學就是魔法</h2>
+  <div class="body">
+    <p class="big">聽起來不可能的事，密碼學都做得到：</p>
+    <div class="cols a-stagger" style="--n:2">
+      <div class="card green"><h3>當著偷聽者的面約好密碼</h3><p>金鑰交換</p></div>
+      <div class="card amber"><h3>把秘密分給三個人，每個人都一無所知</h3><p>秘密分享</p></div>
+      <div class="card blue"><h3>比誰有錢，但不說自己有多少</h3><p>安全多方計算</p></div>
+      <div class="card violet"><h3>證明我知道，但不告訴你答案</h3><p>零知識證明</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全與密碼學</p>
+  <h2>打電話，怎麼猜拳？</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:560px" viewBox="0 0 1690 560" aria-hidden="true"><!-- rock and scissors, by telephone -->
+    <g transform="translate(300 510) scale(1.75)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-23 -90h46q-4 26 -23 26t-23 -26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(424 340) scale(1 1)"><path d="M-20 -62Q24 -46 24 0T-20 62" fill="none" stroke="#142b28" stroke-width="32" stroke-linecap="round"/><path d="M-20 -62Q24 -46 24 0T-20 62" fill="none" stroke="#e8b04a" stroke-width="20" stroke-linecap="round"/></g>
+    <g transform="translate(1390 510) scale(1.75)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(1266 340) scale(-1 1)"><path d="M-20 -62Q24 -46 24 0T-20 62" fill="none" stroke="#142b28" stroke-width="32" stroke-linecap="round"/><path d="M-20 -62Q24 -46 24 0T-20 62" fill="none" stroke="#e8b04a" stroke-width="20" stroke-linecap="round"/></g><path class="a-flow" d="M440 404C620 490 1070 490 1250 404" fill="none" stroke="#56716a" stroke-width="7"/><path d="M120 514H1570" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="a-pop" style="--d:.3s" transform="translate(650 160)"><path d="M-190 -96H150a30 30 0 0 1 30 30V70a30 30 0 0 1 -30 30H-120L-176 132V100a30 30 0 0 1 -30 -30V-66a30 30 0 0 1 30 -30z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-150 -40H-80V46H-150" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-78 -34Q-30 -44 10 -44Q64 -42 76 -6Q82 34 44 48Q-10 56 -78 40z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 -44Q34 -20 14 -4M46 -36Q56 -14 34 4M70 -18Q70 6 48 16" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+      <g class="a-pop" style="--d:.6s" transform="translate(1050 160)"><path d="M190 -96H-150a30 30 0 0 0 -30 30V70a30 30 0 0 0 30 30H120L176 132V100a30 30 0 0 0 30 -30V-66a30 30 0 0 0 -30 -30z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 -40H80V46H150" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-20 -22L-128 -62Q-150 -66 -150 -48Q-148 -36 -132 -30L-52 0L-134 16Q-150 22 -146 36Q-140 50 -122 44L-20 26z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M78 -34Q30 -44 0 -40Q-40 -34 -40 2Q-38 42 6 46Q50 48 78 40z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-24 14Q8 8 26 24" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    </svg>
+    <p class="big center" data-step="1">看不到對方的手，<em>先說的人就輸了</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全與密碼學</p>
+  <h2>沒有密碼，訊息如何安全傳遞？</h2>
+  <div class="body">
+    <svg class="spot" style="--h:500px" viewBox="0 0 1690 500" aria-hidden="true">
+      
+    <g transform="translate(150 430) scale(1.3)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-114" r="7" fill="#142b28"/><circle cx="30" cy="-114" r="7" fill="#142b28"/><path d="M-10 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(1540 430) scale(1.3)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-30" cy="-114" r="7" fill="#142b28"/><circle cx="14" cy="-114" r="7" fill="#142b28"/><path d="M-26 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(845 430) scale(1.15)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-23 -90h46q-4 26 -23 26t-23 -26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+      <path class="a-flow" d="M270 210Q560 90 845 150T1420 210" stroke="#087d66" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <g class="a-bob"><rect x="770" y="66" width="150" height="100" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M774 74L845 126L916 74" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M40 434H1650" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="150" y="490" font-size="40" font-weight="700" text-anchor="middle" fill="#087d66">Alice</text><text x="1540" y="490" font-size="40" font-weight="700" text-anchor="middle" fill="#1d5fae">Bob</text><text x="845" y="490" font-size="40" font-weight="700" text-anchor="middle" fill="#b3364a">什麼都看得到的人</text>
+    </svg>
+    <p class="big center">兩個人從沒見過面，要怎麼約好一把<em>只有兩人知道</em>的鑰匙？</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全與密碼學</p>
+  <h2>直覺：混顏料很容易，拆開很難</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:690px" viewBox="0 0 1690 690" aria-hidden="true">
+      <text x="300" y="44" font-size="42" font-weight="750" text-anchor="middle" fill="#b3364a">Alice</text><text x="845" y="44" font-size="38" font-weight="700" text-anchor="middle" fill="#56716a">大家都看得到</text><text x="1390" y="44" font-size="42" font-weight="750" text-anchor="middle" fill="#1d5fae">Bob</text>
+      <rect x="560" y="64" width="570" height="600" rx="30" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="4"/>
+      <g transform="translate(845 150) scale(1.22)"><path d="M-62 -40H62V30Q62 60 32 60H-32Q-62 60 -62 30z" fill="#f5dc3c" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="0" cy="-40" rx="62" ry="17" fill="#f5dc3c" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="26" font-size="32" font-weight="750" text-anchor="middle" fill="#142b28">公開色</text></g><g transform="translate(180 150) scale(1.22)"><path d="M-62 -40H62V30Q62 60 32 60H-32Q-62 60 -62 30z" fill="#f0652e" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="0" cy="-40" rx="62" ry="17" fill="#f0652e" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="26" font-size="32" font-weight="750" text-anchor="middle" fill="#142b28">秘密 a</text></g><g transform="translate(1510 150) scale(1.22)"><path d="M-62 -40H62V30Q62 60 32 60H-32Q-62 60 -62 30z" fill="#5cc8bf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="0" cy="-40" rx="62" ry="17" fill="#5cc8bf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="26" font-size="32" font-weight="750" text-anchor="middle" fill="#142b28">秘密 b</text></g>
+      <g data-step="1"><g transform="translate(420 320) scale(1.22)"><path d="M-62 -40H62V30Q62 60 32 60H-32Q-62 60 -62 30z" fill="#f7bd6a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="0" cy="-40" rx="62" ry="17" fill="#f7bd6a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="26" font-size="32" font-weight="750" text-anchor="middle" fill="#142b28">公開+a</text></g><g transform="translate(1270 320) scale(1.22)"><path d="M-62 -40H62V30Q62 60 32 60H-32Q-62 60 -62 30z" fill="#97baf5" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="0" cy="-40" rx="62" ry="17" fill="#97baf5" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="26" font-size="32" font-weight="750" text-anchor="middle" fill="#142b28">公開+b</text></g><path d="M505 330C700 330 980 400 1170 470M1185 330C990 330 710 400 520 470" stroke="#142b28" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="18 16"/><path d="M1156 448l18 24l-30 4M534 448l-18 24l30 4" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g data-step="2"><g transform="translate(420 560) scale(1.22)"><path d="M-62 -40H62V30Q62 60 32 60H-32Q-62 60 -62 30z" fill="#8a7212" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="0" cy="-40" rx="62" ry="17" fill="#8a7212" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="26" font-size="32" font-weight="750" text-anchor="middle" fill="#fff">+ a</text></g><g transform="translate(1270 560) scale(1.22)"><path d="M-62 -40H62V30Q62 60 32 60H-32Q-62 60 -62 30z" fill="#8a7212" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="0" cy="-40" rx="62" ry="17" fill="#8a7212" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="26" font-size="32" font-weight="750" text-anchor="middle" fill="#fff">+ b</text></g><text x="845" y="570" font-size="40" font-weight="750" text-anchor="middle" fill="#087d66">兩邊混出同一個顏色</text><text x="845" y="624" font-size="32" font-weight="600" text-anchor="middle" fill="#56716a">公開 + a + b</text></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全與密碼學</p>
+  <h2>Diffie–Hellman key exchange</h2>
+  <div class="body fill">
+    <div class="card center" style="padding:14px"><p>公開約定：大質數 \(p\) 和生成元 \(g\)</p></div>
+    <div class="cols" style="--n:2">
+      <div class="card rose"><h3>Alice</h3><p style="margin-top:12px">選秘密 \(a\)，送出 \(A = g^a \bmod p\)</p></div>
+      <div class="card blue"><h3>Bob</h3><p style="margin-top:12px">選秘密 \(b\)，送出 \(B = g^b \bmod p\)</p></div>
+      <div class="card rose" data-step="1"><p>收到 \(B\)，計算 \(B^a \bmod p\)</p></div>
+      <div class="card blue" data-step="1"><p>收到 \(A\)，計算 \(A^b \bmod p\)</p></div>
+    </div>
+    <div class="card green center" data-step="2" style="font-size:42px">\[B^a = (g^b)^a = g^{ab} = (g^a)^b = A^b \pmod p\]</div>
+    <p class="center" data-step="2">偷聽的人只有 \(g^a\) 和 \(g^b\)，要找出 \(a\) 得解<em>離散對數</em></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全與密碼學</p>
+  <h2>Diffie–Hellman：用數字跑一次</h2>
+  <div class="body fill">
+    <canvas data-demo="dh" width="1696" height="600" style="margin:0 auto"></canvas>
+    <p class="src center">示範用的小質數，2 是 2027 的原根；實際使用的 p 有 2048 位元以上</p>
+  </div>
+</section>
+
+<!-- ========== 秘密分享 ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#fff7e6"/>
+    <g transform="translate(320 316) scale(0.86)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-23 -90h46q-4 26 -23 26t-23 -26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(0 58)"><path d="M150 420V330Q150 250 230 250H410Q490 250 490 330V420z" fill="#a85a00" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="138" y="408" width="364" height="140" rx="16" fill="#c98a3a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M138 460h364" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="182" y="424" width="64" height="76" rx="13" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="214" cy="452" r="9" fill="#142b28"/><path d="M214 454v20" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><rect x="288" y="424" width="64" height="76" rx="13" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="320" cy="452" r="9" fill="#142b28"/><path d="M320 454v20" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><rect x="394" y="424" width="64" height="76" rx="13" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="426" cy="452" r="9" fill="#142b28"/><path d="M426 454v20" stroke="#142b28" stroke-width="9" stroke-linecap="round"/></g>
+    <g class="a-pop" style="--d:.3s"><g transform="translate(76 352) rotate(90) scale(0.72)"><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#142b28" stroke-width="24" stroke-linecap="round"/><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#bfe0d3" stroke-width="12" stroke-linecap="round"/><circle r="34" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle r="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g></g><g class="a-pop" style="--d:.5s"><g transform="translate(320 42) rotate(90) scale(0.72)"><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#142b28" stroke-width="24" stroke-linecap="round"/><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#e8b04a" stroke-width="12" stroke-linecap="round"/><circle r="34" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle r="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g></g><g class="a-pop" style="--d:.7s"><g transform="translate(564 352) rotate(90) scale(0.72)"><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#142b28" stroke-width="24" stroke-linecap="round"/><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#c6dcf3" stroke-width="12" stroke-linecap="round"/><circle r="34" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle r="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g></g>
+    <g transform="translate(76 606) scale(0.8)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-114" r="7" fill="#142b28"/><circle cx="30" cy="-114" r="7" fill="#142b28"/><path d="M-10 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(564 606) scale(0.8)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-30" cy="-114" r="7" fill="#142b28"/><circle cx="14" cy="-114" r="7" fill="#142b28"/><path d="M-26 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M10 606H630" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">4</p>
+  <h1>秘密分享</h1>
+  <p class="sub">如何把秘密分給三個人？</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">秘密分享</p>
+  <h2>如何把秘密分給三個人</h2>
+  <div class="body">
+    <p class="big center">但是每個人得到的資訊都是<em>零</em>？</p>
+    <p class="sum" style="font-size:170px">0 + 0 + 0 = 1</p>
+    <svg class="spot" style="--h:220px" viewBox="0 0 900 220" aria-hidden="true">
+    <g transform="translate(170 210) scale(1)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><ellipse cx="0" cy="-78" rx="9" ry="11" fill="#142b28"/></g>
+    <g transform="translate(450 210) scale(1)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><ellipse cx="0" cy="-78" rx="9" ry="11" fill="#142b28"/></g>
+    <g transform="translate(730 210) scale(1)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><ellipse cx="0" cy="-78" rx="9" ry="11" fill="#142b28"/></g><path d="M40 212H860" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">秘密分享</p>
+  <h2>拆成三個亂數</h2>
+  <div class="body">
+    <p class="sum">612 + 112 + 510 = 1234</p>
+    <div class="cols" style="--n:2">
+      <div class="card rose" data-step="1"><h3>差一點點</h3><p>三個數都是正整數的話，拿到 612 的人會知道：秘密<b>至少是 612</b>。</p></div>
+      <div class="card green" data-step="2"><h3>改成在 mod 10000 的世界裡加</h3><p>前兩份完全隨機，第三份補上差額。任何一份、任何兩份，都和秘密<b>無關</b>。</p></div>
+    </div>
+    <p class="center big mono" data-step="2">7391 + 5204 + 8639 = 21234 ≡ <b class="green">1234</b> (mod 10000)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">秘密分享</p>
+  <h2>同一個秘密分六千次，看看每個人手上有什麼</h2>
+  <div class="body fill">
+    <canvas data-demo="additive" width="1696" height="550" style="margin:0 auto"></canvas>
+    <p class="center">每一份單獨看都是<em>均勻的亂數</em>，1234 完全沒有留下痕跡。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">秘密分享</p>
+  <h2>Shamir's Secret Sharing</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:480px 1fr;gap:40px">
+      <div class="stack"><p>兩點決定一條直線，<br>三點決定一條拋物線。</p><div class="card green"><p>秘密是 \(f(0)\)，每人拿曲線上的<b>一個點</b>。</p></div><p>次數 \(t-1\) 的多項式，<br>要湊滿 <em>\(t\) 份</em>才能還原。少一份，每個秘密都一樣有可能。</p><p class="src">Shamir, “How to Share a Secret”, 1979。<br>圖用實數畫，實際計算在 mod p 進行。</p></div>
+    <canvas data-demo="shamir" width="1170" height="720" style="margin:0 auto"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">秘密分享</p>
+  <h2>Shamir：五個人，任三個人可以打開</h2>
+  <div class="body">
+    <div class="card green center" style="font-size:38px">\[f(x) = 42 + 15x + 61x^2 \pmod{97},\qquad \text{秘密}=f(0)=42\]</div>
+    <table class="mid mono" style="font-size:38px"><tr><th>第幾份 x</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td>f(x)</td><td class="hlc">21</td><td>25</td><td>54</td><td>11</td><td>90</td></tr></table>
+    <div class="cols" style="grid-template-columns:1.1fr 1fr" data-step="1"><div class="card" style="font-size:34px">\[f(0)=\sum_{i} y_i\prod_{j\ne i}\frac{-x_j}{x_i-x_j}\]</div><div class="card blue"><h4>用第 1、2、3 份還原</h4><p>\(21\cdot 3 - 25\cdot 3 + 54\cdot 1 = 42\)</p><p style="margin-top:10px">換成任何三份，結果都是 42。</p></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">秘密分享</p>
+  <h2>Blakley's scheme</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:520px 1fr;gap:40px">
+      <div class="stack"><p class="big">秘密是空間中的<em>一個點</em>。</p><p>每個人拿到一個通過它的平面。三個平面交於一點，秘密就出現了。</p><div class="card amber"><p>一般情形：\(t\) 維空間，\(t\) 個超平面交於一點。</p></div><p class="src">Blakley, “Safeguarding Cryptographic Keys”, 1979。<br>和 Shamir 同一年，各自獨立提出。</p></div>
+    <canvas data-demo="blakley" width="1080" height="720" style="margin:0 auto"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">秘密分享</p>
+  <h2>Homomorphic secret sharing：投票</h2>
+  <div class="body fill">
+    <p>把票（0 或 1）用 Shamir 的方法拆開，每個開票員拿<em>一份</em>，再把自己手上的份額加起來。</p>
+    <table class="mid" style="font-size:32px"><tr><th>mod 97</th><th>投票人 1</th><th>投票人 2</th><th>投票人 3</th><th>投票人 4</th><th>加總</th></tr>
+      <tr><th style="border-bottom-width:2px">開票員 1</th><td>95</td><td>54</td><td>33</td><td>67</td><td style="background:var(--green-bg)"><b>55</b></td></tr><tr><th style="border-bottom-width:2px">開票員 2</th><td>63</td><td>48</td><td>56</td><td>35</td><td style="background:var(--green-bg)"><b>8</b></td></tr><tr><th style="border-bottom-width:2px">開票員 3</th><td>2</td><td>79</td><td>70</td><td>2</td><td style="background:var(--green-bg)"><b>56</b></td></tr><tr><th style="border-bottom-width:2px">開票員 4</th><td>9</td><td>50</td><td>75</td><td>65</td><td style="background:var(--green-bg)"><b>5</b></td></tr><tr><th style="border-bottom-width:2px">開票員 5</th><td>84</td><td>58</td><td>71</td><td>30</td><td style="background:var(--green-bg)"><b>49</b></td></tr>
+      <tr class="hl" data-step="1"><th>任三列還原</th><td class="mono"><b class="blue">1</b></td><td class="mono"><b class="blue">0</b></td><td class="mono"><b class="blue">1</b></td><td class="mono"><b class="blue">1</b></td><td class="mono"><b class="green" style="font-size:40px">3</b></td></tr></table>
+    <div class="cols" style="--n:2" data-step="1"><p class="center"><b class="blue">直的一欄</b>決定一個多項式，藏著一個人的票</p><p class="center"><b class="green">最右一欄</b>也決定一個多項式，藏著<em>總票數</em></p></div>
+  </div>
+</section>
+
+<!-- ========== 一起算，但誰都不說 ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#eaf6f1"/><!-- a balance under a cloth: only the direction shows -->
+    <g transform="translate(112 606) scale(1)"><path d="M-58 -66Q-89 -22 -84 -10" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-84" cy="-10" r="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-114" r="7" fill="#142b28"/><circle cx="30" cy="-114" r="7" fill="#142b28"/><path d="M-7 -80h30" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(528 606) scale(1)"><path d="M58 -66Q89 -22 84 -10" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="84" cy="-10" r="14" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-30" cy="-114" r="7" fill="#142b28"/><circle cx="14" cy="-114" r="7" fill="#142b28"/><path d="M-23 -80h30" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(112 606)"><path d="M-44 -166h88v-66h-88z" fill="#142b28"/><path d="M-70 -164h140" stroke="#142b28" stroke-width="16" stroke-linecap="round"/></g><g transform="translate(528 606)"><path d="M-44 -166h88v-66h-88z" fill="#142b28"/><path d="M-70 -164h140" stroke="#142b28" stroke-width="16" stroke-linecap="round"/></g>
+    <path d="M320 206V592M260 600H380" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><g transform="translate(0 -34)"><path d="M192 254L448 214" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="320" cy="234" r="20" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M192 256Q124 270 112 372Q152 350 192 372T272 372Q262 276 192 256z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M448 216Q380 230 368 332Q408 310 448 332T528 332Q518 236 448 216z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="192" y="348" font-size="58" font-weight="800" text-anchor="middle" fill="#6a45b0">?</text><text x="448" y="308" font-size="58" font-weight="800" text-anchor="middle" fill="#6a45b0">?</text></g><path d="M40 606H600" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">5</p>
+  <h1>一起算，但誰都不說</h1>
+  <p class="sub">安全多方計算</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>姚氏百萬富翁問題</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.2fr;gap:60px">
+      <svg class="spot" style="--h:560px" viewBox="0 0 640 560" aria-hidden="true">
+    <g transform="translate(150 520) scale(1.2)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-12" cy="-114" r="7" fill="#142b28"/><circle cx="32" cy="-114" r="7" fill="#142b28"/><path d="M-5 -80h30" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(490 520) scale(1.2)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-32" cy="-114" r="7" fill="#142b28"/><circle cx="12" cy="-114" r="7" fill="#142b28"/><path d="M-25 -80h30" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(250 470) scale(0.62)"><path d="M-30 -70Q-84 -30 -70 30Q-62 60 0 60T70 30Q84 -30 30 -70z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-36 -74q36 16 72 0l14 -30q-50 -16 -100 0z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-34 -70q34 14 68 0" stroke="#a85a00" stroke-width="10" stroke-linecap="round" fill="none"/><text x="0" y="30" font-size="70" font-weight="800" text-anchor="middle" fill="#a85a00">$</text></g><g transform="translate(390 470) scale(0.62)"><path d="M-30 -70Q-84 -30 -70 30Q-62 60 0 60T70 30Q84 -30 30 -70z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-36 -74q36 16 72 0l14 -30q-50 -16 -100 0z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-34 -70q34 14 68 0" stroke="#a85a00" stroke-width="10" stroke-linecap="round" fill="none"/><text x="0" y="30" font-size="70" font-weight="800" text-anchor="middle" fill="#a85a00">$</text></g><path d="M20 524H620" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g class="a-bob"><text x="150" y="300" font-size="100" font-weight="800" text-anchor="middle" fill="#087d66">?</text><text x="490" y="300" font-size="100" font-weight="800" text-anchor="middle" fill="#1d5fae">?</text></g><text x="320" y="180" font-size="110" font-weight="800" text-anchor="middle" fill="#a85a00">≥</text></svg>
+      <div class="stack"><p class="statement" style="font-size:58px">兩個富翁想知道誰比較有錢，但都不想透露自己有多少。</p><p class="big">沒有可以信任的第三人，做得到嗎？</p><p class="muted">Introduced in 1982 by Andrew Yao</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>兩種百萬富翁</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h3>Millionaires’ problem</h3><p class="big" style="margin-top:16px">Alice 有 i，Bob 有 j，是不是 <em>i ≥ j</em>？</p><p style="margin-top:16px">除了答案，誰都不多知道什麼。</p></div>
+      <div class="card violet"><h3>Socialist millionaire</h3><p class="big" style="margin-top:16px">只想知道兩個人的財產<em>是否相等</em>。</p><p style="margin-top:16px">也可以用來確認兩個人知道同一個密語。</p></div>
+    </div>
+    <p class="src">延伸閱讀：Explain it like I’m Five: The Socialist Millionaire Problem and Secure Multi-Party Computation</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>姚期智 1982 年的原始協定</h2>
+  <div class="body">
+    <p>Alice 有 \(i\)、Bob 有 \(j\)（1 到 10，單位是百萬）。\(E\)、\(D\) 是 Alice 的公鑰加密與私鑰解密。</p>
+    <ol class="rules">
+      <li class="blue"><p><b>Bob</b> 選隨機大數 \(x\)，送出 \(m = E(x) - j + 1\)</p></li>
+      <li class="rose"><p><b>Alice</b> 算 \(y_u = D(m + u - 1)\)，\(u = 1,\dots,10\)。只有 \(y_j = x\)，但看不出是哪一個</p></li>
+      <li class="rose"><p><b>Alice</b> 選隨機質數 \(p\)，算 \(z_u = y_u \bmod p\)，確認它們彼此至少差 2，否則換一個 \(p\)</p></li>
+      <li class="rose"><p><b>Alice</b> 送出 \(p\) 和十個數：\(u \le i\) 送 \(z_u\)，\(u > i\) 送 \(z_u + 1\)</p></li>
+      <li class="blue"><p><b>Bob</b> 看第 \(j\) 個數：等於 \(x \bmod p\) 就是 \(i \ge j\)，否則 \(i < j\)</p></li>
+    </ol>
+    <p class="src">Yao, “Protocols for Secure Computations”, FOCS 1982</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>用真的 RSA 跑一次</h2>
+  <div class="body fill">
+    <canvas data-demo="yao" width="1696" height="640" style="margin:0 auto"></canvas>
+    <p class="src center">示範用的小金鑰：n = 60491 = 241 × 251，公鑰 e = 7。Alice 有 7，Bob 有 5</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>為什麼一定要 mod p？</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card rose"><h3>不取餘數，直接送 \(y_u + [u > i]\)</h3><p style="margin-top:14px">Bob 有公鑰，可以把每個數<b>再加密一次</b>，看看是不是 \(m + u - 1\)。</p><p style="margin-top:14px">沒加 1 的都對得上，從第 \(i+1\) 個開始對不上：<b>Alice 的財產就洩漏了</b>。</p></div>
+      <div class="card green" data-step="1"><h3>取 mod p 之後</h3><p style="margin-top:14px">餘數丟掉了大部分資訊，沒辦法再加密回去驗證。</p><p style="margin-top:14px">Bob 只知道自己的 \(x \bmod p\)，其他九個數看起來就像亂數。</p></div>
+    </div>
+    <div class="callout" data-step="2">所以協定的<em>每一步都有用</em>，少一步就少一層保護。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>Oblivious Transfer</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:60px">
+      <ol class="rules"><li><p class="big">A 給 B <em>兩個秘密</em></p></li><li><p class="big">B 打開其中一個秘密看到</p></li><li class="rose"><p class="big">B 無法知道另一個秘密是什麼</p></li><li class="rose"><p class="big">A 不知道 B 知道哪一個</p></li></ol>
+      <svg class="spot" style="--h:620px" viewBox="0 0 640 620" aria-hidden="true"><!-- two boxes, B peeks into one while A is blindfolded -->
+        
+    <g transform="translate(440 400) scale(1.05)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-23 -90h46q-4 26 -23 26t-23 -26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+        <g><rect x="60" y="380" width="200" height="170" rx="14" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 340H276V384H44z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="160" y="490" font-size="72" font-weight="800" text-anchor="middle" fill="#a85a00">0</text></g>
+        <g><rect x="340" y="380" width="200" height="170" rx="14" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path class="a-pop" d="M556 548L592 330L626 336L592 552z" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="440" y="490" font-size="72" font-weight="800" text-anchor="middle" fill="#6a45b0">1</text></g>
+        <path d="M20 554H620" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <g transform="translate(150 337)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-50 -120H50" stroke="#142b28" stroke-width="30" stroke-linecap="round"/><path d="M-18 -72q18 14 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>Oblivious Transfer：三個上鎖的箱子</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:550px" viewBox="0 0 1690 540" aria-hidden="true"><!-- three boxes with a slot in the lid, a padlock and a key each -->
+      <g transform="translate(400 190)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g></g><g transform="translate(860 190)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g></g><g transform="translate(1320 190)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g></g>
+      <g transform="translate(330 430) rotate(-50) scale(0.85)"><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#142b28" stroke-width="24" stroke-linecap="round"/><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#e8b04a" stroke-width="12" stroke-linecap="round"/><circle r="34" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle r="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(790 430) rotate(-50) scale(0.85)"><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#142b28" stroke-width="24" stroke-linecap="round"/><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#e8b04a" stroke-width="12" stroke-linecap="round"/><circle r="34" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle r="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(1250 430) rotate(-50) scale(0.85)"><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#142b28" stroke-width="24" stroke-linecap="round"/><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#e8b04a" stroke-width="12" stroke-linecap="round"/><circle r="34" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle r="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+      <g data-step="1"><path d="M310 333L442 439M446 339L314 431" stroke="#b3364a" stroke-width="16" stroke-linecap="round"/><path d="M1230 333L1362 439M1366 339L1234 431" stroke="#b3364a" stroke-width="16" stroke-linecap="round"/></g>
+    </svg>
+    <p class="big center">B 有三個箱子和三把鑰匙。<span data-step="1">銷毀兩把，<em>只留一把</em>，A 不知道留下哪一把。</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>A 把秘密投進去</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:550px" viewBox="0 0 1690 540" aria-hidden="true"><!-- one tick and two crosses go through the slots -->
+      <g transform="translate(400 390)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g></g><g transform="translate(860 390)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g></g><g transform="translate(1320 390)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g></g>
+      <g class="a-stagger"><g><g transform="translate(430 80) scale(1.1)"><rect x="-46" y="-46" width="92" height="92" rx="12" fill="#fff" stroke="#087d66" stroke-width="10"/><path d="M-24 0L-6 20L26 -22" fill="none" stroke="#087d66" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M430 146Q402 197 412 288M390 272L412 288L428 266" fill="none" stroke="#1d5fae" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g><g transform="translate(890 80) scale(1.1)"><rect x="-46" y="-46" width="92" height="92" rx="12" fill="#fff" stroke="#b3364a" stroke-width="10"/><path d="M-22 -22L22 22M22 -22L-22 22" fill="none" stroke="#b3364a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M890 146Q862 197 872 288M850 272L872 288L888 266" fill="none" stroke="#1d5fae" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g><g transform="translate(1350 80) scale(1.1)"><rect x="-46" y="-46" width="92" height="92" rx="12" fill="#fff" stroke="#b3364a" stroke-width="10"/><path d="M-22 -22L22 22M22 -22L-22 22" fill="none" stroke="#b3364a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M1350 146Q1322 197 1332 288M1310 272L1332 288L1348 266" fill="none" stroke="#1d5fae" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+    </svg>
+    <p class="big center">每個箱子放一個，從投入口放進去，<em>沒有鑰匙就拿不出來</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>B 打開一個，也只打得開一個</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card"><h4>用留下來的鑰匙</h4>
+    <svg class="spot" style="--h:430px" viewBox="0 0 1000 600" aria-hidden="true"><g transform="translate(150 280)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g></g><g transform="translate(490 280)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g></g><g transform="translate(830 280)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g></g><g transform="translate(400 530) rotate(-50) scale(1)"><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#142b28" stroke-width="24" stroke-linecap="round"/><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#e8b04a" stroke-width="12" stroke-linecap="round"/><circle r="34" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle r="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M520 440Q500 390 478 312M454 330L476 308L500 326" fill="none" stroke="#1d5fae" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+      <div class="card" data-step="1"><h4>看到裡面的 ✗</h4>
+    <svg class="spot" style="--h:430px" viewBox="0 0 1000 600" aria-hidden="true"><g transform="translate(150 280)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g></g><g transform="translate(490 280)"><path d="M-105 -70L-50 -124H115L70 -70z" fill="#6b5630" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-50 -124L-86 -226H84L115 -124z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9 -188L-3 -170H48L42 -188z" fill="#142b28"/></g><g transform="translate(476 198) scale(1.05)"><rect x="-46" y="-46" width="92" height="92" rx="12" fill="#fff" stroke="#b3364a" stroke-width="10"/><path d="M-22 -22L22 22M22 -22L-22 22" fill="none" stroke="#b3364a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(490 280)"><path d="M-105 -56H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -56L115 -116V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(830 280)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g></g>
+    </svg></div>
+    </div>
+    <div class="cols" style="--n:2" data-step="2"><div class="callout blue"><b>B</b> 不知道另外兩個箱子裡是什麼</div><div class="callout"><b>A</b> 不知道 B 打開的是哪一個</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>三個箱子，回答 Socialist millionaire</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:56px">
+    <svg class="spot" style="--h:600px" viewBox="0 0 1000 600" aria-hidden="true"><g transform="translate(170 330)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g><text x="-18" y="74" font-size="34" font-weight="780" text-anchor="middle" fill="#a85a00">1 百萬</text></g><g transform="translate(500 330)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g><text x="-18" y="74" font-size="34" font-weight="780" text-anchor="middle" fill="#a85a00">2 百萬</text></g><g transform="translate(830 330)"><path d="M-105 -70L-50 -130H115L70 -70z" fill="#fff" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 -92L-4 -110H46L32 -92z" fill="#142b28"/><path d="M-105 -70H70V90H-105z" fill="#f3dba8" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 -70L115 -130V26L70 90z" fill="#e3bd74" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-105 -28H70L115 -84" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-18 -26) scale(.5)"><path d="M-30 -4V-30a30 30 0 0 1 60 0V-4" fill="none" stroke="#142b28" stroke-width="14"/><rect x="-46" y="-6" width="92" height="76" rx="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="26" r="10" fill="#142b28"/></g><text x="-18" y="74" font-size="34" font-weight="780" text-anchor="middle" fill="#a85a00">3 百萬</text></g><g transform="translate(200 60) scale(0.9)"><rect x="-46" y="-46" width="92" height="92" rx="12" fill="#fff" stroke="#087d66" stroke-width="10"/><path d="M-24 0L-6 20L26 -22" fill="none" stroke="#087d66" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(530 60) scale(0.9)"><rect x="-46" y="-46" width="92" height="92" rx="12" fill="#fff" stroke="#b3364a" stroke-width="10"/><path d="M-22 -22L22 22M22 -22L-22 22" fill="none" stroke="#b3364a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(860 60) scale(0.9)"><rect x="-46" y="-46" width="92" height="92" rx="12" fill="#fff" stroke="#b3364a" stroke-width="10"/><path d="M-22 -22L22 22M22 -22L-22 22" fill="none" stroke="#b3364a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M196 110Q170 135 180 200M158 184L180 200L196 178" fill="none" stroke="#1d5fae" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M526 110Q500 135 510 200M488 184L510 200L526 178" fill="none" stroke="#1d5fae" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M856 110Q830 135 840 200M818 184L840 200L856 178" fill="none" stroke="#1d5fae" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(430 560) rotate(-50) scale(0.85)"><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#142b28" stroke-width="24" stroke-linecap="round"/><path d="M28 0H128M96 0v28M122 0v22" fill="none" stroke="#e8b04a" stroke-width="12" stroke-linecap="round"/><circle r="34" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle r="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><text x="620" y="540" font-size="34" font-weight="750" text-anchor="start" fill="#1d5fae">Bob 留下 2</text><text x="60" y="70" font-size="50" font-weight="800" text-anchor="middle" fill="#087d66">A</text>
+    </svg>
+      <ol class="rules"><li><p>箱子標上可能的財產</p></li><li class="blue"><p><b>Bob</b> 有 2，只留 2 號箱的鑰匙</p></li><li class="rose"><p><b>Alice</b> 有 1，✓ 放 1 號箱，其他放 ✗</p></li><li class="blue"><p>Bob 打開 2 號箱：看到 ✗，<b>不相等</b></p></li></ol>
+    </div>
+    <p class="big center" data-step="1">Bob 只知道相不相等；Alice 看不到 Bob 開了哪一箱。</p>
+    <p class="src center">做法見 Explain it like I’m Five: The Socialist Millionaire Problem and Secure Multi-Party Computation</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>Garbled circuit protocol</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:540px" viewBox="0 0 1690 520" aria-hidden="true"><!-- a gate G: every wire has two random labels, one for 0 and one for 1 -->
+      <text x="300" y="104" font-size="66" font-weight="700" fill="#1d5fae">X<tspan dx="4" dy="-30" font-size="38">0</tspan><tspan dx="-24" dy="48" font-size="38">a</tspan></text><text x="300" y="214" font-size="66" font-weight="700" fill="#1d5fae">X<tspan dx="4" dy="-30" font-size="38">1</tspan><tspan dx="-24" dy="48" font-size="38">a</tspan></text><path d="M410 60Q428 60 428 78V129Q428 145 446 145Q428 145 428 161V212Q428 230 410 230" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="300" y="354" font-size="66" font-weight="700" fill="#087d66">X<tspan dx="4" dy="-30" font-size="38">0</tspan><tspan dx="-24" dy="48" font-size="38">b</tspan></text><text x="300" y="464" font-size="66" font-weight="700" fill="#087d66">X<tspan dx="4" dy="-30" font-size="38">1</tspan><tspan dx="-24" dy="48" font-size="38">b</tspan></text><path d="M410 310Q428 310 428 328V379Q428 395 446 395Q428 395 428 411V462Q428 480 410 480" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="470" y="160" font-size="54" font-weight="650" fill="#1d5fae">w<tspan dy="14" font-size="36">a</tspan></text><text x="470" y="410" font-size="54" font-weight="650" fill="#087d66">w<tspan dy="14" font-size="36">b</tspan></text>
+      <path d="M560 145H640Q680 145 680 180V200Q680 230 720 230H790M560 395H640Q680 395 680 360V340Q680 310 720 310H790M980 270H1130" fill="none" stroke="#142b28" stroke-width="10"/><path d="M790 160H880A110 110 0 0 1 880 380H790z" fill="#fff7e6" stroke="#142b28" stroke-width="12" stroke-linejoin="round"/><text x="875" y="294" font-size="70" font-weight="760" text-anchor="middle" fill="#142b28">G</text>
+      <text x="1146" y="284" font-size="54" font-weight="650" fill="#b3364a">w<tspan dy="14" font-size="36">c</tspan></text><path d="M1280 185Q1262 185 1262 203V254Q1262 270 1244 270Q1262 270 1262 286V337Q1262 355 1280 355" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="1300" y="234" font-size="66" font-weight="700" fill="#b3364a">X<tspan dx="4" dy="-30" font-size="38">0</tspan><tspan dx="-24" dy="48" font-size="38">c</tspan></text><text x="1300" y="344" font-size="66" font-weight="700" fill="#b3364a">X<tspan dx="4" dy="-30" font-size="38">1</tspan><tspan dx="-24" dy="48" font-size="38">c</tspan></text>
+    </svg>
+    <p class="big center">每條線準備兩個<em>隨機標籤</em>，一個代表 0，一個代表 1。只看標籤，不知道是哪一個。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>一個 AND 閘的真值表，三步變成亂碼</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:.72fr .92fr 1.62fr;gap:24px">
+      <div class="card "><h4>1　真值表</h4><table class="bits"><tr><th>b ＼ a</th><th>0</th><th>1</th></tr><tr><th>0</th><td>0</td><td>0</td></tr><tr><th>1</th><td>0</td><td>1</td></tr></table></div>
+      <div class="card blue" data-step="1"><h4>2　0、1 換成標籤</h4><table class="bits"><tr><th>b ＼ a</th><th>\(X_a^0\)</th><th>\(X_a^1\)</th></tr><tr><th>\(X_b^0\)</th><td>\(X_c^0\)</td><td>\(X_c^0\)</td></tr><tr><th>\(X_b^1\)</th><td>\(X_c^0\)</td><td>\(X_c^1\)</td></tr></table></div>
+      <div class="card green" data-step="2"><h4>3　用兩個標籤加密</h4><table class="bits"><tr><th>b ＼ a</th><th>\(X_a^0\)</th><th>\(X_a^1\)</th></tr><tr><th>\(X_b^0\)</th><td>\(E_{X_a^0,X_b^0}(X_c^0)\)</td><td>\(E_{X_a^1,X_b^0}(X_c^0)\)</td></tr><tr><th>\(X_b^1\)</th><td>\(E_{X_a^0,X_b^1}(X_c^0)\)</td><td>\(E_{X_a^1,X_b^1}(X_c^1)\)</td></tr></table></div>
+    </div>
+    <p class="big center" data-step="2">手上有哪兩個標籤，就<em>只解得開那一格</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>AND 閘：用數字跑一次</h2>
+  <div class="body fill">
+    <canvas data-demo="garble" width="1696" height="560" style="margin:0 auto"></canvas>
+    <p class="center">Bob 走完整個電路，看到的都是隨機標籤，不知道中間每條線是 0 還是 1。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">安全多方計算</p>
+  <h2>整個電路怎麼跑</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:50px">
+      <svg class="spot" style="--h:600px" viewBox="0 0 760 560" aria-hidden="true"><!-- a small circuit whose wires carry locks instead of bits -->
+        <path class="a-draw" pathLength="1" d="M60 90H240M60 180H240M60 340H240M60 430H240M350 135H430V230H500M350 385H430V290H500M610 260H710" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <g transform="translate(240 135)"><path d="M0 -50H54A50 50 0 0 1 54 50H0z" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="46" y="13" font-size="34" font-weight="750" text-anchor="middle" fill="#087d66">AND</text></g><g transform="translate(240 385)"><path d="M0 -50H54A50 50 0 0 1 54 50H0z" fill="#f4effc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="46" y="13" font-size="34" font-weight="750" text-anchor="middle" fill="#6a45b0">XOR</text></g><g transform="translate(500 260)"><path d="M0 -50H54A50 50 0 0 1 54 50H0z" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="46" y="13" font-size="34" font-weight="750" text-anchor="middle" fill="#087d66">AND</text></g>
+        <g class="a-pop" style="--d:.7s"><g transform="translate(130 84) scale(0.42)"><path d="M-34 -8V-44a34 34 0 0 1 68 0V-8" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><rect x="-58" y="-10" width="116" height="92" rx="20" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="28" r="11" fill="#142b28"/><path d="M0 30v24" stroke="#142b28" stroke-width="11" stroke-linecap="round"/></g><g transform="translate(130 174) scale(0.42)"><path d="M-34 -8V-44a34 34 0 0 1 68 0V-8" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><rect x="-58" y="-10" width="116" height="92" rx="20" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="28" r="11" fill="#142b28"/><path d="M0 30v24" stroke="#142b28" stroke-width="11" stroke-linecap="round"/></g><g transform="translate(130 334) scale(0.42)"><path d="M-34 -8V-44a34 34 0 0 1 68 0V-8" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><rect x="-58" y="-10" width="116" height="92" rx="20" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="28" r="11" fill="#142b28"/><path d="M0 30v24" stroke="#142b28" stroke-width="11" stroke-linecap="round"/></g><g transform="translate(130 424) scale(0.42)"><path d="M-34 -8V-44a34 34 0 0 1 68 0V-8" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><rect x="-58" y="-10" width="116" height="92" rx="20" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="28" r="11" fill="#142b28"/><path d="M0 30v24" stroke="#142b28" stroke-width="11" stroke-linecap="round"/></g><g transform="translate(430 128) scale(0.42)"><path d="M-34 -8V-44a34 34 0 0 1 68 0V-8" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><rect x="-58" y="-10" width="116" height="92" rx="20" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="28" r="11" fill="#142b28"/><path d="M0 30v24" stroke="#142b28" stroke-width="11" stroke-linecap="round"/></g><g transform="translate(430 378) scale(0.42)"><path d="M-34 -8V-44a34 34 0 0 1 68 0V-8" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><rect x="-58" y="-10" width="116" height="92" rx="20" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="28" r="11" fill="#142b28"/><path d="M0 30v24" stroke="#142b28" stroke-width="11" stroke-linecap="round"/></g><g transform="translate(668 254) scale(0.42)"><path d="M-34 -8V-44a34 34 0 0 1 68 0V-8" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><rect x="-58" y="-10" width="116" height="92" rx="20" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="28" r="11" fill="#142b28"/><path d="M0 30v24" stroke="#142b28" stroke-width="11" stroke-linecap="round"/></g></g>
+        <text x="40" y="104" font-size="36" font-weight="700" text-anchor="end" fill="#b3364a">A</text><text x="40" y="194" font-size="36" font-weight="700" text-anchor="end" fill="#1d5fae">B</text><text x="40" y="354" font-size="36" font-weight="700" text-anchor="end" fill="#b3364a">A</text><text x="40" y="444" font-size="36" font-weight="700" text-anchor="end" fill="#1d5fae">B</text>
+      </svg>
+      <ol class="rules"><li class="rose"><p><b>Alice</b> 把函數寫成布林電路，每條線的 0、1 換成<em>隨機標籤</em></p></li><li class="rose"><p>每個邏輯閘的真值表加密、打亂，連同自己輸入的標籤送給 Bob</p></li><li class="blue"><p><b>Bob</b> 用 <em>Oblivious Transfer</em> 拿到自己輸入的標籤</p></li><li class="blue"><p>逐一解開每個閘，每個閘只解得開一列，走到最後</p></li><li><p>輸出的標籤對照回 0 或 1，兩人都知道答案</p></li></ol>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 零知識證明 ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#fdf0f1"/><!-- a covered puzzle on the blackboard -->
+    <rect x="60" y="52" width="380" height="440" rx="18" fill="#22433c" stroke="#a85a00" stroke-width="16"/><path d="M84 500H416" stroke="#142b28" stroke-width="12" stroke-linecap="round"/><path d="M120 508L96 606M380 508L404 606" stroke="#142b28" stroke-width="14" stroke-linecap="round"/><rect x="96" y="86" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="158" y="86" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="220" y="86" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="282" y="86" width="56" height="56" rx="8" fill="#bfe0d3"/><rect x="344" y="86" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="96" y="148" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="158" y="148" width="56" height="56" rx="8" fill="#bfe0d3"/><rect x="220" y="148" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="282" y="148" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="344" y="148" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="96" y="210" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="158" y="210" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="220" y="210" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="282" y="210" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="344" y="210" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="96" y="272" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="158" y="272" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="220" y="272" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="282" y="272" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="344" y="272" width="56" height="56" rx="8" fill="#bfe0d3"/><rect x="96" y="334" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="158" y="334" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="220" y="334" width="56" height="56" rx="8" fill="#bfe0d3"/><rect x="282" y="334" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="344" y="334" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="96" y="396" width="56" height="56" rx="8" fill="#bfe0d3"/><rect x="158" y="396" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="220" y="396" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="282" y="396" width="56" height="56" rx="8" fill="#4c6b63"/><rect x="344" y="396" width="56" height="56" rx="8" fill="#4c6b63"/>
+    <g transform="translate(236 606) scale(0.95)"><path d="M58 -66Q95 -87 96 -140" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="96" cy="-140" r="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-12" cy="-114" r="7" fill="#142b28"/><circle cx="32" cy="-114" r="7" fill="#142b28"/><path d="M-13 -90h46q-4 26 -23 26t-23 -26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(520 606) scale(1.12)"><path d="M-58 -66Q-89 -29 -84 -24" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-84" cy="-24" r="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 -66Q88 -112 82 -190" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="82" cy="-190" r="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-32" cy="-114" r="7" fill="#142b28"/><circle cx="12" cy="-114" r="7" fill="#142b28"/><ellipse cx="-10" cy="-78" rx="9" ry="11" fill="#142b28"/></g>
+    <g class="a-pop" style="--d:.6s"><circle cx="520" cy="190" r="72" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M486 192l25 27l45 -52" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M40 606H600" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">6</p>
+  <h1>零知識證明</h1>
+  <p class="sub">Zero-Knowledge Proof</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">零知識證明</p>
+  <h2>我解出來了，但不能告訴你答案</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:60px">
+        <table class="sudoku">
+          <tr><td>3</td><td>4</td><td></td><td>7</td><td></td><td></td><td></td><td>9</td><td>8</td></tr>
+          <tr><td></td><td>2</td><td></td><td></td><td></td><td>9</td><td>3</td><td></td><td></td></tr>
+          <tr><td>7</td><td></td><td></td><td>2</td><td></td><td></td><td>1</td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td><td>3</td><td>9</td><td>6</td><td></td></tr>
+          <tr><td></td><td></td><td></td><td>4</td><td></td><td>1</td><td></td><td></td><td></td></tr>
+          <tr><td></td><td>7</td><td>8</td><td>6</td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td>2</td><td></td><td></td><td>7</td><td></td><td></td><td>9</td></tr>
+          <tr><td></td><td></td><td>4</td><td>9</td><td></td><td></td><td></td><td>7</td><td></td></tr>
+          <tr><td>9</td><td>1</td><td></td><td></td><td></td><td>8</td><td></td><td>2</td><td>5</td></tr></table>
+      <div class="stack"><p class="statement" style="font-size:56px">怎麼證明我知道答案，<br>又<em>一格都不透露</em>？</p><p class="big" data-step="1">把答案給你看，你當然相信。<br>可是這樣你也<b>知道答案</b>了。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">零知識證明</p>
+  <h2>換名字，蓋起來，只開一小塊</h2>
+  <div class="body fill">
+    <ol class="rules"><li class="rose"><p><b>證明者</b> 把 1 到 9 <em>隨機換名字</em>，例如 1 都改寫成 7、2 都改寫成 4</p></li><li class="rose"><p><b>證明者</b> 寫好整張換過名字的答案，<b>每格蓋起來</b>，不能再改</p></li><li class="blue"><p><b>驗證者</b> 隨便挑一個來開：某一列、某一行、某一宮，或是題目原本有數字的格子</p></li><li><p>列、行、宮：九個數字<b>都不一樣</b>。題目的格子：一樣的數字換成<b>一樣的名字</b>，不同的換成不同的</p></li><li><p>通過之後全部擦掉，<em>重新換名字</em>，再來一輪</p></li></ol>
+    <p class="src">做法出自 Gradwohl, Naor, Pinkas, Rothblum, “Cryptographic and Physical Zero-Knowledge Proof Systems for Solutions of Sudoku Puzzles”, 2007</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">零知識證明</p>
+  <h2>跑幾輪看看</h2>
+  <div class="body fill">
+    <canvas data-demo="sudoku" width="1696" height="640" style="margin:0 auto"></canvas>
+    <p class="center small">每一輪的名字都重新亂換，所以打開的只是<em>一排隨機的數字</em>，拼不出原來的答案。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">零知識證明</p>
+  <h2>為什麼這樣就夠了？</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><h3>知道答案的人</h3><p style="margin-top:14px">不管驗證者挑哪裡，<em>一定</em>過得了關。</p></div>
+      <div class="card rose"><h3>不知道的人</h3><p style="margin-top:14px">28 種挑法裡至少有一種會穿幫。連過 150 輪的機率最多 <b>(27/28)<sup>150</sup> ≈ 0.4%</b>。</p></div>
+      <div class="card violet"><h3>驗證者</h3><p style="margin-top:14px">看到的東西<b>自己亂寫也寫得出來</b>，所以什麼都沒學到。</p></div>
+    </div>
+    <div class="callout violet center">我相信你知道，但我<em>還是不知道答案</em>。</div>
+  </div>
+</section>
+
+<!-- ========== 用撲克牌來秘密計算 ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#eaf6f1"/>
+    <g transform="translate(168 420) scale(1.05)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-114" r="7" fill="#142b28"/><circle cx="30" cy="-114" r="7" fill="#142b28"/><path d="M-10 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(472 420) scale(1.05)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-30" cy="-114" r="7" fill="#142b28"/><circle cx="14" cy="-114" r="7" fill="#142b28"/><path d="M-26 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <path d="M20 470Q20 402 320 402T620 470Q620 540 320 540T20 470z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M120 530L96 616M520 530L544 616" stroke="#142b28" stroke-width="20" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:0.20s"><g transform="translate(176 462) rotate(-5) scale(0.62)"><rect x="-54" y="-75" width="108" height="150" rx="15" fill="#2f8f7c" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-40" y="-60" width="80" height="120" rx="8" fill="none" stroke="#bfe0d3" stroke-width="5"/><path d="M-18 0L0 -26L18 0L0 26z" fill="none" stroke="#bfe0d3" stroke-width="5"/></g></g><g class="a-pop" style="--d:0.35s"><g transform="translate(248 462) rotate(3) scale(0.62)"><rect x="-54" y="-75" width="108" height="150" rx="15" fill="#2f8f7c" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-40" y="-60" width="80" height="120" rx="8" fill="none" stroke="#bfe0d3" stroke-width="5"/><path d="M-18 0L0 -26L18 0L0 26z" fill="none" stroke="#bfe0d3" stroke-width="5"/></g></g><g class="a-pop" style="--d:0.50s"><g transform="translate(320 462) rotate(-2) scale(0.62)"><rect x="-54" y="-75" width="108" height="150" rx="15" fill="#2f8f7c" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-40" y="-60" width="80" height="120" rx="8" fill="none" stroke="#bfe0d3" stroke-width="5"/><path d="M-18 0L0 -26L18 0L0 26z" fill="none" stroke="#bfe0d3" stroke-width="5"/></g></g><g class="a-pop" style="--d:0.65s"><g transform="translate(392 462) rotate(4) scale(0.62)"><rect x="-54" y="-75" width="108" height="150" rx="15" fill="#2f8f7c" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-40" y="-60" width="80" height="120" rx="8" fill="none" stroke="#bfe0d3" stroke-width="5"/><path d="M-18 0L0 -26L18 0L0 26z" fill="none" stroke="#bfe0d3" stroke-width="5"/></g></g><g class="a-pop" style="--d:0.80s"><g transform="translate(464 462) rotate(-3) scale(0.62)"><rect x="-54" y="-75" width="108" height="150" rx="15" fill="#2f8f7c" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-40" y="-60" width="80" height="120" rx="8" fill="none" stroke="#bfe0d3" stroke-width="5"/><path d="M-18 0L0 -26L18 0L0 26z" fill="none" stroke="#bfe0d3" stroke-width="5"/></g></g>
+    <g class="a-bob"><g transform="translate(250 130) rotate(-14) scale(0.9)"><rect x="-54" y="-75" width="108" height="150" rx="15" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path transform="translate(0 0) scale(1.25)" d="M0 30C-46 -6 -30 -36 -12 -32Q-2 -30 0 -18Q2 -30 12 -32C30 -36 46 -6 0 30z" fill="#b3364a"/></g><g transform="translate(390 130) rotate(12) scale(0.9)"><rect x="-54" y="-75" width="108" height="150" rx="15" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path transform="translate(0 0) scale(1.25)" d="M0 -36C-8 -18 -34 -6 -34 12A16 16 0 0 0 -6 20Q-6 30 -15 36H15Q6 30 6 20A16 16 0 0 0 34 12C34 -6 8 -18 0 -36z" fill="#142b28"/></g></g>
+  </svg>
+  <p class="no">7</p>
+  <h1>用撲克牌來秘密計算</h1>
+  <p class="sub">不用電腦，幾張牌就夠了</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>兩張牌代表 0 和 1</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:590px" viewBox="0 0 1690 560" aria-hidden="true">
+      <use href="#cS" transform="translate(250 150) scale(1.35)"/><use href="#cH" transform="translate(420 150) scale(1.35)"/><text x="560" y="176" font-size="80" font-weight="700" text-anchor="middle" fill="#142b28">=</text><text x="670" y="182" font-size="110" font-weight="800" text-anchor="middle" fill="#087d66">0</text>
+      <use href="#cH" transform="translate(250 400) scale(1.35)"/><use href="#cS" transform="translate(420 400) scale(1.35)"/><text x="560" y="426" font-size="80" font-weight="700" text-anchor="middle" fill="#142b28">=</text><text x="670" y="432" font-size="110" font-weight="800" text-anchor="middle" fill="#b3364a">1</text>
+      <g data-step="1"><text x="1250" y="120" font-size="56" font-weight="780" text-anchor="middle" fill="#1d5fae">加密</text><use href="#cA" transform="translate(1160 290) scale(1.55)"/><use href="#cA" transform="translate(1350 290) scale(1.55)"/><text x="1255" y="470" font-size="38" font-weight="700" text-anchor="middle" fill="#142b28">蓋起來，誰也看不出是 0 還是 1</text></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>NOT</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:500px" viewBox="0 0 1690 470" aria-hidden="true">
+      <use href="#cA" transform="translate(740 170) scale(1.7)"/><use href="#cA" transform="translate(950 170) scale(1.7)"/><path class="a-draw" pathLength="1" d="M740 320Q740 420 845 420T950 320" fill="none" stroke="#087d66" stroke-width="11" stroke-linecap="round"/><path d="M714 350L740 316L768 348M922 348L950 316L976 350" fill="none" stroke="#087d66" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <p class="big center">兩張對調就好。<em>不用翻牌</em>，也不用知道是 0 還是 1。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>接下來要算這三種</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green center"><h3>A AND B</h3><table class="mid" style="margin-top:18px;font-size:34px"><tr><th>A</th><th>B</th><th>A ∧ B</th></tr><tr><td>0</td><td>0</td><td><b class="green">0</b></td></tr><tr><td>0</td><td>1</td><td><b class="green">0</b></td></tr><tr><td>1</td><td>0</td><td><b class="green">0</b></td></tr><tr><td>1</td><td>1</td><td><b class="green">1</b></td></tr></table></div>
+      <div class="card blue center"><h3>A OR B</h3><table class="mid" style="margin-top:18px;font-size:34px"><tr><th>A</th><th>B</th><th>A ∨ B</th></tr><tr><td>0</td><td>0</td><td><b class="blue">0</b></td></tr><tr><td>0</td><td>1</td><td><b class="blue">1</b></td></tr><tr><td>1</td><td>0</td><td><b class="blue">1</b></td></tr><tr><td>1</td><td>1</td><td><b class="blue">1</b></td></tr></table></div>
+      <div class="card violet center"><h3>A XOR B</h3><table class="mid" style="margin-top:18px;font-size:34px"><tr><th>A</th><th>B</th><th>A + B</th></tr><tr><td>0</td><td>0</td><td><b class="violet">0</b></td></tr><tr><td>0</td><td>1</td><td><b class="violet">1</b></td></tr><tr><td>1</td><td>0</td><td><b class="violet">1</b></td></tr><tr><td>1</td><td>1</td><td><b class="violet">0</b></td></tr></table></div>
+    </div>
+    <p class="big center">規則：輸入蓋著進去，<em>翻開的牌不能洩漏任何事</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>A AND B：三組牌</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:470px" viewBox="0 0 1690 430" aria-hidden="true">
+      <use href="#cA" transform="translate(250 140) scale(1.45)"/><path d="M170 268Q170 294 200 294H312Q334 294 334 320Q334 294 356 294H468Q498 294 498 268" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round"/><use href="#cA" transform="translate(418 140) scale(1.45)"/><use href="#cB" transform="translate(760 140) scale(1.45)"/><path d="M680 268Q680 294 710 294H822Q844 294 844 320Q844 294 866 294H978Q1008 294 1008 268" fill="none" stroke="#087d66" stroke-width="7" stroke-linecap="round"/><use href="#cB" transform="translate(928 140) scale(1.45)"/><use href="#c0" transform="translate(1270 140) scale(1.45)"/><path d="M1190 268Q1190 294 1220 294H1332Q1354 294 1354 320Q1354 294 1376 294H1488Q1518 294 1518 268" fill="none" stroke="#b3364a" stroke-width="7" stroke-linecap="round"/><use href="#c0" transform="translate(1438 140) scale(1.45)"/><text x="334" y="400" font-size="74" font-weight="800" text-anchor="middle" fill="#1d5fae">A</text><text x="844" y="400" font-size="74" font-weight="800" text-anchor="middle" fill="#087d66">B</text><text x="1354" y="400" font-size="74" font-weight="800" text-anchor="middle" fill="#b3364a">0</text>
+    </svg>
+    <div class="callout">A = 1 的時候，答案就是 <b>B</b>；A = 0 的時候，答案就是 <b>0</b>。所以 B 和 0 只要<em>選對一組</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>排成兩排，一半的機率上下交換</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card">
+    <svg class="spot" style="--h:400px" viewBox="0 0 900 440" aria-hidden="true"><rect x="20" y="20" width="600" height="190" rx="34" fill="#fff" stroke="#8d2638" stroke-width="7"/><use href="#cA" transform="translate(120 115) scale(1)"/><use href="#cB" transform="translate(350 115) scale(1)"/><use href="#cB" transform="translate(490 115) scale(1)"/><rect x="20" y="230" width="600" height="190" rx="34" fill="#fff" stroke="#8d2638" stroke-width="7"/><use href="#cA" transform="translate(120 325) scale(1)"/><use href="#c0" transform="translate(350 325) scale(1)"/><use href="#c0" transform="translate(490 325) scale(1)"/><path d="M660 115Q750 220 660 325M690 105L658 113L672 145M672 295L658 327L690 335" fill="none" stroke="#8d2638" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><text x="732" y="234" font-size="40" font-weight="760" text-anchor="start" fill="#8d2638">p = 1/2</text>
+    </svg>
+        <p>A 的左牌配 <b class="green">B</b> 放上排，右牌配 <b class="rose">0</b> 放下排。兩排整排交換，或者不換。</p></div>
+      <div class="card" data-step="1">
+    <svg class="spot" style="--h:400px" viewBox="0 0 900 440" aria-hidden="true"><rect x="150" y="20" width="600" height="190" rx="34" fill="#fff" stroke="#8d2638" stroke-width="7"/><use href="#cA" transform="translate(250 115) scale(1)"/><use href="#cU" transform="translate(480 115) scale(1)"/><use href="#cU" transform="translate(620 115) scale(1)"/><rect x="150" y="230" width="600" height="190" rx="34" fill="#fff" stroke="#8d2638" stroke-width="7"/><use href="#cA" transform="translate(250 325) scale(1)"/><use href="#cU" transform="translate(480 325) scale(1)"/><use href="#cU" transform="translate(620 325) scale(1)"/>
+    </svg>
+        <p>換了很多次之後，<em>兩個人都不知道</em>哪一排是 B、哪一排是 0。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>翻開 A 的兩張，紅心那排就是答案</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:56px">
+    <svg class="spot" style="--h:560px" viewBox="0 0 980 460" aria-hidden="true"><rect x="20" y="24" width="600" height="190" rx="34" fill="#fff" stroke="#8d2638" stroke-width="7"/><use href="#cS" transform="translate(120 119) scale(1)"/><use href="#cU" transform="translate(350 119) scale(1)"/><use href="#cU" transform="translate(490 119) scale(1)"/><rect x="20" y="234" width="600" height="190" rx="34" fill="#fff" stroke="#8d2638" stroke-width="7"/><rect x="282" y="246" width="276" height="166" rx="30" fill="#ffe9b0" stroke="#e8b04a" stroke-width="7"/><use href="#cH" transform="translate(120 329) scale(1)"/><use href="#cU" transform="translate(350 329) scale(1)"/><use href="#cU" transform="translate(490 329) scale(1)"/><path d="M790 300Q730 290 676 326M700 296L672 328L712 340" fill="none" stroke="#d98200" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><text x="800" y="320" font-size="64" font-weight="780" text-anchor="start" fill="#142b28">A ∧ B</text>
+    </svg>
+      <div class="stack">
+    <svg class="spot" style="--h:300px" viewBox="0 0 620 330" aria-hidden="true"><use href="#cS" transform="translate(90 85) scale(1)"/><use href="#cH" transform="translate(220 85) scale(1)"/><text x="320" y="102" font-size="56" font-weight="700" text-anchor="middle" fill="#142b28">=</text><text x="390" y="106" font-size="74" font-weight="800" text-anchor="middle" fill="#087d66">0</text><use href="#cH" transform="translate(90 245) scale(1)"/><use href="#cS" transform="translate(220 245) scale(1)"/><text x="320" y="262" font-size="56" font-weight="700" text-anchor="middle" fill="#142b28">=</text><text x="390" y="266" font-size="74" font-weight="800" text-anchor="middle" fill="#b3364a">1</text>
+    </svg>
+        <p class="big">紅心原來在 A 的<b>左邊</b>，A 就是 1，旁邊跟的是 B。在<b>右邊</b>，A 就是 0，旁邊跟的是 0。</p></div>
+    </div>
+    <p class="big center" data-step="1">答案的兩張牌<em>還蓋著</em>，可以拿去繼續算。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>A AND B：跑一次</h2>
+  <div class="body fill">
+    <canvas data-demo="cand" width="1696" height="660" style="margin:0 auto"></canvas>
+    <p class="src center">點一下動畫，換下一組 A、B 和交換結果</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>為什麼不會洩漏？</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.7fr;gap:56px">
+      <div class="stack">
+    <svg class="spot" style="--h:400px" viewBox="0 0 460 420" aria-hidden="true"><use href="#cH" transform="translate(130 95) scale(0.95)"/><use href="#cS" transform="translate(130 250) scale(0.95)"/><text x="130" y="390" font-size="70" font-weight="800" text-anchor="middle" fill="#b3364a">1</text><use href="#cS" transform="translate(330 95) scale(0.95)"/><use href="#cH" transform="translate(330 250) scale(0.95)"/><text x="330" y="390" font-size="70" font-weight="800" text-anchor="middle" fill="#087d66">0</text>
+    </svg>
+        <p>A 直的放：♥ 在上是 1，♠ 在上是 0。上下<b>一半機率</b>交換過，翻開看到哪一種都是一半一半。</p></div>
+      <table class="mid" style="font-size:30px"><tr><th>A</th><th>B</th><th>交換</th><th>翻開 A</th><th>紅心在</th><th>取到</th></tr><tr><td>0</td><td>0</td><td>不換</td><td>♠ 上，♥ 下</td><td>下排</td><td><b class="">0</b></td></tr><tr><td>0</td><td>0</td><td>換</td><td>♥ 上，♠ 下</td><td>上排</td><td><b class="">0</b></td></tr><tr><td>0</td><td>1</td><td>不換</td><td>♠ 上，♥ 下</td><td>下排</td><td><b class="">0</b></td></tr><tr><td>0</td><td>1</td><td>換</td><td>♥ 上，♠ 下</td><td>上排</td><td><b class="">0</b></td></tr><tr><td>1</td><td>0</td><td>不換</td><td>♥ 上，♠ 下</td><td>上排</td><td><b class="">0</b></td></tr><tr><td>1</td><td>0</td><td>換</td><td>♠ 上，♥ 下</td><td>下排</td><td><b class="">0</b></td></tr><tr><td>1</td><td>1</td><td>不換</td><td>♥ 上，♠ 下</td><td>上排</td><td><b class="green">1</b></td></tr><tr><td>1</td><td>1</td><td>換</td><td>♠ 上，♥ 下</td><td>下排</td><td><b class="green">1</b></td></tr></table>
+    </div>
+    <p class="big center" data-step="1">八種情形都是 A ∧ B，而且翻開的牌<em>跟 A、B 無關</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>A XOR B：直的放，一起交換</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card">
+    <svg class="spot" style="--h:440px" viewBox="0 0 820 500" aria-hidden="true"><use href="#cA" transform="translate(280 102) scale(1)"/><use href="#cB" transform="translate(480 102) scale(1)"/><use href="#cA" transform="translate(280 302) scale(1)"/><use href="#cB" transform="translate(480 302) scale(1)"/><text x="280" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#1d5fae">A</text><text x="480" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#087d66">B</text>
+    </svg>
+        <p>四張牌就夠。A 和 B 都直的放，左牌在上、右牌在下。</p></div>
+      <div class="card" data-step="1">
+    <svg class="spot" style="--h:440px" viewBox="0 0 820 500" aria-hidden="true"><rect x="60" y="10" width="460" height="184" rx="88" fill="#fff" stroke="#8d2638" stroke-width="7"/><rect x="60" y="210" width="460" height="184" rx="88" fill="#fff" stroke="#8d2638" stroke-width="7"/><use href="#cA" transform="translate(190 102) scale(1)"/><use href="#cB" transform="translate(390 102) scale(1)"/><use href="#cA" transform="translate(190 302) scale(1)"/><use href="#cB" transform="translate(390 302) scale(1)"/><text x="190" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#1d5fae">A</text><text x="390" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#087d66">B</text><path d="M560 110Q650 205 560 300M590 100L558 108L572 140M572 270L558 302L590 310" fill="none" stroke="#8d2638" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><text x="632" y="219" font-size="40" font-weight="760" text-anchor="start" fill="#8d2638">p = 1/2</text>
+    </svg>
+        <p>上下兩排整排交換，或者不換。A 和 B <em>要變一起變</em>。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>翻開 A，剩下的就是 A + B</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:60px">
+    <svg class="spot" style="--h:580px" viewBox="0 0 900 480" aria-hidden="true"><rect x="130" y="14" width="460" height="184" rx="88" fill="#fff" stroke="#8d2638" stroke-width="7"/><rect x="130" y="214" width="460" height="184" rx="88" fill="#fff" stroke="#8d2638" stroke-width="7"/><rect x="388" y="22" width="144" height="368" rx="26" fill="#ffe9b0" stroke="#e8b04a" stroke-width="6"/><use href="#cS" transform="translate(260 106) scale(1)"/><use href="#cB" transform="translate(460 106) scale(1)"/><use href="#cH" transform="translate(260 306) scale(1)"/><use href="#cB" transform="translate(460 306) scale(1)"/><text x="260" y="476" font-size="60" font-weight="800" text-anchor="middle" fill="#56716a">0</text><text x="460" y="476" font-size="60" font-weight="800" text-anchor="middle" fill="#a85a00">A + B</text>
+    </svg>
+      <div class="stack"><div class="card green"><h3>♠ 在上</h3><p style="margin-top:12px">A 變成 0，旁邊那兩張就是 <b>A + B</b>。</p></div><div class="card amber"><h3>♥ 在上</h3><p style="margin-top:12px">兩排再對調一次，讓 ♠ 回到上面，旁邊就是 <b>A + B</b>。</p></div><p class="muted">0 + B 就是 B；A、B 一起取 NOT，A + B 不會變。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>A XOR B：跑一次</h2>
+  <div class="body fill">
+    <canvas data-demo="cxor" width="1696" height="660" style="margin:0 auto"></canvas>
+    <p class="src center">點一下動畫，換下一組 A、B 和交換結果</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>複製：旁邊放幾個 0</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:560px" viewBox="0 0 1690 500" aria-hidden="true"><rect x="340" y="10" width="860" height="184" rx="88" fill="#fff" stroke="#8d2638" stroke-width="7"/><rect x="340" y="210" width="860" height="184" rx="88" fill="#fff" stroke="#8d2638" stroke-width="7"/><use href="#cA" transform="translate(470 102) scale(1)"/><use href="#c0" transform="translate(670 102) scale(1)"/><use href="#c0" transform="translate(870 102) scale(1)"/><use href="#c0" transform="translate(1070 102) scale(1)"/><use href="#cA" transform="translate(470 302) scale(1)"/><use href="#c0" transform="translate(670 302) scale(1)"/><use href="#c0" transform="translate(870 302) scale(1)"/><use href="#c0" transform="translate(1070 302) scale(1)"/><text x="470" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#1d5fae">A</text><text x="670" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#b3364a">0</text><text x="870" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#b3364a">0</text><text x="1070" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#b3364a">0</text><path d="M1250 110Q1340 205 1250 300M1280 100L1248 108L1262 140M1262 270L1248 302L1280 310" fill="none" stroke="#8d2638" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><text x="1322" y="219" font-size="40" font-weight="760" text-anchor="start" fill="#8d2638">p = 1/2</text>
+    </svg>
+    <p class="big center">A 要用好幾次，又不能翻開來抄。放三個 0，<em>四組一起</em>交換或不換。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>翻開 A，0 都變成 A</h2>
+  <div class="body fill">
+    <svg class="spot" style="--h:560px" viewBox="0 0 1690 500" aria-hidden="true"><rect x="415" y="10" width="860" height="184" rx="88" fill="#fff" stroke="#8d2638" stroke-width="7"/><rect x="415" y="210" width="860" height="184" rx="88" fill="#fff" stroke="#8d2638" stroke-width="7"/><rect x="673" y="18" width="544" height="368" rx="26" fill="#ffe9b0" stroke="#e8b04a" stroke-width="6"/><use href="#cS" transform="translate(545 102) scale(1)"/><use href="#c0" transform="translate(745 102) scale(1)"/><use href="#c0" transform="translate(945 102) scale(1)"/><use href="#c0" transform="translate(1145 102) scale(1)"/><use href="#cH" transform="translate(545 302) scale(1)"/><use href="#c0" transform="translate(745 302) scale(1)"/><use href="#c0" transform="translate(945 302) scale(1)"/><use href="#c0" transform="translate(1145 302) scale(1)"/><text x="545" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#56716a">0</text><text x="745" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#a85a00">A</text><text x="945" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#a85a00">A</text><text x="1145" y="472" font-size="60" font-weight="800" text-anchor="middle" fill="#a85a00">A</text>
+    </svg>
+    <p class="big center">就是和 0 做三次 XOR：<b>A + 0 = A</b>。翻到 ♥ 在上，一樣把兩排再對調一次。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用撲克牌來秘密計算</p>
+  <h2>複製：跑一次</h2>
+  <div class="body fill">
+    <canvas data-demo="ccopy" width="1696" height="660" style="margin:0 auto"></canvas>
+    <p class="src center">點一下動畫，換下一個 A 和交換結果</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">回顧</p>
+  <h2>從去識別化到撲克牌</h2>
+  <div class="body">
+    <table style="font-size:32px"><tr><th style="width:640px">想做的事</th><th>工具</th></tr>
+      <tr><td>公布統計，但不洩漏任何一個人</td><td>差分隱私、隨機回應</td></tr>
+      <tr><td>一起訓練模型，資料留在自己手上</td><td>聯邦式學習</td></tr>
+      <tr><td>沒見過面，也能約好鑰匙</td><td>Diffie–Hellman</td></tr>
+      <tr><td>秘密分給很多人保管</td><td>Shamir、Blakley 秘密分享</td></tr>
+      <tr><td>一起算出答案，但不說自己的輸入</td><td>姚氏百萬富翁、Oblivious Transfer、Garbled circuit、撲克牌</td></tr>
+      <tr><td>證明我知道，但不告訴你是什麼</td><td>零知識證明</td></tr></table>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

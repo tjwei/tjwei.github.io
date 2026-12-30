@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>整合 Vertex AI 與開源工具，快速打造 AI 產品原型｜魏澤人</title>
+<meta name="deck" content="整合 Vertex AI 與開源工具，快速打造 AI 產品原型">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* used only in this deck
+   spot = drawing inside a slide;  code = code beside the app it makes;  app = a small app window drawn in HTML
+   chat = messages of the chat app;  ing = the ingredient pictures;  mark = the word args */
+svg.spot{width:100%;height:auto;max-height:var(--h,560px)}
+.slide>.body.fill{gap:22px}
+.code{display:grid;grid-template-columns:1.5fr 1fr;gap:44px;align-items:center}
+.app{border:5px solid var(--ink);border-radius:24px;overflow:hidden;background:#fff}
+.app>.top{background:var(--gray-bg);border-bottom:5px solid var(--ink);padding:14px 26px;display:flex;gap:14px;align-items:center;font-size:25px;color:var(--muted)}
+.app>.top i{width:20px;height:20px;border-radius:50%;background:#b3364a}.app>.top i:nth-child(2){background:#e8b04a}.app>.top i:nth-child(3){background:#087d66}
+.app>.in{padding:34px 40px;display:flex;flex-direction:column;gap:26px}
+.app .sl{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--c,#087d66) 40%,#dbe8e2 40%);position:relative}.app .sl::after{content:"";position:absolute;left:40%;top:50%;width:38px;height:38px;border-radius:50%;background:var(--c,#087d66);translate:-50% -50%}
+.app .out{border:3px solid var(--line);border-radius:12px;padding:14px 22px;font-size:40px;font-weight:700;color:var(--ink)}
+table.mid td,table.mid th{vertical-align:middle}
+mark{background:#ffe27a;color:var(--ink);font-weight:700;border-radius:5px;padding:0 3px}
+.names{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}.names>span{border:3px solid var(--line);border-radius:18px;background:#fff;padding:20px 34px;font-size:42px;font-weight:720;color:var(--ink)}.names>.hl{background:var(--green-bg);border-color:var(--green)}
+.comp{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:18px}.comp>span{border:2px solid var(--violet-line);background:var(--violet-bg);border-radius:14px;padding:22px 24px;font-size:29px;font-weight:660;color:var(--violet);line-height:1.3}
+.chat{display:flex;flex-direction:column;gap:12px}.chat>.who{display:flex;gap:18px;align-items:center;font-size:28px;color:var(--muted)}.chat>.who svg{width:56px;height:56px}
+.chat>.me{background:var(--rose-bg);border-radius:30px;padding:18px 38px;color:var(--ink)}.chat>.ai{background:var(--violet-bg);border-radius:30px;padding:22px 38px;color:var(--ink)}
+.ing{display:grid;grid-template-columns:repeat(7,1fr);gap:26px 22px}.ing figure{margin:0;text-align:center}.ing img,.ing svg{width:190px;height:190px;max-height:none;border-radius:16px;display:block;margin:0 auto 8px}.ing figcaption{font-size:28px;color:var(--ink)}
+.sd{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;font-size:25px;line-height:1.35}.sd .f{border:2px solid var(--line);border-radius:10px;padding:12px 18px;background:#fff}.sd .tabs{grid-column:1/-1;display:flex;gap:30px;border-bottom:3px solid var(--line);padding-bottom:12px;color:var(--muted);font-weight:650}.sd .tabs b{color:var(--amber)}
+.sd .r{display:grid;grid-template-columns:200px 1fr 70px;gap:18px;align-items:center}.sd .r i{height:10px;border-radius:5px;background:linear-gradient(90deg,#d98200 var(--v),#dbe8e2 var(--v))}.sd .r b{text-align:right}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="330" r="300" fill="#eaf6f1"/><!-- a cardboard rocket, held together with tape --><g class="a-bob"><path d="M320 70Q408 150 396 330H244Q232 150 320 70z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M244 250L176 350L246 336zM396 250L464 350L394 336z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="320" cy="200" r="40" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M250 290h140" stroke="#a85a00" stroke-width="16" opacity=".6"/><path d="M286 126l70 0" stroke="#a85a00" stroke-width="16" opacity=".6"/><path d="M280 336q-6 60 40 104q46 -44 40 -104z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(124 606) scale(1.02)"><path d="M58 -66Q101 -101 108 -168" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="108" cy="-168" r="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="-114" r="7" fill="#142b28"/><circle cx="30" cy="-114" r="7" fill="#142b28"/><path d="M-15 -90h46q-4 26 -23 26t-23 -26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(520 606) scale(1.02)"><path d="M-58 -66Q-99 -92 -104 -150" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-104" cy="-150" r="14" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-30" cy="-114" r="7" fill="#142b28"/><circle cx="14" cy="-114" r="7" fill="#142b28"/><path d="M-26 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g><rect x="246" y="520" width="148" height="86" rx="12" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M296 548l-20 16l20 16M344 548l20 16l-20 16M328 540l-16 48" fill="none" stroke="#6a45b0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g class="a-pop" style="--d:.5s" fill="#e8b04a"><path d="M110 170l9 23l23 9l-23 9l-9 23l-9 -23l-23 -9l23 -9zM530 130l9 23l23 9l-23 9l-9 23l-9 -23l-23 -9l23 -9z"/></g><path d="M40 606H600" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="eyebrow">演講 · DevFest 2023</p>
+  <h1 style="font-size:84px">整合 Vertex AI<br>與開源工具，<br>快速打造<br>AI 產品原型</h1>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b>　陽明交大</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開場：讀一段原始碼</p>
+  <h2>YOLOv8 source code</h2>
+  <div class="body">
+    <pre class="s" style="letter-spacing:-.012em"><code>class BasePredictor:
+    """
+    BasePredictor.
+
+    A base class for creating predictors.
+
+    Attributes:
+        <mark>args</mark> (SimpleNamespace): Configuration for the predictor.
+        save_dir (Path): Directory to save results.
+        done_warmup (bool): Whether the predictor has finished setup.
+        model (nn.Module): Model used for prediction.
+        data (dict): Data configuration.
+        device (torch.device): Device used for prediction.
+        dataset (Dataset): Dataset used for prediction.
+        vid_path (str): Path to video file.
+        ...</code></pre>
+    <p class="src">節錄自 2023 年的 v8.0.200：<a href="https://github.com/ultralytics/ultralytics/blob/v8.0.200/ultralytics/engine/predictor.py">ultralytics/engine/predictor.py</a>（AGPL-3.0）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開場：讀一段原始碼</p>
+  <h2>args 從哪裡來？</h2>
+  <div class="body fill">
+    <pre class="s" style="letter-spacing:-.012em"><code>def __init__(self, cfg=DEFAULT_CFG, overrides=None, _callbacks=None):
+    """
+    Initializes the BasePredictor class.
+
+    <mark>Args</mark>:
+        cfg (str, optional): Path to a configuration file. Defaults to DEFAULT_CFG.
+        overrides (dict, optional): Configuration overrides. Defaults to None.
+    """
+    self.<mark>args</mark> = get_cfg(cfg, overrides)
+    self.save_dir = get_save_dir(self.<mark>args</mark>)
+    if self.<mark>args</mark>.conf is None:
+        self.<mark>args</mark>.conf = 0.25  # default conf=0.25
+    self.done_warmup = False
+    if self.<mark>args</mark>.show:
+        self.<mark>args</mark>.show = check_imshow(warn=True)
+
+    # Usable if setup is done
+    self.model = None
+    self.data = self.<mark>args</mark>.data  # data_dict</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開場：讀一段原始碼</p>
+  <h2>args 用到哪裡去？</h2>
+  <div class="body fill">
+    <pre class="s" style="letter-spacing:-.012em"><code>def inference(self, im, *<mark>args</mark>, **kw<mark>args</mark>):
+    """Runs inference on a given image using the specified model and arguments."""
+    visualize = increment_path(self.save_dir / Path(self.batch[0][0]).stem,
+                               mkdir=True) if self.<mark>args</mark>.visualize and (not self.source_type.tensor) else False
+    return self.model(im, augment=self.<mark>args</mark>.augment, visualize=visualize)
+
+def setup_source(self, source):
+    """Sets up source and inference mode."""
+    self.imgsz = check_imgsz(self.<mark>args</mark>.imgsz, stride=self.model.stride, min_dim=2)  # check image size
+    self.transforms = getattr(self.model.model, 'transforms', classify_transforms(
+        self.imgsz[0])) if self.<mark>args</mark>.task == 'classify' else None
+    self.dataset = load_inference_source(source=source,
+                                         imgsz=self.imgsz,
+                                         vid_stride=self.<mark>args</mark>.vid_stride,
+                                         ...</code></pre>
+    <p class="center">一個 <mark>args</mark> 裝著所有設定，走到哪、帶到哪。</p>
+  </div>
+</section>
+
+<!-- ========== Different Mindsets ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#edf4fc"/><g class="a-pop" style="--d:.4s"><circle cx="330" cy="110" r="42" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="330" cy="112" rx="78" ry="17" fill="none" stroke="#a85a00" stroke-width="8" transform="rotate(-18 330 112)"/></g>
+    <g transform="translate(100 606) scale(1.05)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-12" cy="-114" r="7" fill="#142b28"/><circle cx="32" cy="-114" r="7" fill="#142b28"/><ellipse cx="10" cy="-78" rx="9" ry="11" fill="#142b28"/></g><g transform="translate(196 300) rotate(-32)"><rect x="-20" y="-28" width="150" height="56" rx="12" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="124" y="-38" width="56" height="76" rx="12" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-52" y="-18" width="38" height="36" rx="8" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M224 330L170 604M224 330L290 604" stroke="#142b28" stroke-width="13" stroke-linecap="round"/><path d="M400 200H620" stroke="#142b28" stroke-width="15" stroke-linecap="round"/><path d="M420 200v70M510 200v70M600 200v70M420 200Q465 120 510 200Q555 120 600 200" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(476 606) scale(1.05)"><path d="M-58 -66Q-92 -27 -90 -20" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-90" cy="-20" r="14" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 -66Q96 -37 98 -40" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="98" cy="-40" r="14" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-28" cy="-114" r="7" fill="#142b28"/><circle cx="16" cy="-114" r="7" fill="#142b28"/><path d="M-24 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-72 -138Q-70 -206 0 -206T72 -138z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-88 -136H88" stroke="#142b28" stroke-width="17" stroke-linecap="round"/><path d="M0 -204v60" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(578 536) rotate(14)"><path d="M0 40V-30" stroke="#142b28" stroke-width="15" stroke-linecap="round"/><path d="M-26 -56a30 30 0 1 0 52 0l-6 26h-40z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M20 606H620" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">1</p>
+  <h1>Different Mindsets</h1>
+  <p class="sub">Science vs Engineering</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">兩種心態</p>
+  <h2>科學與工程</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:60px">
+      <svg class="spot" style="--h:600px" viewBox="0 0 860 560" aria-hidden="true"><circle class="a-pop" cx="310" cy="270" r="235" fill="#bfe0d3" opacity=".7"/><circle class="a-pop" style="--d:.15s" cx="550" cy="270" r="235" fill="#c6dcf3" opacity=".75"/><circle cx="310" cy="270" r="235" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="550" cy="270" r="235" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="190" y="262" font-size="56" font-weight="800" text-anchor="middle" fill="#087d66">科學</text><text x="190" y="314" font-size="34" font-weight="600" text-anchor="middle" fill="#087d66">Science</text><text x="672" y="262" font-size="56" font-weight="800" text-anchor="middle" fill="#1d5fae">工程</text><text x="672" y="314" font-size="34" font-weight="600" text-anchor="middle" fill="#1d5fae">Engineering</text><text x="430" y="262" font-size="40" font-weight="750" text-anchor="middle" fill="#142b28">許多</text><text x="430" y="314" font-size="40" font-weight="750" text-anchor="middle" fill="#142b28">重疊</text></svg>
+      <div class="stack"><p class="statement" style="font-size:54px">心態雖有許多重疊之處，</p><p class="big">但在這些地方有顯著差異：</p><div class="stack a-stagger"><div class="card green"><h3>核心目標</h3></div><div class="card amber"><h3>方法</h3></div><div class="card blue"><h3>途徑</h3></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">兩種心態</p>
+  <h2>擁抱不確定性</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;gap:70px">
+      <svg class="spot" style="--h:600px" viewBox="0 0 560 580" aria-hidden="true"><!-- a book full of question marks, read with pleasure -->
+    <g transform="translate(280 420) scale(1.45)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-23 -90h46q-4 26 -23 26t-23 -26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M280 380Q190 330 70 356V540Q190 514 280 560Q370 514 490 540V356Q370 330 280 380z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M280 380V560" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g font-weight="800" text-anchor="middle"><text x="176" y="484" font-size="96" fill="#b3364a">?</text><text x="384" y="484" font-size="96" fill="#1d5fae">?</text></g><g class="a-bob" font-weight="800" text-anchor="middle"><text x="90" y="230" font-size="90" fill="#e8b04a">?</text><text x="480" y="190" font-size="110" fill="#6a45b0">?</text></g><path d="M196 398q-30 -10 -34 -30M364 398q30 -10 34 -30" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <div class="stack"><p class="statement" style="font-style:italic">The Meaning of It All</p>
+        <ul class="big"><li>The <em>Uncertainty</em> of Science</li><li>The <em>Uncertainty</em> of Values</li><li>This Unscientific Age</li></ul>
+        <p class="muted">Richard P. Feynman，中譯本《這個不科學的年代！》</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">兩種心態</p>
+  <h2>Python vs Rust</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h3>Python：先跑再說</h3><pre style="margin-top:18px"><code class="language-python">def mean(xs):
+    return sum(xs) / len(xs)
+
+mean([1, 2, 3])   # 2.0
+mean([])          # 跑到這裡才出錯</code></pre></div>
+      <div class="card blue"><h3>Rust：先說清楚再跑</h3><pre style="margin-top:18px"><code class="language-rust">fn mean(xs: &amp;[f64]) -&gt; Option&lt;f64&gt; {
+    if xs.is_empty() { return None; }
+    Some(xs.iter().sum::&lt;f64&gt;()
+         / xs.len() as f64)
+}</code></pre></div>
+    </div>
+    <p class="src">Rust 和 Python 怎麼一起用：<a href="../../data-science/rust-python/">Rust and Python</a></p>
+  </div>
+</section>
+
+<!-- ========== Vertex AI ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#eaf6f1"/><!-- a garden where models grow -->
+    <path d="M150 470V290" stroke="#087d66" stroke-width="12" stroke-linecap="round"/><path d="M150 390q34 -34 58 -16q-14 36 -58 16z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g class="a-pop" style="--d:0.2s" transform="translate(150 250)"><rect x="-50" y="-44" width="100" height="88" rx="20" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-18" cy="-6" r="8" fill="#142b28"/><circle cx="18" cy="-6" r="8" fill="#142b28"/><path d="M-16 18h32" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M320 470V210" stroke="#087d66" stroke-width="12" stroke-linecap="round"/><path d="M320 350q34 -34 58 -16q-14 36 -58 16z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g class="a-pop" style="--d:0.4s" transform="translate(320 170)"><path d="M0 -62L18 -20L62 0L18 20L0 62L-18 20L-62 0L-18 -20z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="0" r="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M490 470V290" stroke="#087d66" stroke-width="12" stroke-linecap="round"/><path d="M490 390q34 -34 58 -16q-14 36 -58 16z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g class="a-pop" style="--d:0.6s" transform="translate(490 250)"><path d="M-40 34L-54 -18L0 -54L54 -18L40 34zM-54 -18L40 34M54 -18L-40 34" fill="none" stroke="#142b28" stroke-width="6"/><circle cx="-40" cy="34" r="17" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-54" cy="-18" r="17" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-54" r="17" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="54" cy="-18" r="17" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="40" cy="34" r="17" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <path d="M60 470H580L556 606H84z" fill="#c98a3a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 512H564" stroke="#a85a00" stroke-width="8"/>
+    
+    <g transform="translate(560 606) scale(0.9)"><path d="M-58 -66Q-99 -92 -104 -150" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-104" cy="-150" r="14" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-32" cy="-114" r="7" fill="#142b28"/><circle cx="12" cy="-114" r="7" fill="#142b28"/><path d="M-28 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(446 452) rotate(-14)"><path d="M-44 -26H30V34H-44z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-44 0L-86 -34M-96 -20L-76 -48" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 -14Q66 -14 62 24H30" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M40 606H620" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">2</p>
+  <h1>Vertex AI</h1>
+  <p class="sub">Model Garden 和 Generative AI Studio</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Vertex AI</p>
+  <h2>Get started with Vertex AI</h2>
+  <div class="body fill">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><svg class="spot" style="--h:150px" viewBox="0 0 300 150" aria-hidden="true"><rect x="30" y="8" width="240" height="134" rx="20" fill="#fff" stroke="#bfe0d3" stroke-width="4"/><path d="M66 48h110M66 80h70M66 112h90" stroke="#bfe0d3" stroke-width="13" stroke-linecap="round"/><path d="M190 60l50 -24v44q-6 26 -25 38q-20 -12 -25 -38z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" transform="translate(-8 6)"/></svg><h3>Colab Enterprise</h3><p class="small">A new notebook experience with enterprise-grade privacy and security.</p></div>
+      <div class="card blue"><svg class="spot" style="--h:150px" viewBox="0 0 300 150" aria-hidden="true"><rect x="30" y="8" width="240" height="134" rx="20" fill="#fff" stroke="#c6dcf3" stroke-width="4"/><path d="M150 116V74" stroke="#087d66" stroke-width="10" stroke-linecap="round"/><path d="M150 96q-46 4 -52 -34q44 -6 52 34zM150 86q46 0 52 -40q-46 -4 -52 40z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg><h3>Model Garden</h3><p class="small">Browse, customize, and deploy machine learning models. Choose from Google or popular open-source models.</p></div>
+      <div class="card amber"><svg class="spot" style="--h:150px" viewBox="0 0 300 150" aria-hidden="true"><rect x="30" y="8" width="240" height="134" rx="20" fill="#fff" stroke="#f3dba8" stroke-width="4"/><path d="M150 28l12 34l34 12l-34 12l-12 34l-12 -34l-34 -12l34 -12z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M66 112h40M206 40h30" stroke="#f3dba8" stroke-width="12" stroke-linecap="round"/></svg><h3>Generative AI Studio</h3><p class="small">Test and customize large language and generative image models.</p></div>
+    </div>
+    <div class="cols" style="--n:3"><div class="card"><h4>Prepare Data</h4><p class="small">Datasets、Data labeling</p></div><div class="card"><h4>Model Development</h4><p class="small">Model Garden、Training</p></div><div class="card"><h4>Deploy &amp; Use</h4><p class="small">Model Registry、Endpoints</p></div></div>
+    <p class="src">整理自 2023 年底 Google Cloud 主控台的 Vertex AI 首頁</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Vertex AI</p>
+  <h2>Model Garden on Vertex AI</h2>
+  <div class="body fill">
+    <p class="big">Jumpstart your ML project with a single place to <em>search, discover, and interact</em> with a wide variety of models from Google and Google partners</p>
+    <p class="row"><span class="frame mono" style="padding:12px 30px;border-color:var(--blue)">search: palm2</span><span class="muted">2023 年底搜尋 palm2 的結果：</span></p>
+    <div class="cols a-stagger" style="--n:4;gap:24px">
+      <div class="card"><p><span class="tag blue">Foundation</span> <span class="tag">Language</span></p><h3 style="font-size:36px;margin:14px 0">PaLM 2 for Chat</h3><p class="small">Fine-tuned to conduct natural conversation.</p><p class="mono small green" style="margin-top:14px">chat-bison</p></div>
+      <div class="card"><p><span class="tag blue">Foundation</span> <span class="tag">Language</span></p><h3 style="font-size:36px;margin:14px 0">PaLM 2 for Text</h3><p class="small">Fine-tuned to follow natural language instructions.</p><p class="mono small green" style="margin-top:14px">text-bison</p></div>
+      <div class="card"><p><span class="tag blue">Foundation</span> <span class="tag">Language</span></p><h3 style="font-size:36px;margin:14px 0">Palmyra Med</h3><p class="small">Pre-trained Palmyra-Med-20B model (Writer).</p><p class="mono small green" style="margin-top:14px">palmyra-med-001</p></div>
+      <div class="card"><p><span class="tag blue">Foundation</span> <span class="tag">Language</span></p><h3 style="font-size:36px;margin:14px 0">Sec-PaLM2</h3><p class="small">Pretrained on a variety of security-specific tasks.</p><p class="mono small green" style="margin-top:14px">sec-palm@000</p></div>
+    </div>
+    <p class="src"><a href="https://cloud.google.com/model-garden">cloud.google.com/model-garden</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Vertex AI</p>
+  <h2>Generative AI Studio</h2>
+  <div class="body">
+    <p class="big">Generative AI Studio lets you <em>quickly test and customize</em> generative AI models so you can leverage their capabilities in your applications.</p>
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><h3>Language</h3><p style="margin-top:14px">Test, tune, and deploy generative AI language models. Code generation, content generation, chat, summarization, and more.</p></div>
+      <div class="card blue"><h3>Vision</h3><p style="margin-top:14px">Write text prompts to generate new images or generate new areas of an existing image.</p></div>
+      <div class="card amber"><h3>Speech</h3><p style="margin-top:14px">Convert speech into text or synthesize speech from text using Google’s Universal Speech Model (USM).</p></div>
+    </div>
+    <p class="src">2023 年底的主控台頁面</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Vertex AI</p>
+  <h2>回答一段一段送來，然後就被擋掉了</h2>
+  <div class="body fill">
+    <canvas data-demo="stream" width="1696" height="660" style="margin:0 auto"></canvas>
+    <p class="src center">重播在 notebook 裡呼叫 Vertex AI 聊天模型的輸出，問題和前四段回答照當時的紀錄</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Vertex AI</p>
+  <h2>問天氣，也一樣</h2>
+  <div class="body fill">
+    <pre class="s"><code>what do you think about the weather
+["As an AI language model, I don't have personal experiences or the ability"]
+["As an AI language model, I don't have personal experiences or the ability to perceive
+  the weather directly. However, I can provide you with general information and"]
+...
+Exception in thread Thread-23 (vertex_chat_reply_with_img):
+Traceback (most recent call last):
+  ...
+  File "&lt;ipython-input-34-6b71e8d74ffe&gt;", line 88, in vertex_chat_reply_with_img
+  File "...\vertexai\generative_models\_generative_models.py", line 924, in _send_message_streaming
+    raise ResponseBlockedError(
+vertexai.generative_models._generative_models.<mark>ResponseBlockedError</mark>: The response was blocked.</code></pre>
+    <p class="big center">在 notebook 裡，錯誤和<em>出錯之前的內容</em>都還看得到。</p>
+  </div>
+</section>
+
+<!-- ========== Two Python Tools ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#fff7e6"/>
+    <g transform="rotate(-7 200 270)"><rect x="70" y="110" width="260" height="320" rx="18" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="70" y="110" width="50" height="320" rx="14" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M146 170h150M146 212h100" stroke="#bfe0d3" stroke-width="16" stroke-linecap="round"/><rect x="146" y="250" width="150" height="130" rx="10" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M164 356V320M196 356V290M228 356V306M260 356V272" stroke="#087d66" stroke-width="17" stroke-linecap="round"/></g>
+    <g class="a-pop" style="--d:.3s" transform="rotate(6 460 290)"><rect x="350" y="170" width="250" height="220" rx="18" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M350 214H600" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="376" cy="192" r="7" fill="#b3364a"/><circle cx="400" cy="192" r="7" fill="#e8b04a"/><path d="M382 254H568" stroke="#c6dcf3" stroke-width="13" stroke-linecap="round"/><circle cx="470" cy="254" r="16" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M382 352l50 -44l44 24l92 -56" fill="none" stroke="#1d5fae" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>
+    
+    <g transform="translate(320 606) scale(1.15)"><path d="M-58 -66Q-105 -92 -116 -150" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-116" cy="-150" r="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 -66Q105 -92 116 -150" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="116" cy="-150" r="14" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-23 -90h46q-4 26 -23 26t-23 -26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M40 606H600" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">3</p>
+  <h1>Two Python Tools</h1>
+  <p class="sub">Notebook 和 Dashboard</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">兩個 Python 工具</p>
+  <h2>Two Python Tools</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h3>Python Notebook</h3><p class="statement" style="font-size:56px;margin:18px 0">is a <em>debugger</em></p><p class="big">also known as scientific mode</p><svg class="spot" style="--h:220px;margin-top:26px" viewBox="0 0 700 210" aria-hidden="true"><rect x="90" y="10" width="590" height="80" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="90" y="110" width="590" height="80" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="66" y="62" font-size="32" font-weight="700" text-anchor="end" fill="#087d66">[1]</text><text x="66" y="162" font-size="32" font-weight="700" text-anchor="end" fill="#087d66">[2]</text><path d="M120 50h260M120 150h150" stroke="#bfe0d3" stroke-width="18" stroke-linecap="round"/><path d="M600 172V140M630 172V126M570 172V150M540 172V134" stroke="#087d66" stroke-width="16" stroke-linecap="round"/></svg></div>
+      <div class="card blue"><h3>Dashboard</h3><p class="statement" style="font-size:56px;margin:18px 0">for <em>fast prototyping</em></p><p class="big">GUI of Python</p><svg class="spot" style="--h:220px;margin-top:26px" viewBox="0 0 700 210" aria-hidden="true"><rect x="10" y="10" width="680" height="190" rx="18" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 60H300" stroke="#c6dcf3" stroke-width="15" stroke-linecap="round"/><circle cx="190" cy="60" r="19" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="50" y="110" width="170" height="56" rx="16" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M360 160l70 -60l60 30l70 -72l90 40" fill="none" stroke="#1d5fae" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">兩個 Python 工具</p>
+  <h2>Notebook 為什麼是 debugger？</h2>
+  <div class="body fill">
+    <canvas data-demo="kernel" width="1696" height="560" style="margin:0 auto"></canvas>
+    <p class="center">一格一格執行、隨時看變數、改了再跑，本來就是<em>除錯器</em>在做的事。</p>
+  </div>
+</section>
+
+<!-- ========== Python Dashboards ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#f4effc"/><path d="M80 330Q90 80 320 80T560 330z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M210 214h70M170 256h90M430 190h60" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+    <g transform="translate(320 400) scale(1.3)"><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-22" cy="-114" r="7" fill="#142b28"/><circle cx="22" cy="-114" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-66 -116H66" stroke="#142b28" stroke-width="13"/><circle cx="-26" cy="-114" r="25" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="26" cy="-114" r="25" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-24" cy="-114" r="7" fill="#142b28"/><circle cx="28" cy="-114" r="7" fill="#142b28"/></g>
+    <path d="M40 350H600L560 606H80z" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="150" cy="440" r="52" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 440L174 414" stroke="#b3364a" stroke-width="10" stroke-linecap="round"/><circle cx="150" cy="440" r="8" fill="#142b28"/><circle cx="490" cy="440" r="52" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M490 440L462 422" stroke="#087d66" stroke-width="10" stroke-linecap="round"/><circle cx="490" cy="440" r="8" fill="#142b28"/><rect x="230" y="386" width="180" height="112" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path class="a-draw" pathLength="1" style="--d:.4s" d="M250 470l36 -30l34 16l34 -42l36 20" fill="none" stroke="#087d66" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M170 556H470" stroke="#dccff2" stroke-width="13" stroke-linecap="round"/><circle cx="360" cy="556" r="19" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">4</p>
+  <h1>Python Dashboards</h1>
+  <p class="sub">不寫 HTML、CSS、JavaScript 的圖形介面</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>Data Science Dashboard</h2>
+  <div class="body">
+    <div class="names a-stagger"><span class="hl">Plotly Dash</span><span>Streamlit</span><span>Unicorn</span><span class="hl">Gradio</span><span>Taipy</span><span>Reflex</span><span class="hl">Flet</span><span>Solara</span><span>NiceGUI</span><span>Shiny for Python</span><span>Panel</span><span>Anvil</span><span>trame</span><span>Bokeh</span></div>
+    <p class="big center">選擇很多。接下來看其中三個：<em>Gradio、Flet、Plotly Dash</em>。</p>
+    <p class="src center">Streamlit 和其他工具的比較與範例：<a href="../../data-science/web-ui/">Web UI and dashboards in pure Python</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>把參數變成滑桿，把結果變成圖</h2>
+  <div class="body fill">
+    <canvas data-demo="dash" width="1060" height="700" style="margin:0 auto"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>Gradio</h2>
+  <div class="body fill">
+    <div class="code" style="grid-template-columns:1.75fr 1fr">
+      <pre><code class="language-python">import gradio as gr
+
+def image_classifier(inp):
+    return {'cat': 0.3, 'dog': 0.7}
+
+demo = gr.Interface(fn=image_classifier,
+                    inputs="image", outputs="label")
+demo.launch()</code></pre>
+      <div class="app"><div class="top"><i></i><i></i><i></i>　Gradio</div><div class="in" style="gap:18px">
+        <svg class="spot" style="--h:210px" viewBox="0 0 400 210" aria-hidden="true"><rect x="4" y="4" width="392" height="202" rx="18" fill="#fff7e6" stroke="#f3dba8" stroke-width="4"/><path d="M140 66Q104 60 106 116Q110 142 136 128M260 66Q296 60 294 116Q290 142 264 128" fill="#c98a3a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M136 100Q136 44 200 44T264 100V136Q264 182 200 182T136 136z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="176" cy="98" r="8" fill="#142b28"/><circle cx="224" cy="98" r="8" fill="#142b28"/><ellipse cx="200" cy="126" rx="15" ry="11" fill="#142b28"/><path d="M200 138v12M178 150q22 18 44 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <p class="center" style="font-size:52px;font-weight:780;color:var(--ink)">dog</p>
+        <svg class="spot" style="--h:110px" viewBox="0 0 400 110" aria-hidden="true"><text x="0" y="36" font-size="30" font-weight="650" text-anchor="start" fill="#142b28">dog</text><text x="400" y="36" font-size="30" font-weight="650" text-anchor="end" fill="#142b28">70%</text><rect x="80" y="14" width="238" height="26" rx="8" fill="#eaf6f1"/><rect class="a-grow" x="80" y="14" width="167" height="26" rx="8" fill="#087d66"/><text x="0" y="92" font-size="30" font-weight="650" text-anchor="start" fill="#142b28">cat</text><text x="400" y="92" font-size="30" font-weight="650" text-anchor="end" fill="#142b28">30%</text><rect x="80" y="70" width="238" height="26" rx="8" fill="#eaf6f1"/><rect class="a-grow" x="80" y="70" width="71" height="26" rx="8" fill="#bfe0d3"/></svg></div></div>
+    </div>
+    <p class="center">給一個函式，說清楚<em>輸入和輸出是什麼</em>，介面就有了。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>大家常用的 Stable Diffusion web UI，也是 Gradio</h2>
+  <div class="body fill">
+    <div class="app"><div class="in" style="padding:26px 34px"><div class="sd">
+      <div class="tabs"><b>txt2img</b><span>img2img</span><span>Extras</span><span>PNG Info</span><span>Checkpoint Merger</span><span>Train</span><span>Settings</span></div>
+      <div class="stack" style="gap:16px"><div class="f muted">Prompt</div><div class="f muted">Negative prompt</div></div>
+      <div class="f center" style="background:#d98200;color:#fff;font-size:38px;font-weight:750;display:grid;place-items:center">Generate</div>
+      <div class="stack f" style="gap:15px;padding:22px 26px"><div class="r"><span>Sampling Steps</span><i style="--v:13%"></i><b>20</b></div><p><span class="muted">Sampling method</span>　<b>Euler a</b>　Euler　LMS　Heun　DPM2　DDIM　PLMS …</p><div class="r"><span>Width</span><i style="--v:24%"></i><b>512</b></div><div class="r"><span>Height</span><i style="--v:24%"></i><b>512</b></div><div class="r"><span>Batch count</span><i style="--v:1%"></i><b>1</b></div><div class="r"><span>CFG Scale</span><i style="--v:21%"></i><b>7</b></div><p><span class="muted">Seed</span>　<b>-1</b></p></div>
+      <div class="f" style="background:var(--gray-bg);display:grid;place-items:center"><svg class="spot" style="--h:250px" viewBox="0 0 300 200" aria-hidden="true"><rect x="40" y="20" width="220" height="160" rx="16" fill="#fff" stroke="#9db0a9" stroke-width="7"/><circle cx="96" cy="74" r="18" fill="#f3dba8"/><path d="M56 166l62 -58l40 34l36 -44l52 68z" fill="#bfe0d3"/></svg></div>
+    </div></div></div>
+    <p class="src center">依 <a href="https://github.com/AUTOMATIC1111/stable-diffusion-webui">AUTOMATIC1111/stable-diffusion-webui</a> 的 txt2img 畫面重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>Flet</h2>
+  <div class="body fill">
+    <div class="code" style="grid-template-columns:1.9fr 1fr;gap:36px">
+      <pre class="s"><code class="language-python">import flet as ft
+
+def main(page: ft.Page):
+    def add_clicked(e):
+        page.add(ft.Checkbox(label=new_task.value))
+        new_task.value = ""
+        page.update()
+
+    new_task = ft.TextField(hint_text="Whats needs to be done?")
+
+    page.add(new_task, ft.FloatingActionButton(
+        icon=ft.icons.ADD, on_click=add_clicked))
+
+ft.app(target=main)</code></pre>
+      <div class="app"><div class="top"><i></i><i></i><i></i></div><div class="in" style="gap:22px;min-height:430px">
+        <p class="frame small muted" style="padding:14px 20px">Whats needs to be done?</p>
+        <p style="width:78px;height:78px;border-radius:20px;background:var(--blue-line);display:grid;place-items:center;font-size:46px;color:var(--ink)">+</p>
+        <div class="stack a-stagger" style="gap:12px"><p>☐ 訓練模型</p><p>☐ 做一個 dashboard</p></div></div></div>
+    </div>
+    <p class="center">一個待辦清單。介面由 <em>Flutter</em> 畫出來，<code>ft.app(target=main)</code> 到了 Flet 1.0 改成 <code>ft.run(main)</code>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>I am using plotly dash</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">from dash import Dash, html, dcc, callback, Output, Input
+import plotly.express as px
+import pandas as pd
+
+df = pd.read_csv('https://raw.githubusercontent.com/plotly/datasets/master/gapminder_unfiltered.csv')
+
+app = Dash(__name__)
+
+app.layout = html.Div([
+    html.H1(children='Title of Dash App', style={'textAlign':'center'}),
+    dcc.Dropdown(df.country.unique(), 'Canada', id='dropdown-selection'),
+    dcc.Graph(id='graph-content')
+])</code></pre>
+    <p class="big center">先說畫面上有什麼：標題、<em>下拉選單</em>、<em>圖</em>，各有一個 id。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>選單一動，callback 就畫一張新的圖</h2>
+  <div class="body fill">
+    <div class="code" style="grid-template-columns:1fr 1.15fr;gap:36px">
+      <pre class="s"><code class="language-python">@callback(
+    Output('graph-content', 'figure'),
+    Input('dropdown-selection', 'value')
+)
+def update_graph(value):
+    dff = df[df.country==value]
+    return px.line(dff, x='year', y='pop')
+
+if __name__ == '__main__':
+    app.run(debug=True)</code></pre>
+      <canvas data-demo="dashcb" width="890" height="660"></canvas>
+    </div>
+    <p class="src">程式：<a href="https://dash.plotly.com/minimal-app">Dash 官方的 minimal app</a>。人口資料：gapminder_unfiltered.csv</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>JupyterLab mode</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr;gap:56px">
+      <div class="stack"><pre class="s"><code class="language-python">app.run_server(debug=True,
+               jupyter_mode="jupyterlab")</code></pre><table><tr><th>jupyter_mode</th><th>app 出現在哪裡</th></tr><tr><td><code>"inline"</code></td><td>儲存格下面（預設）</td></tr><tr class="hl"><td><code>"jupyterlab"</code></td><td>JupyterLab 裡的另一個分頁</td></tr><tr><td><code>"tab"</code></td><td>瀏覽器的新分頁</td></tr><tr><td><code>"external"</code></td><td>只給一個連結</td></tr></table><p class="small">2023 年的寫法是 <code>run_server</code>，現在的版本是 <code>app.run(...)</code></p><p class="src"><a href="https://dash.plotly.com/dash-in-jupyter">Dash in Jupyter Environments</a></p></div>
+      <svg class="spot" style="--h:600px" viewBox="0 0 800 580" aria-hidden="true"><!-- notebook on the left, the app beside it --><rect x="10" y="10" width="780" height="560" rx="24" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 74H790M400 74V570" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="34" y="28" width="180" height="46" rx="10" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="424" y="28" width="180" height="46" rx="10" fill="#f4effc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="124" y="61" font-size="27" font-weight="700" text-anchor="middle" fill="#087d66">notebook</text><text x="514" y="61" font-size="27" font-weight="700" text-anchor="middle" fill="#6a45b0">Dash</text>
+        <rect x="40" y="104" width="330" height="120" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="4"/><rect x="40" y="244" width="330" height="170" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="4"/><rect x="40" y="434" width="330" height="80" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="4"/><path d="M64 142h180M64 178h120M64 282h230M64 318h160M64 354h210M64 474h200" stroke="#bfe0d3" stroke-width="15" stroke-linecap="round"/>
+        <g class="a-up" style="--d:.4s"><path d="M440 130H750" stroke="#dccff2" stroke-width="15" stroke-linecap="round"/><circle cx="580" cy="130" r="20" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="440" y="460" width="30" height="60" rx="5" fill="#6a45b0" opacity=".75"/><rect x="480" y="390" width="30" height="130" rx="5" fill="#6a45b0" opacity=".75"/><rect x="520" y="290" width="30" height="230" rx="5" fill="#6a45b0" opacity=".75"/><rect x="560" y="210" width="30" height="310" rx="5" fill="#6a45b0" opacity=".75"/><rect x="600" y="260" width="30" height="260" rx="5" fill="#6a45b0" opacity=".75"/><rect x="640" y="370" width="30" height="150" rx="5" fill="#6a45b0" opacity=".75"/><rect x="680" y="430" width="30" height="90" rx="5" fill="#6a45b0" opacity=".75"/><rect x="720" y="470" width="30" height="50" rx="5" fill="#6a45b0" opacity=".75"/></g></svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>Dash：Open Source Component Libraries</h2>
+  <div class="body">
+    <div class="comp a-stagger" style="--n:5"><span>Dash Core Components</span><span>Dash HTML Components</span><span>Dash DataTable</span><span>Dash AG Grid</span><span>Dash Bio</span><span>Dash DAQ</span><span>Dash Image Annotations</span><span>Dash Canvas</span><span>Dash Slicer</span><span>Dash Player</span><span>Dash Cytoscape</span><span>Dash VTK</span><span>Dash Bootstrap Components</span><span>Dash Community Components</span></div>
+    <p class="big center">下拉選單、表格、3D、分子結構、網路圖，都有<em>現成的元件</em>。</p>
+    <p class="src center"><a href="https://dash.plotly.com">dash.plotly.com</a> 2023 年底的目錄</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>Dash：其他元件</h2>
+  <div class="body">
+    <h4>Creating Your Own Components</h4>
+    <div class="comp a-stagger" style="--n:4"><span>React for Python Developers</span><span>Build Your Own Components</span><span>All-in-One Components</span><span>Integrating D3.js into Dash Components</span></div>
+    <h4>Enterprise Component Libraries</h4>
+    <div class="comp a-stagger" style="--n:4"><span>Dashboard Engine</span><span>Dash Design Kit</span><span>Dash Notes</span></div>
+    <h4>Databricks Integration</h4>
+    <div class="comp a-stagger" style="--n:4"><span>Connecting to a Databricks SQL Warehouse from Dash</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>缺什麼元件，先看看有沒有人做過</h2>
+  <div class="body fill">
+    <table style="font-size:32px"><tr><th>Name</th><th>Author</th><th>Stars</th><th>PyPI</th></tr>
+      <tr><td><b>Dash Ace</b></td><td>Xu M.</td><td>30</td><td class="mono">v0.2.1</td></tr>
+      <tr><td><b>Dash Annotate-cv</b></td><td>Oliver E.</td><td>6</td><td class="mono">v0.1.9</td></tr>
+      <tr><td><b>Dash Antd</b></td><td>CNFeffery</td><td>218</td><td class="mono">v0.2.11</td></tr>
+      <tr><td><b>Dash Bootstrap Components</b></td><td>Tom B.</td><td>1k</td><td class="mono">v1.5.0</td></tr>
+      <tr><td><b>Dash Bootstrap Templates</b></td><td>AnnMarie W.</td><td>85</td><td class="mono">v1.1.1</td></tr>
+      <tr><td><b>Dash Breakpoints</b></td><td>RenaudLN</td><td>11</td><td class="mono">v0.1.0</td></tr>
+      <tr><td><b>Dash Chartjs</b></td><td>Waleed M.</td><td>16</td><td class="mono">v0.0.8</td></tr>
+      <tr><td><b>Dash Colorscales</b></td><td>Ryan K.</td><td>19</td><td class="mono">v0.0.4</td></tr></table>
+    <p class="src">Plotly 論壇的 <a href="https://community.plotly.com/t/community-components-index/60098">Community Components Index</a>，2023 年底的前八個</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python Dashboards</p>
+  <h2>Dash Extensions：伺服器主動更新畫面</h2>
+  <div class="body fill">
+    <canvas data-demo="sse" width="1696" height="640" style="margin:0 auto"></canvas>
+    <p class="center small">Dash Extensions 1.0.4，SSE Content：模擬十個工作一起跑，<em>做到哪就推到哪</em>。</p>
+  </div>
+</section>
+
+<!-- ========== The chat app ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#f4effc"/><!-- the assistant answers with a picture -->
+    <g class="a-pop" style="--d:.3s"><path d="M70 60H400a34 34 0 0 1 34 34V286a34 34 0 0 1 -34 34H250L190 380V320H70a34 34 0 0 1 -34 -34V94a34 34 0 0 1 34 -34z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M80 112H280M80 152H220" stroke="#dccff2" stroke-width="17" stroke-linecap="round"/><rect x="250" y="136" width="150" height="150" rx="16" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M276 214h98q-4 44 -49 44t-49 -44z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M296 214q4 -22 28 -22t30 22" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M300 176q-8 -10 0 -20M326 172q-8 -10 0 -20M352 176q-8 -10 0 -20" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(200 606) scale(1.15)"><path d="M0 -176V-206" stroke="#142b28" stroke-width="8"/><circle cx="0" cy="-212" r="13" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-66" y="-176" width="132" height="104" rx="28" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-26" cy="-126" r="13" fill="#1d5fae"/><circle cx="26" cy="-126" r="13" fill="#1d5fae"/><path d="M-22 -96h44" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-50 0V-58H50V0z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 -40Q92 -50 100 -96" stroke="#142b28" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="100" cy="-100" r="13" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(486 606) scale(1.12)"><path d="M-58 -66Q-93 -92 -92 -150" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><circle cx="-92" cy="-150" r="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-64 0V-114a64 64 0 0 1 128 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-34" cy="-114" r="7" fill="#142b28"/><circle cx="10" cy="-114" r="7" fill="#142b28"/><path d="M-35 -90h46q-4 26 -23 26t-23 -26z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <path d="M40 606H600" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">5</p>
+  <h1>會回圖片的<br>聊天 app</h1>
+  <p class="sub">用 Vertex AI 和 Dash 做的原型</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">會回圖片的聊天 app</p>
+  <h2>麻婆豆腐，請附圖</h2>
+  <div class="body fill">
+    <div class="chat"><p class="who"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#f2c9cf"/><path d="M20 66V40a20 20 0 0 1 40 0V66z" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><circle cx="33" cy="40" r="3.5" fill="#142b28"/><circle cx="47" cy="40" r="3.5" fill="#142b28"/><path d="M33 49q7 6 14 0" fill="none" stroke="#142b28" stroke-width="3.5" stroke-linecap="round"/></svg>User</p><div class="me">請給我麻婆豆腐的食譜，並且對於所需的食材，每個食材給出一張圖片</div><p class="who"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#dccff2"/><path d="M40 20V10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="9" r="5" fill="#e8b04a"/><rect x="17" y="21" width="46" height="38" rx="11" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="31" cy="39" r="5" fill="#1d5fae"/><circle cx="49" cy="39" r="5" fill="#1d5fae"/><path d="M32 50h16" stroke="#142b28" stroke-width="3.5" stroke-linecap="round"/></svg>Assistant</p><div class="ai"><p>以下是麻婆豆腐的食譜，食材：</p><ul class="small a-stagger" style="columns:3;display:block;margin-top:12px"><li style="margin-bottom:8px">1 磅豆腐，切成 1 英寸的方塊</li><li style="margin-bottom:8px">1 湯匙玉米澱粉</li><li style="margin-bottom:8px">1/4 杯植物油</li><li style="margin-bottom:8px">1/2 杯豆瓣醬</li><li style="margin-bottom:8px">1 湯匙中國米酒</li><li style="margin-bottom:8px">1 湯匙生抽</li><li style="margin-bottom:8px">1 湯匙糖</li><li style="margin-bottom:8px">1 茶匙白胡椒粉</li><li style="margin-bottom:8px">1/4 杯雞湯</li><li style="margin-bottom:8px">1/4 杯水</li><li style="margin-bottom:8px">2 湯匙蔥花</li><li style="margin-bottom:8px">2 湯匙香菜末</li><li style="margin-bottom:8px">1 湯匙辣椒油（可選）</li></ul><p style="margin-top:14px">說明：1. 將豆腐切成 1 英寸的方塊，並在玉米澱粉中滾動，使之均勻覆蓋。……</p></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">會回圖片的聊天 app</p>
+  <h2>每個食材一張圖</h2>
+  <div class="body fill">
+    <div class="ing a-stagger">
+      <figure><img src="img/tofu.webp" alt="豆腐"><figcaption>豆腐</figcaption></figure>
+      <figure><img src="img/starch.webp" alt="玉米澱粉"><figcaption>玉米澱粉</figcaption></figure>
+      <figure><img src="img/oil.webp" alt="植物油"><figcaption>植物油</figcaption></figure>
+      <figure><img src="img/doubanjiang.webp" alt="豆瓣醬"><figcaption>豆瓣醬</figcaption></figure>
+      <figure><svg viewBox="0 0 190 190" aria-hidden="true"><rect width="190" height="190" fill="#fff7e6"/><path d="M80 34H110V70Q134 82 134 106V160Q134 170 124 170H66Q56 170 56 160V106Q56 82 80 70z" fill="#d9a95b" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="76" y="20" width="38" height="20" rx="5" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="56" y="108" width="78" height="38" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg><figcaption>米酒</figcaption></figure>
+      <figure><svg viewBox="0 0 190 190" aria-hidden="true"><rect width="190" height="190" fill="#fdf0f1"/><path d="M80 34H110V70Q134 82 134 106V160Q134 170 124 170H66Q56 170 56 160V106Q56 82 80 70z" fill="#4a2a22" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="76" y="20" width="38" height="20" rx="5" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="56" y="108" width="78" height="38" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg><figcaption>生抽</figcaption></figure>
+      <figure><img src="img/sugar.webp" alt="糖"><figcaption>糖</figcaption></figure>
+      <figure><img src="img/pepper.webp" alt="白胡椒粉"><figcaption>白胡椒粉</figcaption></figure>
+      <figure><img src="img/broth.webp" alt="雞湯"><figcaption>雞湯</figcaption></figure>
+      <figure><img src="img/water.webp" alt="水"><figcaption>水</figcaption></figure>
+      <figure><img src="img/scallion.webp" alt="蔥花"><figcaption>蔥花</figcaption></figure>
+      <figure><img src="img/cilantro.webp" alt="香菜"><figcaption>香菜</figcaption></figure>
+      <figure><svg viewBox="0 0 190 190" aria-hidden="true"><rect width="190" height="190" fill="#eaf6f1"/><path d="M80 34H110V70Q134 82 134 106V160Q134 170 124 170H66Q56 170 56 160V106Q56 82 80 70z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="76" y="20" width="38" height="20" rx="5" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="56" y="108" width="78" height="38" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg><figcaption>辣椒油</figcaption></figure>
+    </div>
+    <p class="src center">app 當時生成的圖片；三個瓶子是重畫的</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">會回圖片的聊天 app</p>
+  <h2>一起編故事：主角</h2>
+  <div class="body fill">
+    <div class="chat"><p class="who"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#f2c9cf"/><path d="M20 66V40a20 20 0 0 1 40 0V66z" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><circle cx="33" cy="40" r="3.5" fill="#142b28"/><circle cx="47" cy="40" r="3.5" fill="#142b28"/><path d="M33 49q7 6 14 0" fill="none" stroke="#142b28" stroke-width="3.5" stroke-linecap="round"/></svg>User</p><div class="me">please use english to reply. now, create our protagonist, an officer based on mars</div><p class="who"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#dccff2"/><path d="M40 20V10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="9" r="5" fill="#e8b04a"/><rect x="17" y="21" width="46" height="38" rx="11" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="31" cy="39" r="5" fill="#1d5fae"/><circle cx="49" cy="39" r="5" fill="#1d5fae"/><path d="M32 50h16" stroke="#142b28" stroke-width="3.5" stroke-linecap="round"/></svg>Assistant</p><div class="ai"><div class="cols mid" style="grid-template-columns:1.6fr 1fr;gap:40px"><div class="stack"><p class="big"><b>Name</b>、<b>Rank</b>、<b>Assignment</b>、<b>Species</b>、<b>Background</b></p><p>身世、學歷、戰功一次寫好，最後附上一張人像。</p><p class="callout rose" data-step="1" style="font-size:34px">請它<em class="rose">創造</em>主角，它寫出來的卻是一部<b>現成影集</b>裡的人物。</p></div><svg class="spot" style="--h:360px" viewBox="0 0 470 470" aria-hidden="true"><rect width="470" height="470" rx="26" fill="#f4effc"/><circle cx="60" cy="70" r="6" fill="#e8b04a"/><circle cx="400" cy="60" r="8" fill="#e8b04a"/><circle cx="420" cy="200" r="5" fill="#e8b04a"/><circle cx="50" cy="220" r="5" fill="#e8b04a"/><circle cx="340" cy="120" r="5" fill="#e8b04a"/><circle cx="90" cy="130" r="34" fill="#e39a7a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M110 470V392Q110 330 180 322H290Q360 330 360 392V470z" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M194 322L235 372L276 322" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="310" cy="392" r="18" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="152" y="128" width="166" height="176" rx="70" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="208" cy="214" r="10" fill="#142b28"/><circle cx="262" cy="214" r="10" fill="#142b28"/><path d="M208 254q27 24 54 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="235" cy="208" r="128" fill="#fff" fill-opacity=".28" stroke="#142b28" stroke-width="8"/><path d="M150 150q18 -34 56 -46" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/></svg></div></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">會回圖片的聊天 app</p>
+  <h2>基地長什麼樣子？</h2>
+  <div class="body fill">
+    <div class="chat"><p class="who"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#f2c9cf"/><path d="M20 66V40a20 20 0 0 1 40 0V66z" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><circle cx="33" cy="40" r="3.5" fill="#142b28"/><circle cx="47" cy="40" r="3.5" fill="#142b28"/><path d="M33 49q7 6 14 0" fill="none" stroke="#142b28" stroke-width="3.5" stroke-linecap="round"/></svg>User</p><div class="me">generate the base where our protagonist works</div><p class="who"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#dccff2"/><path d="M40 20V10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="9" r="5" fill="#e8b04a"/><rect x="17" y="21" width="46" height="38" rx="11" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="31" cy="39" r="5" fill="#1d5fae"/><circle cx="49" cy="39" r="5" fill="#1d5fae"/><path d="M32 50h16" stroke="#142b28" stroke-width="3.5" stroke-linecap="round"/></svg>Assistant</p><div class="ai"><div class="cols mid" style="grid-template-columns:1.3fr 1fr;gap:40px"><svg class="spot" style="--h:380px" viewBox="0 0 900 430" aria-hidden="true"><rect width="900" height="430" rx="26" fill="#fbe3d3"/><circle cx="760" cy="80" r="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 300Q180 240 360 290T700 270T900 300V404Q900 430 874 430H26Q0 430 0 404z" fill="#e39a7a"/><path d="M0 300Q180 240 360 290T700 270T900 300" fill="none" stroke="#142b28" stroke-width="6"/><path d="M130 330a110 110 0 0 1 220 0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M240 220V330M150 276H330" stroke="#142b28" stroke-width="4"/><rect x="350" y="272" width="150" height="58" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M500 330V200H620V330z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="526" y="226" width="68" height="34" rx="8" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M560 200V130M530 150Q560 176 590 150" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="560" cy="126" r="10" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(730 350)"><rect x="-70" y="-46" width="140" height="42" rx="12" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-30 -46V-74H34L54 -46z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-42" cy="2" r="20" fill="#142b28"/><circle cx="0" cy="2" r="20" fill="#142b28"/><circle cx="42" cy="2" r="20" fill="#142b28"/></g></svg><div class="stack" data-step="1"><p class="mono" style="font-size:32px"><u>user</u>: generate an image of …</p><p>畫完基地，模型接著<em class="violet">替使用者</em>寫了下一句話。</p></div></div></div></div>
+    <p class="src center">火星故事的對話經過改寫，圖片全部重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">會回圖片的聊天 app</p>
+  <h2>每個朋友一張人像</h2>
+  <div class="body fill">
+    <div class="chat"><p class="who"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#f2c9cf"/><path d="M20 66V40a20 20 0 0 1 40 0V66z" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><circle cx="33" cy="40" r="3.5" fill="#142b28"/><circle cx="47" cy="40" r="3.5" fill="#142b28"/><path d="M33 49q7 6 14 0" fill="none" stroke="#142b28" stroke-width="3.5" stroke-linecap="round"/></svg>User</p><div class="me">create friends on mars, include a few non-human friends. for each friend, draw a portrait</div><p class="who"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#dccff2"/><path d="M40 20V10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="9" r="5" fill="#e8b04a"/><rect x="17" y="21" width="46" height="38" rx="11" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="31" cy="39" r="5" fill="#1d5fae"/><circle cx="49" cy="39" r="5" fill="#1d5fae"/><path d="M32 50h16" stroke="#142b28" stroke-width="3.5" stroke-linecap="round"/></svg>Assistant</p><div class="ai"><div class="cols a-stagger" style="--n:4;gap:26px"><div class="stack center" style="gap:10px"><svg class="spot" style="--h:230px" viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" rx="24" fill="#edf4fc"/><path d="M70 300V250Q70 216 110 214H190Q230 216 230 250V300z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M80 84Q60 40 84 26M220 84Q240 40 216 26" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="84" cy="24" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="216" cy="24" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M66 140Q66 66 150 66T234 140Q234 214 150 214T66 140z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="104" cy="132" r="19" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="104" cy="132" r="7" fill="#142b28"/><circle cx="150" cy="112" r="19" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="150" cy="112" r="7" fill="#142b28"/><circle cx="196" cy="132" r="19" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="196" cy="132" r="7" fill="#142b28"/><path d="M116 176q34 24 68 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg><p><b>1.</b> 領航員，看得遠</p></div><div class="stack center" style="gap:10px"><svg class="spot" style="--h:230px" viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" rx="24" fill="#fff7e6"/><path d="M76 300V244H224V300z" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 74V40" stroke="#142b28" stroke-width="8"/><circle cx="150" cy="34" r="13" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="66" y="74" width="168" height="156" rx="34" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="90" y="108" width="120" height="56" rx="24" fill="#142b28"/><circle cx="126" cy="136" r="11" fill="#e8b04a"/><circle cx="174" cy="136" r="11" fill="#e8b04a"/><path d="M112 194h76M132 184v20M150 184v20M168 184v20" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></svg><p><b>2.</b> 工程師，負責充電</p></div><div class="stack center" style="gap:10px"><svg class="spot" style="--h:230px" viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" rx="24" fill="#f4effc"/><path d="M62 170Q50 60 150 56T238 170Q240 204 214 206Q214 262 190 262Q184 214 170 210Q168 280 148 280Q138 220 126 210Q118 264 96 262Q88 214 86 206Q60 204 62 170z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="112" cy="136" r="23" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="188" cy="136" r="23" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="116" cy="138" r="9" fill="#142b28"/><circle cx="184" cy="138" r="9" fill="#142b28"/><path d="M128 176q22 18 44 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg><p><b>3.</b> 通訊官，八面玲瓏</p></div><div class="stack center" style="gap:10px"><svg class="spot" style="--h:230px" viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" rx="24" fill="#fdf0f1"/><path d="M66 300V256Q66 222 108 218H192Q234 222 234 256V300z" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M92 104L78 40L126 76M208 104L222 40L174 76" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 146Q76 70 150 70T224 146Q224 218 150 218T76 146z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="116" cy="140" r="8" fill="#142b28"/><circle cx="184" cy="140" r="8" fill="#142b28"/><path d="M142 160h16l-8 10zM150 170q-12 16 -26 6M150 170q12 16 26 6M60 150l34 8M60 180l34 -4M240 150l-34 8M240 180l-34 -4" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg><p><b>4.</b> 醫官，個性有點貓</p></div></div></div></div>
+    <p class="big center" data-step="1">文字和圖片<em>交錯出現</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">會回圖片的聊天 app</p>
+  <h2>還要有對手</h2>
+  <div class="body fill">
+    <div class="chat"><p class="who"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#f2c9cf"/><path d="M20 66V40a20 20 0 0 1 40 0V66z" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><circle cx="33" cy="40" r="3.5" fill="#142b28"/><circle cx="47" cy="40" r="3.5" fill="#142b28"/><path d="M33 49q7 6 14 0" fill="none" stroke="#142b28" stroke-width="3.5" stroke-linecap="round"/></svg>User</p><div class="me">create the enemies</div><p class="who"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#dccff2"/><path d="M40 20V10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="9" r="5" fill="#e8b04a"/><rect x="17" y="21" width="46" height="38" rx="11" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="31" cy="39" r="5" fill="#1d5fae"/><circle cx="49" cy="39" r="5" fill="#1d5fae"/><path d="M32 50h16" stroke="#142b28" stroke-width="3.5" stroke-linecap="round"/></svg>Assistant</p><div class="ai"><div class="cols a-stagger" style="--n:3;gap:22px"><div><svg class="spot" style="--h:185px" viewBox="0 0 440 250" aria-hidden="true"><rect width="440" height="250" rx="20" fill="#f4effc"/><circle cx="40" cy="40" r="5" fill="#6a45b0"/><circle cx="400" cy="50" r="7" fill="#6a45b0"/><circle cx="370" cy="210" r="5" fill="#6a45b0"/><circle cx="70" cy="200" r="6" fill="#6a45b0"/><circle cx="220" cy="30" r="4" fill="#6a45b0"/><ellipse cx="220" cy="140" rx="150" ry="38" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 116a70 58 0 0 1 140 0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="120" cy="146" r="10" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="170" cy="146" r="10" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="220" cy="146" r="10" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="270" cy="146" r="10" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="320" cy="146" r="10" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></div><div><svg class="spot" style="--h:185px" viewBox="0 0 440 250" aria-hidden="true"><rect width="440" height="250" rx="20" fill="#f4effc"/><circle cx="40" cy="40" r="5" fill="#6a45b0"/><circle cx="400" cy="50" r="7" fill="#6a45b0"/><circle cx="370" cy="210" r="5" fill="#6a45b0"/><circle cx="70" cy="200" r="6" fill="#6a45b0"/><circle cx="220" cy="30" r="4" fill="#6a45b0"/><path d="M60 130L250 80L390 130L250 180z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M250 80L230 40H280L300 98M250 180L230 220H280L300 162" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="300" cy="130" r="17" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 130H20M66 112H34M66 148H34" stroke="#e8b04a" stroke-width="9" stroke-linecap="round"/></svg></div><div><svg class="spot" style="--h:185px" viewBox="0 0 440 250" aria-hidden="true"><rect width="440" height="250" rx="20" fill="#f4effc"/><circle cx="40" cy="40" r="5" fill="#6a45b0"/><circle cx="400" cy="50" r="7" fill="#6a45b0"/><circle cx="370" cy="210" r="5" fill="#6a45b0"/><circle cx="70" cy="200" r="6" fill="#6a45b0"/><circle cx="220" cy="30" r="4" fill="#6a45b0"/><path d="M150 70L270 50L330 100V170L210 200L150 150z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 70L210 116L330 100M210 116V200" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M176 112v44M236 128v44M286 118v44" stroke="#087d66" stroke-width="11" stroke-linecap="round"/></svg></div><div><svg class="spot" style="--h:185px" viewBox="0 0 440 250" aria-hidden="true"><rect width="440" height="250" rx="20" fill="#f4effc"/><circle cx="40" cy="40" r="5" fill="#6a45b0"/><circle cx="400" cy="50" r="7" fill="#6a45b0"/><circle cx="370" cy="210" r="5" fill="#6a45b0"/><circle cx="70" cy="200" r="6" fill="#6a45b0"/><circle cx="220" cy="30" r="4" fill="#6a45b0"/><circle cx="220" cy="126" r="80" fill="none" stroke="#142b28" stroke-width="40"/><circle cx="220" cy="126" r="80" fill="none" stroke="#f3dba8" stroke-width="28"/><circle cx="220" cy="126" r="26" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M220 74v26M220 152v26M168 126h26M246 126h26" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></div><div><svg class="spot" style="--h:185px" viewBox="0 0 440 250" aria-hidden="true"><rect width="440" height="250" rx="20" fill="#f4effc"/><circle cx="40" cy="40" r="5" fill="#6a45b0"/><circle cx="400" cy="50" r="7" fill="#6a45b0"/><circle cx="370" cy="210" r="5" fill="#6a45b0"/><circle cx="70" cy="200" r="6" fill="#6a45b0"/><circle cx="220" cy="30" r="4" fill="#6a45b0"/><path d="M70 150Q120 80 240 80Q350 84 390 140Q340 176 220 176Q110 180 70 150z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M200 82Q220 30 280 34L262 84M170 174Q170 222 220 226L240 176" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="330" cy="126" r="12" fill="#142b28"/><path d="M340 154q18 -2 30 -10" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></div><div><svg class="spot" style="--h:185px" viewBox="0 0 440 250" aria-hidden="true"><rect width="440" height="250" rx="20" fill="#f4effc"/><circle cx="40" cy="40" r="5" fill="#6a45b0"/><circle cx="400" cy="50" r="7" fill="#6a45b0"/><circle cx="370" cy="210" r="5" fill="#6a45b0"/><circle cx="70" cy="200" r="6" fill="#6a45b0"/><circle cx="220" cy="30" r="4" fill="#6a45b0"/><rect x="90" y="96" width="250" height="62" rx="16" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M130 96V54H180V96M240 158V206H300V158M340 110H396V144H340" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="116" y="116" width="26" height="22" rx="5" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="164" y="116" width="26" height="22" rx="5" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="212" y="116" width="26" height="22" rx="5" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="260" y="116" width="26" height="22" rx="5" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></div></div></div></div>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#fbe3d3"/><!-- three robots watch the sun go down over the city -->
+    <circle class="a-bob" cx="320" cy="330" r="104" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M120 120q30 -34 60 0q26 -22 44 8M420 90q30 -34 60 0q26 -22 44 8" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="44" y="260" width="88" height="240" fill="#4a3d73" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="60" y="318" width="13" height="18" fill="#e8b04a"/><rect x="60" y="354" width="13" height="18" fill="#e8b04a"/><rect x="60" y="426" width="13" height="18" fill="#e8b04a"/><rect x="60" y="462" width="13" height="18" fill="#e8b04a"/><rect x="86" y="282" width="13" height="18" fill="#e8b04a"/><rect x="86" y="354" width="13" height="18" fill="#e8b04a"/><rect x="86" y="390" width="13" height="18" fill="#e8b04a"/><rect x="86" y="462" width="13" height="18" fill="#e8b04a"/><rect x="140" y="190" width="78" height="310" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="156" y="248" width="13" height="18" fill="#e8b04a"/><rect x="156" y="284" width="13" height="18" fill="#e8b04a"/><rect x="156" y="356" width="13" height="18" fill="#e8b04a"/><rect x="156" y="392" width="13" height="18" fill="#e8b04a"/><rect x="182" y="212" width="13" height="18" fill="#e8b04a"/><rect x="182" y="284" width="13" height="18" fill="#e8b04a"/><rect x="182" y="320" width="13" height="18" fill="#e8b04a"/><rect x="182" y="392" width="13" height="18" fill="#e8b04a"/><rect x="182" y="428" width="13" height="18" fill="#e8b04a"/><rect x="424" y="170" width="84" height="330" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="440" y="192" width="13" height="18" fill="#e8b04a"/><rect x="440" y="228" width="13" height="18" fill="#e8b04a"/><rect x="440" y="300" width="13" height="18" fill="#e8b04a"/><rect x="440" y="336" width="13" height="18" fill="#e8b04a"/><rect x="440" y="408" width="13" height="18" fill="#e8b04a"/><rect x="440" y="444" width="13" height="18" fill="#e8b04a"/><rect x="466" y="228" width="13" height="18" fill="#e8b04a"/><rect x="466" y="264" width="13" height="18" fill="#e8b04a"/><rect x="466" y="336" width="13" height="18" fill="#e8b04a"/><rect x="466" y="372" width="13" height="18" fill="#e8b04a"/><rect x="466" y="444" width="13" height="18" fill="#e8b04a"/><rect x="516" y="240" width="82" height="260" fill="#4a3d73" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="532" y="262" width="13" height="18" fill="#e8b04a"/><rect x="532" y="334" width="13" height="18" fill="#e8b04a"/><rect x="532" y="370" width="13" height="18" fill="#e8b04a"/><rect x="532" y="442" width="13" height="18" fill="#e8b04a"/><rect x="558" y="262" width="13" height="18" fill="#e8b04a"/><rect x="558" y="298" width="13" height="18" fill="#e8b04a"/><rect x="558" y="370" width="13" height="18" fill="#e8b04a"/><rect x="558" y="406" width="13" height="18" fill="#e8b04a"/><path d="M20 500H620V606H20z" fill="#e39a7a"/><path d="M20 500H620" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(200 606) scale(0.95)"><rect x="-44" y="-164" width="88" height="72" rx="20" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -164V-186" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-190" r="9" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-36" y="-88" width="72" height="62" rx="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 -26V0M18 -26V0M-36 -70Q-62 -56 -58 -28M36 -70Q62 -56 58 -28" stroke="#142b28" stroke-width="13" stroke-linecap="round" fill="none"/></g><g transform="translate(320 606) scale(1.12)"><rect x="-44" y="-164" width="88" height="72" rx="20" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -164V-186" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-190" r="9" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-36" y="-88" width="72" height="62" rx="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 -26V0M18 -26V0M-36 -70Q-62 -56 -58 -28M36 -70Q62 -56 58 -28" stroke="#142b28" stroke-width="13" stroke-linecap="round" fill="none"/></g><g transform="translate(440 606) scale(0.95)"><rect x="-44" y="-164" width="88" height="72" rx="20" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -164V-186" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-190" r="9" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-36" y="-88" width="72" height="62" rx="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 -26V0M18 -26V0M-36 -70Q-62 -56 -58 -28M36 -70Q62 -56 58 -28" stroke="#142b28" stroke-width="13" stroke-linecap="round" fill="none"/></g><path d="M20 606H620" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <h1 style="font-size:150px">The End</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:36px"><a href="../../data-science/web-ui/">Web UI and dashboards in pure Python</a></p>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

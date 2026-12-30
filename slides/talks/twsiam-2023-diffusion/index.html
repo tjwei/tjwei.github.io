@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exploring With Denoising Diffusion Probabilistic Model｜魏澤人</title>
+<meta name="deck" content="Denoising Diffusion Probabilistic Model">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* used only in this deck:  eq = box around a formula;  qa = big numbers table;  tiles, strip = rows of pictures;  sde = formula between two circles;  algo = algorithm listing */
+.eq{background:var(--gray-bg);border:2px solid var(--line);border-radius:18px;padding:18px 30px;text-align:center}
+.eq.s .katex{font-size:.95em}
+table.qa{font-size:40px}table.qa td,table.qa th{padding:18px 26px}
+.lab{font-size:26px;font-weight:700;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 34px;max-width:1480px;margin:0 auto}.tiles figure{gap:8px;justify-content:flex-start}.tiles img{width:264px;height:264px;object-fit:cover;border-radius:14px;margin:0 auto}.tiles figcaption{font-size:22px;line-height:1.25}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:26px}.strip img{width:100%;border-radius:6px}.strip.five{grid-template-columns:repeat(5,1fr);gap:20px}
+svg.flow{width:100%;height:auto;max-height:640px}
+.sde{display:grid;grid-template-columns:130px 1fr 130px;align-items:center;text-align:center}.sde b{display:grid;place-items:center;width:120px;height:120px;border:4px solid var(--ink);border-radius:50%;font-size:34px}.sde .katex-display{margin:0}
+.algo{border:solid var(--ink);border-width:4px 0;padding:14px 10px;font-size:29px}.algo p{font-size:29px;line-height:1.4;padding:5px 8px;margin:0}.algo .t{border-bottom:2px solid var(--ink);margin-bottom:8px}.algo .i{padding-left:60px}.algo .hot{background:var(--amber-bg);border-radius:8px}.algo .c{float:right;color:var(--muted);font-size:25px}
+.src .katex{font-size:1em}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <svg class="art" viewBox="0 0 640 680" aria-hidden="true">
+    <circle cx="330" cy="330" r="300" fill="#eaf6f1"/>
+    <!-- the swept dots form a spiral -->
+    <g class="a-pop" style="--d:.3s"><circle cx="428" cy="250" r="11" fill="#087d66"/><circle cx="429" cy="261" r="11" fill="#1d5fae"/><circle cx="423" cy="272" r="11" fill="#e8b04a"/><circle cx="410" cy="280" r="11" fill="#b3364a"/><circle cx="393" cy="280" r="11" fill="#6a45b0"/><circle cx="377" cy="270" r="11" fill="#087d66"/><circle cx="368" cy="251" r="11" fill="#1d5fae"/><circle cx="370" cy="228" r="11" fill="#e8b04a"/><circle cx="384" cy="207" r="11" fill="#b3364a"/><circle cx="408" cy="196" r="11" fill="#6a45b0"/><circle cx="437" cy="199" r="11" fill="#087d66"/><circle cx="462" cy="217" r="11" fill="#1d5fae"/><circle cx="476" cy="247" r="11" fill="#e8b04a"/><circle cx="472" cy="282" r="11" fill="#b3364a"/><circle cx="450" cy="312" r="11" fill="#6a45b0"/><circle cx="414" cy="328" r="11" fill="#087d66"/><circle cx="373" cy="323" r="11" fill="#1d5fae"/><circle cx="338" cy="297" r="11" fill="#e8b04a"/><circle cx="320" cy="256" r="11" fill="#b3364a"/><circle cx="326" cy="209" r="11" fill="#6a45b0"/><circle cx="355" cy="169" r="11" fill="#087d66"/><circle cx="402" cy="148" r="11" fill="#1d5fae"/><circle cx="456" cy="154" r="11" fill="#e8b04a"/><circle cx="500" cy="187" r="11" fill="#b3364a"/><circle cx="524" cy="240" r="11" fill="#6a45b0"/><circle cx="517" cy="300" r="11" fill="#087d66"/><circle cx="481" cy="349" r="11" fill="#1d5fae"/><circle cx="422" cy="375" r="11" fill="#e8b04a"/><circle cx="357" cy="369" r="11" fill="#b3364a"/><circle cx="302" cy="329" r="11" fill="#6a45b0"/><circle cx="273" cy="265" r="11" fill="#087d66"/><circle cx="280" cy="193" r="11" fill="#1d5fae"/><circle cx="323" cy="133" r="11" fill="#e8b04a"/><circle cx="392" cy="101" r="11" fill="#b3364a"/><circle cx="470" cy="108" r="11" fill="#6a45b0"/><circle cx="536" cy="154" r="11" fill="#087d66"/></g>
+    <!-- dots still lying around -->
+    <circle cx="394" cy="546" r="10" fill="#1d5fae"/><circle cx="354" cy="541" r="11" fill="#e8b04a"/><circle cx="546" cy="583" r="10" fill="#6a45b0"/><circle cx="427" cy="584" r="11" fill="#e8b04a"/><circle cx="388" cy="592" r="11" fill="#e8b04a"/><circle cx="546" cy="551" r="10" fill="#e8b04a"/><circle cx="353" cy="574" r="11" fill="#6a45b0"/><circle cx="397" cy="554" r="10" fill="#6a45b0"/><circle cx="557" cy="540" r="10" fill="#e8b04a"/><circle cx="559" cy="568" r="10" fill="#6a45b0"/><circle cx="408" cy="565" r="10" fill="#e8b04a"/><circle cx="549" cy="542" r="9" fill="#e8b04a"/><circle cx="470" cy="576" r="11" fill="#1d5fae"/><circle cx="599" cy="551" r="10" fill="#1d5fae"/><circle cx="501" cy="565" r="10" fill="#b3364a"/><circle cx="532" cy="558" r="11" fill="#e8b04a"/>
+    <path d="M30 612H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- broom -->
+    <path d="M206 300L330 556" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/><path d="M302 552l52 -24l46 66q-46 26 -86 14z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M334 590l-10 -34M360 582l-16 -34" stroke="#a85a00" stroke-width="5"/>
+    <g transform="translate(132 370) scale(1.02)">
+      <path d="M-58 96Q-1 67 104 10" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="104" cy="10" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q120 110 134 96" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="134" cy="96" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#087d66" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-22 2h44q-4 26 -22 26t-22 -26z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <p class="eyebrow">演講 · TWSIAM 2023</p>
+  <h1>Exploring With Denoising Diffusion Probabilistic Model</h1>
+  <p class="sub">Scores, Langevin dynamics and denoising score matching</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b>　陽明交大</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Introduction</p>
+  <h2>Diffusion Models?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <p class="big">Start from pure noise. Remove a little noise at a time. A picture is left.</p>
+        <div class="callout">What does the machine have to know at every step?</div>
+        <p class="muted">Here every dot starts at a random place and follows the same rule. The rule knows one drawing.</p>
+      </div>
+      <canvas data-demo="hero" width="820" height="720" style="margin:0 auto"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Introduction</p>
+  <h2>A sentence goes in, a picture comes out</h2>
+  <div class="body fill">
+    <div class="tiles a-stagger">
+      <figure><img src="img/imagen-rocket.webp" alt="A brain riding a rocketship heading towards the moon."><figcaption>A brain riding a rocketship heading towards the moon.</figcaption></figure>
+      <figure><img src="img/imagen-dragonfruit.webp" alt="A dragon fruit wearing karate belt in the snow."><figcaption>A dragon fruit wearing karate belt in the snow.</figcaption></figure>
+      <figure><img src="img/imagen-cactus.webp" alt="A small cactus wearing a straw hat and neon sunglasses in the Sahara desert."><figcaption>A small cactus wearing a straw hat and neon sunglasses in the Sahara desert.</figcaption></figure>
+      <figure><img src="img/imagen-corgi.webp" alt="A photo of a Corgi dog riding a bike in Times Square. It is wearing sunglasses and a beach hat."><figcaption>A photo of a Corgi dog riding a bike in Times Square. It is wearing sunglasses and a beach hat.</figcaption></figure>
+      <figure><img src="img/imagen-swimmer.webp" alt="Teddy bears swimming at the Olympics 400m Butterfly event."></figure>
+      <figure><img src="img/imagen-octopus.webp" alt="An octopus reading a newspaper"></figure>
+      <figure><img src="img/imagen-duck.webp" alt="A transparent sculpture of a duck made out of glass"></figure>
+      <figure><img src="img/imagen-raccoon.webp" alt="A painting of a raccoon on an easel"></figure>
+    </div>
+    <p class="src">Imagen, <a href="https://imagen.research.google/">imagen.research.google</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Introduction</p>
+  <h2>One shape, many materials</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;grid-template-columns:1fr 730px">
+      <div class="stack">
+        <svg viewBox="0 0 910 410" aria-hidden="true">
+            <g transform="translate(0 0)"><rect width="440" height="190" rx="18" fill="#142b28"/><text x="220" y="134" font-family="Inter,sans-serif" font-weight="800" font-size="112" text-anchor="middle" fill="none" stroke="#7fe0c4" stroke-width="12" opacity=".35">noise</text><text x="220" y="134" font-family="Inter,sans-serif" font-weight="800" font-size="112" text-anchor="middle" fill="none" stroke="#eafff8" stroke-width="4">noise</text></g>
+            <g transform="translate(470 0)"><rect width="440" height="190" rx="18" fill="#fff7e6"/><text x="220" y="134" font-family="Inter,sans-serif" font-weight="800" font-size="112" text-anchor="middle" fill="#142b28" transform="skewX(-10) translate(26 0)">noise</text><path d="M60 158Q220 132 384 154" fill="none" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><rect x="386" y="22" width="32" height="32" rx="5" fill="#b3364a"/></g>
+            <g transform="translate(0 220)"><rect width="440" height="190" rx="18" fill="#edf4fc"/><rect x="26" y="50" width="16" height="16" fill="#087d66"/><rect x="43" y="50" width="16" height="16" fill="#3f9f87"/><rect x="60" y="50" width="16" height="16" fill="#087d66"/><rect x="77" y="50" width="16" height="16" fill="#0a6654"/><rect x="26" y="67" width="16" height="16" fill="#3f9f87"/><rect x="94" y="67" width="16" height="16" fill="#3f9f87"/><rect x="26" y="84" width="16" height="16" fill="#087d66"/><rect x="94" y="84" width="16" height="16" fill="#087d66"/><rect x="26" y="101" width="16" height="16" fill="#087d66"/><rect x="94" y="101" width="16" height="16" fill="#087d66"/><rect x="26" y="118" width="16" height="16" fill="#3f9f87"/><rect x="94" y="118" width="16" height="16" fill="#0a6654"/><rect x="139" y="50" width="16" height="16" fill="#3f9f87"/><rect x="156" y="50" width="16" height="16" fill="#087d66"/><rect x="173" y="50" width="16" height="16" fill="#087d66"/><rect x="122" y="67" width="16" height="16" fill="#0a6654"/><rect x="190" y="67" width="16" height="16" fill="#0a6654"/><rect x="122" y="84" width="16" height="16" fill="#3f9f87"/><rect x="190" y="84" width="16" height="16" fill="#3f9f87"/><rect x="122" y="101" width="16" height="16" fill="#087d66"/><rect x="190" y="101" width="16" height="16" fill="#087d66"/><rect x="139" y="118" width="16" height="16" fill="#3f9f87"/><rect x="156" y="118" width="16" height="16" fill="#087d66"/><rect x="173" y="118" width="16" height="16" fill="#087d66"/><rect x="218" y="50" width="16" height="16" fill="#0a6654"/><rect x="218" y="84" width="16" height="16" fill="#3f9f87"/><rect x="218" y="101" width="16" height="16" fill="#3f9f87"/><rect x="218" y="118" width="16" height="16" fill="#087d66"/><rect x="263" y="50" width="16" height="16" fill="#087d66"/><rect x="280" y="50" width="16" height="16" fill="#3f9f87"/><rect x="297" y="50" width="16" height="16" fill="#3f9f87"/><rect x="314" y="50" width="16" height="16" fill="#0a6654"/><rect x="246" y="67" width="16" height="16" fill="#0a6654"/><rect x="263" y="84" width="16" height="16" fill="#3f9f87"/><rect x="280" y="84" width="16" height="16" fill="#087d66"/><rect x="297" y="84" width="16" height="16" fill="#0a6654"/><rect x="314" y="101" width="16" height="16" fill="#3f9f87"/><rect x="246" y="118" width="16" height="16" fill="#0a6654"/><rect x="263" y="118" width="16" height="16" fill="#3f9f87"/><rect x="280" y="118" width="16" height="16" fill="#0a6654"/><rect x="297" y="118" width="16" height="16" fill="#087d66"/><rect x="359" y="50" width="16" height="16" fill="#087d66"/><rect x="376" y="50" width="16" height="16" fill="#087d66"/><rect x="393" y="50" width="16" height="16" fill="#3f9f87"/><rect x="342" y="67" width="16" height="16" fill="#3f9f87"/><rect x="410" y="67" width="16" height="16" fill="#087d66"/><rect x="342" y="84" width="16" height="16" fill="#0a6654"/><rect x="359" y="84" width="16" height="16" fill="#3f9f87"/><rect x="376" y="84" width="16" height="16" fill="#087d66"/><rect x="393" y="84" width="16" height="16" fill="#3f9f87"/><rect x="410" y="84" width="16" height="16" fill="#0a6654"/><rect x="342" y="101" width="16" height="16" fill="#0a6654"/><rect x="359" y="118" width="16" height="16" fill="#3f9f87"/><rect x="376" y="118" width="16" height="16" fill="#0a6654"/><rect x="393" y="118" width="16" height="16" fill="#087d66"/><rect x="410" y="118" width="16" height="16" fill="#3f9f87"/><rect y="142" width="440" height="48" rx="18" fill="#c9b48a"/></g>
+            <g transform="translate(470 220)"><rect width="440" height="190" rx="18" fill="#eaf6f1"/><text x="220" y="134" font-family="Inter,sans-serif" font-weight="800" font-size="112" text-anchor="middle" fill="#7fc2aa">noise</text><g transform="translate(80 66)"><circle cx="0" cy="-9" r="7" fill="#b3364a"/><circle cx="9" cy="-2" r="7" fill="#b3364a"/><circle cx="6" cy="8" r="7" fill="#b3364a"/><circle cx="-6" cy="8" r="7" fill="#b3364a"/><circle cx="-9" cy="-2" r="7" fill="#b3364a"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(128 124)"><circle cx="0" cy="-9" r="7" fill="#6a45b0"/><circle cx="9" cy="-2" r="7" fill="#6a45b0"/><circle cx="6" cy="8" r="7" fill="#6a45b0"/><circle cx="-6" cy="8" r="7" fill="#6a45b0"/><circle cx="-9" cy="-2" r="7" fill="#6a45b0"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(166 58)"><circle cx="0" cy="-9" r="7" fill="#6a45b0"/><circle cx="9" cy="-2" r="7" fill="#6a45b0"/><circle cx="6" cy="8" r="7" fill="#6a45b0"/><circle cx="-6" cy="8" r="7" fill="#6a45b0"/><circle cx="-9" cy="-2" r="7" fill="#6a45b0"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(200 132)"><circle cx="0" cy="-9" r="7" fill="#b3364a"/><circle cx="9" cy="-2" r="7" fill="#b3364a"/><circle cx="6" cy="8" r="7" fill="#b3364a"/><circle cx="-6" cy="8" r="7" fill="#b3364a"/><circle cx="-9" cy="-2" r="7" fill="#b3364a"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(244 36)"><circle cx="0" cy="-9" r="7" fill="#b3364a"/><circle cx="9" cy="-2" r="7" fill="#b3364a"/><circle cx="6" cy="8" r="7" fill="#b3364a"/><circle cx="-6" cy="8" r="7" fill="#b3364a"/><circle cx="-9" cy="-2" r="7" fill="#b3364a"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(276 134)"><circle cx="0" cy="-9" r="7" fill="#6a45b0"/><circle cx="9" cy="-2" r="7" fill="#6a45b0"/><circle cx="6" cy="8" r="7" fill="#6a45b0"/><circle cx="-6" cy="8" r="7" fill="#6a45b0"/><circle cx="-9" cy="-2" r="7" fill="#6a45b0"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(316 64)"><circle cx="0" cy="-9" r="7" fill="#6a45b0"/><circle cx="9" cy="-2" r="7" fill="#6a45b0"/><circle cx="6" cy="8" r="7" fill="#6a45b0"/><circle cx="-6" cy="8" r="7" fill="#6a45b0"/><circle cx="-9" cy="-2" r="7" fill="#6a45b0"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(352 96)"><circle cx="0" cy="-9" r="7" fill="#b3364a"/><circle cx="9" cy="-2" r="7" fill="#b3364a"/><circle cx="6" cy="8" r="7" fill="#b3364a"/><circle cx="-6" cy="8" r="7" fill="#b3364a"/><circle cx="-9" cy="-2" r="7" fill="#b3364a"/><circle r="6" fill="#e8b04a"/></g></g>
+          </svg>
+        <p>The same letters in neon, ink, blocks and flowers: the outline stays, the material changes. In the talk the letters were the name of the conference.</p>
+      </div>
+      <div class="cols" style="--n:2;gap:24px"><figure><img src="img/sd-pyramid.webp" alt="A golden pyramid in the desert" style="border-radius:14px;height:396px;width:352px;object-fit:cover"><figcaption>Landscapes</figcaption></figure><figure><img src="img/sd-wolf.webp" alt="A wolf with green horns" style="border-radius:14px;height:396px;width:352px;object-fit:cover"><figcaption>Fantasy animals</figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Introduction</p>
+  <h2>Diffusion Models Mini Course</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>A Crash Course Into Diffusion Models</h4><p>Stable Diffusion 從入門到背後原理</p><p>先從入門開始快速介紹 Diffusion generative models 的背景及應用。介紹 web ui 以及 diffusers 這兩個主流的 Stable Diffusion 自架及使用方式。</p></div>
+      <div class="card blue"><h4>背後的模型架構、歷史</h4><p>VQGAN, DDPM, latent diffusion, Imagen, classifier guided, classifier-free guided</p><p>了解架構後，就能進而理解 textual inversion, dreambooth, LORA, controlnet 背後的原理。</p></div>
+    </div>
+    <div class="callout">最後，會更詳細說明 <em>score based generative model</em> 等等的數學原理。</div>
+    <p><a href="https://www.notion.so/Diffusion-Models-d51f0d5e2a464fc08cbefa19f4731509">Mini Course</a> on <a href="https://tjwei.tw">tjwei.tw</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Introduction</p>
+  <h2>Diffusion generative models</h2>
+  <div class="body fill">
+    <canvas data-demo="chain" width="1640" height="600" style="margin:0 auto"></canvas>
+    <p>Adding noise, \( q(\mathbf{x}_t|\mathbf{x}_{t-1}) \), is easy. Its exact reverse is unknown, so a model \( p_\theta \) is trained in its place. <span class="src">After Ho et al. 2020. <a href="https://www.notion.so/Diffusion-Models-d1db57108d7a4882bfe71864b47625bb">note</a></span></p>
+    <span data-step="1" hidden></span><span data-step="2" hidden></span>
+  </div>
+</section>
+
+<!-- ========== Score-based models ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="300" r="280" fill="#edf4fc"/>
+    <path d="M20 600C120 580 150 330 270 330S400 500 470 470S560 380 620 600z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M96 580C170 560 190 430 268 426S370 560 440 580" fill="none" stroke="#087d66" stroke-width="7"/><path d="M168 584C210 570 220 504 266 502S330 570 360 584" fill="none" stroke="#087d66" stroke-width="7"/>
+    <path class="a-pop" style="--d:.5s" d="M270 326V176" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path class="a-pop" style="--d:.5s" d="M272 180l96 28l-96 34z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(126 470) scale(0.72)"><g class="a-bob"><g transform="translate(0 0) scale(1)">
+      <path d="M50 -80Q90 -100 110 -140" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-22 -90h44q-4 26 -22 26t-22 -26z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g></g></g>
+    <path class="a-draw" pathLength="1" style="--d:.6s" d="M188 420Q206 366 238 344" fill="none" stroke="#1d5fae" stroke-width="13" stroke-linecap="round"/><path d="M214 344l28 -6l-2 30" fill="none" stroke="#1d5fae" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(410 180) scale(.9)" d="M0 0H150Q176 0 176 -26T148 -52Q140 -92 98 -88T52 -62Q18 -70 8 -40T0 0z" fill="#fff" stroke="#c6dcf3" stroke-width="6"/>
+  </svg>
+  <p class="no">1</p>
+  <h1>Score-based models</h1>
+  <p class="sub">Which way is uphill?</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>A density with a constant we cannot compute</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <div class="eq">\[ p_\theta(\mathbf{x}) = \frac{e^{-f_\theta(\mathbf{x})}}{Z_\theta}, \qquad \int p_\theta(\mathbf{x})\,d\mathbf{x}=1 \]</div>
+        <p>\( f_\theta \) is often called an <em>energy-based model</em>.</p>
+      </div>
+      <div class="stack">
+        <div class="card green"><h4>Train by maximum likelihood</h4><p>\[ \max_\theta \sum_i \log p_\theta(\mathbf{x}_i) \]</p></div>
+        <div class="card rose" data-step="1"><h4>The catch</h4><p>\( Z_\theta \) is typically intractable for a general \( f_\theta \).</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>Three ways to live with \( Z_\theta \)</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card amber"><h3>Approximate it</h3><svg viewBox="0 0 420 220" aria-hidden="true"><path d="M20 190C110 190 120 40 210 40S310 190 400 190" fill="none" stroke="#142b28" stroke-width="7"/><path d="M20 190L95 170L150 90L210 62L270 90L325 170L400 190" fill="#f3dba8" stroke="#a85a00" stroke-width="6" stroke-dasharray="14 10"/></svg><p>Bound the likelihood, as in a <b>VAE</b>.</p></div>
+      <div class="card blue"><h3>Restrict the model</h3><svg viewBox="0 0 420 220" aria-hidden="true"><rect x="60" y="30" width="300" height="160" rx="16" fill="none" stroke="#1d5fae" stroke-width="7"/><path d="M60 110H360M160 30V190M260 30V190" stroke="#1d5fae" stroke-width="5"/><path d="M84 70h52M184 70h52M284 70h52M84 150h52M184 150h52M284 150h52" stroke="#c6dcf3" stroke-width="18" stroke-linecap="round"/></svg><p>Autoregressive models, invertible networks in <b>normalizing flows</b>.</p></div>
+      <div class="card green"><h3>Never touch it</h3><svg viewBox="0 0 420 220" aria-hidden="true"><path d="M20 190C110 190 120 40 210 40S310 190 400 190" fill="none" stroke="#142b28" stroke-width="7"/><path d="M96 150l34 -58M294 92l34 58" stroke="none"/><g stroke="#087d66" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M60 128l38 -62M80 68l20 -4l4 22"/><path d="M360 128l-38 -62M340 68l-20 -4l-4 22"/></g></svg><p>Learn the <em>score</em>: the slope of \( \log p \).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>The score function</h2>
+  <div class="body">
+    <div class="eq">\[ \text{score of } p \;:=\; \nabla_{\mathbf{x}} \log p(\mathbf{x}) \]</div>
+    <div class="eq" data-step="1">\[ \begin{aligned} s_\theta(\mathbf{x}) = \nabla_{\mathbf{x}} \log p_\theta(\mathbf{x}) &= -\nabla_{\mathbf{x}} f_\theta(\mathbf{x}) - \underbrace{\nabla_{\mathbf{x}} \log Z_\theta}_{=\,0} \\ &= -\nabla_{\mathbf{x}} f_\theta(\mathbf{x}) \end{aligned} \]</div>
+    <div class="callout" data-step="2">\( Z_\theta \) depends on \( \theta \), not on \( \mathbf{x} \). Differentiate in \( \mathbf{x} \) and it is <em>gone</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>A score is a field of arrows</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:900px 1fr">
+      <canvas data-demo="field" width="900" height="600" style="margin:0 auto"></canvas>
+      <div class="stack"><p class="big">At every point the arrow says which way the probability grows fastest.</p><p>Shaded: the density of a mixture of three Gaussians. Arrows: its exact score, with long ones shortened.</p><p>At the <span class="rose"><b>centres</b></span> the arrows almost vanish.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>Fit the score</h2>
+  <div class="body">
+    <p>Minimize the <b>Fisher divergence</b> between the data and the model:</p>
+    <div class="eq">\[ \mathbb{E}_{p(\mathbf{x})}\Big[ \big\Vert \nabla_{\mathbf{x}} \log p(\mathbf{x}) - s_\theta(\mathbf{x}) \big\Vert_2^2 \Big] \]</div>
+    <div class="cols" style="--n:2" data-step="1">
+      <div class="card rose"><h4>Problem</h4><p>We have samples of \( p \). We do not have \( \nabla_{\mathbf{x}} \log p(\mathbf{x}) \).</p></div>
+      <div class="card green"><h4>Way out: score matching</h4><p>A family of methods that minimize the same divergence without knowing the data score.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>Langevin dynamics</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:900px 1fr">
+      <canvas data-demo="langevin" width="900" height="600" style="margin:0 auto"></canvas>
+      <div class="stack"><div class="eq s">\[ \mathbf{x}_{i+1} \leftarrow \mathbf{x}_i + \epsilon\, \nabla_{\mathbf{x}} \log p(\mathbf{x}) + \sqrt{2\epsilon}\,\mathbf{z}_i \]</div><p>Go uphill a little, then get kicked by \( \mathbf{z}_i \sim \mathcal{N}(0, I) \).</p><p>With \( \epsilon \to 0 \) and enough steps, the walkers are <em>samples of \( p \)</em>. Only the score is needed.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>From samples to scores, from scores to samples</h2>
+  <div class="body fill">
+    <canvas data-demo="pipeline" width="1640" height="480" style="margin:0 auto"></canvas>
+    <div class="cols" style="--n:3"><p class="center">\( \{\mathbf{x}_1, \dots, \mathbf{x}_N\} \overset{\text{i.i.d.}}{\sim} p(\mathbf{x}) \)</p><p class="center">\( \mathbf{s}_\theta(\mathbf{x}) \approx \nabla_{\mathbf{x}} \log p(\mathbf{x}) \)</p><p class="center">Follow the arrows</p></div>
+    <p class="src">Figure after <a href="https://yang-song.github.io/blog/2021/score/">Yang Song’s blog</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>Few samples, bad arrows</h2>
+  <div class="body fill">
+    <canvas data-demo="raw" width="1640" height="580" style="margin:0 auto"></canvas>
+    <p>The estimate only sees the samples. Between the clusters there are almost none, so there the estimated arrows are wrong. <span class="src">Figure after <a href="https://yang-song.github.io/blog/2021/score/">Yang Song’s blog</a>. The estimate is a small model fitted by score matching.</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>Add noise, and the arrows are right almost everywhere</h2>
+  <div class="body fill">
+    <canvas data-demo="perturbed" width="1640" height="580" style="margin:0 auto"></canvas>
+    <p>Noise fills the empty region. The perturbed scores can now be estimated well, but they belong to a blurred density. <span class="src">Figure after <a href="https://yang-song.github.io/blog/2021/score/">Yang Song’s blog</a></span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>Use many noise levels at once</h2>
+  <div class="body fill">
+    <canvas data-demo="sigmas" width="1560" height="700" style="margin:0 auto"></canvas>
+    <p class="src center">\( \sigma_1 &lt; \sigma_2 &lt; \sigma_3 \): density with samples above, scores below. Figure after <a href="https://yang-song.github.io/blog/2021/score/">Yang Song’s blog</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>Annealed Langevin dynamics</h2>
+  <div class="body fill">
+    <canvas data-demo="anneal" width="1500" height="620" style="margin:0 auto"></canvas>
+    <p>Sample with the scores of the largest noise first, then go down <em>one level at a time</em>. <span class="src">Song and Ermon 2019, <a href="https://arxiv.org/abs/1907.05600">arXiv 1907.05600</a></span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>Infinitely many noise levels: an SDE</h2>
+  <div class="body fill">
+    <div class="sde"><b>\( \mathbf{x}(0) \)</b><div>\[ \mathrm{d}\mathbf{x} = \mathbf{f}(\mathbf{x},t)\,\mathrm{d}t + g(t)\,\mathrm{d}\mathbf{w} \]</div><b>\( \mathbf{x}(T) \)</b></div>
+    <p class="center lab">Forward SDE (data → noise)</p>
+    <canvas data-demo="sde" width="1560" height="240" style="margin:0 auto"></canvas>
+    <p class="center lab">Reverse SDE (noise → data)</p>
+    <div class="sde"><b>\( \mathbf{x}(0) \)</b><div>\[ \mathrm{d}\mathbf{x} = \big[ \mathbf{f}(\mathbf{x},t) - g^2(t)\, \underbrace{\nabla_{\mathbf{x}} \log p_t(\mathbf{x})}_{\text{score function}} \big]\, \mathrm{d}t + g(t)\,\mathrm{d}\bar{\mathbf{w}} \]</div><b>\( \mathbf{x}(T) \)</b></div>
+    <p class="src center">Song et al. 2021, <a href="https://arxiv.org/abs/2011.13456">arXiv 2011.13456</a></p>
+  </div>
+</section>
+
+<!-- ========== Stable Diffusion and VQGAN ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="310" r="290" fill="#eaf6f1"/>
+    <!-- a tall picture with a very small, blocky face -->
+    <rect x="330" y="60" width="250" height="440" rx="14" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <path d="M430 330V452M480 330V452" stroke="#1d5fae" stroke-width="24" stroke-linecap="round"/><path d="M414 214Q376 276 392 336M496 214Q534 276 518 336" fill="none" stroke="#e8b04a" stroke-width="18" stroke-linecap="round"/><path d="M412 200Q455 184 498 200L510 350H400z" fill="#6a45b0" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <g stroke="#a85a00" stroke-width="2"><path d="M425 118h60v60h-60z" fill="#e8b04a"/><path d="M425 138h60M425 158h60M445 118v60M465 118v60" fill="none"/></g><path d="M445 138h0M430 138h15v14h-15zM465 138h15v14h-15zM445 163h20v10h-20z" fill="#142b28"/>
+    <path d="M382 556L420 500M528 556L490 500" stroke="#142b28" stroke-width="12" stroke-linecap="round"/>
+    <!-- a visitor with opera glasses -->
+    <g transform="translate(168 592) scale(1.35)"><path d="M50 -62Q92 -76 92 -118" fill="none" stroke="#142b28" stroke-width="15" stroke-linecap="round"/><path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><circle cx="-10" cy="-126" r="6" fill="#142b28"/><path d="M-6 -88q14 10 28 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><g transform="rotate(-12 40 -126)"><rect x="18" y="-142" width="52" height="16" rx="6" fill="#b3364a" stroke="#142b28" stroke-width="5"/><rect x="20" y="-124" width="56" height="16" rx="6" fill="#b3364a" stroke="#142b28" stroke-width="5"/></g><circle cx="86" cy="-122" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="5"/></g>
+    <path class="a-draw" pathLength="1" style="--d:.5s" d="M306 400Q360 300 414 170" fill="none" stroke="#b3364a" stroke-width="5"/>
+    <path d="M30 594H610" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <p class="no">2</p>
+  <h1>Stable Diffusion and VQGAN</h1>
+  <p class="sub">What happens to a small face?</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion and VQGAN</p>
+  <h2>Stable Diffusion low res face (256×384 full body)</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:900px 1fr">
+      <svg viewBox="0 0 900 690" aria-hidden="true">
+        <rect x="30" y="20" width="432" height="648" fill="#eaf6f1" stroke="#142b28" stroke-width="5"/>
+        <g><path d="M220 330L196 610M272 330L298 610" stroke="#1d5fae" stroke-width="42" stroke-linecap="round"/><path d="M206 176Q160 240 150 330M286 176Q334 240 344 330" fill="none" stroke="#e8b04a" stroke-width="26" stroke-linecap="round"/><rect x="194" y="140" width="104" height="210" rx="38" fill="#087d66"/><circle cx="246" cy="101" r="30" fill="#e8b04a"/><circle cx="236" cy="98" r="4" fill="#142b28"/><circle cx="256" cy="98" r="4" fill="#142b28"/><path d="M236 112q10 8 20 0" fill="none" stroke="#142b28" stroke-width="3"/></g>
+        <path d="M43.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M57.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M70.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M84.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M97.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M111.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M124.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M138.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M151.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M165.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M178.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M192.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M205.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M219.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M232.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M246.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M259.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M273.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M286.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M300.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M313.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M327.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M340.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M354.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M367.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M381.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M394.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M408.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M421.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M435.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M448.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 33.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 47.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 60.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 74.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 87.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 101.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 114.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 128.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 141.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 155.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 168.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 182.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 195.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 209.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 222.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 236.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 249.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 263.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 276.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 290.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 303.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 317.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 330.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 344.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 357.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 371.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 384.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 398.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 411.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 425.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 438.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 452.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 465.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 479.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 492.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 506.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 519.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 533.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 546.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 560.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 573.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 587.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 600.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 614.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 627.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 641.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 654.5H462" stroke="#c6dcf3" stroke-width="1.5"/><rect x="219" y="74" width="54" height="54" fill="none" stroke="#b3364a" stroke-width="6"/>
+        <path d="M276 84L560 60M276 126L560 420" stroke="#b3364a" stroke-width="4" stroke-dasharray="10 9"/>
+        <rect x="560" y="60" width="320" height="320" fill="#fff" stroke="#b3364a" stroke-width="6"/><circle cx="720" cy="224" r="156" fill="#e8b04a"/>
+        <circle cx="661" cy="202" r="24" fill="#142b28"/><circle cx="780" cy="202" r="24" fill="#142b28"/><path d="M661 285q59 47 119 0" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/>
+        <path d="M640 60V380M720 60V380M800 60V380M560 140H880M560 220H880M560 300H880" stroke="#1d5fae" stroke-width="5"/><rect x="560" y="60" width="320" height="320" fill="none" stroke="#b3364a" stroke-width="8"/>
+        <text x="720" y="452" text-anchor="middle" font-size="32" font-weight="700" fill="#b3364a">32 × 32 pixels</text><text x="720" y="494" text-anchor="middle" font-size="32" font-weight="700" fill="#1d5fae">4 × 4 latent cells</text>
+      </svg>
+      <div class="stack"><p class="big">A 256×384 image is only a <em>32×48</em> latent.</p><p>The diffusion model works on one cell for every 8×8 block of pixels, so a small face gets only a handful of cells.</p><p>The examples in the talk: a full-body photo, its pose skeleton with face points, and a new person generated in that pose.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion and VQGAN</p>
+  <h2>VAE: encode, decode, and the face has changed</h2>
+  <div class="body">
+    <svg class="flow" viewBox="0 0 1500 500" aria-hidden="true">
+      <g transform="translate(20 0)"><rect width="300" height="450" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/><path d="M128 350V424M172 350V424" stroke="#142b28" stroke-width="20" stroke-linecap="round"/><path d="M96 176Q64 240 78 306M204 176Q236 240 222 306" fill="none" stroke="#e8b04a" stroke-width="20" stroke-linecap="round"/><path d="M100 150Q150 132 200 150L226 362H74z" fill="#087d66"/><path d="M118 196H182M112 236H188M104 280H196M98 322H202" stroke="#bfe0d3" stroke-width="6"/><circle cx="150" cy="92" r="46" fill="#e8b04a"/><circle cx="134" cy="88" r="6" fill="#142b28"/><circle cx="166" cy="88" r="6" fill="#142b28"/><path d="M134 108q16 14 32 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(356 90)"><circle cx="130" cy="130" r="128" fill="#fff" stroke="#087d66" stroke-width="6"/><g transform="translate(-280 -120) scale(2.73)"><circle cx="150" cy="92" r="44" fill="#e8b04a"/><circle cx="134" cy="88" r="6" fill="#142b28"/><circle cx="166" cy="88" r="6" fill="#142b28"/><path d="M134 108q16 14 32 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g></g>
+      <path class="a-draw" pathLength="1" d="M650 220H820" stroke="#142b28" stroke-width="8"/><path d="M846 220l-32 -18v36z" fill="#142b28"/><text x="746" y="190" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">VAE</text>
+      <g transform="translate(880 0)"><rect width="300" height="450" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/><path d="M128 350V424M172 350V424" stroke="#142b28" stroke-width="20" stroke-linecap="round"/><path d="M96 176Q64 240 78 306M204 176Q236 240 222 306" fill="none" stroke="#e8b04a" stroke-width="20" stroke-linecap="round"/><path d="M100 150Q150 132 200 150L226 362H74z" fill="#087d66"/><path d="M118 196H182M112 236H188M104 280H196M98 322H202" stroke="#bfe0d3" stroke-width="6"/><circle cx="150" cy="92" r="46" fill="#e8b04a"/><ellipse cx="131" cy="83" rx="9" ry="5" fill="#142b28" transform="rotate(-14 131 83)"/><ellipse cx="164" cy="94" rx="5" ry="8" fill="#142b28"/><path d="M132 114q10 -8 18 2t20 -8" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(1216 90)"><circle cx="130" cy="130" r="128" fill="#fff" stroke="#b3364a" stroke-width="6"/><g transform="translate(-280 -120) scale(2.73)"><circle cx="150" cy="92" r="44" fill="#e8b04a"/><ellipse cx="131" cy="83" rx="9" ry="5" fill="#142b28" transform="rotate(-14 131 83)"/><ellipse cx="164" cy="94" rx="5" ry="8" fill="#142b28"/><path d="M132 114q10 -8 18 2t20 -8" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g></g>
+      <text x="170" y="494" text-anchor="middle" font-size="30" font-weight="700" fill="#087d66">original</text><text x="1030" y="494" text-anchor="middle" font-size="30" font-weight="700" fill="#b3364a">vae reconstructed</text>
+    </svg>
+    <p>No diffusion here, only the VAE. Clothes and pose stay almost the same, small faces do not. The talk showed a series of such pairs.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion and VQGAN</p>
+  <h2>Transformers, Text Model and Image Generation</h2>
+  <div class="body fill">
+    <svg class="flow" viewBox="0 0 1690 540" aria-hidden="true">
+          <g><rect x="10" y="130" width="190" height="150" rx="20" fill="#fff" stroke="#9db3ac" stroke-width="4"/><text x="105.0" y="217.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">image</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M200 205L246 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="262,205 242,216 242,194" fill="#142b28"/><g><rect x="262" y="130" width="220" height="150" rx="20" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="372.0" y="199.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">Encoder</text><text x="372.0" y="241.0" text-anchor="middle" font-size="26" fill="#56716a">CNN</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M482 205L544 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="560,205 540,216 540,194" fill="#142b28"/><g><rect x="560" y="130" width="300" height="150" rx="20" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="710.0" y="199.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">nearest code</text><text x="710.0" y="241.0" text-anchor="middle" font-size="26" fill="#56716a">look up codebook 𝒵</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M860 205L924 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="940,205 920,216 920,194" fill="#142b28"/><g><rect x="940" y="130" width="220" height="150" rx="20" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="1050.0" y="199.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">Decoder</text><text x="1050.0" y="241.0" text-anchor="middle" font-size="26" fill="#56716a">CNN</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M1160 205L1206 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="1222,205 1202,216 1202,194" fill="#142b28"/><g><rect x="1222" y="130" width="190" height="150" rx="20" fill="#fff" stroke="#9db3ac" stroke-width="4"/><text x="1317.0" y="217.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">result</text></g>
+          <path class="a-draw" pathLength=1 style="--d:0s" d="M1412 205L1458 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="1474,205 1454,216 1454,194" fill="#142b28"/><g><rect x="1474" y="130" width="206" height="150" rx="20" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="1577.0" y="199.0" text-anchor="middle" font-size="30" font-weight="700" fill="#142b28">real / fake?</text><text x="1577.0" y="241.0" text-anchor="middle" font-size="26" fill="#56716a">CNN</text></g>
+          <text x="10" y="70" font-size="32" font-weight="700" fill="#6a45b0">Stage 1: VQGAN learns a codebook</text>
+          <path d="M710 280V360" class="a-draw" pathLength="1" stroke="#6a45b0" stroke-width="6"/><polygon points="710,376 698,352 722,352" fill="#6a45b0"/>
+          <g font-size="30" font-weight="700" text-anchor="middle"><rect x="520" y="380" width="68" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3" /><text x="554" y="423" fill="#6a45b0">12</text><rect x="596" y="380" width="68" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3" /><text x="630" y="423" fill="#6a45b0">7</text><rect x="672" y="380" width="68" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3" /><text x="706" y="423" fill="#6a45b0">7</text><rect x="748" y="380" width="68" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3" /><text x="782" y="423" fill="#6a45b0">31</text><rect x="824" y="380" width="68" height="64" rx="10" fill="#fff" stroke="#6a45b0" stroke-width="3" stroke-dasharray="8 7"/><text x="858" y="423" fill="#6a45b0">?</text></g>
+          <text x="10" y="424" font-size="32" font-weight="700" fill="#087d66">Stage 2: Transformer</text><g><rect x="1000" y="366" width="420" height="92" rx="20" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1210.0" y="424.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">next code number?</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M906 412L984 412" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="1000,412 980,423 980,401" fill="#087d66"/>
+          <text x="10" y="512" font-size="28" fill="#56716a">The image has become a sequence of code numbers.</text>
+        </svg>
+    <p class="src">Esser, Rombach, Ommer, Taming Transformers, <a href="https://compvis.github.io/taming-transformers/">compvis.github.io/taming-transformers</a>. <a href="https://www.notion.so/Transformers-Text-Model-and-Image-Generation-2844135c9f0c4e1dbeaca51c85255a62">Note</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion and VQGAN</p>
+  <h2>Pictures as a sequence</h2>
+  <div class="body">
+    <p class="big">The other road to pictures: turn an image into a sequence of tokens and let a Transformer continue it.</p>
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card blue"><h4>Image GPT</h4><p>GPT on pixels, line by line.</p><p class="src"><a href="https://openai.com/blog/image-gpt/">openai.com/blog/image-gpt</a></p></div>
+      <div class="card green"><h4>Taming Transformers</h4><p>Tokens from a VQGAN codebook, then a Transformer.</p><p class="src"><a href="https://compvis.github.io/taming-transformers/">compvis.github.io/taming-transformers</a></p></div>
+      <div class="card amber"><h4>DALL·E</h4><p>Text tokens first, image tokens after.</p><p class="src"><a href="https://openai.com/blog/dall-e/">openai.com/blog/dall-e</a></p></div>
+    </div>
+    <p>More on codebooks and Stable Diffusion tools: <a href="../pyday-2023-diffusion/">Diffusion Generative Models 原理及應用</a></p>
+  </div>
+</section>
+
+<!-- ========== Denoising score matching ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="310" r="290" fill="#fff7e6"/>
+    <rect x="300" y="90" width="300" height="340" rx="16" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="443" cy="308" r="9" fill="#c6dcf3"/><circle cx="419" cy="411" r="8" fill="#c9d6d1"/><circle cx="532" cy="318" r="9" fill="#dccff2"/><circle cx="318" cy="298" r="11" fill="#f2c9cf"/><circle cx="361" cy="383" r="6" fill="#c6dcf3"/><circle cx="338" cy="317" r="8" fill="#f3dba8"/><circle cx="529" cy="135" r="11" fill="#c9d6d1"/><circle cx="452" cy="136" r="11" fill="#f3dba8"/><circle cx="348" cy="237" r="7" fill="#f2c9cf"/><circle cx="551" cy="278" r="11" fill="#bfe0d3"/><circle cx="465" cy="262" r="6" fill="#dccff2"/><circle cx="429" cy="289" r="8" fill="#f3dba8"/><circle cx="461" cy="303" r="6" fill="#c6dcf3"/><circle cx="576" cy="310" r="8" fill="#f2c9cf"/><circle cx="547" cy="225" r="8" fill="#f2c9cf"/><circle cx="380" cy="218" r="9" fill="#dccff2"/><circle cx="365" cy="224" r="10" fill="#bfe0d3"/><circle cx="455" cy="176" r="8" fill="#f3dba8"/><circle cx="372" cy="293" r="10" fill="#c6dcf3"/><circle cx="365" cy="320" r="6" fill="#f2c9cf"/><circle cx="450" cy="291" r="10" fill="#dccff2"/><circle cx="439" cy="171" r="7" fill="#f3dba8"/><circle cx="502" cy="368" r="7" fill="#c6dcf3"/><circle cx="441" cy="275" r="7" fill="#c9d6d1"/><circle cx="376" cy="293" r="11" fill="#f2c9cf"/><circle cx="365" cy="350" r="9" fill="#c6dcf3"/><circle cx="481" cy="407" r="11" fill="#dccff2"/><circle cx="359" cy="390" r="10" fill="#c9d6d1"/><circle cx="538" cy="302" r="7" fill="#dccff2"/><circle cx="451" cy="257" r="8" fill="#c9d6d1"/><circle cx="568" cy="380" r="7" fill="#f2c9cf"/><circle cx="481" cy="122" r="8" fill="#dccff2"/><circle cx="487" cy="243" r="10" fill="#c9d6d1"/><circle cx="393" cy="186" r="9" fill="#c9d6d1"/><circle cx="325" cy="278" r="7" fill="#c6dcf3"/><circle cx="382" cy="240" r="11" fill="#dccff2"/><circle cx="469" cy="327" r="11" fill="#f2c9cf"/><circle cx="519" cy="235" r="9" fill="#f3dba8"/><circle cx="526" cy="284" r="8" fill="#f2c9cf"/><circle cx="486" cy="225" r="7" fill="#c9d6d1"/><circle cx="505" cy="383" r="10" fill="#bfe0d3"/><circle cx="558" cy="271" r="10" fill="#f3dba8"/><circle cx="527" cy="324" r="7" fill="#f2c9cf"/><circle cx="565" cy="317" r="9" fill="#dccff2"/><circle cx="479" cy="172" r="9" fill="#c9d6d1"/><circle cx="422" cy="183" r="8" fill="#f2c9cf"/><circle cx="340" cy="209" r="9" fill="#c9d6d1"/><circle cx="400" cy="320" r="10" fill="#c9d6d1"/><circle cx="486" cy="241" r="7" fill="#c6dcf3"/><circle cx="447" cy="243" r="7" fill="#c9d6d1"/><circle cx="475" cy="247" r="10" fill="#bfe0d3"/><circle cx="567" cy="110" r="8" fill="#f2c9cf"/><circle cx="542" cy="317" r="7" fill="#dccff2"/><circle cx="561" cy="260" r="9" fill="#c6dcf3"/><circle cx="450" cy="226" r="9" fill="#c9d6d1"/><circle cx="384" cy="248" r="10" fill="#c6dcf3"/><circle cx="426" cy="320" r="10" fill="#dccff2"/><circle cx="496" cy="310" r="11" fill="#dccff2"/><circle cx="469" cy="203" r="10" fill="#bfe0d3"/><circle cx="403" cy="260" r="8" fill="#f2c9cf"/><circle cx="363" cy="253" r="10" fill="#c6dcf3"/><circle cx="384" cy="122" r="10" fill="#f2c9cf"/><circle cx="426" cy="299" r="7" fill="#dccff2"/><circle cx="403" cy="146" r="9" fill="#c9d6d1"/><circle cx="479" cy="346" r="8" fill="#dccff2"/><circle cx="492" cy="211" r="10" fill="#f3dba8"/><circle cx="420" cy="229" r="10" fill="#c6dcf3"/><circle cx="526" cy="362" r="7" fill="#f2c9cf"/><circle cx="456" cy="124" r="10" fill="#c9d6d1"/><circle cx="535" cy="217" r="10" fill="#f2c9cf"/>
+    <!-- seen through the lens the picture is clean -->
+    <circle cx="420" cy="262" r="112" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(420 298) scale(0.92)"><path d="M-70 0V-70L-62 -128L-26 -98H26L62 -128L70 -70V0q0 26 -30 26H-40q-30 0 -30 -26z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-26" cy="-44" r="8" fill="#142b28"/><circle cx="26" cy="-44" r="8" fill="#142b28"/><path d="M-18 -18q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-46 -22l-46 -6M-46 -10l-44 8M46 -22l46 -6M46 -10l44 8" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+    <circle cx="420" cy="262" r="112" fill="none" stroke="#087d66" stroke-width="18"/><path d="M340 344L268 420" stroke="#087d66" stroke-width="26" stroke-linecap="round"/>
+    <g transform="translate(140 330) scale(0.98)">
+      <path d="M-58 96Q-99 137 -92 150" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-92" cy="150" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q117 110 128 96" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="128" cy="96" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#6a45b0" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-18 6q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M30 536H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">3</p>
+  <h1>Denoising score matching</h1>
+  <p class="sub">An experiment with digits</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>Denoising Score Matching</h2>
+  <div class="body">
+    <p>Add noise to the data on purpose, \( \tilde{\mathbf{x}} \sim q_\sigma(\tilde{\mathbf{x}}|\mathbf{x}) \), and fit the score of the noise:</p>
+    <div class="eq">\[ J_{DSM q_\sigma}(\theta) = \mathbb{E}_{q_\sigma(\mathbf{x},\tilde{\mathbf{x}})} \left[ \frac{1}{2} \left\Vert \psi(\tilde{\mathbf{x}};\theta) - \frac{\partial \log q_\sigma(\tilde{\mathbf{x}}|\mathbf{x})}{\partial \tilde{\mathbf{x}}} \right\Vert^2 \right] \]</div>
+    <div class="eq s" data-step="1">\[ \tilde{\mathbf{x}} = \mathbf{x} + \sigma \boldsymbol\epsilon \quad\Rightarrow\quad \frac{\partial \log q_\sigma(\tilde{\mathbf{x}}|\mathbf{x})}{\partial \tilde{\mathbf{x}}} = \frac{\mathbf{x}-\tilde{\mathbf{x}}}{\sigma^2} = -\frac{\boldsymbol\epsilon}{\sigma} \]</div>
+    <div class="callout" data-step="2">For Gaussian noise, the target is the noise itself: <em>denoising</em> is score matching.</div>
+    <p class="src">Vincent 2011, A Connection Between Score Matching and Denoising Autoencoders</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>Why the easy target gives the right answer</h2>
+  <div class="body fill">
+    <canvas data-demo="dsm" width="1520" height="620" style="margin:0 auto"></canvas>
+    <p>Each data point pulls \( \mathbf{x}_t \) towards itself. The best prediction is the <span class="rose"><b>average pull</b></span>, weighted by who probably produced \( \mathbf{x}_t \), and that is exactly the score of the noisy mixture.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>The perfect answer for a finite training set</h2>
+  <div class="body">
+    <p class="big">With finitely many training images, the minimum of the loss has a closed form:</p>
+    <div class="eq">\[ \mathbb{E}[\mathbf{x}_0 | \mathbf{x}_t] = \sum_i w_i(\mathbf{x}_t)\, \mathbf{x}_i, \qquad w_i \propto \exp\Big( -\frac{\Vert \mathbf{x}_t - \sqrt{\bar\alpha_t}\,\mathbf{x}_i \Vert^2}{2(1-\bar\alpha_t)} \Big) \]</div>
+    <div class="callout" data-step="1">On the training loss nothing can beat it. Would you use it?</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>Training loss and testing loss</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;grid-template-columns:1.35fr 1fr">
+      <table class="qa">
+        <tr><th></th><th class="r">Training loss</th><th class="r">Testing loss</th></tr>
+        <tr class="hl"><td><b>Score</b></td><td class="r">16.94</td><td class="r">17.3</td></tr>
+        <tr><td><b>Perfect</b></td><td class="r">3.1</td><td class="r"><span data-step="1"><b class="rose">125.9</b></span></td></tr>
+        <tr><td><b>Mean</b></td><td class="r">585</td><td class="r">589</td></tr>
+      </table>
+      <div class="stack"><div class="card"><h4>Who is who</h4><p class="small"><b>Score</b>: the trained score model<br><b>Perfect</b>: the best answer for the training set<br><b>Mean</b>: the average as the answer</p></div>
+      <div class="card rose" data-step="2"><h4>Perfect in training only</h4><p>From 3.1 to 125.9, while the trained model hardly changes: 16.94 and 17.3.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>Score, Perfect and Mean point by point</h2>
+  <div class="body fill">
+    <canvas data-demo="losses" width="1640" height="610" style="margin:0 auto"></canvas>
+    <p>At the left end the trained <span class="blue"><b>Score</b></span> model is far below <span class="rose"><b>Perfect</b></span>. From about 0.35 on, Perfect is slightly lower.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>How many training points?</h2>
+  <div class="body fill">
+    <canvas data-demo="bysize" width="1560" height="620" style="margin:0 auto"></canvas>
+    <p>The more points \( N \), the lower the curve. 30,000 and 60,000 almost coincide. To the right of 0.4 all seven run together towards zero.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>From noise to digits</h2>
+  <div class="body fill">
+    <div class="strip a-stagger">
+      <img src="img/digits-step-0.webp" alt="Sampling, stage 1 of 6">
+      <img src="img/digits-step-1.webp" alt="Sampling, stage 2 of 6">
+      <img src="img/digits-step-2.webp" alt="Sampling, stage 3 of 6">
+      <img src="img/digits-step-3.webp" alt="Sampling, stage 4 of 6">
+      <img src="img/digits-step-4.webp" alt="Sampling, stage 5 of 6">
+      <img src="img/digits-step-5.webp" alt="Sampling, stage 6 of 6">
+    </div>
+    <div class="cols mid" style="--n:2;grid-template-columns:420px 1fr"><img class="a-pop" style="--d:1.4s;width:420px;border-radius:8px" src="img/digits-final.webp" alt="64 generated digits"><div class="stack"><p class="big">64 samples at a time, black and white noise at the start, digits at the end.</p><p>The shapes are already fixed in the third picture. After that only the noise goes away.</p></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>Which strokes look like digits?</h2>
+  <div class="body fill">
+    <div class="strip five a-stagger">
+      <img src="img/digits-final.webp" alt="Samples, set 1">
+      <img src="img/digits-set-2.webp" alt="Samples, set 2">
+      <img src="img/digits-set-3.webp" alt="Samples, set 3">
+      <img src="img/digits-set-4.webp" alt="Samples, set 4">
+      <img src="img/digits-set-5.webp" alt="Samples, set 5">
+    </div>
+    <p class="center">Five sets of samples from the experiment. Some strokes are clear digits, some only look like them from far away.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>A toy version: 24 points on a ring</h2>
+  <div class="body fill">
+    <canvas data-demo="perfect" width="1540" height="560" style="margin:0 auto"></canvas>
+    <p>Sampling with “Perfect” only gives back the 24 training points. The true score of the ring also gives the points in between.</p>
+  </div>
+</section>
+
+<!-- ========== Backup: guidance ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="310" r="290" fill="#fdf0f1"/>
+    <path d="M40 560Q200 470 330 520T610 440V592H40z" fill="#f2c9cf"/>
+    <g transform="translate(446 340) scale(1.0)">
+      <path d="M-58 96Q-96 132 -86 140" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-86" cy="140" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q105 67 104 10" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="104" cy="10" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#b3364a" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-22 2h44q-4 26 -22 26t-22 -26z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M550 380V120" stroke="#a85a00" stroke-width="13" stroke-linecap="round"/><path class="a-bob" d="M546 126H440q18 34 0 70H546z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="500" y="176" text-anchor="middle" font-size="44" font-weight="800" fill="#142b28">y</text>
+    <g class="a-pop" style="--d:0.2s"><g transform="translate(76 592) scale(0.62)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g></g><g class="a-pop" style="--d:0.4s"><g transform="translate(176 592) scale(0.62)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g></g><g class="a-pop" style="--d:0.6s"><g transform="translate(276 592) scale(0.62)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g></g>
+    <path d="M30 594H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">4</p>
+  <h1>Backup: guidance</h1>
+  <p class="sub">Follow the flag</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Backup: guidance</p>
+  <h2>Classifier Guidance</h2>
+  <div class="body">
+    <div class="eq">\[ p_{\theta,\phi}(x_t|x_{t+1}, y) = Z\, p_\theta(x_t|x_{t+1})\, p_\phi(y|x_t) \]</div>
+    <div class="algo"><p class="t"><b>Algorithm 1</b> Classifier guided diffusion sampling, given a diffusion model \( (\mu_\theta(x_t), \Sigma_\theta(x_t)) \), classifier \( p_\phi(y|x_t) \), and gradient scale \( s \).</p>
+    <p>Input: class label \( y \), gradient scale \( s \)</p>
+    <p>\( x_T \leftarrow \) sample from \( \mathcal{N}(0, \mathbf{I}) \)</p>
+    <p><b>for all</b> \( t \) from \( T \) to 1 <b>do</b></p>
+    <p class="i">\( \mu, \Sigma \leftarrow \mu_\theta(x_t), \Sigma_\theta(x_t) \)</p>
+    <p class="i hot">\( x_{t-1} \leftarrow \) sample from \( \mathcal{N}(\mu + s\Sigma\, \nabla_{x_t} \log p_\phi(y|x_t), \Sigma) \)</p>
+    <p><b>end for</b></p><p><b>return</b> \( x_0 \)</p></div>
+    <p class="src">Dhariwal and Nichol 2021, <a href="https://arxiv.org/pdf/2105.05233.pdf">arxiv.org/pdf/2105.05233.pdf</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Backup: guidance</p>
+  <h2>Classifier-free Guidance: training</h2>
+  <div class="body">
+    <div class="algo"><p class="t"><b>Algorithm 1</b> Joint training a diffusion model with classifier-free guidance</p>
+    <p><b>Require:</b> \( p_{\text{uncond}} \): probability of unconditional training</p>
+    <p>1: <b>repeat</b></p>
+    <p class="i">2: \( (\mathbf{x}, \mathbf{c}) \sim p(\mathbf{x}, \mathbf{c}) \)<span class="c">▷ Sample data with conditioning from the dataset</span></p>
+    <p class="i hot">3: \( \mathbf{c} \leftarrow \varnothing \) with probability \( p_{\text{uncond}} \)<span class="c">▷ Randomly discard conditioning to train unconditionally</span></p>
+    <p class="i">4: \( \lambda \sim p(\lambda) \)<span class="c">▷ Sample log SNR value</span></p>
+    <p class="i">5: \( \boldsymbol\epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I}) \)</p>
+    <p class="i">6: \( \mathbf{z}_\lambda = \alpha_\lambda \mathbf{x} + \sigma_\lambda \boldsymbol\epsilon \)<span class="c">▷ Corrupt data to the sampled log SNR value</span></p>
+    <p class="i">7: Take gradient step on \( \nabla_\theta \Vert \boldsymbol\epsilon_\theta(\mathbf{z}_\lambda, \mathbf{c}) - \boldsymbol\epsilon \Vert^2 \)<span class="c">▷ Optimization of denoising model</span></p>
+    <p>8: <b>until</b> converged</p></div>
+    <p class="src">Ho and Salimans, <a href="https://arxiv.org/pdf/2207.12598.pdf">arxiv.org/pdf/2207.12598.pdf</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Backup: guidance</p>
+  <h2>Classifier-free Guidance: sampling</h2>
+  <div class="body">
+    <div class="algo"><p class="t"><b>Algorithm 2</b> Conditional sampling with classifier-free guidance</p>
+    <p><b>Require:</b> \( w \): guidance strength; \( \mathbf{c} \): conditioning information for conditional sampling</p>
+    <p><b>Require:</b> \( \lambda_1, \dots, \lambda_T \): increasing log SNR sequence with \( \lambda_1 = \lambda_{\min}, \lambda_T = \lambda_{\max} \)</p>
+    <p>1: \( \mathbf{z}_1 \sim \mathcal{N}(\mathbf{0}, \mathbf{I}) \)</p>
+    <p>2: <b>for</b> \( t = 1, \dots, T \) <b>do</b></p>
+    <p class="i hot">3: \( \tilde{\boldsymbol\epsilon}_t = (1+w)\boldsymbol\epsilon_\theta(\mathbf{z}_t, \mathbf{c}) - w\boldsymbol\epsilon_\theta(\mathbf{z}_t) \)<span class="c">▷ Classifier-free guided score at log SNR \( \lambda_t \)</span></p>
+    <p class="i">4: \( \tilde{\mathbf{x}}_t = (\mathbf{z}_t - \sigma_{\lambda_t} \tilde{\boldsymbol\epsilon}_t) / \alpha_{\lambda_t} \)<span class="c">▷ Sampling step (could be another sampler, e.g. DDIM)</span></p>
+    <p class="i">5: \( \mathbf{z}_{t+1} \sim \mathcal{N}\big(\tilde{\boldsymbol\mu}_{\lambda_{t+1}|\lambda_t}(\mathbf{z}_t, \tilde{\mathbf{x}}_t), (\tilde\sigma^2_{\lambda_{t+1}|\lambda_t})^{1-v} (\sigma^2_{\lambda_t|\lambda_{t+1}})^v\big) \) if \( t &lt; T \) else \( \mathbf{z}_{t+1} = \tilde{\mathbf{x}}_t \)</p>
+    <p>6: <b>end for</b></p><p>7: <b>return</b> \( \mathbf{z}_{T+1} \)</p></div>
+    <p class="src">Ho and Salimans, <a href="https://arxiv.org/pdf/2207.12598.pdf">arxiv.org/pdf/2207.12598.pdf</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Backup: guidance</p>
+  <h2>Turning up the guidance</h2>
+  <div class="body fill">
+    <canvas data-demo="guidance" width="1640" height="560" style="margin:0 auto"></canvas>
+    <p>All four use the same starting noise and exact scores of three classes. Asked for the top class, a larger \( w \) gives <em>more certain, less varied</em> samples.</p>
+  </div>
+</section>
+
+<!-- ========== From the note: DDPM ========== -->
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#f4effc"/>
+    <!-- glass of water with a drop of ink that spreads -->
+    <path d="M270 250H560L532 590H298z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M276 312H554" stroke="#c6dcf3" stroke-width="8"/>
+    <g class="a-pop" style="--d:.3s"><path d="M415 330q50 20 40 62t30 60q-10 46 -70 40t-76 -30q-16 -50 26 -66t50 -66z" fill="#6a45b0" opacity=".35"/><path d="M415 330q24 26 16 56t18 40q-8 28 -36 24t-36 -20q-6 -30 16 -40t22 -60z" fill="#6a45b0"/></g>
+    <circle cx="411" cy="506" r="6" fill="#6a45b0"/><circle cx="387" cy="515" r="7" fill="#b9a3e0"/><circle cx="428" cy="529" r="5" fill="#b9a3e0"/><circle cx="355" cy="561" r="9" fill="#b9a3e0"/><circle cx="352" cy="493" r="5" fill="#6a45b0"/><circle cx="471" cy="507" r="8" fill="#6a45b0"/><circle cx="498" cy="490" r="6" fill="#b9a3e0"/><circle cx="493" cy="544" r="9" fill="#b9a3e0"/><circle cx="376" cy="548" r="6" fill="#6a45b0"/><circle cx="491" cy="475" r="7" fill="#b9a3e0"/><circle cx="349" cy="493" r="8" fill="#6a45b0"/><circle cx="507" cy="470" r="8" fill="#6a45b0"/><circle cx="494" cy="489" r="5" fill="#6a45b0"/><circle cx="348" cy="558" r="7" fill="#b9a3e0"/>
+    <!-- pipette -->
+    <path d="M432 60l52 26l-50 104l-14 34l-16 -8l12 -34l-34 -70z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M440 40l74 38" stroke="#b3364a" stroke-width="34" stroke-linecap="round"/><path class="a-bob" d="M400 236q16 22 0 34q-18 -10 0 -34z" fill="#6a45b0"/>
+    <!-- a clock that runs backwards -->
+    <circle cx="132" cy="190" r="88" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M132 190V132M132 190H92" stroke="#142b28" stroke-width="10" stroke-linecap="round"/><path d="M196 92A118 118 0 0 0 40 116" fill="none" stroke="#087d66" stroke-width="13" stroke-linecap="round"/><path d="M42 82l-6 38l38 2" fill="none" stroke="#087d66" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(146 592) scale(1.05)">
+      <path d="M52 -66Q84 -84 104 -78" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><ellipse cx="0" cy="-80" rx="9" ry="12" fill="#142b28"/>
+    </g>
+    <path d="M30 594H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">5</p>
+  <h1>From the note: DDPM</h1>
+  <p class="sub">Ink spreads in water. Can we play it backwards?</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>Learning from nonequilibrium thermodynamics</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="stack"><p class="big">Use a <b>Markov chain</b> to turn one distribution into another, gradually.</p><p>The idea comes from <em>non-equilibrium statistical physics</em> and <em>sequential Monte Carlo</em>.</p><p class="src">Sohl-Dickstein, Weiss, Maheswaranathan, Ganguli 2015, <a href="https://arxiv.org/abs/1503.03585">arXiv 1503.03585</a></p></div>
+      <div class="card green"><h4>What the paper promises</h4><ul><li>extreme flexibility in model structure</li><li>exact sampling</li><li>easy multiplication with other distributions, e.g. to compute a posterior</li><li>cheap evaluation of the log-likelihood and of the probability of individual states</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>Forward trajectory</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <p>Repeatedly apply a small diffusion kernel until the data becomes a simple \( \pi \):</p>
+        <div class="eq s">\[ q\big(\mathbf{x}^{(t)} | \mathbf{x}^{(t-1)}\big) = T_\pi\big(\mathbf{x}^{(t)} | \mathbf{x}^{(t-1)}; \beta_t\big) \]</div>
+        <div class="eq s">\[ q\big(\mathbf{x}^{(0\cdots T)}\big) = q\big(\mathbf{x}^{(0)}\big) \prod_{t=1}^{T} q\big(\mathbf{x}^{(t)} | \mathbf{x}^{(t-1)}\big) \]</div>
+        <p class="muted">A Gaussian kernel ends at a Gaussian. The colour remembers where each dot came from.</p>
+      </div>
+      <canvas data-demo="forward" width="820" height="700" style="margin:0 auto"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>Reverse trajectory</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <p>Start at the simple end and walk the chain the other way:</p>
+        <div class="eq s">\[ p\big(\mathbf{x}^{(T)}\big) = \pi\big(\mathbf{x}^{(T)}\big) \]</div>
+        <div class="eq s">\[ p\big(\mathbf{x}^{(0\cdots T)}\big) = p\big(\mathbf{x}^{(T)}\big) \prod_{t=1}^{T} p\big(\mathbf{x}^{(t-1)} | \mathbf{x}^{(t)}\big) \]</div>
+      </div>
+      <div class="stack">
+        <div class="card green" data-step="1"><h4>Why this can work</h4><p>For Gaussian diffusion with small \( \beta \), the reverse step has the <em>same functional form</em> as the forward step.</p></div>
+        <div class="card blue" data-step="2"><h4>So what is learned?</h4><p>Only the mean and the covariance of each Gaussian step: \( f_\mu(\mathbf{x}^{(t)}, t) \) and \( f_\Sigma(\mathbf{x}^{(t)}, t) \).</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>Model probability</h2>
+  <div class="body">
+    <div class="eq s">\[ p\big(\mathbf{x}^{(0)}\big) = \int d\mathbf{x}^{(1\cdots T)}\; p\big(\mathbf{x}^{(0\cdots T)}\big) \qquad \text{intractable as it stands} \]</div>
+    <div class="eq s" data-step="1">\[ = \int d\mathbf{x}^{(1\cdots T)}\; p\big(\mathbf{x}^{(0\cdots T)}\big)\, \frac{q\big(\mathbf{x}^{(1\cdots T)}|\mathbf{x}^{(0)}\big)}{q\big(\mathbf{x}^{(1\cdots T)}|\mathbf{x}^{(0)}\big)} \]</div>
+    <div class="eq s" data-step="2">\[ = \int d\mathbf{x}^{(1\cdots T)}\; q\big(\mathbf{x}^{(1\cdots T)}|\mathbf{x}^{(0)}\big) \cdot p\big(\mathbf{x}^{(T)}\big) \prod_{t=1}^{T} \frac{p\big(\mathbf{x}^{(t-1)}|\mathbf{x}^{(t)}\big)}{q\big(\mathbf{x}^{(t)}|\mathbf{x}^{(t-1)}\big)} \]</div>
+    <p data-step="3">Now it is an average over <em>forward</em> trajectories, which are easy to sample.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>Training: maximize a lower bound</h2>
+  <div class="body">
+    <div class="eq s">\[ L = \int d\mathbf{x}^{(0)}\, q\big(\mathbf{x}^{(0)}\big) \log p\big(\mathbf{x}^{(0)}\big) \;\ge\; K \qquad \text{(Jensen)} \]</div>
+    <div class="eq s" data-step="1">\[ \begin{aligned} K = &- \sum_{t=2}^{T} \int d\mathbf{x}^{(0)} d\mathbf{x}^{(t)}\, q\big(\mathbf{x}^{(0)}, \mathbf{x}^{(t)}\big)\, D_{KL}\Big( q\big(\mathbf{x}^{(t-1)}|\mathbf{x}^{(t)}, \mathbf{x}^{(0)}\big) \,\Big\Vert\, p\big(\mathbf{x}^{(t-1)}|\mathbf{x}^{(t)}\big) \Big) \\ &+ H_q\big(\mathbf{X}^{(T)}|\mathbf{X}^{(0)}\big) - H_q\big(\mathbf{X}^{(1)}|\mathbf{X}^{(0)}\big) - H_p\big(\mathbf{X}^{(T)}\big) \end{aligned} \]</div>
+    <div class="callout" data-step="2">Every term is a divergence between <em>two Gaussians</em> or an entropy. All have closed forms.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>DDPM: jump straight to any \( t \)</h2>
+  <div class="body fill">
+    <div class="eq s">\[ q(\mathbf{x}_t | \mathbf{x}_0) = \mathcal{N}\big(\mathbf{x}_t;\, \sqrt{\bar\alpha_t}\,\mathbf{x}_0,\, (1-\bar\alpha_t) I\big), \qquad \alpha_t = 1-\beta_t, \quad \bar\alpha_t = \prod_{s=1}^{t} \alpha_s \]</div>
+    <canvas data-demo="jump" width="1500" height="552" style="margin:0 auto"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>Pull one step back, if \( \mathbf{x}_0 \) is known</h2>
+  <div class="body">
+    <div class="eq s">\[ q(\mathbf{x}_{t-1} | \mathbf{x}_t, \mathbf{x}_0) = \mathcal{N}\big(\mathbf{x}_{t-1};\, \tilde{\boldsymbol\mu}_t(\mathbf{x}_t, \mathbf{x}_0),\, \tilde\beta_t I\big) \]</div>
+    <div class="cols" style="--n:2;grid-template-columns:1.5fr 1fr" data-step="1">
+      <div class="eq s">\[ \tilde{\boldsymbol\mu}_t = \frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}\,\mathbf{x}_0 + \frac{\sqrt{\alpha_t}\,(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}\,\mathbf{x}_t \]</div>
+      <div class="eq s">\[ \tilde\beta_t = \frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\,\beta_t \]</div>
+    </div>
+    <div class="stack" data-step="2"><p>\( \mathbf{x}_0 \) is what we do not know. Write it with the noise that was added:</p>
+    <div class="eq s">\[ \mathbf{x}_0 = \frac{\mathbf{x}_t - \sqrt{1-\bar\alpha_t}\,\boldsymbol\epsilon}{\sqrt{\bar\alpha_t}} \qquad\Rightarrow\qquad \boldsymbol\mu_\theta(\mathbf{x}_t, t) = \frac{1}{\sqrt{\alpha_t}} \Big( \mathbf{x}_t - \frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\, \boldsymbol\epsilon_\theta(\mathbf{x}_t, t) \Big) \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>The network only has to guess the noise</h2>
+  <div class="body">
+    <div class="eq">\[ L_{\text{simple}}(\theta) = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol\epsilon} \Big[ \big\Vert \boldsymbol\epsilon - \boldsymbol\epsilon_\theta\big( \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\boldsymbol\epsilon,\; t \big) \big\Vert^2 \Big] \]</div>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>Algorithm 1: training</h4><ol><li>\( \mathbf{x}_0 \sim q(\mathbf{x}_0) \)</li><li>\( t \sim \text{Uniform}(\{1, \dots, T\}) \), \( \boldsymbol\epsilon \sim \mathcal{N}(0, I) \)</li><li>gradient step on \( \Vert \boldsymbol\epsilon - \boldsymbol\epsilon_\theta(\mathbf{x}_t, t) \Vert^2 \)</li></ol></div>
+      <div class="card blue"><h4>Algorithm 2: sampling</h4><ol><li>\( \mathbf{x}_T \sim \mathcal{N}(0, I) \)</li><li>for \( t = T, \dots, 1 \):<br>\( \mathbf{x}_{t-1} = \boldsymbol\mu_\theta(\mathbf{x}_t, t) + \sigma_t \mathbf{z} \)</li><li>return \( \mathbf{x}_0 \)</li></ol></div>
+    </div>
+    <p class="src">Ho, Jain, Abbeel 2020, <a href="https://arxiv.org/abs/2006.11239">arXiv 2006.11239</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>Sampling, one small step at a time</h2>
+  <div class="body fill">
+    <canvas data-demo="ancestral" width="1360" height="640" style="margin:0 auto"></canvas>
+    <p class="center">Early guesses are blurry averages. Order appears late, and the guess sharpens with it.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>Improved DDPM</h2>
+  <div class="body">
+    <p>A few modifications improve the log-likelihood:</p>
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><h4>Learn \( \Sigma_\theta(\mathbf{x}_t, t) \)</h4><p>Interpolate between \( \beta_t \) and \( \tilde\beta_t \) in the log domain:</p><p class="small">\[ \exp\big( v \log \beta_t + (1-v) \log \tilde\beta_t \big) \]</p></div>
+      <div class="card blue"><h4>Improve the noise schedule</h4><p>The linear schedule destroys small images too quickly. Use a cosine for \( \bar\alpha_t \).</p></div>
+      <div class="card violet"><h4>Reduce gradient noise</h4><p>Sample \( t \) by importance:</p><p class="small">\[ p_t \propto \sqrt{\mathbb{E}[L_t^2]} \]</p></div>
+    </div>
+    <p class="src">Nichol and Dhariwal 2021, <a href="https://arxiv.org/abs/2102.09672">arXiv 2102.09672</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>Linear and cosine noise schedules</h2>
+  <div class="body fill">
+    <canvas data-demo="schedules" width="1640" height="585" style="margin:0 auto"></canvas>
+    <div class="eq s">\[ \bar\alpha_t = \frac{f(t)}{f(0)}, \qquad f(t) = \cos^2\!\Big( \frac{t/T + s}{1+s} \cdot \frac{\pi}{2} \Big), \quad s = 0.008 \]</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>Diffusion Models Beat GANs</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>Finding a better architecture</h4><ul class="small"><li>depth versus width, at constant model size</li><li>more attention heads</li><li>attention at 32×32, 16×16 and 8×8, not only at 16×16</li><li>BigGAN residual blocks for up- and downsampling</li><li>residual connections rescaled by \( 1/\sqrt{2} \)</li></ul></div>
+      <div class="card amber"><h4>And classifier guidance</h4><table class="tight"><tr><th>ImageNet</th><th class="r">FID</th></tr><tr><td>128 × 128</td><td class="r">2.97</td></tr><tr><td>256 × 256</td><td class="r">4.59</td></tr><tr><td>512 × 512</td><td class="r">7.72</td></tr></table></div>
+    </div>
+    <p class="src">Dhariwal and Nichol 2021, <a href="https://arxiv.org/abs/2105.05233">arXiv 2105.05233</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From the note: DDPM</p>
+  <h2>Read more</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>Notes and mini course</h4><ul><li><a href="https://www.notion.so/Diffusion-Models-d1db57108d7a4882bfe71864b47625bb">Diffusion generative models note</a></li><li><a href="https://www.notion.so/Diffusion-Models-d51f0d5e2a464fc08cbefa19f4731509">Diffusion Models Mini Course</a></li><li><a href="https://www.notion.so/Transformers-Text-Model-and-Image-Generation-2844135c9f0c4e1dbeaca51c85255a62">Transformers, Text Model and Image Generation</a></li><li><a href="https://tjwei.tw">tjwei.tw</a></li></ul></div>
+      <div class="card blue"><h4>Blogs and tutorial</h4><ul><li><a href="https://yang-song.github.io/blog/2021/score/">Yang Song: Generative Modeling by Estimating Gradients</a></li><li><a href="https://lilianweng.github.io/posts/2021-07-11-diffusion-models/">Lilian Weng: What are Diffusion Models?</a></li><li><a href="https://cvpr2022-tutorial-diffusion-models.github.io/">CVPR 2022 tutorial</a></li></ul></div>
+    </div>
+    <p>On this site: <a href="../../deep-generative-models-2026/stable-diffusion-3/">flow matching and Stable Diffusion 3</a>, <a href="../../deep-generative-models-2026/diffusion-distillation/">diffusion distillation</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="290" fill="#eaf6f1"/>
+    <g transform="translate(420 540) scale(1.35)"><path d="M-70 0V-70L-62 -128L-26 -98H26L62 -128L70 -70V0q0 26 -30 26H-40q-30 0 -30 -26z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-26" cy="-44" r="8" fill="#142b28"/><circle cx="26" cy="-44" r="8" fill="#142b28"/><path d="M-18 -18q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-46 -22l-46 -6M-46 -10l-44 8M46 -22l46 -6M46 -10l44 8" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+    <g transform="translate(210 330) scale(1.1)">
+      <path d="M-58 96Q-111 52 -116 -20" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-116" cy="-20" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q108 122 110 120" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="110" cy="120" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#087d66" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-22 2h44q-4 26 -22 26t-22 -26z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <circle cx="186" cy="131" r="11" fill="#dccff2"/><circle cx="311" cy="136" r="12" fill="#f3dba8"/><circle cx="197" cy="90" r="15" fill="#f3dba8"/><circle cx="347" cy="131" r="11" fill="#c6dcf3"/><circle cx="183" cy="80" r="14" fill="#f3dba8"/><circle cx="453" cy="147" r="8" fill="#dccff2"/><circle cx="83" cy="161" r="14" fill="#f2c9cf"/><circle cx="311" cy="153" r="14" fill="#f3dba8"/><circle cx="269" cy="164" r="11" fill="#c6dcf3"/><circle cx="526" cy="73" r="9" fill="#c6dcf3"/><circle cx="197" cy="147" r="13" fill="#f2c9cf"/><circle cx="283" cy="168" r="12" fill="#dccff2"/><circle cx="370" cy="136" r="14" fill="#bfe0d3"/><circle cx="514" cy="189" r="13" fill="#c6dcf3"/><circle cx="430" cy="102" r="12" fill="#dccff2"/><circle cx="362" cy="153" r="9" fill="#dccff2"/><circle cx="202" cy="76" r="11" fill="#f3dba8"/><circle cx="107" cy="164" r="11" fill="#c6dcf3"/><circle cx="71" cy="116" r="11" fill="#bfe0d3"/><circle cx="83" cy="140" r="8" fill="#dccff2"/><circle cx="235" cy="175" r="15" fill="#dccff2"/><circle cx="185" cy="65" r="8" fill="#bfe0d3"/><circle cx="378" cy="64" r="9" fill="#f3dba8"/><circle cx="215" cy="94" r="13" fill="#f2c9cf"/><circle cx="226" cy="185" r="14" fill="#f3dba8"/><circle cx="260" cy="173" r="11" fill="#dccff2"/>
+    <path d="M30 562H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <h1>The End</h1>
+  <p class="sub">Thank you</p>
+  <div class="rule"></div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>
