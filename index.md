@@ -10,6 +10,7 @@
 ## 教學與課程
 - [數論之旅](number-theory/)
 - [從數奧巧思到可停機算法](number-theory-2027/)
+- [課程投影片](slides/)
 - [DataScienceSoftware2026](https://github.com/tjwei/DataScienceSoftware2026)
 
 ## Archive
