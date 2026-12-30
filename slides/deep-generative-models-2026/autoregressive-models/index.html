@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoregressive Models｜Deep Generative Model</title>
+<meta name="deck" content="Deep Generative Model · Autoregressive Models">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+  svg .mt{font-family:KaTeX_Math,KaTeX_Main,Georgia,serif;font-style:italic}
+  /* illustrations: k = ink outline, f = no fill, h = thinner line */
+  .ill .k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}.ill .k[stroke-width="16"]{stroke-width:16}
+  .ill .f{fill:none}.ill .h{stroke-width:4}.ill .eye{fill:#142b28}
+  mark{background:#ffe08a;color:inherit;border-radius:8px;padding:.04em .16em;font-weight:700}
+  .slide>.body.fill{gap:22px}.slide>.body>canvas{align-self:center}
+  canvas[data-demo="arplay"]{touch-action:none}
+  /* two pictures of the same size side by side, --w = width of one */
+  .pair{display:flex;justify-content:center;align-items:flex-start;gap:56px}.pair figure{justify-content:flex-start}.pair figure{width:var(--w)}.pair img{width:var(--w);height:auto;border-radius:10px}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Deep Generative Model</p>
+  <h1>Autoregressive Models</h1>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b><br>NYCU</p>
+  <svg class="art ill" viewBox="0 0 680 700" aria-hidden="true">
+    <circle cx="340" cy="360" r="320" fill="#eaf6f1"/>
+    <path class="k" fill="#ffd76a" d="M250 270L454 219A210 210 0 1 1 349 85Z"/>
+    <g fill="#f2bd3a"><circle cx="150" cy="200" r="24"/><circle cx="210" cy="380" r="30"/><circle cx="120" cy="310" r="15"/><circle cx="330" cy="370" r="18"/><circle cx="230" cy="130" r="17"/></g>
+    <path class="k f h" stroke-dasharray="4 13" d="M262 246L345 92M278 262L440 222"/>
+    <g class="a-bob"><g transform="translate(136 -36)"><path class="k" fill="#ffd76a" d="M250 270L454 219A210 210 0 0 0 349 85Z"/><circle cx="356" cy="196" r="17" fill="#f2bd3a"/><circle cx="400" cy="226" r="11" fill="#f2bd3a"/></g></g>
+    <g transform="translate(500 650) scale(1.02)"><path class="k f" stroke-width="16" d="M-26 -60V-14M26 -60V-14"/><path class="k" fill="#1d5fae" d="M-52 0Q-52 -22 -26 -22T0 0ZM2 0Q2 -22 28 -22T54 0Z"/>
+      <rect class="k" x="-56" y="-176" width="112" height="122" rx="28" fill="#1d5fae"/><rect x="-28" y="-150" width="56" height="42" rx="10" fill="#fff"/><path class="k f" stroke-width="16" d="M-50 -150Q-67.0 -229.0 -60 -352"/><circle class="k" cx="-60" cy="-352" r="14" fill="#e8b04a"/><path class="k f" stroke-width="16" d="M50 -150Q75.0 -233.0 76 -360"/><circle class="k" cx="76" cy="-360" r="14" fill="#e8b04a"/>
+      <path class="k f" d="M0 -304V-326"/><circle class="k" cx="0" cy="-336" r="12" fill="#e8b04a"/><rect class="k" x="-78" y="-302" width="156" height="118" rx="34" fill="#fff"/><circle class="eye" cx="-32" cy="-254" r="9"/><circle class="eye" cx="32" cy="-254" r="9"/><path class="k" fill="#b3364a" d="M-26 -232H26Q22 -200 0 -200T-26 -232Z"/></g>
+    <g transform="translate(120 648)"><path class="k" fill="#c3d3cc" d="M-60 0Q-56 -52 0 -52Q44 -52 66 -14Q68 0 54 0Z"/><circle class="k" cx="14" cy="-58" r="17" fill="#f2c9cf"/><circle class="eye" cx="36" cy="-26" r="6"/><circle cx="66" cy="-14" r="6" fill="#142b28"/><path class="k f h" d="M-60 -4Q-96 -6 -92 -40"/></g>
+    <path class="k f" d="M20 652H660"/>
+  </svg>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>Why</h1>
+  <p class="sub">The most famous member of the family writes text</p>
+  <svg class="art ill" viewBox="0 0 640 680" aria-hidden="true">
+    <circle cx="320" cy="370" r="300" fill="#fff7e6"/>
+    <g transform="translate(250 372)"><path class="k" fill="#2f9d80" d="M-70 190Q-120 60 -70 -40Q-40 -110 30 -106Q104 -98 104 -20Q104 120 30 190Z"/><path class="k" fill="#1d5fae" d="M-70 -10Q-96 100 -40 170Q26 120 6 0Q-24 -40 -70 -10Z"/><path class="k" fill="#b3364a" d="M-54 -64Q-30 -112 34 -106Q26 -140 -6 -146Q-2 -128 -16 -120Q-34 -132 -52 -126Q-38 -112 -46 -104Q-64 -98 -72 -84Q-60 -84 -54 -64Z"/>
+      <circle class="k" cx="52" cy="-50" r="25" fill="#fff"/><circle class="eye" cx="58" cy="-48" r="9"/><path class="k" fill="#ffd76a" d="M96 -66Q152 -62 142 4Q132 -16 98 -14Z"/><path class="k f" d="M-10 192V214M30 192V214"/><path class="k" fill="#6a45b0" d="M-76 176L-120 262L-84 254L-66 280L-34 190Z"/></g>
+    <path class="k" fill="#c3d3cc" d="M300 540H580L610 640H270Z"/><path d="M322 566H560M314 592H568M306 618H576" stroke="#fff" stroke-width="13" stroke-dasharray="20 11"/><path class="k f" d="M40 588H270M60 642H620"/>
+    <g class="a-pop" style="--d:.3s"><path class="k" fill="#fff" d="M250 30H600Q620 30 620 50V200Q620 220 600 220H440L396 270L400 220H250Q230 220 230 200V50Q230 30 250 30Z"/><text x="256" y="84" font-size="32" font-weight="650" fill="#142b28">The cat sat on the</text></g>
+    <g class="a-pop" style="--d:0.70s"><rect x="252" y="118" width="104" height="62" rx="31" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="304.0" y="160" text-anchor="middle" font-size="32" font-weight="700" fill="#087d66">mat</text></g><g class="a-pop" style="--d:0.95s"><rect x="368" y="118" width="96" height="62" rx="31" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="416.0" y="160" text-anchor="middle" font-size="32" font-weight="700" fill="#1d5fae">hat</text></g><g class="a-pop" style="--d:1.20s"><rect x="476" y="118" width="124" height="62" rx="31" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="538.0" y="160" text-anchor="middle" font-size="32" font-weight="700" fill="#b3364a">piano</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Why</p>
+  <h2>GPT is an autoregressive language model</h2>
+  <div class="body">
+    <div class="card" style="padding:44px 64px">
+      <h3 class="center" style="margin-bottom:22px">Language Models are Few-Shot Learners</h3>
+      <p class="big">“Specifically, we train <mark>GPT-3, an autoregressive language model</mark> with 175 billion parameters, 10x more than any previous non-sparse language model, and test its performance in the few-shot setting.”</p>
+    </div>
+    <p class="src">Abstract of <a href="https://arxiv.org/abs/2005.14165">Brown et al., Language Models are Few-Shot Learners, 2020</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Why</p>
+  <h2>Discovery</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:60px">
+      <svg class="ill" viewBox="0 0 860 620" style="width:100%;max-height:620px" role="img" aria-label="A robot shouting at another robot">
+        <path class="k" fill="#fff" d="M60 16H706Q730 16 730 40V206Q730 230 706 230H330L268 288L276 230H60Q36 230 36 206V40Q36 16 60 16Z"/><text class="a-up" style="--d:0.2s" x="383" y="76" text-anchor="middle" font-size="36" font-weight="750" fill="#142b28">You glorified autocomplete!</text><text class="a-up" style="--d:0.9s" x="383" y="136" text-anchor="middle" font-size="36" font-weight="750" fill="#142b28">You stochastic parrot!</text><text class="a-up" style="--d:1.6s" x="383" y="196" text-anchor="middle" font-size="34" font-weight="750" fill="#b3364a">You absolute poorly-compressed JPEG!</text>
+        <g transform="translate(210 604) scale(0.86)"><path class="k f" stroke-width="16" d="M-26 -60V-14M26 -60V-14"/><path class="k" fill="#b3364a" d="M-52 0Q-52 -22 -26 -22T0 0ZM2 0Q2 -22 28 -22T54 0Z"/>
+      <rect class="k" x="-56" y="-176" width="112" height="122" rx="28" fill="#b3364a"/><rect x="-28" y="-150" width="56" height="42" rx="10" fill="#fff"/><path class="k f" stroke-width="16" d="M-50 -150Q-85.0 -83.0 -96 -60"/><circle class="k" cx="-96" cy="-60" r="14" fill="#e8b04a"/><path class="k f" stroke-width="16" d="M50 -150Q110.0 -148.0 146 -190"/><circle class="k" cx="146" cy="-190" r="14" fill="#e8b04a"/>
+      <path class="k f" d="M0 -304V-326"/><circle class="k" cx="0" cy="-336" r="12" fill="#e8b04a"/><rect class="k" x="-78" y="-302" width="156" height="118" rx="34" fill="#fff"/><circle class="eye" cx="-32" cy="-254" r="9"/><circle class="eye" cx="32" cy="-254" r="9"/><path class="k" fill="#b3364a" d="M-26 -232H26Q22 -200 0 -200T-26 -232Z"/><path class="k f" d="M-50 -284L-18 -270M50 -284L18 -270"/></g>
+        <g transform="translate(640 604) scale(0.86)"><path class="k f" stroke-width="16" d="M-26 -60V-14M26 -60V-14"/><path class="k" fill="#1d5fae" d="M-52 0Q-52 -22 -26 -22T0 0ZM2 0Q2 -22 28 -22T54 0Z"/>
+      <rect class="k" x="-56" y="-176" width="112" height="122" rx="28" fill="#1d5fae"/><rect x="-28" y="-150" width="56" height="42" rx="10" fill="#fff"/><path class="k f" stroke-width="16" d="M-50 -150Q-87.0 -171.0 -100 -236"/><circle class="k" cx="-100" cy="-236" r="14" fill="#e8b04a"/><path class="k f" stroke-width="16" d="M50 -150Q85.0 -171.0 96 -236"/><circle class="k" cx="96" cy="-236" r="14" fill="#e8b04a"/>
+      <path class="k f" d="M0 -304V-326"/><circle class="k" cx="0" cy="-336" r="12" fill="#e8b04a"/><rect class="k" x="-78" y="-302" width="156" height="118" rx="34" fill="#fff"/><circle class="eye" cx="-32" cy="-254" r="9"/><circle class="eye" cx="32" cy="-254" r="9"/><path class="k f" d="M-18 -218H18"/></g>
+        <path class="k f" d="M30 606H830"/>
+      </svg>
+      <div class="stack"><p class="statement" style="font-size:54px" data-step="1">Phrases meant to describe the limits of AI make <em>fantastic</em> insults.</p>
+        <p class="src">Words from the comic <a href="https://www.smbc-comics.com/comic/autocomplete-2">“Autocomplete”, Saturday Morning Breakfast Cereal, 2023</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>What</h1>
+  <p class="sub">Predict the next item from the previous items</p>
+  <svg class="art ill" viewBox="0 0 660 660" aria-hidden="true">
+    <circle cx="330" cy="330" r="300" fill="#edf4fc"/>
+    <g class="a-pop" style="--d:0.0s"><path class="k" fill="#bfe0d3" d="M32 560Q32 534 90 534T148 560V578Q148 604 90 604T32 578Z"/><text x="90" y="584" text-anchor="middle" font-size="40" font-weight="750" fill="#142b28">1</text></g><g class="a-pop" style="--d:0.2s"><path class="k" fill="#c6dcf3" d="M152 520Q152 494 210 494T268 520V538Q268 564 210 564T152 538Z"/><text x="210" y="544" text-anchor="middle" font-size="40" font-weight="750" fill="#142b28">2</text></g><g class="a-pop" style="--d:0.4s"><path class="k" fill="#dccff2" d="M272 470Q272 444 330 444T388 470V488Q388 514 330 514T272 488Z"/><text x="330" y="494" text-anchor="middle" font-size="40" font-weight="750" fill="#142b28">3</text></g><g class="a-pop" style="--d:0.6s"><path class="k" fill="#f3dba8" d="M392 410Q392 384 450 384T508 410V428Q508 454 450 454T392 428Z"/><text x="450" y="434" text-anchor="middle" font-size="40" font-weight="750" fill="#142b28">4</text></g>
+    <g class="a-bob"><path class="k f" stroke-dasharray="13 11" d="M512 334Q512 308 570 308T628 334V352Q628 378 570 378T512 352Z"/><text x="570" y="360" text-anchor="middle" font-size="44" font-weight="750" fill="#b3364a">?</text></g>
+    <g transform="translate(446 386) scale(0.86)"><path class="k f" stroke-width="16" d="M-26 -60V-14M26 -60V-14"/><path class="k" fill="#6a45b0" d="M-52 0Q-52 -22 -26 -22T0 0ZM2 0Q2 -22 28 -22T54 0Z"/>
+      <rect class="k" x="-56" y="-176" width="112" height="122" rx="28" fill="#6a45b0"/><rect x="-28" y="-150" width="56" height="42" rx="10" fill="#fff"/><path class="k f" stroke-width="16" d="M-50 -150Q-93.0 -113.0 -112 -120"/><circle class="k" cx="-112" cy="-120" r="14" fill="#e8b04a"/><path class="k f" stroke-width="16" d="M50 -150Q100.0 -128.0 126 -150"/><circle class="k" cx="126" cy="-150" r="14" fill="#e8b04a"/>
+      <path class="k f" d="M0 -304V-326"/><circle class="k" cx="0" cy="-336" r="12" fill="#e8b04a"/><rect class="k" x="-78" y="-302" width="156" height="118" rx="34" fill="#fff"/><circle class="eye" cx="-32" cy="-254" r="9"/><circle class="eye" cx="32" cy="-254" r="9"/><path class="k f" d="M-20 -224Q0 -206 20 -224"/></g>
+    <path class="k f h" d="M556 256Q574 266 572 290M560 280L572 294L588 284"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What</p>
+  <h2>Predict the next item from the previous items</h2>
+  <div class="body fill">
+    <p class="big">\[ p(\mathbf{x}) = \prod_{i=1}^{n} p(x_i \mid x_1, x_2, \dots, x_{i-1}) = \prod_{i=1}^{n} p(x_i \mid \mathbf{x}_{&lt;i}) \]</p>
+    <svg viewBox="0 30 1580 370" style="width:100%;max-height:390px" role="img" aria-label="Every item depends on all items before it">
+      <defs><marker id="dag-0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker><marker id="dag-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="dag-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker><marker id="dag-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6a45b0"/></marker><marker id="dag-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d98200"/></marker></defs>
+      <g class="a-fade" style="--d:0.30s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:0.30s" d="M188 330H376" fill="none" stroke="#087d66" stroke-width="5" marker-end="url(#dag-1)"/></g>
+      <g class="a-fade" style="--d:1.00s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:1.00s" d="M154 276Q440.0 82 724 272" fill="none" stroke="#1d5fae" stroke-width="5" marker-end="url(#dag-2)"/></g>
+      <g class="a-fade" style="--d:1.10s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:1.10s" d="M498 330H686" fill="none" stroke="#1d5fae" stroke-width="5" marker-end="url(#dag-2)"/></g>
+      <g class="a-fade" style="--d:1.70s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:1.70s" d="M154 276Q595.0 -2 1034 272" fill="none" stroke="#6a45b0" stroke-width="5" marker-end="url(#dag-3)"/></g>
+      <g class="a-fade" style="--d:1.80s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:1.80s" d="M464 276Q750.0 82 1034 272" fill="none" stroke="#6a45b0" stroke-width="5" marker-end="url(#dag-3)"/></g>
+      <g class="a-fade" style="--d:1.90s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:1.90s" d="M808 330H996" fill="none" stroke="#6a45b0" stroke-width="5" marker-end="url(#dag-3)"/></g>
+      <g class="a-fade" style="--d:2.40s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:2.40s" d="M154 276Q790.0 -86 1424 272" fill="none" stroke="#d98200" stroke-width="5" marker-end="url(#dag-4)"/></g>
+      <g class="a-fade" style="--d:2.50s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:2.50s" d="M464 276Q945.0 -2 1424 272" fill="none" stroke="#d98200" stroke-width="5" marker-end="url(#dag-4)"/></g>
+      <g class="a-fade" style="--d:2.60s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:2.60s" d="M774 276Q1100.0 82 1424 272" fill="none" stroke="#d98200" stroke-width="5" marker-end="url(#dag-4)"/></g>
+      <g class="a-fade" style="--d:2.70s;--t:.2s"><path style="--d:2.70s" d="M1118 330H1386" fill="none" stroke="#d98200" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" marker-end="url(#dag-4)"/></g>
+      <g class="a-pop" style="--d:0.0s"><circle cx="130" cy="330" r="54" fill="#fff" stroke="#56716a" stroke-width="5"/><text class="mt" x="130" y="344" text-anchor="middle" font-size="46" fill="#142b28">x<tspan dy="9" font-size="28">1</tspan></text></g>
+      <g class="a-pop" style="--d:0.2s"><circle cx="440" cy="330" r="54" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><text class="mt" x="440" y="344" text-anchor="middle" font-size="46" fill="#142b28">x<tspan dy="9" font-size="28">2</tspan></text></g>
+      <g class="a-pop" style="--d:0.9s"><circle cx="750" cy="330" r="54" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><text class="mt" x="750" y="344" text-anchor="middle" font-size="46" fill="#142b28">x<tspan dy="9" font-size="28">3</tspan></text></g>
+      <g class="a-pop" style="--d:1.6s"><circle cx="1060" cy="330" r="54" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/><text class="mt" x="1060" y="344" text-anchor="middle" font-size="46" fill="#142b28">x<tspan dy="9" font-size="28">4</tspan></text></g>
+      <g class="a-pop" style="--d:2.3s"><circle cx="1450" cy="330" r="54" fill="#fff7e6" stroke="#d98200" stroke-width="5"/><text class="mt" x="1450" y="344" text-anchor="middle" font-size="46" fill="#142b28">x<tspan dy="9" font-size="28">n</tspan></text></g>
+    </svg>
+    <p class="center">This is the chain rule, so nothing is lost. The model only has to learn <em>one kind of question</em>: what comes next?</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">AR(p) model</p>
+  <h2>AR(p) model</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.35fr 1fr">
+      <div class="card green"><h4>Defined as</h4>
+        <p class="big">\[ X_t = \sum_{i=1}^{p} \varphi_i X_{t-i} + \varepsilon_t \]</p>
+        <p>\(\varphi_i\) are the parameters and \(\varepsilon_t\) is white noise.</p></div>
+      <div class="stack">
+        <div class="card blue"><h4>Used in</h4><p>Statistics, econometrics, signal processing</p></div>
+        <div class="card violet"><h4>Can be further generalized to</h4><p class="big">ARMA and ARIMA</p></div>
+      </div>
+    </div>
+    <div class="callout">The next item is a <em>weighted sum</em> of the last \(p\) items, plus a surprise.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">AR(p) model</p>
+  <h2>Same noise, five different processes</h2>
+  <div class="body fill">
+    <canvas data-demo="arfive" width="1640" height="690" role="img" aria-label="Simulated AR(0), AR(1) and AR(2) processes"></canvas>
+    <p class="src">All five rows use the same white noise. Parameters after the figure in <a href="https://en.wikipedia.org/wiki/Autoregressive_model">Wikipedia, Autoregressive model</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">AR(p) model</p>
+  <h2>Play with an AR(2) process</h2>
+  <div class="body fill">
+    <canvas data-demo="arplay" width="1680" height="640" role="img" aria-label="Drag the two parameters of an AR(2) process and see the series and its autocorrelation"></canvas>
+    <p>Inside the triangle the process is <em>stationary</em>. Near its edges the past is remembered for a long time.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">AR(p) model</p>
+  <h2>Forecasting: feed the prediction back in</h2>
+  <div class="body fill">
+    <canvas data-demo="airline" width="1680" height="640" role="img" aria-label="Monthly airline passengers 1949 to 1960 with an AR(1) and an AR(13) forecast"></canvas>
+    <p data-step="1">Fitted to the logarithm of 1949 to 1957. With 13 months of history the model has seen <em>the same month last year</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">AR(p) model</p>
+  <h2>Darts</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1040px 1fr;gap:44px">
+      <pre class="s"><code class="language-python">import pandas as pd
+from darts import TimeSeries
+from darts.models import ExponentialSmoothing
+
+df = pd.read_csv("AirPassengers.csv", delimiter=",")
+series = TimeSeries.from_dataframe(df, "Month", "#Passengers")
+train, val = series[:-36], series[-36:]
+
+model = ExponentialSmoothing()
+model.fit(train)
+prediction = model.predict(len(val), num_samples=1000)</code></pre>
+      <div class="stack"><p class="big">Time series made easy in Python</p>
+        <ul><li>From classics such as <b>ARIMA</b> to deep neural networks</li><li>All with <code>fit()</code> and <code>predict()</code>, similar to scikit-learn</li><li>The same passengers as on the last slide</li></ul></div>
+    </div>
+    <p class="src">Example from the README, <a href="https://github.com/unit8co/darts">github.com/unit8co/darts</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What</p>
+  <h2>One formula, many kinds of items</h2>
+  <div class="body">
+    <p class="big">\[ p(\mathbf{x}) = \prod_{i=1}^{n} p(x_i \mid \mathbf{x}_{&lt;i}) \]</p>
+    <table>
+      <tr><th>Item</th><th>The next one is</th><th>Models in this deck</th></tr>
+      <tr><td>Number in a time series</td><td>next month, next measurement</td><td>AR(p)</td></tr>
+      <tr><td>Pixel, black or white</td><td>the pixel to the right</td><td>FVSBN, NADE</td></tr>
+      <tr><td>Character or token</td><td>the next letter or piece of a word</td><td>character models, GPT</td></tr>
+      <tr><td>Pixel, in color</td><td>one of 256 values, or one of 512 palette colors</td><td>PixelRNN, PixelCNN, ImageGPT</td></tr>
+      <tr><td>Audio sample</td><td>one of 256 amplitude levels</td><td>WaveNet</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Examples</h1>
+  <p class="sub">From logistic regression to raw audio</p>
+  <svg class="art ill" viewBox="0 0 660 660" aria-hidden="true">
+    <circle cx="330" cy="330" r="300" fill="#f4effc"/>
+    <g transform="translate(330 452) scale(1)"><path class="k f" stroke-width="16" d="M-26 -60V-14M26 -60V-14"/><path class="k" fill="#087d66" d="M-52 0Q-52 -22 -26 -22T0 0ZM2 0Q2 -22 28 -22T54 0Z"/>
+      <rect class="k" x="-56" y="-176" width="112" height="122" rx="28" fill="#087d66"/><rect x="-28" y="-150" width="56" height="42" rx="10" fill="#fff"/><path class="k f" stroke-width="16" d="M-50 -150Q-112.0 -111.0 -150 -116"/><circle class="k" cx="-150" cy="-116" r="14" fill="#e8b04a"/><path class="k f" stroke-width="16" d="M50 -150Q112.0 -111.0 150 -116"/><circle class="k" cx="150" cy="-116" r="14" fill="#e8b04a"/>
+      <path class="k f" d="M0 -304V-326"/><circle class="k" cx="0" cy="-336" r="12" fill="#e8b04a"/><rect class="k" x="-78" y="-302" width="156" height="118" rx="34" fill="#fff"/><circle class="eye" cx="-32" cy="-254" r="9"/><circle class="eye" cx="32" cy="-254" r="9"/><path class="k" fill="#b3364a" d="M-26 -232H26Q22 -200 0 -200T-26 -232Z"/></g>
+    <path class="k" fill="#c3d3cc" d="M40 470H620Q640 470 640 492T620 514H40Q20 514 20 492T40 470Z"/><circle class="k h" cx="60" cy="492" r="9" fill="#fff"/><circle class="k h" cx="114" cy="492" r="9" fill="#fff"/><circle class="k h" cx="168" cy="492" r="9" fill="#fff"/><circle class="k h" cx="222" cy="492" r="9" fill="#fff"/><circle class="k h" cx="276" cy="492" r="9" fill="#fff"/><circle class="k h" cx="330" cy="492" r="9" fill="#fff"/><circle class="k h" cx="384" cy="492" r="9" fill="#fff"/><circle class="k h" cx="438" cy="492" r="9" fill="#fff"/><circle class="k h" cx="492" cy="492" r="9" fill="#fff"/><circle class="k h" cx="546" cy="492" r="9" fill="#fff"/><circle class="k h" cx="600" cy="492" r="9" fill="#fff"/><path class="k f" d="M110 516V610M550 516V610M40 612H620"/>
+    <g class="a-pop" style="--d:.2s"><rect class="k" x="50" y="374" width="94" height="94" rx="12" fill="#f3dba8"/><text x="97" y="440" text-anchor="middle" font-size="56" font-weight="750" fill="#142b28">a</text></g>
+    <g class="a-pop" style="--d:.4s"><rect class="k" x="180" y="374" width="94" height="94" rx="6" fill="#fff"/><rect x="183" y="377" width="22" height="22" fill="#edf4fc"/><rect x="205" y="377" width="22" height="22" fill="#2f9d80"/><rect x="227" y="377" width="22" height="22" fill="#1d5fae"/><rect x="249" y="377" width="22" height="22" fill="#edf4fc"/><rect x="183" y="399" width="22" height="22" fill="#2f9d80"/><rect x="205" y="399" width="22" height="22" fill="#2f9d80"/><rect x="227" y="399" width="22" height="22" fill="#1d5fae"/><rect x="249" y="399" width="22" height="22" fill="#1d5fae"/><rect x="183" y="421" width="22" height="22" fill="#edf4fc"/><rect x="205" y="421" width="22" height="22" fill="#1d5fae"/><rect x="227" y="421" width="22" height="22" fill="#1d5fae"/><rect x="249" y="421" width="22" height="22" fill="#edf4fc"/><rect x="183" y="443" width="22" height="22" fill="#6a45b0"/><rect x="205" y="443" width="22" height="22" fill="#edf4fc"/><rect x="227" y="443" width="22" height="22" fill="#edf4fc"/><rect x="249" y="443" width="22" height="22" fill="#6a45b0"/></g>
+    <g class="a-pop" style="--d:.6s"><rect class="k" x="386" y="374" width="94" height="94" rx="12" fill="#c6dcf3"/><path class="k f" d="M402 422Q412 384 422 422T442 422T462 422"/></g>
+    <g class="a-pop" style="--d:.8s"><rect class="k f" x="516" y="374" width="94" height="94" rx="12" stroke-dasharray="13 11"/><text x="563" y="442" text-anchor="middle" font-size="56" font-weight="750" fill="#b3364a">?</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">FVSBN</p>
+  <h2>Fully Visible Sigmoid Belief Network (FVSBN)</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr;gap:64px">
+      <figure><svg viewBox="20 0 620 530" style="--h:560px" role="img" aria-label="FVSBN: output i is connected to the pixels before i">
+          <defs><marker id="fv-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+          <circle cx="90" cy="418" r="44" fill="#fff" stroke="#142b28" stroke-width="4"/><text class="mt" x="90" y="432" text-anchor="middle" font-size="42" fill="#142b28">x<tspan dy="8" font-size="26">1</tspan></text>
+          <circle cx="90" cy="122" r="44" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text class="mt" x="90" y="136" text-anchor="middle" font-size="42" fill="#142b28">x̂<tspan dy="8" font-size="26">1</tspan></text>
+          <g class="a-fade" style="--d:0.6s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:0.6s" d="M90 372L243 172" stroke="#56716a" stroke-width="5" marker-end="url(#fv-t)"/></g>
+          <circle cx="250" cy="418" r="44" fill="#fff" stroke="#142b28" stroke-width="4"/><text class="mt" x="250" y="432" text-anchor="middle" font-size="42" fill="#142b28">x<tspan dy="8" font-size="26">2</tspan></text>
+          <circle cx="250" cy="122" r="44" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text class="mt" x="250" y="136" text-anchor="middle" font-size="42" fill="#142b28">x̂<tspan dy="8" font-size="26">2</tspan></text>
+          <g class="a-fade" style="--d:1.0s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:1.0s" d="M90 372L396 172" stroke="#56716a" stroke-width="5" marker-end="url(#fv-t)"/></g>
+          <g class="a-fade" style="--d:1.0s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:1.0s" d="M250 372L403 172" stroke="#087d66" stroke-width="5" marker-end="url(#fv-t)"/></g>
+          <circle cx="410" cy="418" r="44" fill="#fff" stroke="#142b28" stroke-width="4"/><text class="mt" x="410" y="432" text-anchor="middle" font-size="42" fill="#142b28">x<tspan dy="8" font-size="26">3</tspan></text>
+          <circle cx="410" cy="122" r="44" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text class="mt" x="410" y="136" text-anchor="middle" font-size="42" fill="#142b28">x̂<tspan dy="8" font-size="26">3</tspan></text>
+          <g class="a-fade" style="--d:1.4s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:1.4s" d="M90 372L549 172" stroke="#56716a" stroke-width="5" marker-end="url(#fv-t)"/></g>
+          <g class="a-fade" style="--d:1.4s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:1.4s" d="M250 372L556 172" stroke="#087d66" stroke-width="5" marker-end="url(#fv-t)"/></g>
+          <g class="a-fade" style="--d:1.4s;--t:.2s"><path class="a-draw" pathLength="1" style="--d:1.4s" d="M410 372L563 172" stroke="#1d5fae" stroke-width="5" marker-end="url(#fv-t)"/></g>
+          <circle cx="570" cy="418" r="44" fill="#fff" stroke="#142b28" stroke-width="4"/><text class="mt" x="570" y="432" text-anchor="middle" font-size="42" fill="#142b28">x<tspan dy="8" font-size="26">4</tspan></text>
+          <circle cx="570" cy="122" r="44" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text class="mt" x="570" y="136" text-anchor="middle" font-size="42" fill="#142b28">x̂<tspan dy="8" font-size="26">4</tspan></text>
+          <text x="330" y="40" text-anchor="middle" font-size="28" font-weight="600" fill="#087d66">p(this pixel is ink)</text><text x="330" y="512" text-anchor="middle" font-size="28" font-weight="600" fill="#56716a">pixels, one after another</text>
+        </svg></figure>
+      <div class="stack">
+        <p class="big">One <em>logistic regression</em> per pixel</p>
+        <div class="card green"><p>\[ p(x_i = 1 \mid \mathbf{x}_{&lt;i}) = \sigma\Big(b_i + \sum_{j&lt;i} W_{ij}\, x_j\Big) \]</p></div>
+        <ul data-step="1"><li><b>Fully visible</b>: no hidden units</li><li>Every pixel has its own weights, about \(n^2/2\) in total</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">FVSBN</p>
+  <h2>Sampling, one coin per pixel</h2>
+  <div class="body fill">
+    <canvas data-demo="fvsbn" width="1610" height="610" role="img" aria-label="A trained FVSBN draws a three pixel by pixel"></canvas>
+    <p>Trained in advance on 245 handwritten threes from MNIST, shrunk to 14 × 14. The chances and the coins are computed live.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">FVSBN</p>
+  <h2>Sigmoid belief networks on MNIST</h2>
+  <div class="body fill">
+    <div class="pair" style="--w:535px">
+      <figure><img src="img/gan2015-mnist-data.webp" alt="Handwritten digits from the training data"><figcaption>training data</figcaption></figure>
+      <figure><img src="img/gan2015-mnist-samples.webp" alt="Synthesized digits, slightly blurry"><figcaption>averaged synthesized samples</figcaption></figure>
+    </div>
+    <p class="src center">Figure 1 of <a href="https://proceedings.mlr.press/v38/gan15.html">Gan, Henao, Carlson, Carin, Learning Deep Sigmoid Belief Networks with Data Augmentation, 2015</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">FVSBN</p>
+  <h2>Sigmoid belief networks on silhouettes</h2>
+  <div class="body fill">
+    <div class="pair" style="--w:570px">
+      <figure><img src="img/gan2015-silhouettes-data.webp" alt="Silhouettes of objects from the training data"><figcaption>training data: Caltech 101 Silhouettes</figcaption></figure>
+      <figure><img src="img/gan2015-silhouettes-samples.webp" alt="Synthesized silhouettes, with soft edges"><figcaption>averaged synthesized samples</figcaption></figure>
+    </div>
+    <p class="src center">Figure 4 of <a href="https://proceedings.mlr.press/v38/gan15.html">Gan, Henao, Carlson, Carin, Learning Deep Sigmoid Belief Networks with Data Augmentation, 2015</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NADE</p>
+  <h2>Neural Autoregressive Distribution Estimation</h2>
+  <div class="body fill">
+    <figure><svg viewBox="50 10 1330 570" style="--h:520px" role="img" aria-label="NADE: every hidden layer sees only the pixels before it, lines of one color share the same weights">
+        <defs><marker id="nd-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker></defs>
+        <rect x="66" y="20" width="108" height="510" rx="20" fill="#fff" stroke="#142b28" stroke-width="4"/><rect x="906" y="20" width="108" height="510" rx="20" fill="#fff" stroke="#142b28" stroke-width="4"/>
+        <path class="a-draw" pathLength="1" style="--d:0.20s" d="M140 70L412 150" stroke="#1d5fae" stroke-width="4"/>
+        <path class="a-draw" pathLength="1" style="--d:0.28s" d="M140 70L412 230" stroke="#1d5fae" stroke-width="4"/>
+        <path class="a-draw" pathLength="1" style="--d:0.36s" d="M140 70L412 400" stroke="#1d5fae" stroke-width="4"/>
+        <path class="a-draw" pathLength="1" style="--d:0.44s" d="M140 70L412 480" stroke="#1d5fae" stroke-width="4"/>
+        <path class="a-draw" pathLength="1" style="--d:0.70s" d="M140 150L412 230" stroke="#b3364a" stroke-width="4"/>
+        <path class="a-draw" pathLength="1" style="--d:0.78s" d="M140 150L412 400" stroke="#b3364a" stroke-width="4"/>
+        <path class="a-draw" pathLength="1" style="--d:0.86s" d="M140 150L412 480" stroke="#b3364a" stroke-width="4"/>
+        <path class="a-draw" pathLength="1" style="--d:1.20s" d="M140 230L412 400" stroke="#087d66" stroke-width="4"/>
+        <path class="a-draw" pathLength="1" style="--d:1.28s" d="M140 230L412 480" stroke="#087d66" stroke-width="4"/>
+        <path class="a-draw" pathLength="1" style="--d:1.70s" d="M140 400L412 480" stroke="#142b28" stroke-width="4"/>
+        <circle cx="120" cy="70" r="20" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="960" cy="70" r="20" fill="#eaf6f1" stroke="#142b28" stroke-width="4"/><rect x="414" y="42" width="236" height="56" rx="16" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><circle cx="450" cy="70" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><circle cx="500" cy="70" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><circle cx="614" cy="70" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="557" y="74" text-anchor="middle" font-size="30" font-weight="700" fill="#6a45b0">…</text>
+        <path d="M652 70H930" stroke="#142b28" stroke-width="4" marker-end="url(#nd-t)"/><text class="mt" x="776" y="56" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">h<tspan dy="7" font-size="24">1</tspan></text><text class="mt" x="1040" y="82" font-size="36" fill="#142b28">p(x<tspan dy="7" font-size="22">1</tspan><tspan dy="-7"> = 1 | </tspan><tspan font-weight="700">x</tspan><tspan dy="7" font-size="22">&lt;1</tspan><tspan dy="-7">)</tspan></text>
+        <circle cx="120" cy="150" r="20" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="960" cy="150" r="20" fill="#eaf6f1" stroke="#142b28" stroke-width="4"/><rect x="414" y="122" width="236" height="56" rx="16" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><circle cx="450" cy="150" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><circle cx="500" cy="150" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><circle cx="614" cy="150" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="557" y="154" text-anchor="middle" font-size="30" font-weight="700" fill="#6a45b0">…</text>
+        <path d="M652 150H930" stroke="#142b28" stroke-width="4" marker-end="url(#nd-t)"/><text class="mt" x="776" y="136" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">h<tspan dy="7" font-size="24">2</tspan></text><text class="mt" x="1040" y="162" font-size="36" fill="#142b28">p(x<tspan dy="7" font-size="22">2</tspan><tspan dy="-7"> = 1 | </tspan><tspan font-weight="700">x</tspan><tspan dy="7" font-size="22">&lt;2</tspan><tspan dy="-7">)</tspan></text>
+        <circle cx="120" cy="230" r="20" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="960" cy="230" r="20" fill="#eaf6f1" stroke="#142b28" stroke-width="4"/><rect x="414" y="202" width="236" height="56" rx="16" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><circle cx="450" cy="230" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><circle cx="500" cy="230" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><circle cx="614" cy="230" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="557" y="234" text-anchor="middle" font-size="30" font-weight="700" fill="#6a45b0">…</text>
+        <path d="M652 230H930" stroke="#142b28" stroke-width="4" marker-end="url(#nd-t)"/><text class="mt" x="776" y="216" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">h<tspan dy="7" font-size="24">3</tspan></text><text class="mt" x="1040" y="242" font-size="36" fill="#142b28">p(x<tspan dy="7" font-size="22">3</tspan><tspan dy="-7"> = 1 | </tspan><tspan font-weight="700">x</tspan><tspan dy="7" font-size="22">&lt;3</tspan><tspan dy="-7">)</tspan></text>
+        <circle cx="120" cy="400" r="20" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="960" cy="400" r="20" fill="#eaf6f1" stroke="#142b28" stroke-width="4"/><rect x="414" y="372" width="236" height="56" rx="16" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><circle cx="450" cy="400" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><circle cx="500" cy="400" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><circle cx="614" cy="400" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="557" y="404" text-anchor="middle" font-size="30" font-weight="700" fill="#6a45b0">…</text>
+        <path d="M652 400H930" stroke="#142b28" stroke-width="4" marker-end="url(#nd-t)"/><text class="mt" x="776" y="386" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">h<tspan dy="7" font-size="24">783</tspan></text><text class="mt" x="1040" y="412" font-size="36" fill="#142b28">p(x<tspan dy="7" font-size="22">783</tspan><tspan dy="-7"> = 1 | </tspan><tspan font-weight="700">x</tspan><tspan dy="7" font-size="22">&lt;783</tspan><tspan dy="-7">)</tspan></text>
+        <circle cx="120" cy="480" r="20" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="960" cy="480" r="20" fill="#eaf6f1" stroke="#142b28" stroke-width="4"/><rect x="414" y="452" width="236" height="56" rx="16" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><circle cx="450" cy="480" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><circle cx="500" cy="480" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><circle cx="614" cy="480" r="15" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="557" y="484" text-anchor="middle" font-size="30" font-weight="700" fill="#6a45b0">…</text>
+        <path d="M652 480H930" stroke="#142b28" stroke-width="4" marker-end="url(#nd-t)"/><text class="mt" x="776" y="466" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">h<tspan dy="7" font-size="24">784</tspan></text><text class="mt" x="1040" y="492" font-size="36" fill="#142b28">p(x<tspan dy="7" font-size="22">784</tspan><tspan dy="-7"> = 1 | </tspan><tspan font-weight="700">x</tspan><tspan dy="7" font-size="22">&lt;784</tspan><tspan dy="-7">)</tspan></text>
+        <text x="120" y="326" text-anchor="middle" font-size="34" font-weight="700" fill="#56716a">⋮</text>
+        <text x="532" y="326" text-anchor="middle" font-size="34" font-weight="700" fill="#56716a">⋮</text>
+        <text x="960" y="326" text-anchor="middle" font-size="34" font-weight="700" fill="#56716a">⋮</text>
+        <text x="120" y="570" text-anchor="middle" font-size="27" fill="#56716a">784 units</text>
+        <text x="532" y="570" text-anchor="middle" font-size="27" fill="#56716a">500 units</text>
+        <text x="960" y="570" text-anchor="middle" font-size="27" fill="#56716a">784 units</text>
+      </svg></figure>
+    <div class="cols" style="grid-template-columns:auto 1fr;gap:60px"><p style="white-space:nowrap;font-size:32px">\( \mathbf{h}_d = \sigma(\mathbf{W}_{\cdot,&lt;d}\,\mathbf{x}_{&lt;d} + \mathbf{c}) \),　\( p(x_d = 1 \mid \mathbf{x}_{&lt;d}) = \sigma(\mathbf{V}_{d,\cdot}\,\mathbf{h}_d + b_d) \)</p>
+      <p>One color, <em>one set of weights</em>. <span class="src">After <a href="https://arxiv.org/pdf/1605.02226.pdf">Uria et al., 2016</a></span></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NADE</p>
+  <h2>Sharing makes it cheap</h2>
+  <div class="body fill">
+    <canvas data-demo="nade" width="1700" height="590" role="img" aria-label="NADE updates its hidden sums by adding one column of W for every ink pixel"></canvas>
+    <p>\( \mathbf{a}_{d+1} = \mathbf{a}_d + \mathbf{W}_{\cdot,d}\,x_d \)　A blank pixel changes nothing, an ink pixel adds one column. The whole picture costs <em>\(O(HD)\)</em> instead of \(O(HD^2)\).</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NADE</p>
+  <h2>Do the weights earn their keep?</h2>
+  <div class="body fill">
+    <canvas data-demo="compare" width="1600" height="500" role="img" aria-label="Samples and held-out negative log-likelihood of independent pixels, FVSBN and NADE"></canvas>
+    <p data-step="1">Average over 24 threes that were not used for training, lower is better. With so little data the two models end up close: about <em>19,000 numbers</em> each.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NADE</p>
+  <h2>Samples from ConvNADE + DeepNADE</h2>
+  <div class="body fill">
+    <div class="pair" style="--w:490px">
+      <figure><img src="img/convnade-samples.webp" alt="Sampled binary digits"><figcaption>samples, trained on binarized MNIST</figcaption></figure>
+      <figure><img src="img/convnade-probabilities.webp" alt="The same digits as gray probabilities"><figcaption>probability of every pixel</figcaption></figure>
+    </div>
+    <p class="center">Every sample used a <em>different random ordering</em> of the pixels.</p>
+    <p class="src center">Figure 7 of <a href="https://arxiv.org/pdf/1605.02226.pdf">Uria, Côté, Gregor, Murray, Larochelle, Neural Autoregressive Distribution Estimation, 2016</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character language model</p>
+  <h2>Character language model</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.45fr 1fr;gap:50px">
+      <figure><svg viewBox="50 6 1060 706" style="--h:720px" role="img" aria-label="A character model reads h, e, l, l and should predict e, l, l, o">
+        <defs><marker id="ch-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <g class="a-up" style="--d:0.10s"><text x="330" y="42" text-anchor="middle" font-size="34" font-weight="700" fill="#087d66">“e”</text><text x="330" y="84" text-anchor="middle" font-size="27" font-weight="650" fill="#087d66">p = 0.13</text><rect x="278" y="100" width="104" height="164" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="330" y="136" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">1.0</text><text x="330" y="174" text-anchor="middle" font-size="29" font-weight="750" fill="#087d66">2.2</text><text x="330" y="212" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">−3.0</text><text x="330" y="250" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">4.1</text><rect x="278" y="318" width="104" height="126" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="330" y="354" text-anchor="middle" font-size="29" fill="#142b28">0.3</text><text x="330" y="392" text-anchor="middle" font-size="29" fill="#142b28">−0.1</text><text x="330" y="430" text-anchor="middle" font-size="29" fill="#142b28">0.9</text><rect x="278" y="498" width="104" height="164" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/><text x="330" y="534" text-anchor="middle" font-size="29" fill="#142b28">1</text><text x="330" y="572" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="330" y="610" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="330" y="648" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="330" y="702" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">“h”</text><path d="M330 316V270M330 496V450" stroke="#56716a" stroke-width="4" marker-end="url(#ch-t)"/></g>
+        <g class="a-up" style="--d:0.55s"><text x="560" y="42" text-anchor="middle" font-size="34" font-weight="700" fill="#087d66">“l”</text><text x="560" y="84" text-anchor="middle" font-size="27" font-weight="650" fill="#087d66">p = 0.06</text><rect x="508" y="100" width="104" height="164" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="560" y="136" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">0.5</text><text x="560" y="174" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">0.3</text><text x="560" y="212" text-anchor="middle" font-size="29" font-weight="750" fill="#087d66">−1.0</text><text x="560" y="250" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">1.2</text><rect x="508" y="318" width="104" height="126" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="560" y="354" text-anchor="middle" font-size="29" fill="#142b28">1.0</text><text x="560" y="392" text-anchor="middle" font-size="29" fill="#142b28">0.3</text><text x="560" y="430" text-anchor="middle" font-size="29" fill="#142b28">0.1</text><rect x="508" y="498" width="104" height="164" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/><text x="560" y="534" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="560" y="572" text-anchor="middle" font-size="29" fill="#142b28">1</text><text x="560" y="610" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="560" y="648" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="560" y="702" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">“e”</text><path d="M560 316V270M560 496V450" stroke="#56716a" stroke-width="4" marker-end="url(#ch-t)"/><path d="M384 381H502" stroke="#087d66" stroke-width="5" marker-end="url(#ch-t)"/></g>
+        <g class="a-up" style="--d:1.00s"><text x="790" y="42" text-anchor="middle" font-size="34" font-weight="700" fill="#087d66">“l”</text><text x="790" y="84" text-anchor="middle" font-size="27" font-weight="650" fill="#087d66">p = 0.68</text><rect x="738" y="100" width="104" height="164" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="790" y="136" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">0.1</text><text x="790" y="174" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">0.5</text><text x="790" y="212" text-anchor="middle" font-size="29" font-weight="750" fill="#087d66">1.9</text><text x="790" y="250" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">−1.1</text><rect x="738" y="318" width="104" height="126" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="790" y="354" text-anchor="middle" font-size="29" fill="#142b28">0.1</text><text x="790" y="392" text-anchor="middle" font-size="29" fill="#142b28">−0.5</text><text x="790" y="430" text-anchor="middle" font-size="29" fill="#142b28">−0.3</text><rect x="738" y="498" width="104" height="164" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/><text x="790" y="534" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="790" y="572" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="790" y="610" text-anchor="middle" font-size="29" fill="#142b28">1</text><text x="790" y="648" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="790" y="702" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">“l”</text><path d="M790 316V270M790 496V450" stroke="#56716a" stroke-width="4" marker-end="url(#ch-t)"/><path d="M614 381H732" stroke="#087d66" stroke-width="5" marker-end="url(#ch-t)"/></g>
+        <g class="a-up" style="--d:1.45s"><text x="1020" y="42" text-anchor="middle" font-size="34" font-weight="700" fill="#087d66">“o”</text><text x="1020" y="84" text-anchor="middle" font-size="27" font-weight="650" fill="#087d66">p = 0.79</text><rect x="968" y="100" width="104" height="164" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1020" y="136" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">0.2</text><text x="1020" y="174" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">−1.5</text><text x="1020" y="212" text-anchor="middle" font-size="29" font-weight="500" fill="#142b28">−0.1</text><text x="1020" y="250" text-anchor="middle" font-size="29" font-weight="750" fill="#087d66">2.2</text><rect x="968" y="318" width="104" height="126" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="1020" y="354" text-anchor="middle" font-size="29" fill="#142b28">−0.3</text><text x="1020" y="392" text-anchor="middle" font-size="29" fill="#142b28">0.9</text><text x="1020" y="430" text-anchor="middle" font-size="29" fill="#142b28">0.7</text><rect x="968" y="498" width="104" height="164" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/><text x="1020" y="534" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="1020" y="572" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="1020" y="610" text-anchor="middle" font-size="29" fill="#142b28">1</text><text x="1020" y="648" text-anchor="middle" font-size="29" fill="#142b28">0</text><text x="1020" y="702" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">“l”</text><path d="M1020 316V270M1020 496V450" stroke="#56716a" stroke-width="4" marker-end="url(#ch-t)"/><path d="M844 381H962" stroke="#087d66" stroke-width="5" marker-end="url(#ch-t)"/></g>
+        <text x="236" y="42" text-anchor="end" font-size="28" font-weight="650" fill="#087d66">target</text>
+        <text x="236" y="84" text-anchor="end" font-size="28" font-weight="650" fill="#087d66">probability</text>
+        <text x="236" y="190" text-anchor="end" font-size="28" font-weight="650" fill="#1d5fae">output layer</text>
+        <text x="236" y="390" text-anchor="end" font-size="28" font-weight="650" fill="#087d66">hidden layer</text>
+        <text x="236" y="588" text-anchor="end" font-size="28" font-weight="650" fill="#b3364a">input layer</text>
+        <text x="236" y="702" text-anchor="end" font-size="28" font-weight="650" fill="#142b28">input</text>
+        <g class="a-fade" style="--d:1.9s"><text x="905" y="362" text-anchor="middle" font-size="27" font-weight="650" fill="#087d66">W<tspan dy="6" font-size="22">hh</tspan></text><text x="1036" y="302" font-size="27" font-weight="650" fill="#1d5fae">W<tspan dy="6" font-size="22">hy</tspan></text><text x="1036" y="482" font-size="27" font-weight="650" fill="#b3364a">W<tspan dy="6" font-size="22">xh</tspan></text></g>
+      </svg></figure>
+      <div class="stack"><p class="big">Read “hell”, predict “<em>ello</em>”</p>
+        <p>Training pushes the <b class="green">green numbers</b> up and the others down. At first the right letter gets only 13% and 6%.</p>
+        <div class="card blue"><h4>In this course</h4><p><a href="../character-pixel-models/">Character and Pixel Based Autoregressive Models</a></p><p style="margin-top:10px"><a href="../understanding-lstm/">Understanding LSTM</a></p></div>
+        <p class="src">Numbers from <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN</p>
+  <h2>PixelRNN</h2>
+  <div class="body fill">
+    <figure>
+      <div style="width:1380px;display:grid;grid-template-columns:1fr 6fr 1fr;font-size:30px;font-weight:700;color:var(--ink);text-align:center"><span>occluded</span><span>completions</span><span>original</span></div>
+      <img src="img/pixelrnn-completions.webp" alt="Three pictures with the lower half hidden, six sampled completions of each, and the original" style="width:1380px;image-rendering:pixelated">
+      <figcaption>Figure 1 of <a href="https://arxiv.org/abs/1601.06759">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a></figcaption>
+    </figure>
+    <p class="center">An LSTM carries the context over the image. How: <a href="../character-pixel-models/#19">Row LSTM and Diagonal BiLSTM</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelCNN</p>
+  <h2>PixelCNN</h2>
+  <div class="body fill">
+    <div class="pair" style="--w:460px">
+      <figure><img src="img/pixelcnn-cifar-samples.webp" alt="Small pictures sampled from a PixelCNN"><figcaption>class-conditional samples</figcaption></figure>
+      <figure><img src="img/pixelcnn-cifar-real.webp" alt="Small pictures from CIFAR-10"><figcaption>real CIFAR-10 images</figcaption></figure>
+    </div>
+    <p class="center">Convolutions with a mask instead of an LSTM. How: <a href="../character-pixel-models/#24">masks and gated layers</a></p>
+    <p class="src center">Figure 4 of <a href="https://arxiv.org/abs/1701.05517">Salimans, Karpathy, Chen, Kingma, PixelCNN++, 2017</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ImageGPT</p>
+  <h2>ImageGPT</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:760px 1fr;gap:56px">
+      <figure><img src="img/imagegpt-completions.webp" alt="Pictures with the lower half hidden, four completions of each, and the original" style="width:740px;border-radius:12px"><figcaption>left: model input, middle: completions, right: original</figcaption></figure>
+      <div class="stack"><p class="big">Take a language model, <em>feed it pixels</em></p>
+        <ul><li>A GPT-2 style transformer, no convolutions</li><li>The picture is a long sentence, read row by row</li><li>The upper half is the prompt, the model writes the rest</li></ul>
+        <p class="src"><a href="https://openai.com/research/image-gpt">openai.com/research/image-gpt</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ImageGPT</p>
+  <h2>How a picture becomes a sentence</h2>
+  <div class="body fill">
+    <canvas data-demo="palette" width="1560" height="630" role="img" aria-label="A small picture is reduced to eight palette colors and read out as a sequence"></canvas>
+    <p>ImageGPT uses 512 palette colors, found by <em>k-means</em>, so a color pixel is one token instead of three. <span class="src"><a href="https://proceedings.mlr.press/v119/chen20s.html">Chen et al., Generative Pretraining from Pixels, 2020</a></span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">WaveNet</p>
+  <h2>Causal convolutions</h2>
+  <div class="body fill">
+    <canvas data-demo="causal" width="1640" height="600" role="img" aria-label="A stack of causal convolutions: four layers see five samples"></canvas>
+    <p>The prediction at time \(t\) never looks at the future. But the view is short: #layers + filter length − 1 = <em>5</em>. <span class="src">After Figure 2 of <a href="https://arxiv.org/abs/1609.03499">van den Oord et al., WaveNet, 2016</a></span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">WaveNet</p>
+  <h2>Dilated causal convolutions</h2>
+  <div class="body fill">
+    <canvas data-demo="dilated" width="1640" height="600" role="img" aria-label="A stack of dilated causal convolutions: four layers see sixteen samples"></canvas>
+    <p>Same four layers, but each one skips twice as far as the one below: <em>16</em> samples. <span class="src">After Figure 3 of <a href="https://arxiv.org/abs/1609.03499">van den Oord et al., WaveNet, 2016</a></span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">WaveNet</p>
+  <h2>Move one sample: who notices?</h2>
+  <div class="body fill">
+    <canvas data-demo="impulse" width="1640" height="590" role="img" aria-label="Changing one input sample changes only later outputs of a causal network"></canvas>
+    <p data-step="1">Both networks have dilations 1, 2, 4, 8, 16, 32 and random weights. Only the causal one can be used to <em>predict the next sample</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">WaveNet</p>
+  <h2>A long memory, cheaply</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4>One block</h4><p>Dilations 1, 2, 4, …, 512</p><p class="num blue" style="margin:14px 0">10</p><p>layers</p></div>
+      <div class="card green"><h4>It sees</h4><p>1 + (1 + 2 + … + 512) samples</p><p class="num" style="margin:14px 0">1,024</p><p>that is 64 ms at 16 kHz</p></div>
+      <div class="card amber" data-step="1"><h4>Without dilation</h4><p>same view, filter length 2</p><p class="num amber" style="margin:14px 0">1,023</p><p>layers</p></div>
+    </div>
+    <p>Each sample is one of <b>256</b> values after a μ-law transformation, so the output is a softmax over 256 classes, as in PixelRNN.</p>
+    <p class="src"><a href="https://arxiv.org/abs/1609.03499">van den Oord et al., WaveNet: A Generative Model for Raw Audio, 2016</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="weights.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

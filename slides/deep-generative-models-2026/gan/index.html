@@ -1,0 +1,1213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative Adversarial Networks｜Deep Generative Model</title>
+<meta name="deck" content="Deep Generative Model · GAN">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+  /* shared look of the inline diagrams in this deck */
+  svg .t{font-size:30px;font-weight:650;fill:#142b28;text-anchor:middle}
+  svg .c{font-size:25px;fill:#56716a;text-anchor:middle}
+  svg .m{font-family:KaTeX_Math,KaTeX_Main,Georgia,serif;font-style:italic;font-size:42px;fill:#142b28;text-anchor:middle}
+  svg .mb{font-style:normal;font-family:KaTeX_Main,Georgia,serif;font-weight:700;font-size:42px;fill:#142b28;text-anchor:middle}
+  svg .sub{font-size:.68em}
+  svg .w{fill:#fff}
+  svg .s{text-anchor:start} svg .e{text-anchor:end}
+  svg .ln{stroke:#56716a;stroke-width:4;fill:none}
+  svg .dash{stroke-dasharray:12 10}
+  svg .g{fill:#eaf6f1;stroke:#087d66;stroke-width:3}
+  svg .b{fill:#edf4fc;stroke:#1d5fae;stroke-width:3}
+  svg .a{fill:#fff7e6;stroke:#a85a00;stroke-width:3}
+  svg .r{fill:#fdf0f1;stroke:#b3364a;stroke-width:3}
+  svg .v{fill:#f4effc;stroke:#6a45b0;stroke-width:3}
+  svg .n{fill:#fff;stroke:#a9beb6;stroke-width:3}
+  svg .B{fill:#1d5fae;stroke:#1d5fae;stroke-width:3}
+  svg .L{fill:#9fc1e6;stroke:#1d5fae;stroke-width:3}
+  svg .R{fill:#b3364a;stroke:#b3364a;stroke-width:3}
+  svg .G{fill:#087d66;stroke:#087d66;stroke-width:3}
+  /* illustrations */
+  .ill .k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+  .ill .f{fill:none} .ill .h{stroke-width:4} .ill .eye{fill:#142b28}
+  svg .ln.real{stroke:#087d66} svg .ln.fake{stroke:#b3364a} svg .ln.ar{stroke:#142b28}
+  img.px,image.px{image-rendering:pixelated}
+  .btns{display:flex;gap:14px;align-items:center;justify-content:center;font-size:30px;color:#56716a}
+  .btns button{font:650 28px/1.3 var(--sans);color:#142b28;background:#fff;border:3px solid #bfe0d3;border-radius:14px;padding:10px 26px;cursor:pointer}
+  .btns button.on{background:#087d66;border-color:#087d66;color:#fff}
+  .slide canvas{align-self:center;margin:0 auto}
+  .collage{display:grid;grid-template-columns:7fr 6fr 7fr;width:1200px;text-align:center;font-size:32px;font-weight:650;color:#142b28}
+  .hacks{gap:26px}.hacks .card{padding:26px 32px}.hacks p{font-size:33px}
+  .algo{font-size:31px;line-height:1.5;padding:22px 36px}.algo .in{margin-left:44px}.algo .blueb,.algo .greenb{border-radius:16px;padding:12px 28px;margin:10px 0 10px 44px}.algo .blueb{background:#edf4fc}.algo .greenb{background:#eaf6f1;margin-left:0}
+  .tightc{gap:16px}.tightc .card{padding:18px 30px}.tightc p{font-size:30px}
+  .guide td,.cmp td{padding:20px 18px}
+  .rowlab{display:grid;grid-template-rows:repeat(3,1fr);height:481px;align-items:center;text-align:right;font-size:32px;font-weight:650;color:#142b28}
+  a.nb{text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:14px;align-items:center}
+  .video.code::before{content:"</>";font-size:30px;padding:0;font-weight:700}</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Deep Generative Model · Spring 2024</p>
+  <h1>Generative Adversarial Networks</h1>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b><br>NYCU</p>
+  <svg class="art ill" viewBox="0 0 640 700" aria-hidden="true">
+    <path d="M250 320L190 640M390 320L450 640" stroke="#c98a4b" stroke-width="18" stroke-linecap="round"/>
+    <rect class="k" x="150" y="40" width="340" height="272" rx="10" fill="#fff"/>
+    <rect x="170" y="60" width="300" height="232" fill="#dcebfa"/><circle cx="424" cy="102" r="24" fill="#ffd76a"/><path d="M170 256Q250 226 330 248T470 240V292H170Z" fill="#bfe0d3"/>
+    <rect class="k" x="262" y="160" width="116" height="96" fill="#f6cf8e"/><path class="k" d="M242 164L320 92L398 164Z" fill="#cf7b88"/><rect class="k h" x="304" y="200" width="34" height="56" fill="#8c6a4a"/><rect class="k h" x="274" y="182" width="22" height="24" fill="#fff"/><rect class="k h" x="346" y="182" width="22" height="24" fill="#fff"/>
+    <rect class="k" x="130" y="310" width="380" height="24" rx="8" fill="#c98a4b"/>
+    <!-- G, the forger -->
+    <g>
+      <path d="M70 612C14 604 14 530 52 512" fill="none" stroke="#142b28" stroke-width="50" stroke-linecap="round"/><path d="M70 612C14 604 14 530 52 512" fill="none" stroke="#b4c4be" stroke-width="38" stroke-linecap="round"/><path d="M70 612C14 604 14 530 52 512" fill="none" stroke="#4a5f59" stroke-width="38" stroke-dasharray="18 24"/>
+      <path class="k" d="M54 646C42 520 70 480 134 480C198 480 226 520 214 646Z" fill="#b4c4be"/>
+      <path class="k" d="M96 540H172V646H96Z" fill="#fff7e6"/><text x="134" y="618" font-size="58" font-weight="750" fill="#a85a00" text-anchor="middle">G</text>
+      <circle class="k" cx="72" cy="374" r="26" fill="#b4c4be"/><circle class="k" cx="196" cy="374" r="26" fill="#b4c4be"/>
+      <ellipse class="k" cx="134" cy="430" rx="88" ry="72" fill="#d3deda"/>
+      <path d="M58 428C62 396 104 396 122 426C112 456 74 458 58 428ZM210 428C206 396 164 396 146 426C156 456 194 458 210 428Z" fill="#4a5f59"/>
+      <circle cx="96" cy="426" r="13" fill="#fff"/><circle cx="172" cy="426" r="13" fill="#fff"/><circle class="eye" cx="100" cy="423" r="7"/><circle class="eye" cx="176" cy="423" r="7"/>
+      <ellipse cx="134" cy="462" rx="30" ry="21" fill="#fff"/><ellipse class="eye" cx="134" cy="452" rx="11" ry="8"/><path class="k f h" d="M120 468Q134 480 148 468"/>
+      <path class="k" d="M188 520C226 516 244 480 242 428L216 424C216 462 204 480 182 490Z" fill="#b4c4be"/>
+      <g class="a-bob"><path d="M230 424L252 300" stroke="#c98a4b" stroke-width="12" stroke-linecap="round"/><path class="k h" d="M243 300Q240 272 262 254Q272 282 261 304Z" fill="#cf7b88"/></g>
+    </g>
+    <!-- D, the judge -->
+    <g>
+      <path class="k" d="M404 646C374 520 396 372 500 372C604 372 626 520 596 646Z" fill="#dcb98a"/>
+      <path class="k" d="M430 408L414 346L470 380ZM570 408L586 346L530 380Z" fill="#dcb98a"/>
+      <ellipse cx="500" cy="584" rx="60" ry="62" fill="#fff3da"/><text x="500" y="614" font-size="58" font-weight="750" fill="#1d5fae" text-anchor="middle">D</text>
+      <circle class="k" cx="540" cy="446" r="36" fill="#fff"/><circle class="eye" cx="532" cy="446" r="13"/>
+      <circle class="k" cx="460" cy="446" r="36" fill="#fff"/>
+      <path class="k h" d="M488 470L500 500L512 470Z" fill="#ffd76a"/>
+      <g class="a-pop" style="--d:.6s"><path d="M414 488L372 540" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="450" cy="444" r="56" fill="#edf4fc" stroke="#142b28" stroke-width="10"/><circle class="eye" cx="442" cy="446" r="24"/><circle cx="434" cy="438" r="7" fill="#fff"/></g>
+      <path class="k" d="M404 560C376 556 356 540 360 522C380 514 404 520 416 530Z" fill="#c9a273"/>
+      <path d="M470 646V660M530 646V660" stroke="#d98200" stroke-width="12" stroke-linecap="round"/>
+    </g>
+    <path d="M20 664H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>Overview</h1>
+  <p class="sub">Two networks, one argument</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <g transform="translate(196 330) scale(1 1) rotate(10)">
+      <rect class="k" x="-26" y="70" width="52" height="60" fill="#dbe8e2"/><path class="k" d="M-100 300V190Q-100 126 -44 126H44Q100 126 100 190V300Z" fill="#bfe0d3"/>
+      <rect class="k" x="-100" y="-80" width="200" height="156" rx="34" fill="#eaf6f1"/>
+      <path class="k" d="M-104 -56C-104 -150 -54 -176 0 -176C54 -176 104 -150 104 -56Z" fill="#2f9d80"/><path class="k f h" d="M-52 -164V-84M0 -174V-84M52 -164V-84"/><rect class="k" x="-112" y="-86" width="224" height="38" rx="19" fill="#fff7e6"/>
+      <circle class="k" cx="0" cy="-192" r="32" fill="#ffd76a"/>
+      <circle cx="16" cy="6" r="21" fill="#fff"/><circle cx="72" cy="6" r="21" fill="#fff"/><circle class="eye" cx="24" cy="8" r="11"/><circle class="eye" cx="80" cy="8" r="11"/>
+      <path class="k f" d="M-12 -28L34 -14M104 -28L60 -14"/><path class="k f" d="M22 48Q46 34 72 48"/>
+    </g>
+    <text x="178" y="576" font-size="70" font-weight="760" fill="#087d66" text-anchor="middle">G</text>
+    <g transform="translate(444 330) scale(-1 1) rotate(10)">
+      <rect class="k" x="-26" y="70" width="52" height="60" fill="#dbe8e2"/><path class="k" d="M-100 300V190Q-100 126 -44 126H44Q100 126 100 190V300Z" fill="#dccff2"/>
+      <rect class="k" x="-100" y="-80" width="200" height="156" rx="34" fill="#f4effc"/>
+      <path class="k" d="M-104 -56C-104 -150 -54 -176 0 -176C54 -176 104 -150 104 -56Z" fill="#6a45b0"/><path class="k f h" d="M-52 -164V-84M0 -174V-84M52 -164V-84"/><rect class="k" x="-112" y="-86" width="224" height="38" rx="19" fill="#fff7e6"/>
+      <circle class="k" cx="0" cy="-192" r="32" fill="#f2a0ae"/>
+      <circle cx="16" cy="6" r="21" fill="#fff"/><circle cx="72" cy="6" r="21" fill="#fff"/><circle class="eye" cx="24" cy="8" r="11"/><circle class="eye" cx="80" cy="8" r="11"/>
+      <path class="k f" d="M-12 -28L34 -14M104 -28L60 -14"/><path class="k f" d="M22 48Q46 34 72 48"/>
+    </g>
+    <text x="462" y="576" font-size="70" font-weight="760" fill="#6a45b0" text-anchor="middle">D</text>
+    <g class="a-pop" style="--d:.5s"><path d="M320 180V120M296 186L272 136M344 186L368 136" stroke="#d98200" stroke-width="12" stroke-linecap="round"/></g>
+    <rect x="0" y="600" width="640" height="40" fill="#fff"/><path d="M16 600H624" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>The first pictures: MNIST</h2>
+  <div class="body fill">
+    <figure><img src="img/mnist-collage.webp" alt="Three groups of handwritten digits: ground truth MNIST, GAN samples, DCGAN samples" style="width:1200px;max-height:none">
+      <div class="collage"><span>Ground truth MNIST</span><span>GAN</span><span>DCGAN</span></div>
+      <figcaption>Radford, Metz, Chintala, <a href="https://arxiv.org/abs/1511.06434">DCGAN</a> (2015); picture from the authors’ <a href="https://github.com/Newmu/dcgan_code">code</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>Bedrooms that do not exist</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:44px">
+      <figure><img src="img/bedrooms-dcgan.webp" alt="DCGAN samples of bedrooms" style="width:826px"><figcaption>DCGAN after five epochs of LSUN bedrooms<br>Radford et al., <a href="https://arxiv.org/abs/1511.06434">DCGAN</a> (2015)</figcaption></figure>
+      <figure><img src="img/bedrooms-lsgan.webp" alt="LSGAN samples of bedrooms" style="width:826px"><figcaption>LSGAN<br>Mao et al., <a href="https://arxiv.org/abs/1611.04076">Least Squares GAN</a> (2016)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>A “turn” vector in latent space</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 520px;gap:50px">
+      <canvas data-demo="lean" width="1120" height="680" role="img" aria-label="Five random digits, each changed step by step from leaning left to leaning right by adding one direction to z"></canvas>
+      <div class="stack">
+        <p>Average the \(z\) of samples that lean <em>left</em>, and of samples that lean <em>right</em>. The difference is one direction in latent space.</p>
+        <p>Add it to any other \(z\), and the picture <em>turns</em>.</p>
+        <p class="src">Here: a small GAN trained on MNIST, running in this page. The DCGAN paper turns the pose of generated faces the same way (<a href="https://arxiv.org/abs/1511.06434">Figure 8</a>).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>Walk around in latent space</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 520px;gap:50px">
+      <canvas data-demo="walk" width="1120" height="660" role="img" aria-label="A square map of latent space with a moving point, and the digit that G draws for that point"></canvas>
+      <div class="stack">
+        <p>Every point of the map is a \(z\). G turns it into a picture.</p>
+        <p>Nearby points give <em>similar</em> pictures. Digits melt into each other on the way.</p>
+        <div class="callout" style="font-size:34px">Click the map to choose your own \(z\).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>Arithmetic with pictures</h2>
+  <div class="body fill">
+    <canvas data-demo="sums" width="1500" height="560" role="img" aria-label="Bold digits minus thin digits plus another thin digit gives a bold digit"></canvas>
+    <p class="center">Do the sum on the \(z\), then let G draw the result. The DCGAN paper does it with a smile: smiling minus neutral, plus another neutral face.</p>
+    <p class="src center">Radford et al., <a href="https://arxiv.org/abs/1511.06434">Figure 7</a>. Same idea with other drawings: <a href="../../talks/math-in-deep-learning/#6">基礎數學概念在深度學習的應用</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>One idea, many tasks</h2>
+  <div class="body fill">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green center stack"><h4>Noise → picture</h4><img src="img/cifar-dcgan.webp" alt="Twelve small generated pictures" class="px" style="width:100%"><p class="small">CIFAR-10, DCGAN from the course code</p></div>
+      <div class="card amber center stack"><h4>Label → picture</h4><img src="img/digits-acgan.webp" alt="Generated digits 0 to 9" class="px" style="width:100%"><p class="small">MNIST, ACGAN from the course code</p></div>
+      <div class="card blue center stack"><h4>Picture → picture</h4><div class="row" style="justify-content:center;gap:14px;flex-wrap:nowrap"><img src="img/label-in.webp" alt="Colored label map of a building front" style="height:205px"><b>→</b><img src="img/label-out.webp" alt="Generated building front" style="height:205px"></div><p class="small">Labels to facade, Pix2Pix</p></div>
+    </div>
+    <p class="src center">Left and middle: <a href="https://github.com/tjwei/GAN_Tutorial">GAN_Tutorial</a>. Right: Isola et al., <a href="https://github.com/phillipi/pix2pix">Pix2Pix</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>Why GAN?</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1fr">
+      <div class="card green row" style="flex-wrap:nowrap"><svg viewBox="0 0 120 120" width="120" class="ill" aria-hidden="true"><g class="a-stagger"><rect class="k" x="8" y="10" width="46" height="42" rx="8" fill="#fff"/><rect class="k" x="66" y="10" width="46" height="42" rx="8" fill="#fff"/><rect class="k" x="8" y="66" width="46" height="42" rx="8" fill="#fff"/><rect class="k" x="66" y="66" width="46" height="42" rx="8" fill="#fff"/></g></svg><h3>Can be generated in parallel</h3></div>
+      <div class="card blue row" style="flex-wrap:nowrap"><svg viewBox="0 0 120 120" width="120" class="ill" aria-hidden="true"><path class="k" d="M30 56V104H90V56Z" fill="#fff"/><path class="k f" d="M40 56V34C40 6 80 6 80 30"/><circle class="eye" cx="60" cy="78" r="8"/></svg><h3>Has very few restrictions</h3></div>
+      <div class="card violet row" style="flex-wrap:nowrap"><svg viewBox="0 0 120 120" width="120" class="ill" aria-hidden="true"><circle class="k" cx="24" cy="60" r="16" fill="#fff"/><circle class="k" cx="96" cy="60" r="16" fill="#fff"/><path class="k f" d="M42 60H76" stroke-dasharray="2 12"/><path class="k" d="M44 30L76 92" stroke="#b3364a" style="stroke:#b3364a"/></svg><div><h3>Does not require Markov chains</h3><p class="muted">(high dimensionality and computational load)</p></div></div>
+      <div class="card amber row" style="flex-wrap:nowrap"><svg viewBox="0 0 120 120" width="120" class="ill" aria-hidden="true"><path class="k" d="M34 14H86V46C86 78 34 78 34 46Z" fill="#ffd76a"/><path class="k f" d="M34 24H14C14 50 26 54 38 56M86 24H106C106 50 94 54 82 56M60 70V96"/><path class="k" d="M36 96H84V110H36Z" fill="#fff"/></svg><div><h3>Produces better results</h3><p class="muted">(but is harder to train)</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>Generator vs Discriminator</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 700" style="--h:700px" role="img" aria-label="z goes into G, which makes a generated digit; D sees generated and real digits and says real or fake">
+      <defs><marker id="gd-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="a" x="30" y="100" width="130" height="110" rx="18"/><text class="m" x="95" y="172" style="font-size:60px">z</text>
+      <rect class="g" x="330" y="60" width="210" height="190" rx="22"/><text class="t" x="435" y="184" style="font-size:96px;fill:#087d66">G</text>
+      <image href="img/digit-fake.webp" x="780" y="50" width="210" height="210" class="px"/><rect class="n" x="780" y="50" width="210" height="210" rx="4" style="fill:none"/><text class="t s" x="1014" y="110" style="font-size:36px">Generated</text>
+      <g data-step="1"><image href="img/digit-real.webp" x="400" y="440" width="210" height="210" class="px"/><rect class="n" x="400" y="440" width="210" height="210" rx="4" style="fill:none"/><text class="t e" x="372" y="558" style="font-size:36px">Data</text></g>
+      <path class="ln" d="M160 155H322" marker-end="url(#gd-tip)"/><path class="ln" d="M540 155H772" marker-end="url(#gd-tip)"/>
+      <rect class="b" x="1070" y="400" width="210" height="190" rx="22"/><text class="t" x="1175" y="526" style="font-size:96px;fill:#1d5fae">D</text>
+      <path class="ln" d="M910 264L1098 392" marker-end="url(#gd-tip)"/><path data-step="1" class="ln" d="M616 520L1062 498" marker-end="url(#gd-tip)"/>
+      <g data-step="2"><path class="ln dash" d="M1284 460L1440 372" marker-end="url(#gd-tip)"/><path class="ln dash" d="M1284 530L1440 604" marker-end="url(#gd-tip)"/><circle class="g" cx="1530" cy="336" r="86"/><text class="t" x="1530" y="348" style="font-size:38px;fill:#087d66">Real</text><circle class="r" cx="1530" cy="610" r="86"/><text class="t" x="1530" y="622" style="font-size:38px;fill:#b3364a">Fake</text></g>
+    </svg></figure>
+    <p class="center" data-step="2">D learns to tell them apart. G learns to make D say <em>real</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>Loss = cross entropy</h2>
+  <div class="body">
+    <div class="card center" style="font-size:50px">\[-\frac{1}{2}\,\mathbb{E}_{\boldsymbol{x}\sim p_{\text{data}}}\log D(\boldsymbol{x})\;-\;\frac{1}{2}\,\mathbb{E}_{\boldsymbol{z}}\log\bigl(1-D(G(\boldsymbol{z}))\bigr)\]</div>
+    <div class="cols">
+      <div class="card blue"><h4>First half</h4><p>Real pictures carry the label <b>1</b>: D pays \(-\log D(\boldsymbol{x})\)</p></div>
+      <div class="card green"><h4>Second half</h4><p>Generated pictures carry the label <b>0</b>: D pays \(-\log(1-D(G(\boldsymbol{z})))\)</p></div>
+    </div>
+    <ul data-step="1">
+      <li>Can be viewed as a <em>min-max game</em></li>
+      <li>Theoretically equivalent to minimizing the <em>JS divergence</em></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>The min-max game, played on numbers</h2>
+  <div class="body fill">
+    <p class="center" style="font-size:33px;margin-bottom:-14px">\(\displaystyle\min_G\max_D V(D,G)=\mathbb{E}_{\boldsymbol{x}\sim p_{\text{data}}(\boldsymbol{x})}[\log D(\boldsymbol{x})]+\mathbb{E}_{\boldsymbol{z}\sim p_{\boldsymbol{z}}(\boldsymbol{z})}[\log(1-D(G(\boldsymbol{z})))]\)</p>
+    <canvas data-demo="one" width="1560" height="610" role="img" aria-label="Training of a tiny GAN on one-dimensional data: the generated density moves onto the data density and D flattens to one half"></canvas>
+    <p class="src center">A real run: G and D are small networks trained on numbers instead of pictures. After Figure 1 of Goodfellow et al., <a href="https://arxiv.org/abs/1406.2661">Generative Adversarial Networks</a> (2014)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>The same game in the plane</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1060px 1fr;gap:40px">
+      <canvas data-demo="plane" data-run="ring" width="1060" height="680" role="img" aria-label="Training of a small GAN on eight clusters: the background shows what D thinks, violet points are generated"></canvas>
+      <div class="stack">
+        <p>The background is <em>D’s opinion</em> of every point.</p>
+        <p>G only ever hears that opinion. It moves its points towards the <em class="green">green</em> side.</p>
+        <p>Where generated points and data agree, the background turns <b>white</b>: D says ½, it cannot tell.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>For a fixed G, what is the best D?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:640px 1fr;gap:50px">
+      <div class="stack" style="gap:34px">
+        <div class="card blue"><h4>Proposition 1</h4><p>For \(G\) fixed, the optimal discriminator \(D\) is</p><p style="font-size:42px">\[D^*_G(\boldsymbol{x})=\frac{p_{\text{data}}(\boldsymbol{x})}{p_{\text{data}}(\boldsymbol{x})+p_g(\boldsymbol{x})}\]</p></div>
+        <p data-step="1">Why: \(a\log y+b\log(1-y)\) is largest at \(y=\dfrac{a}{a+b}\). Do that at every \(\boldsymbol{x}\).</p>
+      </div>
+      <figure><canvas data-demo="best" width="900" height="620" role="img" aria-label="Two bell curves move towards each other; the optimal discriminator changes from a step to the constant one half"></canvas><figcaption>\(D^*\) is a step when the two are apart, and flat at ½ when they agree</figcaption></figure>
+    </div>
+    <p class="src">Goodfellow et al., <a href="https://arxiv.org/abs/1406.2661">Generative Adversarial Networks</a> (2014)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>What G minimizes when D is perfect</h2>
+  <div class="body fill">
+    <p>Recall that</p>
+    <div class="card" style="padding:14px 38px">\[\begin{aligned}V(G,D)&=\int_{\boldsymbol{x}}p_{\text{data}}(\boldsymbol{x})\log D(\boldsymbol{x})\,dx+\int_{\boldsymbol{z}}p_{\boldsymbol{z}}(\boldsymbol{z})\log(1-D(g(\boldsymbol{z})))\,dz\\&=\int_{\boldsymbol{x}}p_{\text{data}}(\boldsymbol{x})\log D(\boldsymbol{x})+p_g(\boldsymbol{x})\log(1-D(\boldsymbol{x}))\,dx\end{aligned}\]</div>
+    <div class="card blue" data-step="1" style="padding:14px 38px"><p>Put \(D^*_G\) in, and use \(\displaystyle KL(P\,\|\,Q)=\int_{-\infty}^{\infty}p(x)\log\frac{p(x)}{q(x)}\,dx\)</p>\[C(G)=-\log 4+KL\!\left(p_{\text{data}}\,\middle\|\,\frac{p_{\text{data}}+p_g}{2}\right)+KL\!\left(p_g\,\middle\|\,\frac{p_{\text{data}}+p_g}{2}\right)\]</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>… it is the JS divergence</h2>
+  <div class="body">
+    <p class="big center">\(\displaystyle JSD(P\,\|\,Q)=\tfrac12 KL(P\,\|\,M)+\tfrac12 KL(Q\,\|\,M),\qquad M=\tfrac12(P+Q)\)</p>
+    <div class="card green center" data-step="1" style="font-size:60px">\[C(G)=-\log 4+2\cdot JSD\left(p_{\text{data}}\,\|\,p_g\right)\]</div>
+    <p class="center" data-step="1">With a perfect D, training G means pulling \(p_g\) towards \(p_{\text{data}}\), measured by JSD.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>The game has one best ending</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:640px 1fr;gap:50px">
+      <div class="stack" style="gap:34px">
+        <div class="card green"><h4>Theorem 1</h4><p>The global minimum of the virtual training criterion \(C(G)\) is achieved if and only if \(p_g=p_{\text{data}}\). At that point, \(C(G)\) achieves the value \(-\log 4\).</p></div>
+        <p>At the bottom D is reduced to guessing: \(D^*=\tfrac12\) everywhere.</p>
+      </div>
+      <figure><canvas data-demo="value" width="940" height="620" role="img" aria-label="C of G as a function of how far the generated bell curve is from the data; the minimum is minus log 4"></canvas><figcaption>Computed for two bell curves of the same width, one of them sliding</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>Results of the first paper</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;gap:44px;align-items:start">
+      <figure><img src="img/paper-mnist.webp" alt="MNIST samples" style="width:430px"><figcaption>MNIST</figcaption></figure>
+      <figure><img src="img/paper-cifar-fc.webp" alt="CIFAR-10 samples of the fully connected model" style="width:430px"><figcaption>CIFAR-10, fully connected model</figcaption></figure>
+      <figure><img src="img/paper-cifar-conv.webp" alt="CIFAR-10 samples of the convolutional model" style="width:430px"><figcaption>CIFAR-10, convolutional D and “deconvolutional” G</figcaption></figure>
+    </div>
+    <div class="callout amber">Yellow column: the training example <em class="amber">nearest</em> to the sample beside it. G has not just memorized the training set.</div>
+    <p class="src center">Goodfellow et al., <a href="https://arxiv.org/abs/1406.2661">Generative Adversarial Networks</a> (2014), Figure 2</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DCGAN in code</p>
+  <h2>DCGAN implementations</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <a class="card green nb" href="https://github.com/tjwei/GAN_Tutorial/blob/master/DCGAN_intro_for_MNIST.ipynb"><h4>MNIST</h4><img src="img/tile-mnist.webp" alt="" class="px"><p>28 × 28, gray</p></a>
+      <a class="card blue nb" href="https://github.com/tjwei/GAN_Tutorial/blob/master/DCGAN_intro_for_Fashion_MNIST.ipynb"><h4>Fashion MNIST</h4><img src="img/tile-fashion.webp" alt="" class="px"><p>28 × 28, gray</p></a>
+      <a class="card amber nb" href="https://github.com/tjwei/GAN_Tutorial/blob/master/DCGAN_intro_for_cifar10.ipynb"><h4>CIFAR-10</h4><img src="img/tile-cifar10.webp" alt="" class="px"><p>32 × 32, color</p></a>
+    </div>
+    <a class="video code" href="https://github.com/tjwei/GAN_Tutorial"><span><b>github.com/tjwei/GAN_Tutorial</b><br><span class="muted">The notebooks open in Colab</span></span></a>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DCGAN in code</p>
+  <h2>The generator</h2>
+  <div class="body fill">
+<pre class="s"><code class="language-python">latent_dim = 100
+generator = tf.keras.Sequential([
+    Dense(7*7*256, use_bias=False, input_shape=(latent_dim,)),
+    BatchNormalization(),
+    LeakyReLU(),
+    Reshape((7, 7, 256)),
+    Conv2DTranspose(128, (5, 5), strides=(1, 1), padding='same', use_bias=False),
+    BatchNormalization(),
+    LeakyReLU(),
+    Conv2DTranspose(64, (5, 5), strides=(2, 2), padding='same', use_bias=False),
+    BatchNormalization(),
+    LeakyReLU(),
+    Conv2DTranspose(1, (5, 5), strides=(2, 2), padding='same',
+                    use_bias=False, activation='tanh')
+])</code></pre>
+    <p class="center" style="font-size:33px"><span class="tag amber">100</span> → <span class="tag">7 × 7 × 256</span> → <span class="tag">7 × 7 × 128</span> → <span class="tag">14 × 14 × 64</span> → <span class="tag blue">28 × 28 × 1</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DCGAN in code</p>
+  <h2>The discriminator</h2>
+  <div class="body fill">
+<pre><code class="language-python">discriminator = tf.keras.Sequential([
+    Conv2D(64, (5, 5), strides=(2, 2), padding='same', input_shape=(28, 28, 1)),
+    BatchNormalization(),
+    LeakyReLU(),
+    Dropout(0.3),
+    Conv2D(128, (5, 5), strides=(2, 2), padding='same'),
+    BatchNormalization(),
+    LeakyReLU(),
+    Dropout(0.3),
+    Flatten(),
+    Dense(1)
+])</code></pre>
+    <p class="center" style="font-size:33px"><span class="tag blue">28 × 28 × 1</span> → <span class="tag">14 × 14 × 64</span> → <span class="tag">7 × 7 × 128</span> → <span class="tag amber">1 logit</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DCGAN in code</p>
+  <h2>Two losses, one training step</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1fr 1fr;gap:30px">
+      <div class="stack"><pre class="s"><code class="language-python">loss_fn = BinaryCrossentropy(from_logits=True)
+
+def generator_loss(generated_output):
+    return loss_fn(tf.ones_like(generated_output),
+                   generated_output)
+
+def discriminator_loss(real_output,
+                       generated_output):
+    real_loss = loss_fn(tf.ones_like(real_output),
+                        real_output)
+    generated_loss = loss_fn(
+        tf.zeros_like(generated_output),
+        generated_output)
+    return real_loss + generated_loss</code></pre></div>
+      <div class="stack"><pre class="s"><code class="language-python">noise = tf.random.normal([BATCH_SIZE, latent_dim])
+with tf.GradientTape() as gen_tape, \
+     tf.GradientTape() as disc_tape:
+    generated = generator(noise, training=True)
+    real_logits = discriminator(images,
+                                training=True)
+    fake_logits = discriminator(generated,
+                                training=True)
+    gen_loss = generator_loss(fake_logits)
+    disc_loss = discriminator_loss(real_logits,
+                                   fake_logits)</code></pre>
+      <div class="card amber"><p>G wants the label <b>1</b> for its own pictures. Then each optimizer, <code>Adam(1e-4)</code>, updates only its own network.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DCGAN in code</p>
+  <h2>Watch it train</h2>
+  <div class="body fill">
+    <div class="btns"><button class="on" data-set="mnist">MNIST</button><button data-set="fashion">Fashion MNIST</button><button data-set="cifar10">CIFAR-10</button></div>
+    <canvas data-demo="epochs" data-set="mnist" width="1500" height="440" role="img" aria-label="Sixteen generated pictures, redrawn after every epoch of training"></canvas>
+    <p class="src center">Saved outputs of the <a href="https://github.com/tjwei/GAN_Tutorial">GAN_Tutorial</a> notebooks. The sixteen \(z\) stay the same in every epoch.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>Implementation details</h1>
+  <p class="sub">A game that is easy to state and hard to train</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" d="M190 470V330Q190 262 258 262H382Q450 262 450 330V470Z" fill="#bfe0d3"/><rect class="k" x="294" y="224" width="52" height="42" fill="#dbe8e2"/>
+    <path class="k f" d="M320 62V26"/><circle class="k" cx="320" cy="22" r="14" fill="#ffd76a"/><rect class="k" x="212" y="62" width="216" height="164" rx="36" fill="#eaf6f1"/>
+    <circle class="k" cx="272" cy="136" r="34" fill="#fff"/><circle class="k" cx="368" cy="136" r="34" fill="#fff"/><path class="k f" d="M306 136H334"/><circle class="eye" cx="278" cy="146" r="12"/><circle class="eye" cx="374" cy="146" r="12"/><path class="k f" d="M296 196H344"/>
+    <path class="k f" d="M196 350C130 380 120 420 176 470" style="stroke-width:34px"/><path d="M196 350C130 380 120 420 176 470" fill="none" stroke="#bfe0d3" stroke-width="22"/>
+    <path d="M440 352C500 360 536 350 530 296" fill="none" stroke="#142b28" stroke-width="34" stroke-linecap="round"/><path d="M440 352C500 360 536 350 530 296" fill="none" stroke="#bfe0d3" stroke-width="22" stroke-linecap="round"/>
+    <g class="a-bob"><g transform="translate(520 330)"><path class="k h" d="M-24 -16L-14 -92H14L24 -16Z" fill="#fff7e6"/><path class="k h" d="M-14 -92L-28 -128Q0 -146 28 -128L14 -92Z" fill="#fff7e6"/><path class="k" d="M0 -138V-170M-13 -156H13"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#fff7e6"/></g><path class="k" d="M494 284C490 262 506 250 522 256C544 250 556 266 550 284C544 302 502 302 494 284Z" fill="#eaf6f1"/></g>
+    <path class="k" d="M40 512L96 440H544L600 512Z" fill="#fff"/>
+    <path fill="#c98a4b" d="M96 440H152L138 464H77ZM208 440H264L259 464H198ZM320 440H376L381 464H320ZM432 440H488L502 464H442ZM138 464H198L189 488H124ZM259 464H320L320 488H254ZM381 464H442L451 488H386ZM502 464H563L582 488H516ZM58 488H124L110 512H40ZM189 488H254L250 512H180ZM320 488H386L390 512H320ZM451 488H516L530 512H460Z"/>
+    <path class="k" d="M40 512H600V548H40Z" fill="#c98a4b"/>
+    <g transform="translate(120 490)"><path class="k h" d="M-24 -16L-18 -78H18L24 -16Z" fill="#4a5f59"/><path class="k h" d="M-28 -78V-108H-14V-96H-7V-108H7V-96H14V-108H28V-78Z" fill="#4a5f59"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#4a5f59"/></g><g transform="translate(214 496)"><path class="k h" d="M-20 -16L-10 -62H10L20 -16Z" fill="#4a5f59"/><circle class="k h" cx="0" cy="-74" r="18" fill="#4a5f59"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#4a5f59"/></g><g transform="translate(300 488)"><path class="k h" d="M-24 -16C-20 -50 -8 -52 -4 -66C-20 -62 -30 -54 -38 -62C-44 -78 -22 -98 -10 -106L-6 -122L8 -108C34 -96 36 -52 26 -16Z" fill="#4a5f59"/><circle class="eye" cx="-8" cy="-86" r="5"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#4a5f59"/></g><g transform="translate(400 498)"><path class="k h" d="M-20 -16L-10 -62H10L20 -16Z" fill="#fff7e6"/><circle class="k h" cx="0" cy="-74" r="18" fill="#fff7e6"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#fff7e6"/></g><g transform="translate(566 498)"><path class="k h" d="M-24 -16L-18 -78H18L24 -16Z" fill="#fff7e6"/><path class="k h" d="M-28 -78V-108H-14V-96H-7V-108H7V-96H14V-108H28V-78Z" fill="#fff7e6"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#fff7e6"/></g>
+    <path d="M100 548V624M540 548V624" stroke="#142b28" stroke-width="14" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Implementation details</p>
+  <h2>The loss for G in practice</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:760px 1fr;gap:50px">
+      <div class="stack" style="gap:34px">
+        <div class="card rose" style="position:relative"><h4>Not this: maximize</h4><p style="font-size:29px">\[-\tfrac12\mathbb{E}_{\boldsymbol{x}\sim p_{\text{data}}}\log D(\boldsymbol{x})-\tfrac12\mathbb{E}_{\boldsymbol{z}}\log(1-D(G(\boldsymbol{z})))\]</p>
+          <svg viewBox="0 0 100 100" width="58" style="position:absolute;right:26px;top:20px" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#b3364a" stroke-width="13"/><path d="M22 22L78 78" stroke="#b3364a" stroke-width="13"/></svg></div>
+        <div class="card green" data-step="1"><h4>This: minimize</h4><p style="font-size:46px">\[-\tfrac12\,\mathbb{E}_{\boldsymbol{z}}\log D(G(\boldsymbol{z}))\]</p></div>
+        <p data-step="1">Early in training D rejects everything. The first loss then gives G almost <em class="rose">no gradient</em>, just when G needs it most.</p>
+      </div>
+      <figure><canvas data-demo="gloss" width="860" height="600" role="img" aria-label="Size of the gradient that G receives from the two losses, as D goes from sure it is fake to fooled"></canvas><figcaption>Size of the push that each loss gives to D’s logit</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Implementation details</p>
+  <h2>Algorithm 1: training a GAN</h2>
+  <div class="body fill">
+    <div class="card algo">
+      <p><b>for</b> number of training iterations <b>do</b></p>
+      <div class="in"><p><b>for</b> \(k\) steps <b>do</b> <span class="muted">(the paper uses \(k=1\))</span></p>
+        <div class="in blueb">
+          <p>Sample a minibatch of \(m\) noise samples \(\{\boldsymbol{z}^{(1)},\dots,\boldsymbol{z}^{(m)}\}\) and \(m\) examples \(\{\boldsymbol{x}^{(1)},\dots,\boldsymbol{x}^{(m)}\}\)</p>
+          <p>Update the <em class="blue">discriminator</em> by ascending its stochastic gradient:</p>
+          <p>\(\displaystyle\nabla_{\theta_d}\frac1m\sum_{i=1}^m\Bigl[\log D\bigl(\boldsymbol{x}^{(i)}\bigr)+\log\Bigl(1-D\bigl(G\bigl(\boldsymbol{z}^{(i)}\bigr)\bigr)\Bigr)\Bigr]\)</p></div>
+        <div class="in greenb" data-step="1">
+          <p>Sample a minibatch of \(m\) noise samples \(\{\boldsymbol{z}^{(1)},\dots,\boldsymbol{z}^{(m)}\}\)</p>
+          <p>Update the <em>generator</em> by descending its stochastic gradient:</p>
+          <p>\(\displaystyle\nabla_{\theta_g}\frac1m\sum_{i=1}^m\log\Bigl(1-D\bigl(G\bigl(\boldsymbol{z}^{(i)}\bigr)\bigr)\Bigr)\)</p></div>
+      </div>
+    </div>
+    <p class="src">Any standard gradient-based rule works for the updates; the paper used momentum. Goodfellow et al., <a href="https://arxiv.org/abs/1406.2661">arXiv:1406.2661</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Implementation details</p>
+  <h2>DCGAN: guidelines for a stable GAN</h2>
+  <div class="body">
+    <table style="font-size:34px" class="guide">
+      <tr><th></th><th>Generator</th><th>Discriminator</th></tr>
+      <tr><td><b>Instead of pooling</b></td><td>fractional-strided convolutions</td><td>strided convolutions</td></tr>
+      <tr><td><b>Batchnorm</b></td><td>yes</td><td>yes</td></tr>
+      <tr><td><b>Fully connected hidden layers</b></td><td>remove them for deeper architectures</td><td>remove them for deeper architectures</td></tr>
+      <tr><td><b>Activation</b></td><td>ReLU in all layers, Tanh for the output</td><td>LeakyReLU in all layers</td></tr>
+    </table>
+    <p class="src">Radford, Metz, Chintala, <a href="https://arxiv.org/abs/1511.06434">Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks</a> (DCGAN)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Implementation details</p>
+  <h2>The DCGAN generator</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 640" style="--h:640px" role="img" aria-label="DCGAN generator: 100 numbers, projected and reshaped to 4 by 4 by 1024, then four fractionally-strided convolutions up to 64 by 64 by 3">
+      <defs><marker id="dc-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="a" x="60" y="230" width="34" height="200" rx="8"/><text class="t" x="77" y="206">100 <tspan style="font-family:KaTeX_Math,Georgia,serif;font-style:italic">z</tspan></text>
+      <path class="ln" d="M104 330H238" marker-end="url(#dc-tip)"/><text class="c" x="172" y="506">Project and</text><text class="c" x="172" y="538">reshape</text>
+      <g class="a-fade" style="--d:0.20s"><g><path d="M250 325h230l-34 34h-230Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round" transform="translate(34 -34)"/><path d="M480 325l34 -34v44l-34 34Z" fill="#9fc1e6" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round"/><rect x="250" y="325" width="230" height="44" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g><text class="t" x="382.0" y="273">1024</text><text class="c" x="365.0" y="407" style="fill:#142b28">4 × 4</text></g>
+      <path class="ln a-draw" pathLength="1" style="--d:0.35s" d="M524 330H578" marker-end="url(#dc-tip)"/>
+      <text class="c" x="552" y="584">CONV 1</text>
+      <g class="a-fade" style="--d:0.55s"><g><path d="M590 310h170l-48 48h-170Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round" transform="translate(48 -48)"/><path d="M760 310l48 -48v88l-48 48Z" fill="#9fc1e6" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round"/><rect x="590" y="310" width="170" height="88" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g><text class="t" x="699.0" y="244">512</text><text class="c" x="675.0" y="436" style="fill:#142b28">8 × 8</text></g>
+      <path class="ln a-draw" pathLength="1" style="--d:0.70s" d="M818 330H888" marker-end="url(#dc-tip)"/>
+      <text class="c" x="854" y="584">CONV 2</text>
+      <g class="a-fade" style="--d:0.90s"><g><path d="M900 279h120l-66 66h-120Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round" transform="translate(66 -66)"/><path d="M1020 279l66 -66v168l-66 66Z" fill="#9fc1e6" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round"/><rect x="900" y="279" width="120" height="168" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g><text class="t" x="993.0" y="195">256</text><text class="c" x="960.0" y="485" style="fill:#142b28">16 × 16</text></g>
+      <path class="ln a-draw" pathLength="1" style="--d:1.05s" d="M1096 330H1168" marker-end="url(#dc-tip)"/>
+      <text class="c" x="1133" y="584">CONV 3</text>
+      <g class="a-fade" style="--d:1.25s"><g><path d="M1180 238h80l-84 84h-80Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round" transform="translate(84 -84)"/><path d="M1260 238l84 -84v268l-84 84Z" fill="#9fc1e6" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round"/><rect x="1180" y="238" width="80" height="268" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g><text class="t" x="1262.0" y="136">128</text><text class="c" x="1220.0" y="544" style="fill:#142b28">32 × 32</text></g>
+      <path class="ln a-draw" pathLength="1" style="--d:1.40s" d="M1354 330H1428" marker-end="url(#dc-tip)"/>
+      <text class="c" x="1378" y="584">CONV 4</text>
+      <g class="a-fade" style="--d:1.60s"><g><path d="M1440 177h20l-104 104h-20Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round" transform="translate(104 -104)"/><path d="M1460 177l104 -104v410l-104 104Z" fill="#9fc1e6" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round"/><rect x="1440" y="177" width="20" height="410" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g><text class="t" x="1502.0" y="55">3</text><text class="c" x="1450.0" y="625" style="fill:#142b28">64 × 64</text></g>
+      <text class="t" x="1560" y="636" style="fill:#1d5fae"><tspan style="font-family:KaTeX_Math,Georgia,serif;font-style:italic;font-size:38px">G</tspan>(<tspan style="font-family:KaTeX_Math,Georgia,serif;font-style:italic;font-size:38px">z</tspan>)</text>
+    </svg></figure>
+    <p class="center">Four <em>fractionally-strided convolutions</em>, 5 × 5, stride 2 (some papers wrongly call them deconvolutions). No fully connected or pooling layers.</p>
+    <p class="src center">Redrawn after Figure 1 of Radford et al., <a href="https://arxiv.org/abs/1511.06434">DCGAN</a> (generator for LSUN scenes)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Implementation details</p>
+  <h2>A fractional-strided convolution</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1200px 1fr;gap:44px">
+      <canvas data-demo="tconv" width="1200" height="640" role="img" aria-label="Each cell of a 7 by 7 input stamps a 5 by 5 patch into a 14 by 14 output"></canvas>
+      <div class="stack">
+        <p>Each input cell <em class="amber">stamps</em> the 5 × 5 kernel into the output, scaled by its value.</p>
+        <p>Moving one cell in the input moves the stamp <b>two</b> cells in the output. The picture doubles in size.</p>
+        <p class="muted small">The kernel here is a fixed smooth bump; in a GAN it is learned.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">How to train a GAN</p>
+  <h2>How to train a GAN: tips 1 to 6</h2>
+  <div class="body">
+    <div class="cols hacks" style="--n:3">
+      <div class="card green"><h4>1. Normalize the inputs</h4><p>Images between −1 and 1, Tanh as the last layer of G</p></div>
+      <div class="card green"><h4>2. A modified loss function</h4><p>For G: maximize \(\log D\) instead of minimizing \(\log(1-D)\)</p></div>
+      <div class="card green"><h4>3. Use a spherical Z</h4><p>Sample from a Gaussian, not from a uniform cube</p></div>
+      <div class="card blue"><h4>4. BatchNorm / Instance Norm</h4><p>Each minibatch is all real or all generated</p></div>
+      <div class="card blue"><h4>5. Avoid sparse gradients</h4><p>No ReLU, no MaxPool. LeakyReLU in both G and D</p></div>
+      <div class="card blue"><h4>6. Soft and noisy labels</h4><p>Real: 0.7 to 1.2. Fake: 0 to 0.3. Flip a few for D</p></div>
+    </div>
+    <p class="src">Chintala, Denton, Arjovsky, Mathieu, <a href="https://github.com/soumith/ganhacks">How to Train a GAN? Tips and tricks to make GANs work</a>. The authors no longer maintain the list.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">How to train a GAN</p>
+  <h2>How to train a GAN: tips 7 to 12</h2>
+  <div class="body">
+    <div class="cols hacks" style="--n:3">
+      <div class="card amber"><h4>7. Stability tricks from RL</h4><p>Experience replay: show D some old generations</p></div>
+      <div class="card amber"><h4>8. Use the ADAM optimizer</h4><p>ADAM for G, SGD for D</p></div>
+      <div class="card amber"><h4>9. Track failures early</h4><p>D loss at 0 is a failure. So are gradient norms over 100</p></div>
+      <div class="card violet"><h4>10. Don’t balance loss via statistics</h4><p>No schedule for G and D steps. “It’s hard and we’ve all tried it.”</p></div>
+      <div class="card violet"><h4>11. If you have labels, use them</h4><p>Let D classify the samples as well</p></div>
+      <div class="card violet"><h4>12. Dropout in G</h4><p>In the training phase <b>and</b> in the test phase</p></div>
+    </div>
+    <p class="src">Chintala, Denton, Arjovsky, Mathieu, <a href="https://github.com/soumith/ganhacks">How to Train a GAN? Tips and tricks to make GANs work</a>. The authors no longer maintain the list.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">How to train a GAN</p>
+  <h2>Why a spherical Z?</h2>
+  <div class="body fill">
+    <canvas data-demo="sphere" width="1560" height="560" role="img" aria-label="Left: histogram of the length of Gaussian vectors in 100 dimensions, concentrated near 10. Right: the straight line between two of them dips to about 7, the great circle stays near 10"></canvas>
+    <p class="center">In 100 dimensions a Gaussian \(\boldsymbol z\) lives on a <em>shell</em>. A straight line between two samples cuts through empty space, so interpolate along a <em>great circle</em>.</p>
+    <p class="src center">White, <a href="https://arxiv.org/abs/1609.04468">Sampling Generative Networks</a> (2016)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">How to train a GAN</p>
+  <h2>Harder to train: a run that fails</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1060px 1fr;gap:40px">
+      <canvas data-demo="plane" data-run="hop" width="1060" height="680" role="img" aria-label="A failed training run: all generated points sit in one cluster and jump from cluster to cluster"></canvas>
+      <div class="stack">
+        <p>Same data, other settings: smaller networks, G learns faster than D, momentum 0.9, no noise on the inputs.</p>
+        <p>G puts everything in <em class="rose">one</em> place that D believes in. D learns to reject it. G moves on to the next.</p>
+        <div class="callout rose" style="font-size:34px">Mode collapse: whatever \(\boldsymbol z\) you try, the pictures look the same.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Condition</h1>
+  <p class="sub">Tell G what to make</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="a-bob"><path class="k f" d="M96 130V60L150 46V116"/><circle cx="82" cy="132" r="16" class="eye"/><circle cx="136" cy="118" r="16" class="eye"/><path class="k f" d="M548 150V84"/><circle cx="534" cy="152" r="16" class="eye"/><path class="k f" d="M548 84Q576 92 574 118"/></g>
+    <path class="k" d="M196 440V340Q196 276 260 276H380Q444 276 444 340V440Z" fill="#dccff2"/><rect class="k" x="294" y="244" width="52" height="38" fill="#dbe8e2"/>
+    <rect class="k" x="214" y="86" width="212" height="162" rx="38" fill="#f4effc"/><circle class="eye" cx="278" cy="156" r="13"/><circle class="eye" cx="362" cy="156" r="13"/><path class="k f" d="M286 198Q320 226 354 198"/>
+    <path class="k f" d="M206 160C196 20 444 20 434 160" style="stroke-width:16px"/><rect class="k" x="176" y="124" width="46" height="84" rx="20" fill="#b3364a"/><rect class="k" x="418" y="124" width="46" height="84" rx="20" fill="#b3364a"/>
+    <path d="M208 350C150 370 142 410 162 452" fill="none" stroke="#142b28" stroke-width="34" stroke-linecap="round"/><path d="M208 350C150 370 142 410 162 452" fill="none" stroke="#dccff2" stroke-width="22" stroke-linecap="round"/>
+    <path d="M432 350C480 376 470 410 440 440" fill="none" stroke="#142b28" stroke-width="34" stroke-linecap="round"/><path d="M432 350C480 376 470 410 440 440" fill="none" stroke="#dccff2" stroke-width="22" stroke-linecap="round"/>
+    <path class="k" d="M44 600L84 420H556L596 600Z" fill="#edf4fc"/><path class="k" d="M44 600H596V630H44Z" fill="#9fc1e6"/>
+    <ellipse class="k" cx="160" cy="510" rx="76" ry="58" fill="#142b28"/><ellipse cx="160" cy="510" rx="52" ry="39" fill="none" stroke="#56716a" stroke-width="4"/><ellipse class="k h" cx="160" cy="510" rx="24" ry="18" fill="#ffd76a"/>
+    <path d="M286 450V572M350 450V572M414 450V572M478 450V572" stroke="#56716a" stroke-width="8" stroke-linecap="round"/>
+    <rect class="k h" x="264" y="532" width="44" height="26" rx="8" fill="#6a45b0"/><rect class="k h" x="328" y="478" width="44" height="26" rx="8" fill="#087d66"/><rect class="k h a-pop" style="--d:.6s" x="392" y="446" width="44" height="26" rx="8" fill="#d98200"/><rect class="k h" x="456" y="516" width="44" height="26" rx="8" fill="#b3364a"/>
+    <circle class="k h" cx="540" cy="470" r="16" fill="#ffd76a"/><circle class="k h" cx="548" cy="530" r="16" fill="#bfe0d3"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition</p>
+  <h2>Choose the attributes, get a picture</h2>
+  <div class="body fill">
+    <canvas data-demo="attrs" width="1500" height="520" role="img" aria-label="Six drawn creatures; the buttons change color, ears and glasses of all of them, while size and face stay different"></canvas>
+    <div class="row" style="justify-content:center;gap:40px">
+      <div class="btns"><span>Color</span><button data-hue="green" class="on">green</button><button data-hue="violet">violet</button><button data-hue="amber">yellow</button></div>
+      <div class="btns"><span>Ears</span><button data-ear="round">round</button><button data-ear="pointed" class="on">pointed</button><button data-ear="long">long</button></div>
+      <div class="btns"><span>Glasses</span><button data-gls="yes" class="on">yes</button><button data-gls="no">no</button></div>
+    </div>
+    <p class="center">The <em class="amber">condition</em> is what you choose. Everything else comes from \(\boldsymbol z\).</p>
+    <p class="src center">Creatures drawn by a few lines of code. The real thing, for cartoon portraits: <a href="http://make.girls.moe">make.girls.moe</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition</p>
+  <h2>Four ways to use a label</h2>
+  <div class="body">
+    <table style="font-size:33px">
+      <tr><th style="width:330px"></th><th>Paper</th><th style="width:330px"></th></tr>
+      <tr><td><b>Conditional GAN</b></td><td>Conditional Generative Adversarial Nets</td><td><a href="https://arxiv.org/abs/1411.1784">arXiv:1411.1784</a></td></tr>
+      <tr><td><b>Semi-supervised GAN</b></td><td>Semi-Supervised Learning with Generative Adversarial Networks</td><td><a href="https://arxiv.org/abs/1606.01583">arXiv:1606.01583</a></td></tr>
+      <tr><td><b>InfoGAN</b></td><td>InfoGAN: Interpretable Representation Learning by Information Maximizing Generative Adversarial Nets</td><td><a href="https://arxiv.org/abs/1606.03657">arXiv:1606.03657</a></td></tr>
+      <tr><td><b>ACGAN</b></td><td>Conditional Image Synthesis with Auxiliary Classifier GANs</td><td><a href="https://arxiv.org/abs/1610.09585">arXiv:1610.09585</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition</p>
+  <h2>Conditional GAN</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 590" style="--h:590px" role="img" aria-label="Diagram of CGAN">
+      <defs><marker id="CGAN-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker><marker id="CGAN-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="CGAN-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker></defs>
+      <rect class="n" x="40" y="30" width="230" height="110" rx="20"/><text class="m" x="155" y="102" style="font-size:56px">X</text>
+      <rect class="a" x="40" y="215" width="230" height="110" rx="20"/><text class="t" x="155" y="283" style="font-size:42px">Class</text>
+      <path class="ln" d="M155 140V213"/>
+      <rect class="n" x="40" y="450" width="230" height="100" rx="20"/><text class="m" x="155" y="514" style="font-size:54px">z</text>
+      <path class="ln real" d="M274 85C640 85 820 226 1050 228" marker-end="url(#CGAN-g)"/>
+      <path class="ln " d="M274 270H1050" marker-end="url(#CGAN-n)"/>
+      <path class="ln " d="M274 270C450 270 480 462 630 466" marker-end="url(#CGAN-n)"/>
+      <path class="ln " d="M274 500H630" marker-end="url(#CGAN-n)"/>
+      <path class="ln fake" d="M824 495C960 495 930 322 1050 314" marker-end="url(#CGAN-r)"/>
+      <rect class="g" x="640" y="420" width="180" height="150" rx="22"/><text class="t" x="730" y="520" style="font-size:78px;fill:#087d66">G</text>
+      <rect class="b" x="1060" y="190" width="240" height="160" rx="22"/><text class="t" x="1180" y="298" style="font-size:84px;fill:#1d5fae">D</text>
+      <path class="ln dash" d="M1306 250L1482 160" marker-end="url(#CGAN-n)"/><path class="ln dash" d="M1306 292L1482 380" marker-end="url(#CGAN-n)"/>
+      <circle class="g" cx="1552" cy="130" r="72"/><text class="t" x="1552" y="142" style="font-size:34px;fill:#087d66">Real</text><circle class="r" cx="1552" cy="410" r="72"/><text class="t" x="1552" y="422" style="font-size:34px;fill:#b3364a">Fake</text>
+    </svg></figure>
+    <div class="callout blue">The class goes into <em class="blue">both</em> networks. D judges the pair: is this a real picture <b>of this class</b>?</div>
+    <p class="src">Mirza, Osindero, <a href="https://arxiv.org/abs/1411.1784">arXiv:1411.1784</a> (2014)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition</p>
+  <h2>Conditional GAN: same <i>z</i>, three labels</h2>
+  <div class="body fill">
+    <canvas data-demo="cond" width="1560" height="596" role="img" aria-label="Three panels, one per label. With label 0 the points form a ring, with label 1 a slanted bar, with label 2 a smile"></canvas>
+    <p class="center">One G and one D. The label switches both what G draws and what D accepts.</p>
+    <p class="src center">A real run on points in the plane, with the same 80 \(\boldsymbol z\) in every panel</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition</p>
+  <h2>Semi-supervised GAN</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 590" style="--h:590px" role="img" aria-label="Diagram of SGAN">
+      <defs><marker id="SGAN-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker><marker id="SGAN-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="SGAN-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker></defs>
+      <rect class="n" x="40" y="215" width="230" height="110" rx="20"/><text class="m" x="155" y="287" style="font-size:56px">X</text>
+      <rect class="a" x="40" y="30" width="230" height="110" rx="20"/><text class="t" x="155" y="98" style="font-size:42px">Class</text>
+      <path class="ln" d="M155 140V213"/>
+      <rect class="n" x="40" y="450" width="230" height="100" rx="20"/><text class="m" x="155" y="514" style="font-size:54px">z</text>
+      <path class="ln real" d="M274 270H1050" marker-end="url(#SGAN-g)"/>
+      <path class="ln " d="M274 500H630" marker-end="url(#SGAN-n)"/>
+      <path class="ln fake" d="M824 495C1000 495 1180 480 1180 362" marker-end="url(#SGAN-r)"/>
+      <path data-step="1" class="ln dash" d="M1180 186C1180 60 700 85 280 85" marker-end="url(#SGAN-n)"/>
+      <rect class="g" x="640" y="420" width="180" height="150" rx="22"/><text class="t" x="730" y="520" style="font-size:78px;fill:#087d66">G</text>
+      <rect class="b" x="1060" y="190" width="240" height="160" rx="22"/><text class="t" x="1180" y="292" style="font-size:66px;fill:#1d5fae">D/C</text>
+      <path class="ln dash" d="M1306 250L1482 160" marker-end="url(#SGAN-n)"/><path class="ln dash" d="M1306 292L1482 380" marker-end="url(#SGAN-n)"/>
+      <circle class="g" cx="1552" cy="130" r="72"/><text class="t" x="1552" y="142" style="font-size:34px;fill:#087d66">Real</text><circle class="r" cx="1552" cy="410" r="72"/><text class="t" x="1552" y="422" style="font-size:34px;fill:#b3364a">Fake</text>
+    </svg></figure>
+    <div class="callout blue">D is also a <em class="blue">classifier</em>: it names the class of a picture, or says fake. A few labeled pictures and many unlabeled ones train it together.</div>
+    <p class="src">Odena, <a href="https://arxiv.org/abs/1606.01583">arXiv:1606.01583</a> (2016)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition</p>
+  <h2>InfoGAN</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 590" style="--h:590px" role="img" aria-label="Diagram of InfoGAN">
+      <defs><marker id="InfoGAN-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker><marker id="InfoGAN-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="InfoGAN-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker></defs>
+      <rect class="n" x="40" y="30" width="230" height="110" rx="20"/><text class="m" x="155" y="102" style="font-size:56px">X</text>
+      <rect class="a" x="40" y="190" width="230" height="150" rx="20"/><text class="t s" x="66" y="240" style="font-size:36px">Latent</text><text class="c s" x="66" y="280">discrete</text><text class="c s" x="66" y="314">continuous</text>
+      
+      <rect class="n" x="40" y="450" width="230" height="100" rx="20"/><text class="m" x="155" y="514" style="font-size:54px">z</text>
+      <path class="ln real" d="M274 85C700 85 1180 20 1180 178" marker-end="url(#InfoGAN-g)"/>
+      <path class="ln " d="M274 270C450 270 480 462 630 466" marker-end="url(#InfoGAN-n)"/>
+      <path class="ln " d="M274 500H630" marker-end="url(#InfoGAN-n)"/>
+      <path class="ln fake" d="M824 495C1000 495 1180 480 1180 362" marker-end="url(#InfoGAN-r)"/>
+      <path data-step="1" class="ln dash" d="M1054 270H280" marker-end="url(#InfoGAN-n)"/>
+      <rect class="g" x="640" y="420" width="180" height="150" rx="22"/><text class="t" x="730" y="520" style="font-size:78px;fill:#087d66">G</text>
+      <rect class="b" x="1060" y="190" width="240" height="160" rx="22"/><text class="t" x="1180" y="292" style="font-size:66px;fill:#1d5fae">D/C</text>
+      <path class="ln dash" d="M1306 250L1482 160" marker-end="url(#InfoGAN-n)"/><path class="ln dash" d="M1306 292L1482 380" marker-end="url(#InfoGAN-n)"/>
+      <circle class="g" cx="1552" cy="130" r="72"/><text class="t" x="1552" y="142" style="font-size:34px;fill:#087d66">Real</text><circle class="r" cx="1552" cy="410" r="72"/><text class="t" x="1552" y="422" style="font-size:34px;fill:#b3364a">Fake</text>
+    </svg></figure>
+    <div class="callout blue">No labels at all. G gets an extra code, and the code must be <em class="blue">readable</em> from the picture again. G has to use it for something visible.</div>
+    <p class="src">Chen et al., <a href="https://arxiv.org/abs/1606.03657">arXiv:1606.03657</a> (2016)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition</p>
+  <h2>InfoGAN finds the groups by itself</h2>
+  <div class="body fill">
+    <canvas data-demo="codes" width="1560" height="610" role="img" aria-label="Two training runs. Without the information term all four codes are mixed over all clusters. With it, each code takes one cluster"></canvas>
+    <p class="center">Four clusters, no labels. Once the code must be readable, each \(c\) takes <em>one</em> cluster.</p>
+    <p class="src center">Two real runs from the same start. Which code gets which cluster is up to chance.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition</p>
+  <h2>ACGAN</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 590" style="--h:590px" role="img" aria-label="Diagram of ACGAN">
+      <defs><marker id="ACGAN-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker><marker id="ACGAN-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="ACGAN-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker></defs>
+      <rect class="n" x="40" y="30" width="230" height="110" rx="20"/><text class="m" x="155" y="102" style="font-size:56px">X</text>
+      <rect class="a" x="40" y="215" width="230" height="110" rx="20"/><text class="t" x="155" y="283" style="font-size:42px">Class</text>
+      <path class="ln" d="M155 140V213"/>
+      <rect class="n" x="40" y="450" width="230" height="100" rx="20"/><text class="m" x="155" y="514" style="font-size:54px">z</text>
+      <path class="ln real" d="M274 85C700 85 1180 20 1180 178" marker-end="url(#ACGAN-g)"/>
+      <path class="ln " d="M274 270C450 270 480 462 630 466" marker-end="url(#ACGAN-n)"/>
+      <path class="ln " d="M274 500H630" marker-end="url(#ACGAN-n)"/>
+      <path class="ln fake" d="M824 495C1000 495 1180 480 1180 362" marker-end="url(#ACGAN-r)"/>
+      <path data-step="1" class="ln dash" d="M1054 270H280" marker-end="url(#ACGAN-n)"/>
+      <rect class="g" x="640" y="420" width="180" height="150" rx="22"/><text class="t" x="730" y="520" style="font-size:78px;fill:#087d66">G</text>
+      <rect class="b" x="1060" y="190" width="240" height="160" rx="22"/><text class="t" x="1180" y="292" style="font-size:66px;fill:#1d5fae">D/C</text>
+      <path class="ln dash" d="M1306 250L1482 160" marker-end="url(#ACGAN-n)"/><path class="ln dash" d="M1306 292L1482 380" marker-end="url(#ACGAN-n)"/>
+      <circle class="g" cx="1552" cy="130" r="72"/><text class="t" x="1552" y="142" style="font-size:34px;fill:#087d66">Real</text><circle class="r" cx="1552" cy="410" r="72"/><text class="t" x="1552" y="422" style="font-size:34px;fill:#b3364a">Fake</text>
+    </svg></figure>
+    <div class="callout blue">The class goes into G only. D has two answers to give: real or fake, <b>and</b> <em class="blue">which class</em>.</div>
+    <p class="src">Odena, Olah, Shlens, <a href="https://arxiv.org/abs/1610.09585">arXiv:1610.09585</a> (2016)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition</p>
+  <h2>The four side by side</h2>
+  <div class="body">
+    <table style="font-size:34px" class="cmp">
+      <tr><th></th><th>Real data has labels</th><th>G gets</th><th>D gets</th><th>D answers</th></tr>
+      <tr><td><b>Conditional GAN</b></td><td>all</td><td>\(\boldsymbol z\), class</td><td>picture, class</td><td>real or fake</td></tr>
+      <tr><td><b>Semi-supervised GAN</b></td><td>some</td><td>\(\boldsymbol z\)</td><td>picture</td><td>class, or fake</td></tr>
+      <tr><td><b>InfoGAN</b></td><td>none</td><td>\(\boldsymbol z\), latent code</td><td>picture</td><td>real or fake, latent code</td></tr>
+      <tr><td><b>ACGAN</b></td><td>all</td><td>\(\boldsymbol z\), class</td><td>picture</td><td>real or fake, class</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition</p>
+  <h2>CGAN and ACGAN in code</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:30px">
+      <div class="stack"><h3>CGAN <span class="tag blue">label goes into D</span></h3>
+<pre class="s"><code class="language-python">_0 = Input((28, 28, 1))
+_1 = Input((10,))
+_ = Conv2D(64, (5, 5), strides=(2, 2), ...)(_0)
+# ... one more Conv2D
+_ = Flatten()(_)
+_ = concatenate([_, _1])
+_ = Dense(50)(_)
+_ = BatchNormalization()(_)
+_ = LeakyReLU()(_)
+_ = Dense(1)(_)
+discriminator = Model(inputs=[_0, _1], outputs=_)</code></pre></div>
+      <div class="stack"><h3>ACGAN <span class="tag amber">label comes out of D</span></h3>
+<pre class="s"><code class="language-python">_i = Input((28, 28, 1))
+_ = Conv2D(64, (5, 5), strides=(2, 2), ...)(_i)
+# ... one more Conv2D
+_ = Flatten()(_)
+_0 = Dense(1)(_)
+_1 = Dense(10)(_)
+discriminator = Model(inputs=_i, outputs=[_0, _1])
+
+# generator_loss
+loss_d = BCE(tf.ones_like(out_d), out_d)
+loss_c = CCE(labels, out_c)
+return loss_d + loss_c</code></pre></div>
+    </div>
+    <p>G is the same in both: <code>concatenate([z, label])</code>, then the DCGAN generator.</p>
+    <p class="src"><a href="https://github.com/tjwei/GAN_Tutorial/blob/master/CGAN_intro_for_MNIST.ipynb">CGAN notebook</a> · <a href="https://github.com/tjwei/GAN_Tutorial/blob/master/ACGAN_intro_for_MNIST.ipynb">ACGAN notebook</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition</p>
+  <h2>Ask for a digit, get that digit</h2>
+  <div class="body fill">
+    <div class="btns"><button class="on" data-set="cgan">CGAN, MNIST</button><button data-set="acgan">ACGAN, MNIST</button><button data-set="accifar">ACGAN, CIFAR-10</button></div>
+    <canvas data-demo="epochs" data-set="cgan" width="1600" height="430" role="img" aria-label="Two rows of ten generated pictures, one column per label, redrawn after every epoch"></canvas>
+    <p class="src center">Saved outputs of the <a href="https://github.com/tjwei/GAN_Tutorial">GAN_Tutorial</a> notebooks. Column = label, row = another \(\boldsymbol z\).</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>Pix2Pix</h1>
+  <p class="sub">From one picture to another</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <defs><clipPath id="art-left"><rect x="0" y="0" width="236" height="400"/></clipPath><clipPath id="art-right"><rect x="236" y="0" width="300" height="400"/></clipPath></defs>
+    <rect class="k" x="40" y="60" width="560" height="430" rx="16" fill="#fff"/><path d="M120 490L84 630M520 490L556 630" stroke="#c98a4b" stroke-width="16" stroke-linecap="round"/>
+    <g transform="translate(84 96) scale(1.02)">
+      <g clip-path="url(#art-left)"><g class=""><path class="k" fill="#fff" d="M118 210C60 200 40 120 6 110L30 92C84 92 96 150 126 158Z"/><path class="k f" d="M382 170C470 130 480 270 372 268" style="stroke-width:22px"/><path d="M382 170C470 130 480 270 372 268" fill="none" stroke="#fff" stroke-width="11"/><path class="k" fill="#fff" d="M110 200C110 110 170 84 250 84C330 84 392 112 392 200C392 280 336 316 250 316C164 316 110 282 110 200Z"/><path class="k" fill="#fff" d="M176 92C184 52 316 52 324 92C300 104 200 104 176 92Z"/><circle class="k" cx="250" cy="46" r="17" fill="#fff"/><path class="k f h" d="M250 262V214M250 236Q226 232 220 214M250 246Q276 242 282 226"/><g fill="#fff" class="k h"><circle cx="250" cy="150" r="17"/><circle cx="250" cy="196" r="17"/><circle cx="224" cy="166" r="17"/><circle cx="276" cy="166" r="17"/><circle cx="234" cy="192" r="15"/><circle cx="268" cy="192" r="15"/></g><circle class="k h" cx="250" cy="175" r="12" fill="#fff"/></g></g>
+      <g clip-path="url(#art-right)"><rect x="236" y="-20" width="260" height="380" fill="#edf4fc"/><g class=""><path class="k" fill="#7db8a6" d="M118 210C60 200 40 120 6 110L30 92C84 92 96 150 126 158Z"/><path class="k f" d="M382 170C470 130 480 270 372 268" style="stroke-width:22px"/><path d="M382 170C470 130 480 270 372 268" fill="none" stroke="#7db8a6" stroke-width="11"/><path class="k" fill="#7db8a6" d="M110 200C110 110 170 84 250 84C330 84 392 112 392 200C392 280 336 316 250 316C164 316 110 282 110 200Z"/><path class="k" fill="#ffd76a" d="M176 92C184 52 316 52 324 92C300 104 200 104 176 92Z"/><circle class="k" cx="250" cy="46" r="17" fill="#ffd76a"/><path class="k f h" d="M250 262V214M250 236Q226 232 220 214M250 246Q276 242 282 226"/><g fill="#f2a0ae" class="k h"><circle cx="250" cy="150" r="17"/><circle cx="250" cy="196" r="17"/><circle cx="224" cy="166" r="17"/><circle cx="276" cy="166" r="17"/><circle cx="234" cy="192" r="15"/><circle cx="268" cy="192" r="15"/></g><circle class="k h" cx="250" cy="175" r="12" fill="#ffd76a"/></g></g>
+    </g>
+    <g class="a-bob"><rect class="k" x="296" y="446" width="60" height="36" rx="12" fill="#1d5fae" transform="translate(0 -36)"/><path class="k f" d="M326 446V500" style="stroke-width:10px"/><rect class="k" x="312" y="496" width="28" height="78" rx="12" fill="#c98a4b"/></g>
+    <g transform="translate(230 540)"><path class="k f" d="M0 -30V-54"/><circle class="k" cx="0" cy="-60" r="11" fill="#ffd76a"/><rect class="k" x="-78" y="-30" width="156" height="126" rx="32" fill="#bfe0d3"/><circle cx="-24" cy="20" r="17" fill="#fff"/><circle cx="34" cy="20" r="17" fill="#fff"/><circle class="eye" cx="-18" cy="13" r="9"/><circle class="eye" cx="40" cy="13" r="9"/><path class="k f h" d="M-12 56Q6 72 24 56"/></g><path class="k" d="M306 590C300 566 316 556 334 560C352 558 358 578 350 594C340 606 312 606 306 590Z" fill="#bfe0d3"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>Image-to-image translation</h2>
+  <div class="body fill">
+    <figure><img src="img/pix2pix-examples.webp" alt="Six tasks: labels to street scene, aerial photo to map, labels to facade, day to night, black and white to color, edges to photo" style="width:1560px;max-height:none"></figure>
+    <p class="src center">Isola, Zhu, Zhou, Efros, <a href="https://arxiv.org/abs/1611.07004">Image-to-Image Translation with Conditional Adversarial Networks</a>. Code: <a href="https://github.com/phillipi/pix2pix">Pix2Pix</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>Labels to facades</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:auto 960px;gap:30px;justify-content:center">
+      <div class="rowlab"><span>Input</span><span>Ground truth</span><span>Output of G</span></div>
+      <img src="img/facades.webp" alt="Six building fronts: label map, real photo, generated picture" style="width:960px;border-radius:8px">
+    </div>
+    <p class="center">G follows the plan of the windows and doors, but it invents the <em>style</em>.</p>
+    <p class="src center">Isola et al., <a href="https://arxiv.org/abs/1611.07004">Pix2Pix</a>, facades data set</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>The set-up</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 560" style="--h:560px" role="img" aria-label="A line drawing goes into G, the output is compared with the real picture">
+      <defs><marker id="su-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <g class="ill" transform="translate(30 190) scale(0.8)"><g class=""><path class="k" fill="#fff" d="M118 210C60 200 40 120 6 110L30 92C84 92 96 150 126 158Z"/><path class="k f" d="M382 170C470 130 480 270 372 268" style="stroke-width:22px"/><path d="M382 170C470 130 480 270 372 268" fill="none" stroke="#fff" stroke-width="11"/><path class="k" fill="#fff" d="M110 200C110 110 170 84 250 84C330 84 392 112 392 200C392 280 336 316 250 316C164 316 110 282 110 200Z"/><path class="k" fill="#fff" d="M176 92C184 52 316 52 324 92C300 104 200 104 176 92Z"/><circle class="k" cx="250" cy="46" r="17" fill="#fff"/><path class="k f h" d="M250 262V214M250 236Q226 232 220 214M250 246Q276 242 282 226"/><g fill="#fff" class="k h"><circle cx="250" cy="150" r="17"/><circle cx="250" cy="196" r="17"/><circle cx="224" cy="166" r="17"/><circle cx="276" cy="166" r="17"/><circle cx="234" cy="192" r="15"/><circle cx="268" cy="192" r="15"/></g><circle class="k h" cx="250" cy="175" r="12" fill="#fff"/></g></g><text class="c" x="230" y="500" style="font-size:30px">input</text>
+      <path class="ln" d="M436 320H610" marker-end="url(#su-tip)"/><rect class="g" x="620" y="220" width="210" height="200" rx="22"/><text class="t" x="725" y="352" style="font-size:96px;fill:#087d66">G</text><path class="ln" d="M834 320H990" marker-end="url(#su-tip)"/>
+      <g class="ill" transform="translate(1010 300) scale(0.72)"><g class=""><path class="k" fill="#9fc1e6" d="M118 210C60 200 40 120 6 110L30 92C84 92 96 150 126 158Z"/><path class="k f" d="M382 170C470 130 480 270 372 268" style="stroke-width:22px"/><path d="M382 170C470 130 480 270 372 268" fill="none" stroke="#9fc1e6" stroke-width="11"/><path class="k" fill="#9fc1e6" d="M110 200C110 110 170 84 250 84C330 84 392 112 392 200C392 280 336 316 250 316C164 316 110 282 110 200Z"/><path class="k" fill="#e8d5b5" d="M176 92C184 52 316 52 324 92C300 104 200 104 176 92Z"/><circle class="k" cx="250" cy="46" r="17" fill="#e8d5b5"/><path class="k f h" d="M250 262V214M250 236Q226 232 220 214M250 246Q276 242 282 226"/><g fill="#fff7e6" class="k h"><circle cx="250" cy="150" r="17"/><circle cx="250" cy="196" r="17"/><circle cx="224" cy="166" r="17"/><circle cx="276" cy="166" r="17"/><circle cx="234" cy="192" r="15"/><circle cx="268" cy="192" r="15"/></g><circle class="k h" cx="250" cy="175" r="12" fill="#d98200"/></g></g><text class="c s" x="1400" y="430" style="font-size:30px">output</text>
+      <g class="ill" transform="translate(1010 0) scale(0.72)"><g class=""><path class="k" fill="#7db8a6" d="M118 210C60 200 40 120 6 110L30 92C84 92 96 150 126 158Z"/><path class="k f" d="M382 170C470 130 480 270 372 268" style="stroke-width:22px"/><path d="M382 170C470 130 480 270 372 268" fill="none" stroke="#7db8a6" stroke-width="11"/><path class="k" fill="#7db8a6" d="M110 200C110 110 170 84 250 84C330 84 392 112 392 200C392 280 336 316 250 316C164 316 110 282 110 200Z"/><path class="k" fill="#ffd76a" d="M176 92C184 52 316 52 324 92C300 104 200 104 176 92Z"/><circle class="k" cx="250" cy="46" r="17" fill="#ffd76a"/><path class="k f h" d="M250 262V214M250 236Q226 232 220 214M250 246Q276 242 282 226"/><g fill="#f2a0ae" class="k h"><circle cx="250" cy="150" r="17"/><circle cx="250" cy="196" r="17"/><circle cx="224" cy="166" r="17"/><circle cx="276" cy="166" r="17"/><circle cx="234" cy="192" r="15"/><circle cx="268" cy="192" r="15"/></g><circle class="k h" cx="250" cy="175" r="12" fill="#ffd76a"/></g></g><text class="c s" x="1400" y="130" style="font-size:30px">target</text>
+      <path d="M1190 246V296" stroke="#d98200" stroke-width="8" fill="none"/><path d="M1190 236l-16 22h32ZM1190 306l-16 -22h32Z" fill="#d98200"/><text class="t s" x="1222" y="284" style="fill:#a85a00;font-size:30px">should agree</text>
+    </svg></figure>
+    <div data-step="1"><p class="statement center" style="font-size:62px">Isn’t it just <span class="green">supervised learning</span>?</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>Pix2Pix = supervised + a judge</h2>
+  <div class="body fill">
+    <p class="center" style="font-size:44px">\(\displaystyle G^*=\arg\min_G\max_D\;\mathcal L_{cGAN}(G,D)+\lambda\,\mathcal L_{L1}(G)\)</p>
+    <figure><svg viewBox="0 0 1696 560" style="--h:560px" role="img" aria-label="D sees the input together with either the target or the output, and says real or fake">
+      <defs><marker id="pp-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <g class="ill" transform="translate(10 250) scale(0.62)"><g class=""><path class="k" fill="#fff" d="M118 210C60 200 40 120 6 110L30 92C84 92 96 150 126 158Z"/><path class="k f" d="M382 170C470 130 480 270 372 268" style="stroke-width:22px"/><path d="M382 170C470 130 480 270 372 268" fill="none" stroke="#fff" stroke-width="11"/><path class="k" fill="#fff" d="M110 200C110 110 170 84 250 84C330 84 392 112 392 200C392 280 336 316 250 316C164 316 110 282 110 200Z"/><path class="k" fill="#fff" d="M176 92C184 52 316 52 324 92C300 104 200 104 176 92Z"/><circle class="k" cx="250" cy="46" r="17" fill="#fff"/><path class="k f h" d="M250 262V214M250 236Q226 232 220 214M250 246Q276 242 282 226"/><g fill="#fff" class="k h"><circle cx="250" cy="150" r="17"/><circle cx="250" cy="196" r="17"/><circle cx="224" cy="166" r="17"/><circle cx="276" cy="166" r="17"/><circle cx="234" cy="192" r="15"/><circle cx="268" cy="192" r="15"/></g><circle class="k h" cx="250" cy="175" r="12" fill="#fff"/></g></g><path class="ln" d="M330 356H440" marker-end="url(#pp-tip)"/><rect class="g" x="450" y="270" width="180" height="170" rx="22"/><text class="t" x="540" y="384" style="font-size:84px;fill:#087d66">G</text><path class="ln" d="M634 356H738" marker-end="url(#pp-tip)"/>
+      <g class="ill" transform="translate(752 300) scale(0.56)"><g class=""><path class="k" fill="#9fc1e6" d="M118 210C60 200 40 120 6 110L30 92C84 92 96 150 126 158Z"/><path class="k f" d="M382 170C470 130 480 270 372 268" style="stroke-width:22px"/><path d="M382 170C470 130 480 270 372 268" fill="none" stroke="#9fc1e6" stroke-width="11"/><path class="k" fill="#9fc1e6" d="M110 200C110 110 170 84 250 84C330 84 392 112 392 200C392 280 336 316 250 316C164 316 110 282 110 200Z"/><path class="k" fill="#e8d5b5" d="M176 92C184 52 316 52 324 92C300 104 200 104 176 92Z"/><circle class="k" cx="250" cy="46" r="17" fill="#e8d5b5"/><path class="k f h" d="M250 262V214M250 236Q226 232 220 214M250 246Q276 242 282 226"/><g fill="#fff7e6" class="k h"><circle cx="250" cy="150" r="17"/><circle cx="250" cy="196" r="17"/><circle cx="224" cy="166" r="17"/><circle cx="276" cy="166" r="17"/><circle cx="234" cy="192" r="15"/><circle cx="268" cy="192" r="15"/></g><circle class="k h" cx="250" cy="175" r="12" fill="#d98200"/></g></g><g class="ill" transform="translate(752 86) scale(0.56)"><g class=""><path class="k" fill="#7db8a6" d="M118 210C60 200 40 120 6 110L30 92C84 92 96 150 126 158Z"/><path class="k f" d="M382 170C470 130 480 270 372 268" style="stroke-width:22px"/><path d="M382 170C470 130 480 270 372 268" fill="none" stroke="#7db8a6" stroke-width="11"/><path class="k" fill="#7db8a6" d="M110 200C110 110 170 84 250 84C330 84 392 112 392 200C392 280 336 316 250 316C164 316 110 282 110 200Z"/><path class="k" fill="#ffd76a" d="M176 92C184 52 316 52 324 92C300 104 200 104 176 92Z"/><circle class="k" cx="250" cy="46" r="17" fill="#ffd76a"/><path class="k f h" d="M250 262V214M250 236Q226 232 220 214M250 246Q276 242 282 226"/><g fill="#f2a0ae" class="k h"><circle cx="250" cy="150" r="17"/><circle cx="250" cy="196" r="17"/><circle cx="224" cy="166" r="17"/><circle cx="276" cy="166" r="17"/><circle cx="234" cy="192" r="15"/><circle cx="268" cy="192" r="15"/></g><circle class="k h" cx="250" cy="175" r="12" fill="#ffd76a"/></g></g>
+      <path d="M900 286V308" stroke="#d98200" stroke-width="8"/><text class="t s" x="920" y="308" style="fill:#a85a00;font-size:30px">L1</text>
+      <g data-step="1"><rect class="b" x="1210" y="250" width="180" height="180" rx="22"/><text class="t" x="1300" y="370" style="font-size:84px;fill:#1d5fae">D</text>
+      <path class="ln" d="M1034 190L1202 290" marker-end="url(#pp-tip)"/><path class="ln" d="M1034 420L1202 380" marker-end="url(#pp-tip)"/>
+      <path class="ln dash" d="M170 246C230 -40 1250 -50 1300 240" marker-end="url(#pp-tip)" style="stroke:#1d5fae"/>
+      <path class="ln dash" d="M1396 310L1500 236" marker-end="url(#pp-tip)"/><path class="ln dash" d="M1396 370L1500 440" marker-end="url(#pp-tip)"/><circle class="g" cx="1576" cy="200" r="70"/><text class="t" x="1576" y="212" style="font-size:34px;fill:#087d66">Real</text><circle class="r" cx="1576" cy="470" r="70"/><text class="t" x="1576" y="482" style="font-size:34px;fill:#b3364a">Fake</text></g>
+    </svg></figure>
+    <p class="center" data-step="1">D sees the <em class="blue">input too</em>: does this picture belong to this drawing?</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiment: circle to square</p>
+  <h2>One right answer: L1 and MSE both work</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:44px">
+      <figure><h3>L1</h3><img src="img/exp-one-l1.webp" alt="Circles, target squares, output squares" style="width:826px"></figure>
+      <figure><h3>MSE</h3><img src="img/exp-one-mse.webp" alt="Circles, target squares, output squares" style="width:826px"></figure>
+    </div>
+    <p class="center">Rows: input, target, output. The square has the color, size and place of the circle, so there is nothing to guess.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiment: circle to square</p>
+  <h2>Variation: some squares are turned by 45°</h2>
+  <div class="body fill">
+    <figure><img src="img/exp-variation.webp" alt="Four circles; two targets are upright squares, two stand on a corner" style="width:950px"></figure>
+    <p class="big center">The circle does not say which square is wanted. <em>What will the network draw?</em></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiment: circle to square</p>
+  <h2>Two right answers: MSE and L1 in trouble</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:44px">
+      <figure><h3>MSE</h3><img src="img/exp-mse.webp" alt="Outputs trained with MSE: blurred eight-pointed stars" style="width:826px"><figcaption data-step="1">the <em>average</em> of the two answers</figcaption></figure>
+      <figure><h3>L1</h3><img src="img/exp-l1.webp" alt="Outputs trained with L1: circles" style="width:826px"><figcaption data-step="1">sharp edges, but <em>a circle again</em></figcaption></figure>
+    </div>
+    <p class="center">Rows: input, target, output. Neither loss draws a square.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiment: circle to square</p>
+  <h2>Pix2Pix picks one and draws it clearly</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:44px">
+      <figure><h3>Pix2Pix, one training run</h3><img src="img/exp-pix2pix-a.webp" alt="All outputs are upright squares" style="width:826px"><figcaption>every output upright</figcaption></figure>
+      <figure><h3>Pix2Pix, another run</h3><img src="img/exp-pix2pix-b.webp" alt="All outputs are squares standing on a corner" style="width:826px"><figcaption>every output on its corner</figcaption></figure>
+    </div>
+    <p class="center">D only asks whether the picture <em>looks like</em> a real target. A square is fine, a blur or a circle is not.</p>
+    <p class="src center">The same experiment step by step, with animations: <a href="../../talks/math-in-deep-learning/#45">基礎數學概念在深度學習的應用</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>PatchGAN: a judge with many small windows</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1120px 1fr;gap:40px">
+      <canvas data-demo="patch" width="1120" height="580" role="img" aria-label="A 70 by 70 window moves over a 256 by 256 picture while the matching cell of a 30 by 30 grid lights up"></canvas>
+      <div class="stack">
+        <p>D of Pix2Pix gives not one answer but <em>30 × 30</em>.</p>
+        <p>Each answer judges one <em class="amber">70 × 70</em> patch of the picture.</p>
+        <p>The patches check the texture. The L1 loss keeps the whole in place.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>Pix2Pix in code</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1.15fr 1fr;gap:34px;align-items:start">
+<pre class="s"><code class="language-python">LAMBDA = 100
+
+def generator_loss(disc_generated_output,
+                   gen_output, target):
+  gan_loss = BCE(
+      tf.ones_like(disc_generated_output),
+      disc_generated_output)
+  # mean absolute error
+  l1_loss = tf.reduce_mean(
+      tf.abs(target - gen_output))
+  total_gen_loss = gan_loss + (LAMBDA * l1_loss)
+  return total_gen_loss</code></pre>
+      <div class="stack tightc">
+        <div class="card green"><h4>Generator</h4><p>A modified U-Net, with skip connections. Dropout in the first three decoder blocks.</p></div>
+        <div class="card blue"><h4>Discriminator</h4><p>A PatchGAN. Input and picture are concatenated.</p></div>
+        <div class="card amber"><h4>Data</h4><p>Facades. Resize to 286, crop to 256, flip at random.</p></div>
+      </div>
+    </div>
+    <a class="video code" style="padding:20px 34px" href="https://github.com/tjwei/GAN_Tutorial/blob/master/pix2pix.ipynb"><span><b>Pix2Pix implementation</b>, please open it in Colab<br><span class="muted">github.com/tjwei/GAN_Tutorial · pix2pix.ipynb</span></span></a>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">5</p>
+  <h1>CycleGAN</h1>
+  <p class="sub">Translation without pairs</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <defs><marker id="art-tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d98200"/></marker></defs>
+    <path d="M190 90C260 26 380 26 450 90" fill="none" stroke="#d98200" stroke-width="14" stroke-linecap="round" marker-end="url(#art-tip)"/>
+    <path d="M450 486C380 552 260 552 190 486" fill="none" stroke="#d98200" stroke-width="14" stroke-linecap="round" marker-end="url(#art-tip)"/>
+    <text x="320" y="116" font-size="64" font-weight="760" fill="#a85a00" text-anchor="middle">G</text><text x="320" y="504" font-size="64" font-weight="760" fill="#a85a00" text-anchor="middle">F</text>
+    <g transform="translate(150 300)"><path class="k" fill="#d29a63" d="M-58 -112L-78 -182L-24 -142ZM58 -112L78 -182L24 -142Z"/><path class="k" fill="#d29a63" d="M-72 -70C-72 -130 -40 -150 0 -150C40 -150 72 -130 72 -70C72 -10 58 30 50 70H-50C-58 30 -72 -10 -72 -70Z"/><path class="k" fill="#f3dcc0" d="M-62 92C-62 48 -34 34 0 34C34 34 62 48 62 92C62 128 34 146 0 146C-34 146 -62 128 -62 92Z"/><path class="k" fill="#7a4a26" d="M-34 -146C-30 -186 28 -188 34 -146C26 -112 12 -108 0 -84C-12 -108 -28 -112 -34 -146Z"/><circle class="eye" cx="-38" cy="-34" r="11"/><circle class="eye" cx="38" cy="-34" r="11"/><circle cx="-34" cy="-38" r="4" fill="#fff"/><circle cx="42" cy="-38" r="4" fill="#fff"/><ellipse cx="-24" cy="82" rx="8" ry="11" fill="#142b28"/><ellipse cx="24" cy="82" rx="8" ry="11" fill="#142b28"/><path d="M-22 118Q0 132 22 118" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+    <g class="a-pop" style="--d:.4s"><g transform="translate(490 300)"><path class="k" fill="#fff" d="M-58 -112L-78 -182L-24 -142ZM58 -112L78 -182L24 -142Z"/><path class="k" fill="#fff" d="M-72 -70C-72 -130 -40 -150 0 -150C40 -150 72 -130 72 -70C72 -10 58 30 50 70H-50C-58 30 -72 -10 -72 -70Z"/><g fill="#142b28"><path d="M-70 -84Q-46 -92 -26 -74Q-48 -78 -71 -68ZM70 -84Q46 -92 26 -74Q48 -78 71 -68ZM-70 -2Q-46 -8 -26 6Q-46 6 -67 14ZM70 -2Q46 -8 26 6Q46 6 67 14ZM-62 26Q-44 22 -28 34Q-44 34 -58 42ZM62 26Q44 22 28 34Q44 34 58 42ZM-10 -60Q0 -50 10 -60L0 20Z"/></g><path class="k" fill="#4a5f59" d="M-62 92C-62 48 -34 34 0 34C34 34 62 48 62 92C62 128 34 146 0 146C-34 146 -62 128 -62 92Z"/><path class="k" fill="#142b28" d="M-34 -146C-30 -186 28 -188 34 -146C26 -112 12 -108 0 -84C-12 -108 -28 -112 -34 -146Z"/><circle class="eye" cx="-38" cy="-34" r="12"/><circle class="eye" cx="38" cy="-34" r="12"/><circle cx="-34" cy="-38" r="4" fill="#fff"/><circle cx="42" cy="-38" r="4" fill="#fff"/><ellipse cx="-24" cy="82" rx="8" ry="11" fill="#dbe8e2"/><ellipse cx="24" cy="82" rx="8" ry="11" fill="#dbe8e2"/><path d="M-22 118Q0 132 22 118" fill="none" stroke="#dbe8e2" stroke-width="5" stroke-linecap="round"/></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>Unpaired image-to-image translation</h2>
+  <div class="body fill">
+    <figure><div class="row" style="gap:18px;justify-content:center"><img src="img/horse.webp" alt="A horse in a meadow" style="width:476px"><b class="green" style="font-size:80px">→</b><img src="img/horse-zebra.webp" alt="The same horse with zebra stripes" style="width:476px"></div></figure>
+    <p class="big center">Nobody has photos of the same animal as a horse <em>and</em> as a zebra.</p>
+    <p class="src center">Zhu*, Park*, Isola, Efros, <a href="https://junyanz.github.io/CycleGAN/">Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks</a>, Berkeley AI Research. Code: <a href="https://github.com/junyanz/CycleGAN">CycleGAN</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>Paired and unpaired data</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 680" style="--h:680px" role="img" aria-label="Paired: each shoe drawing has its shoe. Unpaired: a set of photos and a set of paintings">
+      <text class="t" x="358" y="50" style="font-size:42px;fill:#087d66">Paired</text><text class="m" x="240" y="112">x<tspan class="sub" dy="12">i</tspan></text><text class="m" x="480" y="112">y<tspan class="sub" dy="12">i</tspan></text>
+      <g class="ill"><g transform="translate(180 150)"><path class="k h" d="M0 70C0 40 6 24 20 20L44 34C60 44 86 46 104 54C116 60 118 70 118 78H0Z" fill="#fff"/><path class="k f h" d="M20 20Q34 44 46 34"/><path class="k" style="stroke-width:7px" d="M0 80H118"/></g><g transform="translate(420 150)"><path class="k h" d="M0 70C0 40 6 24 20 20L44 34C60 44 86 46 104 54C116 60 118 70 118 78H0Z" fill="#c98a4b"/><path class="k f h" d="M20 20Q34 44 46 34"/><path class="k" style="stroke-width:7px" d="M0 80H118"/></g></g><text class="m" x="358" y="216">,</text><path class="ln" style="stroke-width:5" d="M158 136q-18 0 -18 20v18q0 14 -12 14q12 0 12 14v18q0 20 18 20M560 136q18 0 18 20v18q0 14 12 14q-12 0 -12 14v18q0 20 -18 20"/><g class="ill"><g transform="translate(180 290)"><path class="k h" d="M10 0H50V44C70 52 104 54 112 78H10Z" fill="#fff"/><path class="k f h" d="M10 20H50"/><path class="k" style="stroke-width:7px" d="M0 80H118"/></g><g transform="translate(420 290)"><path class="k h" d="M10 0H50V44C70 52 104 54 112 78H10Z" fill="#4a5f59"/><path class="k f h" d="M10 20H50"/><path class="k" style="stroke-width:7px" d="M0 80H118"/></g></g><text class="m" x="358" y="356">,</text><path class="ln" style="stroke-width:5" d="M158 276q-18 0 -18 20v18q0 14 -12 14q12 0 12 14v18q0 20 18 20M560 276q18 0 18 20v18q0 14 12 14q-12 0 -12 14v18q0 20 -18 20"/><g class="ill"><g transform="translate(180 430)"><path class="k h" d="M0 78C0 30 20 10 34 14C44 40 70 40 90 48C110 54 120 64 120 78Z" fill="#fff"/><path class="k f h" d="M60 40L50 60M76 44L66 64"/><path class="k" style="stroke-width:7px" d="M0 80H118"/></g><g transform="translate(420 430)"><path class="k h" d="M0 78C0 30 20 10 34 14C44 40 70 40 90 48C110 54 120 64 120 78Z" fill="#cf7b88"/><path class="k f h" d="M60 40L50 60M76 44L66 64"/><path class="k" style="stroke-width:7px" d="M0 80H118"/></g></g><text class="m" x="358" y="496">,</text><path class="ln" style="stroke-width:5" d="M158 416q-18 0 -18 20v18q0 14 -12 14q12 0 12 14v18q0 20 18 20M560 416q18 0 18 20v18q0 14 12 14q-12 0 -12 14v18q0 20 -18 20"/>
+      <path class="ln dash" d="M790 30V640"/>
+      <text class="t" x="1236" y="50" style="font-size:42px;fill:#a85a00">Unpaired</text><text class="m" x="1076" y="112">X</text><text class="m" x="1396" y="112">Y</text>
+      <g class="ill"><g transform="translate(1010 140)"><rect class="k h" width="132" height="104" rx="6" fill="#cfe3f7"/><path d="M3 72H129V98Q129 101 126 101H6Q3 101 3 98Z" fill="#a9cfa0"/><path d="M40 74V44L62 26L84 44V74Z" fill="#c98a4b" class="k h"/></g><g transform="translate(1330 280)"><rect class="k h" width="132" height="104" rx="6" fill="#8fb3e6"/><path d="M3 72H129V98Q129 101 126 101H6Q3 101 3 98Z" fill="#e0b84a"/><path d="M40 74V44L62 26L84 44V74Z" fill="#b3364a" class="k h"/><path d="M10 20Q30 10 50 20T90 18M14 34Q40 26 60 34T112 30M12 92Q36 82 60 92T118 88" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></g></g><g class="ill"><g transform="translate(1010 280)"><rect class="k h" width="132" height="104" rx="6" fill="#dcebfa"/><path d="M3 72H129V98Q129 101 126 101H6Q3 101 3 98Z" fill="#d9c58f"/><path d="M36 78L66 24L96 78Z" fill="#6f9b6a" class="k h"/></g><g transform="translate(1330 420)"><rect class="k h" width="132" height="104" rx="6" fill="#f0c96a"/><path d="M3 72H129V98Q129 101 126 101H6Q3 101 3 98Z" fill="#3f8f7a"/><path d="M36 78L66 24L96 78Z" fill="#6a45b0" class="k h"/><path d="M10 20Q30 10 50 20T90 18M14 34Q40 26 60 34T112 30M12 92Q36 82 60 92T118 88" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></g></g><g class="ill"><g transform="translate(1010 420)"><rect class="k h" width="132" height="104" rx="6" fill="#f6d9c0"/><path d="M3 72H129V98Q129 101 126 101H6Q3 101 3 98Z" fill="#8fb3d9"/><path d="M20 60H100L88 76H32Z" fill="#7a6a8c" class="k h"/><path d="M60 58V22L90 52Z" fill="#fff" class="k h"/></g><g transform="translate(1330 140)"><rect class="k h" width="132" height="104" rx="6" fill="#b9a3e0"/><path d="M3 72H129V98Q129 101 126 101H6Q3 101 3 98Z" fill="#e08a5a"/><path d="M20 60H100L88 76H32Z" fill="#1d5fae" class="k h"/><path d="M60 58V22L90 52Z" fill="#fff" class="k h"/><path d="M10 20Q30 10 50 20T90 18M14 34Q40 26 60 34T112 30M12 92Q36 82 60 92T118 88" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></g></g>
+      <path class="ln" style="stroke-width:5" d="M984 132Q956 340 984 550M1168 132Q1196 340 1168 550M1304 132Q1276 340 1304 550M1488 132Q1516 340 1488 550"/>
+      <text class="c" x="358" y="622" style="font-size:32px">every drawing knows its shoe</text><text class="c" x="1236" y="622" style="font-size:32px">a pile of photos and a pile of paintings</text>
+    </svg><figcaption>Redrawn after Figure 2 of Zhu et al., <a href="https://arxiv.org/abs/1703.10593">CycleGAN</a> (2017)</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>There and back again</h2>
+  <div class="body fill">
+    <div class="cols center" style="gap:30px"><div class="card green" style="padding:18px 30px;font-size:46px">\(G(x)\approx Y,\quad F(y)\approx X\)</div><div class="card amber" data-step="1" style="padding:18px 30px;font-size:46px">\(F(G(x))=x,\quad G(F(y))=y\)</div></div>
+    <figure><svg viewBox="0 0 1696 600" style="--h:600px" role="img" aria-label="G maps X to Y, F maps Y to X, two discriminators; going around the cycle should return to the start">
+      <defs><marker id="cy-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker></defs>
+      <g><rect class="n" x="20" y="270" width="140" height="130" rx="14"/><text class="m" x="90" y="354" style="font-size:60px">X</text><rect class="n" x="330" y="270" width="140" height="130" rx="14"/><text class="m" x="400" y="354" style="font-size:60px">Y</text>
+        <path class="ln ar" d="M168 300Q245 230 322 300" marker-end="url(#cy-tip)"/><text class="m" x="245" y="244">G</text><path class="ln ar" d="M322 372Q245 442 168 372" marker-end="url(#cy-tip)"/><text class="m" x="245" y="466">F</text>
+        <path class="ln dash ar" d="M90 264V182" marker-end="url(#cy-tip)"/><path class="ln dash ar" d="M400 264V182" marker-end="url(#cy-tip)"/><text class="m" x="90" y="160">D<tspan class="sub" dy="12">X</tspan></text><text class="m" x="400" y="160">D<tspan class="sub" dy="12">Y</tspan></text></g>
+      <path class="ln dash" d="M536 40V580"/><path data-step="1" class="ln dash" d="M1114 40V580"/>
+      <g data-step="1">
+        <rect class="n" x="590" y="120" width="90" height="90" rx="12"/><text class="m" x="635" y="180">x</text><rect class="n" x="778" y="120" width="90" height="90" rx="12"/><text class="m" x="823" y="180">Ŷ</text><rect class="n" x="966" y="120" width="90" height="90" rx="12"/><text class="m" x="1011" y="180">x̂</text>
+        <path class="ln ar" d="M684 140Q729 90 774 140" marker-end="url(#cy-tip)"/><text class="m" x="729" y="92">G</text><path class="ln ar" d="M872 190Q917 240 962 190" marker-end="url(#cy-tip)"/><text class="m" x="917" y="272">F</text><path class="ln dash ar" d="M823 114V70" marker-end="url(#cy-tip)"/><text class="m" x="823" y="52">D<tspan class="sub" dy="12">Y</tspan></text>
+        <rect class="n" x="610" y="380" width="200" height="180" rx="14"/><text class="m" x="646" y="426">X</text><rect class="n" x="830" y="380" width="200" height="180" rx="14"/><text class="m" x="994" y="426">Y</text>
+        <circle cx="720" cy="454" r="15" class="B"/><circle cx="742" cy="522" r="15" fill="#8fb3e6" stroke="#1d5fae" stroke-width="3"/><circle cx="930" cy="478" r="15" class="R"/><path class="ln ar" d="M738 444Q850 404 916 464" marker-end="url(#cy-tip)"/><path class="ln ar" d="M918 494Q850 560 764 528" marker-end="url(#cy-tip)"/><path d="M700 454Q680 488 720 522" fill="none" stroke="#d98200" stroke-width="6"/></g>
+      <g data-step="1">
+        <rect class="n" x="1168" y="120" width="90" height="90" rx="12"/><text class="m" x="1213" y="180">y</text><rect class="n" x="1356" y="120" width="90" height="90" rx="12"/><text class="m" x="1401" y="180">X̂</text><rect class="n" x="1544" y="120" width="90" height="90" rx="12"/><text class="m" x="1589" y="180">ŷ</text>
+        <path class="ln ar" d="M1262 190Q1307 240 1352 190" marker-end="url(#cy-tip)"/><text class="m" x="1307" y="272">F</text><path class="ln ar" d="M1450 140Q1495 90 1540 140" marker-end="url(#cy-tip)"/><text class="m" x="1495" y="92">G</text><path class="ln dash ar" d="M1401 114V70" marker-end="url(#cy-tip)"/><text class="m" x="1401" y="52">D<tspan class="sub" dy="12">X</tspan></text>
+        <rect class="n" x="1188" y="380" width="200" height="180" rx="14"/><text class="m" x="1224" y="426">X</text><rect class="n" x="1408" y="380" width="200" height="180" rx="14"/><text class="m" x="1572" y="426">Y</text>
+        <circle cx="1500" cy="454" r="15" class="R"/><circle cx="1478" cy="522" r="15" fill="#f2a0ae" stroke="#b3364a" stroke-width="3"/><circle cx="1290" cy="490" r="15" class="B"/><path class="ln ar" d="M1484 444Q1380 408 1304 474" marker-end="url(#cy-tip)"/><path class="ln ar" d="M1304 506Q1370 566 1458 530" marker-end="url(#cy-tip)"/><path d="M1520 454Q1540 488 1500 522" fill="none" stroke="#d98200" stroke-width="6"/></g>
+      <g data-step="1"><text class="t" x="862" y="594" style="fill:#a85a00;font-size:28px">cycle-consistency loss</text><text class="t" x="1400" y="594" style="fill:#a85a00;font-size:28px">cycle-consistency loss</text></g>
+    </svg></figure>
+    <p class="src center">Redrawn after Figure 3 of Zhu et al., <a href="https://arxiv.org/abs/1703.10593">CycleGAN</a> (2017)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>What the cycle loss is for</h2>
+  <div class="body fill">
+    <div class="btns"><button data-set="nocyc">only the two judges</button><button class="on" data-set="cyc">with the cycle loss</button></div>
+    <canvas data-demo="cycle" width="1560" height="590" role="img" aria-label="Points in X are sent to Y by G and back by F. With the cycle loss they return to where they started"></canvas>
+    <p class="center">Without the cycle loss both judges are happy, but the way back ends in the <em class="rose">wrong group</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>One round, starting from a horse</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 660" style="--h:660px" role="img" aria-label="Input A becomes B and returns to A">
+      <defs><marker id="ca-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="ca-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker></defs>
+      <image href="img/horse.webp" x="475" y="70" width="170" height="141"/><rect x="475" y="70" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t" x="560" y="48" style="font-size:30px;font-style:italic">Input_A</text>
+      <text class="t" x="560" y="14" style="fill:#087d66;font-size:24px;letter-spacing:.08em"></text>
+      <path d="M468 140L350 140" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#ca-b)"/><rect class="a" x="95" y="85" width="250" height="110" rx="16"/><text class="t" x="220" y="151">Discriminator A</text><path d="M220 200L220 262" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#ca-b)"/><rect class="n" x="115" y="270" width="210" height="64" rx="32"/><text class="c" x="220" y="311" style="font-size:28px">decision 0 to 1</text>
+      <path d="M652 140L790 140" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#ca-c)"/><rect class="b" x="800" y="85" width="220" height="110" rx="16"/><text class="t" x="910" y="133">Generator</text><text class="t" x="910" y="171">A2B</text><path d="M1024 170L1136 262" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#ca-c)"/>
+      <g data-step="1"><image href="img/horse-zebra.webp" x="1105" y="270" width="170" height="141"/><rect x="1105" y="270" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t e" x="1090" y="352" style="font-size:30px;font-style:italic">Generated_B</text><path d="M1282 340L1370 340" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#ca-b)"/><rect class="a" x="1375" y="285" width="250" height="110" rx="16"/><text class="t" x="1500" y="351">Discriminator B</text><path d="M1500 280L1500 216" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#ca-b)"/><rect class="n" x="1395" y="146" width="210" height="64" rx="32"/><text class="c" x="1500" y="187" style="font-size:28px">decision 0 to 1</text></g>
+      <g data-step="2"><path d="M1140 420L1030 500" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#ca-c)"/><rect class="b" x="800" y="480" width="220" height="110" rx="16"/><text class="t" x="910" y="528">Generator</text><text class="t" x="910" y="566">B2A</text><path d="M794 535L656 535" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#ca-c)"/><image href="img/horse.webp" x="475" y="464" width="170" height="141"/><rect x="475" y="464" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t" x="560" y="642" style="font-size:30px;font-style:italic">Cyclic_A</text>
+      <path d="M560 226V452" stroke="#d98200" stroke-width="7" stroke-dasharray="4 14" stroke-linecap="round"/><text class="t s" x="588" y="352" style="fill:#a85a00">same picture?</text></g>
+    </svg></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>One round, starting from a zebra</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 660" style="--h:660px" role="img" aria-label="Input B becomes A and returns to B">
+      <defs><marker id="cb-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker><marker id="cb-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker></defs>
+      <image href="img/zebra.webp" x="1051" y="70" width="170" height="141"/><rect x="1051" y="70" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t" x="1136" y="48" style="font-size:30px;font-style:italic">Input_B</text>
+      <text class="t" x="1136" y="14" style="fill:#b3364a;font-size:24px;letter-spacing:.08em"></text>
+      <path d="M1228 140L1346 140" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#cb-b)"/><rect class="a" x="1351" y="85" width="250" height="110" rx="16"/><text class="t" x="1476" y="151">Discriminator B</text><path d="M1476 200L1476 262" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#cb-b)"/><rect class="n" x="1371" y="270" width="210" height="64" rx="32"/><text class="c" x="1476" y="311" style="font-size:28px">decision 0 to 1</text>
+      <path d="M1044 140L906 140" fill="none" stroke="#b3364a" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#cb-c)"/><rect class="b" x="676" y="85" width="220" height="110" rx="16"/><text class="t" x="786" y="133">Generator</text><text class="t" x="786" y="171">B2A</text><path d="M672 170L560 262" fill="none" stroke="#b3364a" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#cb-c)"/>
+      <g data-step="1"><image href="img/zebra-horse.webp" x="421" y="270" width="170" height="141"/><rect x="421" y="270" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t s" x="606" y="352" style="font-size:30px;font-style:italic">Generated_A</text><path d="M414 340L326 340" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#cb-b)"/><rect class="a" x="71" y="285" width="250" height="110" rx="16"/><text class="t" x="196" y="351">Discriminator A</text><path d="M196 280L196 216" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#cb-b)"/><rect class="n" x="91" y="146" width="210" height="64" rx="32"/><text class="c" x="196" y="187" style="font-size:28px">decision 0 to 1</text></g>
+      <g data-step="2"><path d="M556 420L666 500" fill="none" stroke="#b3364a" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#cb-c)"/><rect class="b" x="676" y="480" width="220" height="110" rx="16"/><text class="t" x="786" y="528">Generator</text><text class="t" x="786" y="566">A2B</text><path d="M902 535L1040 535" fill="none" stroke="#b3364a" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#cb-c)"/><image href="img/zebra.webp" x="1051" y="464" width="170" height="141"/><rect x="1051" y="464" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t" x="1136" y="642" style="font-size:30px;font-style:italic">Cyclic_B</text>
+      <path d="M1136 226V452" stroke="#d98200" stroke-width="7" stroke-dasharray="4 14" stroke-linecap="round"/><text class="t e" x="1108" y="352" style="fill:#a85a00">same picture?</text></g>
+    </svg></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>The full objective</h2>
+  <div class="body">
+    <div class="card blue" style="padding:12px 38px;font-size:35px">\[\mathcal L_{\text{GAN}}(G,D_Y,X,Y)=\mathbb E_{y\sim p_{\text{data}}(y)}[\log D_Y(y)]+\mathbb E_{x\sim p_{\text{data}}(x)}[\log(1-D_Y(G(x)))]\]</div>
+    <div class="card amber" data-step="1" style="padding:12px 38px;font-size:35px">\[\mathcal L_{\text{cyc}}(G,F)=\mathbb E_{x\sim p_{\text{data}}(x)}\bigl[\lVert F(G(x))-x\rVert_1\bigr]+\mathbb E_{y\sim p_{\text{data}}(y)}\bigl[\lVert G(F(y))-y\rVert_1\bigr]\]</div>
+    <div class="card green" data-step="2" style="padding:12px 38px;font-size:40px">\[\mathcal L(G,F,D_X,D_Y)=\mathcal L_{\text{GAN}}(G,D_Y,X,Y)+\mathcal L_{\text{GAN}}(F,D_X,Y,X)+\lambda\,\mathcal L_{\text{cyc}}(G,F)\]</div>
+    <p class="src">Zhu et al., <a href="https://arxiv.org/abs/1703.10593">arXiv:1703.10593</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>Inside the generator and the discriminator</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 720" style="--h:720px" role="img" aria-label="Generator: encoding with convolutions, transformation with ResNet blocks, decoding with deconvolutions. Discriminator: four convolutions and one more for the decision">
+      <defs><marker id="in-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <text class="t s" x="0" y="34" style="fill:#087d66;font-size:34px">Generator</text>
+      <image href="img/horse.webp" x="0" y="140" width="140" height="116"/><path class="ln" d="M150 198H206" marker-end="url(#in-tip)"/>
+      <rect class="g" x="216" y="70" width="270" height="296" rx="20"/><rect class="a" x="246" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(282 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 1</text><rect class="a" x="324" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(360 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 2</text><rect class="a" x="402" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(438 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 3</text><text class="t" x="351" y="340">Encoding</text>
+      <path class="ln" d="M490 198H536" marker-end="url(#in-tip)"/><rect class="n" x="546" y="176" width="70" height="70" rx="6"/><rect class="n" x="558" y="164" width="70" height="70" rx="6"/><rect class="n" x="570" y="152" width="70" height="70" rx="6"/><path class="ln" d="M650 198H696" marker-end="url(#in-tip)"/>
+      <rect class="v" x="706" y="70" width="330" height="296" rx="20"/><rect class="r" x="736" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(772 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">ResNet 1</text><rect class="r" x="814" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(850 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">ResNet 2</text><text class="t" x="908" y="200">…</text><rect class="r" x="946" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(982 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">ResNet n</text><text class="t" x="871" y="340">Transformation</text>
+      <path class="ln" d="M1040 198H1086" marker-end="url(#in-tip)"/><rect class="n" x="1096" y="176" width="70" height="70" rx="6"/><rect class="n" x="1108" y="164" width="70" height="70" rx="6"/><rect class="n" x="1120" y="152" width="70" height="70" rx="6"/><path class="ln" d="M1200 198H1236" marker-end="url(#in-tip)"/>
+      <rect class="g" x="1246" y="70" width="270" height="296" rx="20"/><rect class="b" x="1276" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(1312 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Deconv 1</text><rect class="b" x="1354" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(1390 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Deconv 2</text><rect class="a" x="1432" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(1468 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv</text><text class="t" x="1381" y="340">Decoding</text>
+      <path class="ln" d="M1520 198H1546" marker-end="url(#in-tip)"/><image href="img/horse-zebra.webp" x="1556" y="140" width="140" height="116"/>
+      <g data-step="1"><text class="t s" x="0" y="446" style="fill:#1d5fae;font-size:34px">Discriminator</text>
+      <image href="img/horse.webp" x="216" y="532" width="140" height="116"/><path class="ln" d="M366 590H436" marker-end="url(#in-tip)"/>
+      <rect class="b" x="446" y="470" width="350" height="240" rx="20"/><rect class="a" x="478" y="495" width="54" height="190" rx="8"/><text class="c" transform="translate(514 590.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 1</text><rect class="a" x="556" y="495" width="54" height="190" rx="8"/><text class="c" transform="translate(592 590.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 2</text><rect class="a" x="634" y="495" width="54" height="190" rx="8"/><text class="c" transform="translate(670 590.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 3</text><rect class="a" x="712" y="495" width="54" height="190" rx="8"/><text class="c" transform="translate(748 590.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 4</text>
+      <path class="ln" d="M800 590H856" marker-end="url(#in-tip)"/><rect class="n" x="866" y="568" width="70" height="70" rx="6"/><rect class="n" x="878" y="556" width="70" height="70" rx="6"/><rect class="n" x="890" y="544" width="70" height="70" rx="6"/><path class="ln" d="M970 590H1026" marker-end="url(#in-tip)"/><rect class="b" x="1036" y="470" width="116" height="240" rx="20"/><rect class="a" x="1067" y="495" width="54" height="190" rx="8"/><text class="c" transform="translate(1103 590.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv</text>
+      <path class="ln" d="M1156 590H1226" marker-end="url(#in-tip)"/><rect class="n" x="1236" y="552" width="260" height="76" rx="38"/><text class="t" x="1366" y="600">decision 0 to 1</text></g>
+    </svg></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>Horses and zebras, apples and oranges</h2>
+  <div class="body fill">
+    <figure><img src="img/cyclegan-objects.webp" alt="Horse to zebra, zebra to horse, apple to orange, orange to apple" style="width:970px;max-height:none"></figure>
+    <p class="src center">Zhu et al., <a href="https://github.com/junyanz/CycleGAN">CycleGAN</a> (2017)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>From paintings to photos</h2>
+  <div class="body fill">
+    <figure><img src="img/cyclegan-painting2photo.webp" alt="Six Monet paintings and photo-like versions of them" style="width:1120px;max-height:none"></figure>
+    <p class="src center">Zhu et al., <a href="https://github.com/junyanz/CycleGAN">CycleGAN</a> (2017)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>From photos to paintings</h2>
+  <div class="body fill">
+    <figure><img src="img/cyclegan-photo2painting.webp" alt="Four photos, each in the style of Monet, Van Gogh, Cezanne and Ukiyo-e" style="width:1150px;max-height:none"></figure>
+    <p class="src center">Zhu et al., <a href="https://github.com/junyanz/CycleGAN">CycleGAN</a> (2017)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>Winter and summer in Yosemite</h2>
+  <div class="body fill">
+    <figure><img src="img/cyclegan-season.webp" alt="Yosemite in winter turned to summer, and in summer turned to winter" style="width:1600px;max-height:none"></figure>
+    <p class="src center">Zhu et al., <a href="https://github.com/junyanz/CycleGAN">CycleGAN</a> (2017)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>(Optional) CycleGAN in code</h2>
+  <div class="body fill">
+<pre class="s"><code class="language-python">def D_loss(netD, real, fake, rec):
+    output_real = netD([real])
+    output_fake = netD([fake])
+    loss_D_real = loss_fn(output_real, K.ones_like(output_real))
+    loss_D_fake = loss_fn(output_fake, K.zeros_like(output_fake))
+    loss_G = loss_fn(output_fake, K.ones_like(output_fake))
+    loss_D = loss_D_real + loss_D_fake
+    loss_cyc = K.mean(K.abs(rec - real))
+    return loss_D, loss_G, loss_cyc
+
+loss_cyc = loss_cycA + loss_cycB
+loss_G = loss_GA + loss_GB + λ*loss_cyc</code></pre>
+    <a class="video code" style="padding:20px 34px" href="https://github.com/tjwei/GAN_Tutorial/blob/master/gan/CycleGAN-keras.ipynb"><span><b>github.com/tjwei/GAN_Tutorial</b><br><span class="muted">gan/CycleGAN-keras.ipynb, with the least-squares loss and λ = 10</span></span></a>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What to remember</p>
+  <h2>One argument, many uses</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>The game</h4><p>D separates real from fake. G makes the difference disappear.</p></div>
+      <div class="card amber"><h4>The condition</h4><p>A label, a code or a whole picture can tell G <b>what</b> to make.</p></div>
+      <div class="card blue"><h4>The judge</h4><p>A learned loss picks one sharp answer, where L1 and MSE get stuck between two.</p></div>
+    </div>
+    <div class="card"><h4>Next, and related</h4>
+      <p><a href="../wgan/">Wasserstein GAN</a>: what to do when \(p_g\) and \(p_{\text{data}}\) do not overlap<br>
+      <a href="../autoencoders/">Autoencoders</a> · <a href="../stable-diffusion-3/">Stable Diffusion 3</a> · <a href="../topics-moe-3d/">MoE, StoryDiffusion and 3D</a> · <a href="../../talks/math-in-deep-learning/">基礎數學概念在深度學習的應用</a></p></div>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="runs.js"></script>
+<script src="mnist-g.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

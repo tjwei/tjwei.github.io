@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深度生成模型與生成藝術｜魏澤人</title>
+<meta name="deck" content="深度生成模型與生成藝術 · 2022">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* used only in this deck: wide = large drawing, ic = small picture on a card, gal/tiles = rows of pictures, ask = a prompt */
+svg.wide{width:100%;height:auto;max-height:690px}
+svg.ic{width:100%;height:auto;max-height:170px;margin-bottom:18px}
+.slide>.body.fill{gap:18px}
+.slide>.body.fill>*{flex-shrink:0}
+.ask{font-size:36px;font-weight:650;color:var(--ink);line-height:1.35;border:3px solid var(--violet-line);border-radius:18px;padding:16px 30px;background:var(--violet-bg)}
+.gal{display:flex;gap:30px;justify-content:center;align-items:center}
+.gal figure{flex:none}
+.gal img{border-radius:10px}
+.tiles{display:grid;grid-template-columns:520px 590px;gap:26px;justify-content:center}
+.tiles img{width:100%;height:340px;object-fit:cover;border-radius:12px}
+.cap{font-size:26px;text-align:left}
+.ans{font-size:32px}
+.fam{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.fam .card{display:flex;flex-direction:column;gap:4px;padding:20px 34px;font-size:30px}
+.fam .card b{font-size:38px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);width:1640px;margin:0 auto;text-align:center;font-size:32px}
+.ff{display:grid;grid-template-columns:repeat(3,220px);gap:12px 26px;text-align:center;justify-content:center}
+.ff img{width:210px;height:210px;margin:0 auto;border-radius:8px}
+.pair{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px}
+.pair img{width:158px;height:122px;object-fit:contain;border-radius:8px;background:#fff}
+.pile{display:flex;flex-direction:column;gap:8px}
+.pile img{width:186px;height:auto}
+.br{font-size:110px;font-weight:200;line-height:1;color:var(--muted)}
+.br.tall{transform:scaleY(4)}
+.cm{font-size:60px;font-weight:700;color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <svg class="art" viewBox="0 0 640 680" aria-hidden="true">
+    <circle cx="330" cy="330" r="300" fill="#f4effc"/>
+    <!-- easel: left half still noise, right half already an owl -->
+    <path d="M300 560L250 662M540 560L590 662M420 100V60" fill="none" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/>
+    <rect x="238" y="98" width="366" height="430" rx="16" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(8 0)"><g transform="translate(414 322) scale(1.42) rotate(0)">
+      <path d="M-48 -88L-66 -132L-12 -104zM48 -88L66 -132L12 -104z" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-78 40C-83 -70 -62 -112 0 -112S83 -70 78 40C70 122 -70 122 -78 40z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="0" cy="52" rx="45" ry="38" fill="#edf4fc"/><path d="M-34 36q8 9 16 0M-8 36q8 9 16 0M18 36q8 9 16 0M-21 54q8 9 16 0M5 54q8 9 16 0M-8 72q8 9 16 0" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-75 -8C-103 14 -94 74 -66 84C-58 50 -62 20 -75 -8zM75 -8C103 14 94 74 66 84C58 50 62 20 75 -8z" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-33" cy="-42" r="27" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="33" cy="-42" r="27" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-33" cy="-42" r="15" fill="#a85a00"/><circle cx="33" cy="-42" r="15" fill="#a85a00"/><circle cx="-33" cy="-42" r="8" fill="#142b28"/><circle cx="33" cy="-42" r="8" fill="#142b28"/>
+      <path d="M-13 -22H13L0 4z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-30 104v14M-42 118h24M30 104v14M18 118h24" fill="none" stroke="#a85a00" stroke-width="8" stroke-linecap="round"/>
+    </g></g>
+    <path d="M241 101H372Q330 180 384 250T360 400T392 525H241z" fill="#fff"/>
+    <g class="a-fade"><circle cx="279" cy="332" r="7" fill="#087d66"/><circle cx="344" cy="304" r="7" fill="#dccff2"/><circle cx="262" cy="121" r="7" fill="#7fa8d6"/><circle cx="281" cy="209" r="7" fill="#e8b04a"/><circle cx="301" cy="447" r="7" fill="#7fa8d6"/><circle cx="294" cy="457" r="7" fill="#6a45b0"/><circle cx="317" cy="460" r="7" fill="#dccff2"/><circle cx="293" cy="122" r="7" fill="#1d5fae"/><circle cx="271" cy="495" r="7" fill="#1d5fae"/><circle cx="285" cy="128" r="7" fill="#087d66"/><circle cx="301" cy="401" r="7" fill="#7fa8d6"/><circle cx="325" cy="481" r="7" fill="#7fa8d6"/><circle cx="326" cy="344" r="7" fill="#6a45b0"/><circle cx="340" cy="155" r="7" fill="#6a45b0"/><circle cx="304" cy="218" r="7" fill="#e8b04a"/><circle cx="298" cy="364" r="7" fill="#087d66"/><circle cx="296" cy="446" r="7" fill="#dccff2"/><circle cx="290" cy="348" r="7" fill="#dccff2"/><circle cx="278" cy="249" r="7" fill="#1d5fae"/><circle cx="338" cy="508" r="7" fill="#e8b04a"/><circle cx="323" cy="393" r="7" fill="#087d66"/><circle cx="349" cy="474" r="7" fill="#dccff2"/><circle cx="266" cy="376" r="7" fill="#e8b04a"/><circle cx="336" cy="343" r="7" fill="#087d66"/><circle cx="268" cy="307" r="7" fill="#e8b04a"/><circle cx="351" cy="151" r="7" fill="#1d5fae"/><circle cx="295" cy="176" r="7" fill="#087d66"/><circle cx="297" cy="280" r="7" fill="#1d5fae"/><circle cx="260" cy="359" r="7" fill="#1d5fae"/><circle cx="292" cy="348" r="7" fill="#dccff2"/><circle cx="341" cy="504" r="7" fill="#dccff2"/><circle cx="279" cy="130" r="7" fill="#1d5fae"/><circle cx="263" cy="354" r="7" fill="#1d5fae"/><circle cx="347" cy="501" r="7" fill="#087d66"/><circle cx="315" cy="178" r="7" fill="#1d5fae"/><circle cx="350" cy="251" r="7" fill="#087d66"/><circle cx="348" cy="471" r="7" fill="#7fa8d6"/><circle cx="292" cy="460" r="7" fill="#7fa8d6"/><circle cx="318" cy="352" r="7" fill="#dccff2"/><circle cx="266" cy="501" r="7" fill="#dccff2"/><circle cx="282" cy="367" r="7" fill="#e8b04a"/><circle cx="279" cy="235" r="7" fill="#087d66"/><circle cx="306" cy="333" r="7" fill="#1d5fae"/><circle cx="332" cy="507" r="7" fill="#087d66"/><circle cx="258" cy="360" r="7" fill="#e8b04a"/><circle cx="269" cy="367" r="7" fill="#087d66"/><circle cx="301" cy="385" r="7" fill="#087d66"/><circle cx="314" cy="226" r="7" fill="#7fa8d6"/><circle cx="258" cy="140" r="7" fill="#e8b04a"/><circle cx="258" cy="262" r="7" fill="#e8b04a"/><circle cx="300" cy="351" r="7" fill="#087d66"/><circle cx="273" cy="189" r="7" fill="#087d66"/><circle cx="337" cy="221" r="7" fill="#7fa8d6"/><circle cx="266" cy="438" r="7" fill="#dccff2"/><circle cx="322" cy="168" r="7" fill="#dccff2"/><circle cx="277" cy="434" r="7" fill="#6a45b0"/><circle cx="287" cy="385" r="7" fill="#e8b04a"/><circle cx="323" cy="156" r="7" fill="#087d66"/><circle cx="347" cy="383" r="7" fill="#6a45b0"/><circle cx="298" cy="455" r="7" fill="#6a45b0"/><circle cx="264" cy="410" r="7" fill="#6a45b0"/><circle cx="341" cy="295" r="7" fill="#6a45b0"/><circle cx="332" cy="129" r="7" fill="#6a45b0"/><circle cx="286" cy="447" r="7" fill="#dccff2"/><circle cx="274" cy="226" r="7" fill="#e8b04a"/><circle cx="264" cy="361" r="7" fill="#dccff2"/><circle cx="268" cy="232" r="7" fill="#087d66"/><circle cx="301" cy="367" r="7" fill="#087d66"/><circle cx="296" cy="278" r="7" fill="#7fa8d6"/><circle cx="271" cy="118" r="7" fill="#dccff2"/><circle cx="351" cy="288" r="7" fill="#e8b04a"/><circle cx="277" cy="411" r="7" fill="#e8b04a"/><circle cx="328" cy="497" r="7" fill="#dccff2"/><circle cx="289" cy="206" r="7" fill="#1d5fae"/><circle cx="338" cy="501" r="7" fill="#1d5fae"/><circle cx="334" cy="134" r="7" fill="#e8b04a"/><circle cx="305" cy="195" r="7" fill="#7fa8d6"/><circle cx="311" cy="121" r="7" fill="#e8b04a"/><circle cx="268" cy="315" r="7" fill="#6a45b0"/><circle cx="320" cy="324" r="7" fill="#7fa8d6"/><circle cx="261" cy="478" r="7" fill="#1d5fae"/><circle cx="289" cy="216" r="7" fill="#dccff2"/><circle cx="302" cy="426" r="7" fill="#087d66"/><circle cx="277" cy="164" r="7" fill="#1d5fae"/><circle cx="272" cy="430" r="7" fill="#6a45b0"/><circle cx="335" cy="119" r="7" fill="#e8b04a"/><circle cx="311" cy="275" r="7" fill="#087d66"/><circle cx="280" cy="361" r="7" fill="#dccff2"/><circle cx="297" cy="303" r="7" fill="#1d5fae"/><circle cx="338" cy="423" r="7" fill="#1d5fae"/><circle cx="268" cy="143" r="7" fill="#1d5fae"/><circle cx="338" cy="150" r="7" fill="#dccff2"/><circle cx="303" cy="178" r="7" fill="#1d5fae"/><circle cx="290" cy="372" r="7" fill="#dccff2"/><circle cx="285" cy="221" r="7" fill="#087d66"/><circle cx="297" cy="167" r="7" fill="#1d5fae"/><circle cx="325" cy="267" r="7" fill="#1d5fae"/><circle cx="310" cy="133" r="7" fill="#7fa8d6"/><circle cx="314" cy="426" r="7" fill="#7fa8d6"/><circle cx="317" cy="133" r="7" fill="#7fa8d6"/><circle cx="261" cy="364" r="7" fill="#e8b04a"/><circle cx="286" cy="492" r="7" fill="#7fa8d6"/><circle cx="300" cy="213" r="7" fill="#dccff2"/><circle cx="282" cy="350" r="7" fill="#7fa8d6"/><circle cx="278" cy="168" r="7" fill="#1d5fae"/><circle cx="346" cy="264" r="7" fill="#dccff2"/><circle cx="332" cy="220" r="7" fill="#7fa8d6"/><circle cx="322" cy="488" r="7" fill="#e8b04a"/><circle cx="320" cy="467" r="7" fill="#7fa8d6"/><circle cx="320" cy="407" r="7" fill="#dccff2"/><circle cx="354" cy="334" r="6" fill="#1d5fae"/><circle cx="349" cy="361" r="6" fill="#6a45b0"/><circle cx="355" cy="381" r="6" fill="#1d5fae"/><circle cx="352" cy="384" r="6" fill="#e8b04a"/><circle cx="346" cy="334" r="6" fill="#e8b04a"/><circle cx="364" cy="386" r="6" fill="#6a45b0"/><circle cx="348" cy="321" r="6" fill="#1d5fae"/><circle cx="348" cy="378" r="6" fill="#e8b04a"/></g>
+    <rect x="238" y="98" width="366" height="430" rx="16" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M222 540H620" stroke="#a85a00" stroke-width="20" stroke-linecap="round"/>
+    <!-- painter -->
+    <g transform="translate(124 470) scale(0.94)">
+      <path d="M-58 96Q-94 132 -82 140" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-82" cy="140" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q110 37 114 -50" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="114" cy="-50" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#6a45b0" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-18 6q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(231 419) rotate(38)"><path d="M0 26V-60" stroke="#a85a00" stroke-width="12" stroke-linecap="round"/><path d="M-12 -60h24l-4 -34q-8 -14 -16 0z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(50 616)"><path d="M-30 0a52 38 0 1 1 74 26q-20 8 -22 -8t-20 -8q-26 6 -32 -10z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-16" r="8" fill="#b3364a"/><circle cx="18" cy="-20" r="8" fill="#1d5fae"/><circle cx="34" cy="-2" r="8" fill="#087d66"/></g>
+    <path d="M20 668H620" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="eyebrow">演講 · 陽明交大光電學院 2022</p>
+  <h1>深度生成模型<br>與生成藝術</h1>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b><br>陽明交大 · 2022 年 5 月 27 日</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開場</p>
+  <h2>NN 解 PDE</h2>
+  <div class="body fill">
+    <img src="img/dcsnn.webp" alt="左：DCSNN 的解；右：和精確解的誤差" style="width:1260px;margin:0 auto">
+    <p class="center">神經網路的解和精確解相比：\( \|\phi_S-\phi\|_\infty=5.309\times10^{-6} \)，\( \|\phi_S-\phi\|_2=5.856\times10^{-7} \)</p>
+    <p class="src">圖：W.-F. Hu, T.-S. Lin, M.-C. Lai, “A Discontinuity Capturing Shallow Neural Network for Elliptic Interface Problems”，<a href="https://arxiv.org/abs/2106.05587">arXiv:2106.05587</a>。在瀏覽器裡訓練的小例子：<a href="../programming-generative-art/#2">程式語言與生成藝術</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">開場</p>
+  <h2>生成模型可以做什麼？</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:4">
+      <div class="card green">
+        <svg class="ic" viewBox="0 0 220 150" aria-hidden="true"><rect x="8" y="30" width="80" height="90" rx="12" fill="#fff" stroke="#142b28" stroke-width="5"/><path d="M22 100l20 -30l14 16l10 -10l12 24z" fill="#9db3ac"/><path d="M100 75h20m-10 -12l12 12l-12 12" fill="none" stroke="#087d66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="132" y="30" width="80" height="90" rx="12" fill="#edf4fc" stroke="#142b28" stroke-width="5"/><path d="M146 100l20 -30l14 16l10 -10l12 24z" fill="#087d66"/><circle cx="192" cy="52" r="9" fill="#e8b04a"/></svg>
+        <h4>圖片轉圖片</h4><p>風格轉換、超解析度與影像增強</p>
+      </div>
+      <div class="card violet">
+        <svg class="ic" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#142b28" stroke-width="6" stroke-linecap="round"><path d="M20 40H200M20 78H200M20 116H200"/></g><circle cx="70" cy="40" r="15" fill="#6a45b0" stroke="#142b28" stroke-width="5"/><circle cx="150" cy="78" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="5"/><circle cx="104" cy="116" r="15" fill="#087d66" stroke="#142b28" stroke-width="5"/></svg>
+        <h4>條件控制</h4><p>控制圖片的年齡、性別、表情、方向、裝扮</p>
+      </div>
+      <div class="card blue">
+        <svg class="ic" viewBox="0 0 220 150" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="8"><path d="M52 50v44M52 62l-28 14M52 62l26 -12M52 94l-22 36M52 94l20 36" stroke="#1d5fae"/><path d="M168 50v44M168 62l-28 14M168 62l26 -12M168 94l-22 36M168 94l20 36" stroke="#142b28"/></g><circle cx="52" cy="32" r="16" fill="#fff" stroke="#1d5fae" stroke-width="7"/><circle cx="168" cy="32" r="18" fill="#e8b04a" stroke="#142b28" stroke-width="6"/><path d="M92 80h26m-10 -11l11 11l-11 11" fill="none" stroke="#1d5fae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h4>動作引導</h4><p>用其他影片引導畫面裡的動作</p>
+      </div>
+      <div class="card rose">
+        <svg class="ic" viewBox="0 0 220 150" aria-hidden="true"><path d="M14 24h84a10 10 0 0 1 10 10v44a10 10 0 0 1 -10 10h-46l-18 18v-18h-20a10 10 0 0 1 -10 -10v-44a10 10 0 0 1 10 -10z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/><path d="M24 46h62M24 64h40" stroke="#b3364a" stroke-width="7" stroke-linecap="round"/><rect x="132" y="44" width="80" height="80" rx="12" fill="#fdf0f1" stroke="#142b28" stroke-width="5"/><path d="M144 112l18 -28l14 14l10 -10l14 24z" fill="#b3364a"/><path d="M96 112q12 12 28 4" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/></svg>
+        <h4>利用文字生成</h4><p>寫一句話，得到一張圖</p>
+      </div>
+    </div>
+    <p>這幾種的例子和動畫在同一年春天的演講：<a href="../programming-generative-art/#4">程式語言與生成藝術</a>。這裡接著看<em>背後的模型</em>。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="300" fill="#fff7e6"/>
+    <path d="M20 588H620" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- the forger hides wet paint -->
+    <g transform="translate(170 372) scale(1.0)">
+      <path d="M-58 96Q-109 82 -112 40" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-112" cy="40" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q108 110 110 96" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="110" cy="96" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#b3364a" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fdf0f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-18 6q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M86 306h168M120 306q-2 -58 50 -62t54 62" fill="#142b28" stroke="#142b28" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:.3s"><rect x="256" y="300" width="150" height="186" rx="10" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="270" y="314" width="122" height="158" fill="#edf4fc"/><g transform="translate(331 402) scale(0.62) rotate(0)">
+      <path d="M-48 -88L-66 -132L-12 -104zM48 -88L66 -132L12 -104z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-78 40C-83 -70 -62 -112 0 -112S83 -70 78 40C70 122 -70 122 -78 40z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="0" cy="52" rx="45" ry="38" fill="#fdf0f1"/><path d="M-34 36q8 9 16 0M-8 36q8 9 16 0M18 36q8 9 16 0M-21 54q8 9 16 0M5 54q8 9 16 0M-8 72q8 9 16 0" fill="none" stroke="#b3364a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-75 -8C-103 14 -94 74 -66 84C-58 50 -62 20 -75 -8zM75 -8C103 14 94 74 66 84C58 50 62 20 75 -8z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-33" cy="-42" r="27" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="33" cy="-42" r="27" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-33" cy="-42" r="15" fill="#a85a00"/><circle cx="33" cy="-42" r="15" fill="#a85a00"/><circle cx="-33" cy="-42" r="8" fill="#142b28"/><circle cx="33" cy="-42" r="8" fill="#142b28"/>
+      <path d="M-13 -22H13L0 4z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-30 104v14M-42 118h24M30 104v14M18 118h24" fill="none" stroke="#a85a00" stroke-width="8" stroke-linecap="round"/>
+    </g></g>
+    <!-- the inspector -->
+    <g transform="translate(502 372) scale(1.0)">
+      <path d="M-58 96Q-96 72 -86 20" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-86" cy="20" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q103 137 100 150" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="100" cy="150" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#1d5fae" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-16 10h32" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <g class="a-bob"><circle cx="392" cy="330" r="62" fill="#ffffff66" stroke="#142b28" stroke-width="16"/><circle cx="392" cy="330" r="62" fill="none" stroke="#e8b04a" stroke-width="6"/><path d="M432 378L420 394" stroke="#142b28" stroke-width="22" stroke-linecap="round"/></g>
+    <g class="a-pop" style="--d:.9s"><path d="M430 78h150a22 22 0 0 1 22 22v72a22 22 0 0 1 -22 22h-60l-26 34v-34h-64a22 22 0 0 1 -22 -22v-72a22 22 0 0 1 22 -22z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M486 116q0 -22 20 -22t20 20q0 14 -18 22v10M508 166v2" fill="none" stroke="#b3364a" stroke-width="12" stroke-linecap="round"/></g>
+  </svg>
+  <p class="no">1</p>
+  <h1>生成對抗網路介紹</h1>
+  <p class="sub">Generative Adversarial Network</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成對抗網路介紹</p>
+  <h2>Generator vs Discriminator</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1700 660" role="img" aria-label="z 經過 G 產生圖片；D 看到真實資料或 G 的圖片，要說真或假">
+      <g data-step="1">
+        <rect x="40" y="90" width="120" height="120" rx="26" fill="#f4effc" stroke="#6a45b0" stroke-width="6"/><text x="100" y="168" text-anchor="middle" font-size="56" font-weight="700" fill="#6a45b0">z</text>
+        <path d="M172 150L310 150" fill="none" stroke="#142b28" stroke-width="6"/><path d="M330 150L306 164L306 136z" fill="#142b28"/>
+        <rect x="336" y="50" width="200" height="200" rx="16" fill="#fff7e6" stroke="#a85a00" stroke-width="6"/><text x="436" y="184" text-anchor="middle" font-size="100" font-weight="780" fill="#a85a00">G</text>
+        <path d="M548 150L720 150" fill="none" stroke="#142b28" stroke-width="6"/><path d="M740 150L716 164L716 136z" fill="#142b28"/>
+        <image href="img/facade-gen.webp" x="752" y="14" width="246" height="290" preserveAspectRatio="none"/><rect x="752" y="14" width="246" height="290" fill="none" stroke="#a85a00" stroke-width="5"/>
+        <text x="1026" y="80" text-anchor="start" font-size="44" font-weight="700" fill="#a85a00">Generated</text>
+      </g>
+      <image href="img/facade-data.webp" x="336" y="346" width="296" height="290" preserveAspectRatio="none"/><rect x="336" y="346" width="296" height="290" fill="none" stroke="#1d5fae" stroke-width="5"/>
+      <text x="300" y="510" text-anchor="end" font-size="44" font-weight="700" fill="#1d5fae">Data</text>
+      <g data-step="2">
+        <path d="M646 490L1020 490" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1040 490L1016 504L1016 476z" fill="#142b28"/><path d="M930 316L1077 376" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1096 384L1068 388L1079 362z" fill="#142b28"/>
+        <rect x="1048" y="396" width="200" height="200" rx="16" fill="#fdf0f1" stroke="#b3364a" stroke-width="6"/><text x="1148" y="530" text-anchor="middle" font-size="100" font-weight="780" fill="#b3364a">D</text>
+      </g>
+      <g data-step="3">
+        <path d="M1262 470L1406 404" fill="none" stroke="#142b28" stroke-width="6" stroke-dasharray="4 14"/><path d="M1424 396L1408 419L1396 393z" fill="#142b28"/><path d="M1262 522L1405 575" fill="none" stroke="#142b28" stroke-width="6" stroke-dasharray="4 14"/><path d="M1424 582L1397 587L1406 561z" fill="#142b28"/>
+        <circle cx="1506" cy="370" r="76" fill="#edf4fc" stroke="#1d5fae" stroke-width="6"/><text x="1506" y="393" text-anchor="middle" font-size="66" font-weight="780" fill="#1d5fae">真</text>
+        <circle cx="1506" cy="572" r="76" fill="#fff7e6" stroke="#a85a00" stroke-width="6"/><text x="1506" y="595" text-anchor="middle" font-size="66" font-weight="780" fill="#a85a00">假</text>
+      </g>
+    </svg>
+    <p class="src">I. Goodfellow et al., “Generative Adversarial Nets”, NeurIPS 2014，<a href="https://arxiv.org/abs/1406.2661">arXiv:1406.2661</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成對抗網路介紹</p>
+  <h2>Loss = cross entropy</h2>
+  <div class="body">
+    <p>D 是一個二元分類器：真的要說 1，假的要說 0。</p>
+    <div class="callout big">\[ -\frac12\,\mathbb E_{x\sim p_{\text{data}}}\log D(x)\;-\;\frac12\,\mathbb E_{z}\log\big(1-D(G(z))\big) \]</div>
+    <div class="cols" style="--n:2">
+      <div class="card rose" data-step="1"><h3>可以看成零和 min-max 對弈</h3><p>D 想讓這個 loss 變小，G 想讓它變大。</p></div>
+      <div class="card green" data-step="2"><h3>理論上等於 minimize JS divergence</h3><p>下一頁算給你看。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成對抗網路介紹</p>
+  <h2>理論上等於 minimize JS divergence</h2>
+  <div class="body">
+    <div class="stack">
+      <p>先固定 G，讓 D 做到最好：</p>
+      \[ D^*(x)=\frac{p_{\text{data}}(x)}{p_{\text{data}}(x)+p_g(x)} \]
+      <div data-step="1"><p>代回 loss：</p>
+      \[ J(D^*,G)=-\frac12\,\mathbb E_{p_{\text{data}}}\log\frac{p_{\text{data}}}{p_{\text{data}}+p_g}-\frac12\,\mathbb E_{p_g}\log\frac{p_g}{p_{\text{data}}+p_g} \]</div>
+      <div data-step="2" class="callout">\[ J(D^*,G)=\log 2-\mathrm{JS}\big(p_{\text{data}}\,\|\,p_g\big) \]</div>
+      <p data-step="3">G 想讓它變大，就是讓 JS 變小。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成對抗網路介紹</p>
+  <h2>G 跟著 D 的分數走，分佈慢慢疊上去</h2>
+  <div class="body fill">
+    <canvas data-demo="gan" width="1580" height="620" style="margin:0 auto"></canvas>
+    <p class="src">一維的模擬：每個橘點是 G 的一個樣本，每一步都用當下最好的 D*，再沿著 log D* 變大的方向移動。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="300" fill="#edf4fc"/>
+    <path d="M36 500Q200 430 330 476T606 470Q560 620 320 620T36 500z" fill="#bfe0d3"/>
+    <g class="a-bob"><path transform="translate(450 172) scale(1.1)" d="M-120 20a46 46 0 0 1 12 -88a56 56 0 0 1 92 -36a60 60 0 0 1 104 22a50 50 0 0 1 40 92a40 40 0 0 1 -56 34a56 56 0 0 1 -88 8a50 50 0 0 1 -76 -12a34 34 0 0 1 -28 -20z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <!-- sheep -->
+    <path d="M168 500v72M214 506v72M286 506v72M330 498v72" stroke="#142b28" stroke-width="20" stroke-linecap="round"/>
+    <path transform="translate(236 430) scale(1.18)" d="M-120 20a46 46 0 0 1 12 -88a56 56 0 0 1 92 -36a60 60 0 0 1 104 22a50 50 0 0 1 40 92a40 40 0 0 1 -56 34a56 56 0 0 1 -88 8a50 50 0 0 1 -76 -12a34 34 0 0 1 -28 -20z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(372 392)"><path d="M-34 -34Q-84 -40 -80 -6Q-50 6 -30 -10z" fill="#142b28"/><path d="M34 -34Q84 -40 80 -6Q50 6 30 -10z" fill="#142b28"/><path d="M-44 -30Q-44 -74 0 -74T44 -30Q40 60 0 60T-44 -30z" fill="#3d5650" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-46 -48q-6 -34 24 -36q10 -24 34 -10q28 -8 34 18q14 18 -4 32q-20 10 -36 -2q-20 14 -52 -2z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-18" cy="-10" r="11" fill="#fff"/><circle cx="18" cy="-10" r="11" fill="#fff"/><circle cx="-14" cy="-15" r="6" fill="#142b28"/><circle cx="22" cy="-15" r="6" fill="#142b28"/><path d="M-10 32q10 10 20 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+    <g class="a-pop" style="--d:.7s"><path d="M250 268a32 32 0 1 1 48 28q-16 10 -16 30M282 356v2" transform="translate(-138 -86)" fill="none" stroke="#1d5fae" stroke-width="16" stroke-linecap="round"/></g>
+    <path d="M80 560l8 -26M100 568v-30M520 540l8 -26M540 548v-28" stroke="#087d66" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+  <p class="no">2</p>
+  <h1>什麼叫做「像」？</h1>
+  <p class="sub">羊像雲，還是雲像羊？</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">什麼叫做像？</p>
+  <h2>哪一張最像原圖？</h2>
+  <div class="body">
+    <canvas data-demo="similar" width="1640" height="560" style="margin:0 auto"></canvas>
+    <div class="callout" data-step="1">一個像素一個像素比，不等於人覺得像不像。對生成模型來說，要比的是<em>兩個分佈</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">什麼叫做像？</p>
+  <h2>Maximum likelihood</h2>
+  <div class="body">
+    <p>找一組參數 θ，讓「看到這些資料」的機率最大：</p>
+    <div class="big center">
+      \[ \theta^*=\arg\max_{\theta}\;\prod_{i=1}^{m}p_{\text{model}}\big(x^{(i)};\theta\big) \]
+      <div data-step="1">\[ =\arg\max_{\theta}\;\log\prod_{i=1}^{m}p_{\text{model}}\big(x^{(i)};\theta\big) \]</div>
+      <div data-step="2">\[ =\arg\max_{\theta}\;\sum_{i=1}^{m}\log p_{\text{model}}\big(x^{(i)};\theta\big) \]</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">什麼叫做像？</p>
+  <h2>調整 θ，讓資料出現的機率變大</h2>
+  <div class="body fill">
+    <canvas data-demo="mle" width="1540" height="540" style="margin:0 auto"></canvas>
+    <p class="src">14 筆資料、一個常態分佈，沿著 log-likelihood 的梯度調整 μ 和 σ。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">什麼叫做像？</p>
+  <h2>或看成 KL-divergence</h2>
+  <div class="body">
+    <div class="callout big">\[ \theta^*=\arg\min_{\theta}\;D_{\mathrm{KL}}\big(p_{\text{data}}(x)\,\|\,p_{\text{model}}(x;\theta)\big) \]</div>
+    <div data-step="1"><p>資料夠多時，平均的 log-likelihood 會接近期望值：</p>
+    \[ \frac1m\sum_{i=1}^m\log p_{\text{model}}(x^{(i)};\theta)\;\longrightarrow\;\mathbb E_{p_{\text{data}}}\big[\log p_{\text{model}}\big] \]</div>
+    <div data-step="2">\[ =\underbrace{\mathbb E_{p_{\text{data}}}\big[\log p_{\text{data}}\big]}_{\text{和 }\theta\text{ 無關}}-\;D_{\mathrm{KL}}\big(p_{\text{data}}\,\|\,p_{\text{model}}\big) \]</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">什麼叫做像？</p>
+  <h2>KL 和 JS，對「差很遠」的反應不同</h2>
+  <div class="body fill">
+    <canvas data-demo="kljs" width="1540" height="500" style="margin:0 auto"></canvas>
+    <div class="cols" style="--n:2">
+      <div class="card rose"><p>\( \mathrm{KL}(P\|Q) \) 隨著距離一直變大。</p></div>
+      <div class="card green"><p>JS 最多到 \( \log 2 \)：兩個分佈分得很開時，再遠也差不多。</p></div>
+    </div>
+    <p class="src">兩個標準差 0.5 的常態分佈，數值積分的結果。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="300" fill="#eaf6f1"/>
+    <g transform="translate(320 250) scale(1.55) rotate(0)">
+      <path d="M-48 -88L-66 -132L-12 -104zM48 -88L66 -132L12 -104z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-78 40C-83 -70 -62 -112 0 -112S83 -70 78 40C70 122 -70 122 -78 40z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="0" cy="52" rx="45" ry="38" fill="#fff"/><path d="M-34 36q8 9 16 0M-8 36q8 9 16 0M18 36q8 9 16 0M-21 54q8 9 16 0M5 54q8 9 16 0M-8 72q8 9 16 0" fill="none" stroke="#087d66" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-75 -8C-103 14 -94 74 -66 84C-58 50 -62 20 -75 -8zM75 -8C103 14 94 74 66 84C58 50 62 20 75 -8z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-33" cy="-42" r="27" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="33" cy="-42" r="27" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-33" cy="-42" r="15" fill="#6a45b0"/><circle cx="33" cy="-42" r="15" fill="#6a45b0"/><circle cx="-33" cy="-42" r="8" fill="#142b28"/><circle cx="33" cy="-42" r="8" fill="#142b28"/>
+      <path d="M-13 -22H13L0 4z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-30 104v14M-42 118h24M30 104v14M18 118h24" fill="none" stroke="#a85a00" stroke-width="8" stroke-linecap="round"/>
+    </g>
+    <path d="M214 88q46 -44 104 -30l84 -26l-22 60q-80 -8 -166 -4z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="400" cy="34" r="16" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M60 596L104 442H536L580 596z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 596H580" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(40 476)"><g transform="translate(96 0)"><path d="M0 -4V84" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><rect class="a-pop" style="--d:0.20s" x="-24" y="50" width="48" height="28" rx="8" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(188 0)"><path d="M0 -4V84" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><rect class="a-pop" style="--d:0.35s" x="-24" y="8" width="48" height="28" rx="8" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(280 0)"><path d="M0 -4V84" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><rect class="a-pop" style="--d:0.50s" x="-24" y="36" width="48" height="28" rx="8" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(372 0)"><path d="M0 -4V84" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><rect class="a-pop" style="--d:0.65s" x="-24" y="-6" width="48" height="28" rx="8" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(464 0)"><path d="M0 -4V84" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><rect class="a-pop" style="--d:0.80s" x="-24" y="44" width="48" height="28" rx="8" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g></g>
+  </svg>
+  <p class="no">3</p>
+  <h1>StyleGAN</h1>
+  <p class="sub">把「風格」一層一層調進去</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>StyleGAN：同一張臉，換上不同的風格</h2>
+  <div class="body fill">
+    <canvas data-demo="stylegrid" width="1660" height="690" style="margin:0 auto"></canvas>
+    <p class="src">用程式畫的貓頭鷹示意。StyleGAN 用真的人臉照片訓練，能排出一樣的表。T. Karras, S. Laine, T. Aila, CVPR 2019，<a href="https://arxiv.org/abs/1812.04948">arXiv:1812.04948</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>StyleGAN：先把 z 變成 w，再送進每一層</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1700 640" role="img" aria-label="StyleGAN 架構：mapping network 與 synthesis network">
+      <text x="170" y="40" text-anchor="middle" font-size="32" font-weight="700" fill="#6a45b0">Mapping network</text>
+      <rect x="110" y="64" width="120" height="54" rx="12" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/><text x="170" y="102" text-anchor="middle" font-size="32" font-weight="700" fill="#6a45b0">z</text>
+      <path d="M170 118V146" stroke="#142b28" stroke-width="6"/>
+      <rect x="50" y="150" width="240" height="300" rx="20" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/>
+      <g stroke="#6a45b0" stroke-width="5" stroke-linecap="round" class="a-stagger"><path d="M90 186h160"/><path d="M90 219h160"/><path d="M90 252h160"/><path d="M90 285h160"/><path d="M90 318h160"/><path d="M90 351h160"/><path d="M90 384h160"/><path d="M90 417h160"/></g>
+      <path d="M170 450V488" stroke="#142b28" stroke-width="6"/><rect x="90" y="492" width="160" height="66" rx="14" fill="#6a45b0"/><text x="170" y="538" text-anchor="middle" font-size="38" font-weight="750" fill="#fff">w</text><text x="170" y="600" text-anchor="middle" font-size="28" fill="#56716a">8 層全連接</text>
+      <text x="1060" y="40" text-anchor="middle" font-size="32" font-weight="700" fill="#087d66">Synthesis network</text>
+      <g data-step="1">
+        <path d="M250 525H1420" stroke="#6a45b0" stroke-width="6"/>
+        <g fill="none" stroke="#6a45b0" stroke-width="6"><path d="M620 525V440"/><path d="M920 525V440"/><path d="M1220 525V440"/><path d="M1420 525V440"/></g><g fill="#6a45b0"><path d="M620 420l-15 26h30z"/><path d="M920 420l-15 26h30z"/><path d="M1220 420l-15 26h30z"/><path d="M1420 420l-15 26h30z"/></g>
+        <text x="630" y="570" font-size="30" font-weight="650" fill="#6a45b0">A：學出來的 affine，把 w 變成每層的 style</text>
+      </g>
+      <rect x="400" y="215" width="90" height="90" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><text x="445" y="345" text-anchor="middle" font-size="26" fill="#56716a">Const 4×4</text>
+      <g fill="#fff" stroke="#087d66" stroke-width="5"><rect x="550" y="190" width="140" height="140" rx="14"/><rect x="835" y="160" width="170" height="200" rx="14"/><rect x="1120" y="120" width="200" height="280" rx="14"/><rect x="1370" y="90" width="100" height="320" rx="14"/></g>
+      <g font-size="30" font-weight="700" fill="#142b28" text-anchor="middle"><text x="620" y="252">AdaIN</text><text x="620" y="292">Conv</text><text x="920" y="252">AdaIN</text><text x="920" y="292">Conv</text><text x="1220" y="252">AdaIN</text><text x="1220" y="292">Conv</text><text x="1420" y="270">…</text></g>
+      <g font-size="28" font-weight="650" fill="#087d66" text-anchor="middle"><text x="620" y="375">4×4</text><text x="920" y="398">8×8</text><text x="1150" y="438">16×16</text></g>
+      <g stroke="#142b28" stroke-width="6"><path d="M490 260H536M690 260H820M1005 260H1106M1320 260H1356M1470 260H1530"/></g><path d="M1552 260l-26 -15v30z" fill="#142b28"/><text x="1620" y="256" text-anchor="middle" font-size="30" font-weight="700" fill="#142b28">1024</text><text x="1620" y="294" text-anchor="middle" font-size="30" font-weight="700" fill="#142b28">×1024</text>
+      <g data-step="2"><g fill="none" stroke="#d98200" stroke-width="6" class="a-flow"><path d="M620 96V178"/><path d="M920 96V148"/><path d="M1220 82V108"/></g><g font-size="28" font-weight="700" fill="#a85a00"><text x="740" y="88" text-anchor="middle">＋ 雜訊 B</text></g></g>
+    </svg>
+    <p class="src">重畫自 T. Karras, S. Laine, T. Aila, “A Style-Based Generator Architecture for GANs”, CVPR 2019，<a href="https://arxiv.org/abs/1812.04948">arXiv:1812.04948</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>Style mixing：不同層管不同的事</h2>
+  <div class="body fill">
+    <canvas data-demo="mixing" width="1580" height="690" style="margin:0 auto"></canvas>
+    <p class="src">用程式畫的貓頭鷹示意：把 B 的粗、中、細三組數字分別換進 A。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>ReStyle：一次編碼不準，就多修幾次</h2>
+  <div class="body">
+    <p>要編輯一張真的照片，得先找到能畫出它的 w。ReStyle 的 encoder 每次都<em>看著目前的差距</em>，再補一點：</p>
+    \[ w_{t+1}=w_t+E(x,\hat y_t),\qquad \hat y_t=G(w_t) \]
+    <canvas data-demo="restyle" width="1780" height="440" style="width:100%"></canvas>
+    <p class="src">示意圖。Y. Alaluf, O. Patashnik, D. Cohen-Or, “ReStyle: A Residual-Based StyleGAN Encoder via Iterative Refinement”, ICCV 2021，<a href="https://arxiv.org/abs/2104.02699">arXiv:2104.02699</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>Toonify：把兩個 StyleGAN 接在一起</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1700 590" role="img" aria-label="低解析層取自一個模型，高解析層取自另一個模型">
+      <text x="40" y="104" font-size="32" font-weight="700" fill="#1d5fae">原本的模型</text><text x="40" y="142" font-size="27" fill="#56716a">用照片訓練</text>
+      <text x="40" y="304" font-size="32" font-weight="700" fill="#a85a00">微調後的模型</text><text x="40" y="342" font-size="27" fill="#56716a">用卡通圖再訓練</text>
+      <g stroke="#1d5fae" stroke-width="5"><g fill="#edf4fc"><rect x="320" y="86" width="110" height="50" rx="10"/><rect x="460" y="76" width="110" height="70" rx="10"/><rect x="600" y="66" width="110" height="90" rx="10"/></g><g fill="#c6dcf3"><rect x="800" y="52" width="110" height="118" rx="10"/><rect x="940" y="38" width="110" height="146" rx="10"/><rect x="1080" y="24" width="110" height="174" rx="10"/></g></g>
+      <g stroke="#a85a00" stroke-width="5"><g fill="#f3dba8"><rect x="320" y="286" width="110" height="50" rx="10"/><rect x="460" y="276" width="110" height="70" rx="10"/><rect x="600" y="266" width="110" height="90" rx="10"/></g><g fill="#fff7e6"><rect x="800" y="252" width="110" height="118" rx="10"/><rect x="940" y="238" width="110" height="146" rx="10"/><rect x="1080" y="224" width="110" height="174" rx="10"/></g></g>
+      <path d="M755 10V410" stroke="#142b28" stroke-width="4" stroke-dasharray="10 12"/><text x="515" y="218" text-anchor="middle" font-size="27" font-weight="650" fill="#56716a">低解析層：結構</text><text x="1210" y="118" font-size="27" font-weight="650" fill="#56716a">高解析層：質感</text>
+      <g data-step="1"><text x="40" y="500" font-size="32" font-weight="700" fill="#087d66">接起來</text>
+        <path d="M515 372V440M995 398V414" stroke="#087d66" stroke-width="7" stroke-linecap="round"/><path d="M515 460l-16 -28h32z" fill="#087d66"/><path d="M995 432l-14 -24h28z" fill="#087d66"/>
+        <g fill="#f3dba8" stroke="#a85a00" stroke-width="5"><rect x="320" y="486" width="110" height="50" rx="10"/><rect x="460" y="476" width="110" height="70" rx="10"/><rect x="600" y="466" width="110" height="90" rx="10"/></g><g fill="#c6dcf3" stroke="#1d5fae" stroke-width="5"><rect x="800" y="452" width="110" height="118" rx="10"/><rect x="940" y="444" width="110" height="134" rx="10"/><rect x="1080" y="440" width="110" height="142" rx="10"/></g><path d="M710 511H800" stroke="#142b28" stroke-width="6"/><path d="M1200 511H1262" stroke="#142b28" stroke-width="7"/><path d="M1284 511l-26 -15v30z" fill="#142b28"/>
+        <text x="1310" y="496" font-size="34" font-weight="700" fill="#142b28">卡通的輪廓</text><text x="1310" y="544" font-size="34" font-weight="700" fill="#142b28">＋ 照片的質感</text></g>
+    </svg>
+    <p class="src">重畫自 J. Pinkney, D. Adler, “Resolution Dependent GAN Interpolation for Controllable Image Synthesis Between Domains”, 2020，<a href="https://arxiv.org/abs/2010.05334">arXiv:2010.05334</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>訓練資料：成對，還是不成對？</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2;grid-template-columns:1fr 1.18fr">
+      <div class="card green center"><h3>Paired</h3>
+        <p>\( x_i \) 和 \( y_i \) 一對一</p>
+        <div class="pair"><span class="br">{</span><img src="img/pair-x1.webp" alt="鞋子的線稿"><span class="cm">,</span><img src="img/pair-y1.webp" alt="同一隻鞋子的照片"><span class="br">}</span></div>
+        <div class="pair"><span class="br">{</span><img src="img/pair-x2.webp" alt="鞋子的線稿"><span class="cm">,</span><img src="img/pair-y2.webp" alt="同一隻鞋子的照片"><span class="br">}</span></div>
+        <div class="pair"><span class="br">{</span><img src="img/pair-x3.webp" alt="鞋子的線稿"><span class="cm">,</span><img src="img/pair-y3.webp" alt="同一隻鞋子的照片"><span class="br">}</span></div>
+      </div>
+      <div class="card blue center" data-step="1"><h3>Unpaired</h3>
+        <p>只有兩堆圖：\( X \) 和 \( Y \)</p>
+        <div class="pair"><span class="br tall">{</span><div class="pile"><img src="img/unp-x1.webp" alt="風景照片"><img src="img/unp-x2.webp" alt="風景照片"><img src="img/unp-x3.webp" alt="風景照片"></div><span class="br tall">}</span><span class="cm">,</span><span class="br tall">{</span><div class="pile"><img src="img/unp-y1.webp" alt="塞尚的風景畫"><img src="img/unp-y2.webp" alt="塞尚的風景畫"><img src="img/unp-y3.webp" alt="塞尚的風景畫"></div><span class="br tall">}</span></div>
+      </div>
+    </div>
+    <p class="src">圖：J.-Y. Zhu et al., “Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks”, ICCV 2017，<a href="https://arxiv.org/abs/1703.10593">arXiv:1703.10593</a>。<a href="../programming-generative-art/#6">CycleGAN 的做法</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="40" y="70" width="560" height="470" rx="20" fill="#a85a00" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="76" y="106" width="488" height="398" rx="8" fill="#f4effc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <clipPath id="fam"><rect x="79" y="109" width="482" height="392" rx="6"/></clipPath><g clip-path="url(#fam)"><path d="M76 300H564V504H76z" fill="#dccff2"/><g transform="translate(172 300) scale(0.8)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g><g transform="translate(290 290) scale(0.86)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><ellipse cx="0" cy="-80" rx="9" ry="12" fill="#142b28"/>
+    </g><g transform="translate(408 300) scale(0.8)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g><g transform="translate(500 330) scale(0.66)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-22 -90h44q-4 26 -22 26t-22 -26z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g><g transform="translate(230 456) scale(0.86)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-16 -82h32" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g><g transform="translate(356 456) scale(0.94)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g><g transform="translate(470 456) scale(0.78)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#7fb8aa" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g><rect x="76" y="470" width="488" height="40" fill="#6a45b0" opacity=".25"/></g>
+    <!-- tie, bow, glasses -->
+    <path d="M290 252l-26 -14v28zM290 252l26 -14v28z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M350 404h12l10 38l-16 16l-16 -16z" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M200 70L320 22L440 70" fill="none" stroke="#142b28" stroke-width="7"/><circle cx="320" cy="20" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="236" y="558" width="168" height="50" rx="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M268 583h104" stroke="#142b28" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+  <p class="no">4</p>
+  <h1>GAN 之外的一大家子</h1>
+  <p class="sub">2022 年的生成模型全家福</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>還有這些生成模型</h2>
+  <div class="body">
+    <div class="fam a-stagger">
+      <div class="card green"><b>Autoencoder</b><span>壓成短短的 code，再解開</span></div>
+      <div class="card green"><b>Variational Autoencoder</b><span>code 變成一個分佈，可以從裡面抽樣</span></div>
+      <div class="card blue"><b>WaveNet</b><span>聲音波形，一個取樣點接一個取樣點</span></div>
+      <div class="card amber"><b>Flow</b><span>用可逆的函數，把雜訊變成資料</span></div>
+      <div class="card blue"><b>Fully visible belief nets</b><span>把聯合機率拆成一個接一個的條件機率</span></div>
+      <div class="card blue"><b>Autoregressive models</b><span>按順序一個一個生成</span></div>
+      <div class="card rose"><b>Diffusion models</b><span>一步步去掉雜訊</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>一個分佈，可以變成完全不同的另一個分佈</h2>
+  <div class="body fill">
+    <canvas data-demo="ring" width="1640" height="620" style="margin:0 auto;width:1460px"></canvas>
+    <p class="center">\( g(z)=\dfrac{z}{10}+\dfrac{z}{\|z\|} \)　<em>同一批點</em>經過 g，就排成一個圈。VAE 也用這一招，g 從資料裡學。</p>
+    <p class="src">依 C. Doersch, “Tutorial on Variational Autoencoders” 的圖 2 重新計算，<a href="https://arxiv.org/abs/1606.05908">arXiv:1606.05908</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>Autoregressive model：PixelRNN、PixelCNN</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:1fr 660px">
+      <div class="stack" style="gap:44px">
+        <p class="big">把一張圖排成一長串像素，<br>一個接一個畫出來。</p>
+        <div class="callout">\[ p(x)=\prod_{i=1}^{n^2}p\big(x_i\mid x_1,\dots,x_{i-1}\big) \]</div>
+        <p>畫 <b class="rose">\(x_i\)</b> 的時候，只能看<b class="blue">已經畫好的像素</b>，也就是它的 context。</p>
+      </div>
+      <figure><svg viewBox="0 0 640 640" style="max-height:640px" role="img" aria-label="7 乘 7 的格子，x_i 之前的格子是 context">
+      <g stroke="#9db3ac" stroke-width="3" class="a-fade"><rect x="4" y="4" width="90" height="90" fill="#1d5fae"/><rect x="94" y="4" width="90" height="90" fill="#1d5fae"/><rect x="184" y="4" width="90" height="90" fill="#1d5fae"/><rect x="274" y="4" width="90" height="90" fill="#1d5fae"/><rect x="364" y="4" width="90" height="90" fill="#1d5fae"/><rect x="454" y="4" width="90" height="90" fill="#1d5fae"/><rect x="544" y="4" width="90" height="90" fill="#1d5fae"/><rect x="4" y="94" width="90" height="90" fill="#1d5fae"/><rect x="94" y="94" width="90" height="90" fill="#1d5fae"/><rect x="184" y="94" width="90" height="90" fill="#1d5fae"/><rect x="274" y="94" width="90" height="90" fill="#1d5fae"/><rect x="364" y="94" width="90" height="90" fill="#1d5fae"/><rect x="454" y="94" width="90" height="90" fill="#1d5fae"/><rect x="544" y="94" width="90" height="90" fill="#1d5fae"/><rect x="4" y="184" width="90" height="90" fill="#1d5fae"/><rect x="94" y="184" width="90" height="90" fill="#1d5fae"/><rect x="184" y="184" width="90" height="90" fill="#1d5fae"/><rect x="274" y="184" width="90" height="90" fill="#1d5fae"/><rect x="364" y="184" width="90" height="90" fill="#1d5fae"/><rect x="454" y="184" width="90" height="90" fill="#1d5fae"/><rect x="544" y="184" width="90" height="90" fill="#1d5fae"/><rect x="4" y="274" width="90" height="90" fill="#1d5fae"/><rect x="94" y="274" width="90" height="90" fill="#1d5fae"/><rect x="184" y="274" width="90" height="90" fill="#1d5fae"/><rect x="274" y="274" width="90" height="90" fill="#b3364a"/><rect x="364" y="274" width="90" height="90" fill="#fff"/><rect x="454" y="274" width="90" height="90" fill="#fff"/><rect x="544" y="274" width="90" height="90" fill="#fff"/><rect x="4" y="364" width="90" height="90" fill="#fff"/><rect x="94" y="364" width="90" height="90" fill="#fff"/><rect x="184" y="364" width="90" height="90" fill="#fff"/><rect x="274" y="364" width="90" height="90" fill="#fff"/><rect x="364" y="364" width="90" height="90" fill="#fff"/><rect x="454" y="364" width="90" height="90" fill="#fff"/><rect x="544" y="364" width="90" height="90" fill="#fff"/><rect x="4" y="454" width="90" height="90" fill="#fff"/><rect x="94" y="454" width="90" height="90" fill="#fff"/><rect x="184" y="454" width="90" height="90" fill="#fff"/><rect x="274" y="454" width="90" height="90" fill="#fff"/><rect x="364" y="454" width="90" height="90" fill="#fff"/><rect x="454" y="454" width="90" height="90" fill="#fff"/><rect x="544" y="454" width="90" height="90" fill="#fff"/><rect x="4" y="544" width="90" height="90" fill="#fff"/><rect x="94" y="544" width="90" height="90" fill="#fff"/><rect x="184" y="544" width="90" height="90" fill="#fff"/><rect x="274" y="544" width="90" height="90" fill="#fff"/><rect x="364" y="544" width="90" height="90" fill="#fff"/><rect x="454" y="544" width="90" height="90" fill="#fff"/><rect x="544" y="544" width="90" height="90" fill="#fff"/></g>
+      <g font-style="italic"><text x="49" y="60" text-anchor="middle" font-size="40" font-weight="650" fill="#fff">x<tspan font-size=".68em" dy=".28em">1</tspan><tspan dy="-.19em"> </tspan></text><text x="589" y="60" text-anchor="middle" font-size="40" font-weight="650" fill="#fff">x<tspan font-size=".68em" dy=".28em">n</tspan><tspan dy="-.19em"> </tspan></text><text x="319" y="330" text-anchor="middle" font-size="40" font-weight="650" fill="#fff">x<tspan font-size=".68em" dy=".28em">i</tspan><tspan dy="-.19em"> </tspan></text><text x="583" y="600" text-anchor="middle" font-size="38" font-weight="650" fill="#142b28">x<tspan font-size=".68em" dy=".28em">n²</tspan><tspan dy="-.19em"> </tspan></text></g>
+      </svg><figcaption>Context</figcaption></figure>
+    </div>
+    <p class="src">重畫自 A. van den Oord et al., “Pixel Recurrent Neural Networks”, ICML 2016，<a href="https://arxiv.org/abs/1601.06759">arXiv:1601.06759</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>一個像素接一個像素，抽出一張新圖</h2>
+  <div class="body fill">
+    <canvas data-demo="pixelcnn" width="1640" height="600" style="margin:0 auto;width:1600px"></canvas>
+    <p class="src">用統計次數代替神經網路的迷你版。A. van den Oord et al., “Pixel Recurrent Neural Networks”, ICML 2016，<a href="https://arxiv.org/abs/1601.06759">arXiv:1601.06759</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>WaveNet：每多一層，看到的過去就加倍</h2>
+  <div class="body fill">
+    <canvas data-demo="wavenet" width="1640" height="640" style="margin:0 auto"></canvas>
+    <p class="src">重畫自 A. van den Oord et al., “WaveNet: A Generative Model for Raw Audio”, 2016，<a href="https://arxiv.org/abs/1609.03499">arXiv:1609.03499</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>Variational Autoencoder</h2>
+  <div class="body fill">
+    <svg class="wide" style="max-height:400px" viewBox="0 0 1700 400" role="img" aria-label="VAE：encoder 輸出平均與標準差，抽樣 z，decoder 還原">
+      <rect x="20" y="110" width="170" height="170" rx="16" fill="#edf4fc" stroke="#1d5fae" stroke-width="6"/><text x="105" y="214" text-anchor="middle" font-size="54" font-weight="700" font-style="italic" fill="#1d5fae">x</text>
+      <path d="M206 195H256" stroke="#142b28" stroke-width="7"/><path d="M278 195l-26 -15v30z" fill="#142b28"/>
+      <path d="M290 80L540 140V250L290 310z" fill="#eaf6f1" stroke="#087d66" stroke-width="6" stroke-linejoin="round"/><text x="410" y="207" text-anchor="middle" font-size="36" font-weight="700" fill="#087d66">Encoder</text>
+      <path d="M552 170L612 130M552 220L612 260" stroke="#142b28" stroke-width="7"/>
+      <rect x="626" y="80" width="110" height="80" rx="16" fill="#f4effc" stroke="#6a45b0" stroke-width="6"/><text x="681" y="134" text-anchor="middle" font-size="46" font-style="italic" fill="#6a45b0">μ</text><rect x="626" y="230" width="110" height="80" rx="16" fill="#f4effc" stroke="#6a45b0" stroke-width="6"/><text x="681" y="284" text-anchor="middle" font-size="46" font-style="italic" fill="#6a45b0">σ</text>
+      <g data-step="1"><path d="M748 120L880 180M748 270L880 210" stroke="#142b28" stroke-width="7"/><circle cx="950" cy="195" r="62" fill="#fff7e6" stroke="#a85a00" stroke-width="6"/><text x="950" y="212" text-anchor="middle" font-size="52" font-weight="700" font-style="italic" fill="#a85a00">z</text><path d="M950 344V282" stroke="#a85a00" stroke-width="7"/><path d="M950 262l-15 26h30z" fill="#a85a00"/><text x="950" y="384" text-anchor="middle" font-size="32" font-weight="650" fill="#a85a00">ε：常態分佈的雜訊</text><text x="950" y="102" text-anchor="middle" font-size="34" font-weight="650" fill="#142b28">z = μ + σ ε</text></g>
+      <path d="M1024 195H1076" stroke="#142b28" stroke-width="7"/><path d="M1098 195l-26 -15v30z" fill="#142b28"/>
+      <path d="M1110 140L1360 80V310L1110 250z" fill="#eaf6f1" stroke="#087d66" stroke-width="6" stroke-linejoin="round"/><text x="1238" y="207" text-anchor="middle" font-size="36" font-weight="700" fill="#087d66">Decoder</text>
+      <path d="M1374 195H1430" stroke="#142b28" stroke-width="7"/><path d="M1452 195l-26 -15v30z" fill="#142b28"/><rect x="1466" y="110" width="170" height="170" rx="16" fill="#fff" stroke="#1d5fae" stroke-width="6" stroke-dasharray="14 10"/><text x="1551" y="214" text-anchor="middle" font-size="54" font-weight="700" font-style="italic" fill="#1d5fae">x̂</text>
+    </svg>
+    <div class="callout" data-step="2">\[ \log p(x)\;\ge\;\underbrace{\mathbb E_{q(z|x)}\big[\log p(x|z)\big]}_{\text{還原得像}}-\underbrace{\mathrm{KL}\big(q(z|x)\,\|\,p(z)\big)}_{\text{z 的分佈像常態}} \]</div>
+    <p class="src">D. Kingma, M. Welling, “Auto-Encoding Variational Bayes”，<a href="https://arxiv.org/abs/1312.6114">arXiv:1312.6114</a>。更完整的介紹見課程投影片 <a href="../../deep-generative-models-2026/autoencoders/">Autoencoders</a>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>VAE 的 latent space：只用兩個數字</h2>
+  <div class="body fill">
+    <canvas data-demo="vaegrid" width="1500" height="705" style="margin:0 auto"></canvas>
+    <p class="src">每一格是把一個 z 送進 decoder 的結果。用 3000 張 MNIST 手寫數字訓練的小 VAE，latent 只有二維。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>VQ-VAE</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1680 700" role="img" aria-label="VQ-VAE 架構：encoder 的輸出換成字典裡最近的 code，再送進 decoder">
+      <rect x="570" y="8" width="526" height="190" rx="24" fill="#fff" stroke="#6a45b0" stroke-width="5"/>
+      <g fill="#dccff2" stroke="#6a45b0" stroke-width="3"><rect x="600" y="56" width="26" height="124"/><rect x="626" y="56" width="26" height="124"/><rect x="652" y="56" width="26" height="124"/><rect x="678" y="56" width="26" height="124"/><rect x="704" y="56" width="26" height="124"/><rect x="730" y="56" width="26" height="124"/><rect x="756" y="56" width="26" height="124"/><rect x="782" y="56" width="26" height="124"/><rect x="938" y="56" width="26" height="124"/><rect x="964" y="56" width="26" height="124"/><rect x="990" y="56" width="26" height="124"/><rect x="1016" y="56" width="26" height="124"/><rect x="1042" y="56" width="26" height="124"/></g><g fill="#dccff2"><circle cx="834" cy="118" r="10"/><circle cx="868" cy="118" r="10"/><circle cx="902" cy="118" r="10"/></g>
+      <text x="612" y="46" text-anchor="middle" font-size="26" font-weight="650" fill="#6a45b0">e₁</text><text x="646" y="46" text-anchor="middle" font-size="26" font-weight="650" fill="#6a45b0">e₂</text><text x="1056" y="46" text-anchor="middle" font-size="30" font-weight="650" fill="#6a45b0">e<tspan font-size=".72em" dy=".28em">K</tspan><tspan dy="-.19em"> </tspan></text><text x="1122" y="92" text-anchor="start" font-size="30" font-weight="700" fill="#6a45b0">Embedding space</text><text x="1122" y="132" text-anchor="start" font-size="26" font-weight="500" fill="#56716a">K 個 code 的字典</text>
+      <image href="img/vq-dog-in.webp" x="20" y="330" width="180" height="180"/><path d="M206 420L280 420" fill="none" stroke="#1d5fae" stroke-width="6"/><path d="M300 420L276 434L276 406z" fill="#1d5fae"/><text x="252" y="400" text-anchor="middle" font-size="28" font-weight="650" fill="#142b28">CNN</text>
+      <path d="M310 350l70 -70h160l-70 70z" fill="#bfe0d3" stroke="#087d66" stroke-width="4" stroke-linejoin="round"/><path d="M470 350l70 -70v160l-70 70z" fill="#8cc3b0" stroke="#087d66" stroke-width="4" stroke-linejoin="round"/><rect x="310" y="350" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="310" y="390" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="310" y="430" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="310" y="470" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="350" y="350" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="350" y="390" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="350" y="430" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="350" y="470" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="390" y="350" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="390" y="390" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="390" y="430" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="390" y="470" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="430" y="350" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="430" y="390" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="430" y="430" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><rect x="430" y="470" width="40" height="40" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/><text x="390" y="560" text-anchor="middle" font-size="34" font-weight="650" fill="#142b28">z<tspan font-size=".68em" dy=".28em">e</tspan><tspan dy="-.19em"> </tspan>(x)</text>
+      <path d="M546 420L620 420" fill="none" stroke="#1d5fae" stroke-width="6"/><path d="M640 420L616 434L616 406z" fill="#1d5fae"/>
+      <circle cx="664" cy="420" r="24" fill="#1d5fae"/><circle cx="1010" cy="420" r="24" fill="#1d5fae"/>
+      <path d="M833 200C833 290 690 290 672 372M833 200C833 290 984 290 1002 372" fill="none" stroke="#6a45b0" stroke-width="6"/><path d="M666 396l-9 -30l27 4zM1008 396l9 -30l-27 4z" fill="#6a45b0"/>
+      <g data-step="1"><rect x="757" y="430" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="757" y="470" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="757" y="510" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="757" y="550" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="797" y="430" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="797" y="470" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="797" y="510" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="797" y="550" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="837" y="430" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="837" y="470" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="837" y="510" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="837" y="550" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="877" y="430" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="877" y="470" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="877" y="510" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><rect x="877" y="550" width="40" height="40" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="897" y="459" text-anchor="middle" font-size="26" font-weight="650" fill="#1d5fae">1</text><text x="817" y="499" text-anchor="middle" font-size="26" font-weight="650" fill="#1d5fae">3</text><text x="857" y="539" text-anchor="middle" font-size="26" font-weight="650" fill="#1d5fae">2</text><text x="817" y="579" text-anchor="middle" font-size="26" font-weight="650" fill="#1d5fae">53</text>
+      <path d="M690 430C730 440 700 510 742 510" fill="none" stroke="#1d5fae" stroke-width="6"/><path d="M757 510l-22 -13v26z" fill="#1d5fae"/><path d="M920 510C980 510 950 440 984 432" fill="none" stroke="#1d5fae" stroke-width="6"/><text x="837" y="630" text-anchor="middle" font-size="28" font-weight="650" fill="#142b28">z：最近的那個 code 的編號</text></g>
+      <g data-step="3"><path d="M992 396C960 326 720 326 686 388" fill="none" stroke="#b3364a" stroke-width="6"/><path d="M676 402l4 -28l22 14z" fill="#b3364a"/><rect x="780" y="318" width="112" height="46" fill="#fff"/><text x="836" y="352" text-anchor="middle" font-size="34" font-weight="700" fill="#b3364a">∇<tspan font-size=".68em" dy=".28em">z</tspan><tspan dy="-.19em">L</tspan></text></g>
+      <g data-step="2"><path d="M1040 420L1098 420" fill="none" stroke="#1d5fae" stroke-width="6"/><path d="M1118 420L1094 434L1094 406z" fill="#1d5fae"/><path d="M1126 350l70 -70h160l-70 70z" fill="#dccff2" stroke="#6a45b0" stroke-width="4" stroke-linejoin="round"/><path d="M1286 350l70 -70v160l-70 70z" fill="#b9a3dd" stroke="#6a45b0" stroke-width="4" stroke-linejoin="round"/><rect x="1126" y="350" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1126" y="390" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1126" y="430" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1126" y="470" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1166" y="350" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1166" y="390" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1166" y="430" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1166" y="470" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1206" y="350" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1206" y="390" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1206" y="430" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1206" y="470" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1246" y="350" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1246" y="390" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1246" y="430" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><rect x="1246" y="470" width="40" height="40" fill="#dccff2" stroke="#6a45b0" stroke-width="3"/><text x="1268" y="378" text-anchor="middle" font-size="26" font-weight="650" fill="#6a45b0">e₁</text><text x="1190" y="418" text-anchor="middle" font-size="26" font-weight="650" fill="#6a45b0">e₃</text><text x="1230" y="458" text-anchor="middle" font-size="26" font-weight="650" fill="#6a45b0">e₂</text><text x="1192" y="498" text-anchor="middle" font-size="26" font-weight="650" fill="#6a45b0">e₅₃</text><text x="1206" y="560" text-anchor="middle" font-size="34" font-weight="650" fill="#142b28">z<tspan font-size=".68em" dy=".28em">q</tspan><tspan dy="-.19em"> </tspan>(x)</text>
+      <path d="M1362 420L1442 420" fill="none" stroke="#1d5fae" stroke-width="6"/><path d="M1462 420L1438 434L1438 406z" fill="#1d5fae"/><text x="1410" y="400" text-anchor="middle" font-size="28" font-weight="650" fill="#142b28">CNN</text><image href="img/vq-dog-out.webp" x="1470" y="330" width="180" height="180"/><text x="1560" y="550" text-anchor="middle" font-size="32" font-weight="650" fill="#142b28">p(x|z<tspan font-size=".68em" dy=".28em">q</tspan><tspan dy="-.19em"> </tspan>)</text></g>
+      <g fill="none" stroke="#087d66" stroke-width="5"><path d="M20 606q0 22 24 22h210l18 18l18 -18h210q24 0 24 -22"/><path d="M1126 606q0 22 24 22h218l18 18l18 -18h222q24 0 24 -22"/></g><text x="272" y="684" text-anchor="middle" font-size="34" font-weight="700" fill="#087d66">Encoder</text><text x="1386" y="684" text-anchor="middle" font-size="34" font-weight="700" fill="#087d66">Decoder</text>
+    </svg>
+    <p class="src">重畫自 A. van den Oord, O. Vinyals, K. Kavukcuoglu, “Neural Discrete Representation Learning”, NeurIPS 2017，<a href="https://arxiv.org/abs/1711.00937">arXiv:1711.00937</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>VQ-VAE：code 只能從一本字典裡挑</h2>
+  <div class="body fill">
+    <canvas data-demo="vq" width="1540" height="640" style="margin:0 auto"></canvas>
+    <p class="src">這裡直接對 4 × 4 的像素塊做 k-means；VQ-VAE 是對 encoder 的輸出做，字典和網路一起學。A. van den Oord, O. Vinyals, K. Kavukcuoglu, “Neural Discrete Representation Learning”, NeurIPS 2017，<a href="https://arxiv.org/abs/1711.00937">arXiv:1711.00937</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>Generative Flow：和 GAN、VAE 放在一起看</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1680 660" role="img" aria-label="GAN、VAE、flow-based 三種架構比較">
+      <g><text x="20" y="93.0" text-anchor="start" font-size="34" font-weight="750" fill="#142b28">GAN</text><text x="20" y="137.0" text-anchor="start" font-size="28" font-weight="500" fill="#56716a">minimax the classification error loss</text><rect x="558" y="10" width="62" height="190" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5"/><text x="589" y="117.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x′</text><rect x="640" y="10" width="62" height="190" fill="#bfe0d3" stroke="#087d66" stroke-width="5"/><text x="671" y="117.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x</text><path d="M710 105L766 105" fill="none" stroke="#142b28" stroke-width="6"/><path d="M786 105L762 119L762 91z" fill="#142b28"/><path d="M790 10L980 52V158L790 200z" fill="#bfe0d3" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/><text x="880" y="97.0" text-anchor="middle" font-size="24" font-weight="750" fill="#087d66">Discriminator</text><text x="880" y="135.0" text-anchor="middle" font-size="32" font-weight="650" fill="#142b28">D(x)</text><path d="M984 105L1018 105" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1038 105L1014 119L1014 91z" fill="#142b28"/><circle cx="1080" cy="105" r="40" fill="#dccff2" stroke="#6a45b0" stroke-width="5"/><text x="1080" y="115.0" text-anchor="middle" font-size="28" font-weight="700" fill="#142b28">0/1</text><rect x="1180" y="69" width="72" height="72" fill="#f2c9cf" stroke="#b3364a" stroke-width="5"/><text x="1216" y="117.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">z</text><path d="M1256 105L1306 105" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1326 105L1302 119L1302 91z" fill="#142b28"/><path d="M1330 52L1520 10V200L1330 158z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round"/><text x="1428" y="97.0" text-anchor="middle" font-size="26" font-weight="750" fill="#1d5fae">Generator</text><text x="1428" y="135.0" text-anchor="middle" font-size="32" font-weight="650" fill="#142b28">G(z)</text><path d="M1524 105L1576 105" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1596 105L1572 119L1572 91z" fill="#142b28"/><rect x="1600" y="10" width="62" height="190" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5"/><text x="1631" y="117.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x′</text></g>
+      <g data-step="1"><text x="20" y="319.0" text-anchor="start" font-size="34" font-weight="750" fill="#142b28">VAE</text><text x="20" y="363.0" text-anchor="start" font-size="28" font-weight="500" fill="#56716a">maximize ELBO</text><rect x="640" y="236" width="62" height="190" fill="#bfe0d3" stroke="#087d66" stroke-width="5"/><text x="671" y="343.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x</text><path d="M710 331L766 331" fill="none" stroke="#142b28" stroke-width="6"/><path d="M786 331L762 345L762 317z" fill="#142b28"/><path d="M790 236L980 278V384L790 426z" fill="#bfe0d3" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/><text x="880" y="323.0" text-anchor="middle" font-size="28" font-weight="750" fill="#087d66">Encoder</text><text x="880" y="361.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">q<tspan font-size=".68em" dy=".28em">φ</tspan><tspan dy="-.19em"> </tspan>(z|x)</text><path d="M984 331L1096 331" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1116 331L1092 345L1092 317z" fill="#142b28"/><rect x="1120" y="295" width="72" height="72" fill="#f2c9cf" stroke="#b3364a" stroke-width="5"/><text x="1156" y="343.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">z</text><path d="M1196 331L1306 331" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1326 331L1302 345L1302 317z" fill="#142b28"/><path d="M1330 278L1520 236V426L1330 384z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round"/><text x="1426" y="323.0" text-anchor="middle" font-size="28" font-weight="750" fill="#1d5fae">Decoder</text><text x="1426" y="361.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">p<tspan font-size=".68em" dy=".28em">θ</tspan><tspan dy="-.19em"> </tspan>(x|z)</text><path d="M1524 331L1576 331" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1596 331L1572 345L1572 317z" fill="#142b28"/><rect x="1600" y="236" width="62" height="190" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5"/><text x="1631" y="343.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x′</text></g>
+      <g data-step="2"><text x="20" y="545.0" text-anchor="start" font-size="34" font-weight="750" fill="#142b28">Flow-based generative models</text><text x="20" y="589.0" text-anchor="start" font-size="28" font-weight="500" fill="#56716a">minimize the negative log-likelihood</text><rect x="640" y="462" width="62" height="190" fill="#bfe0d3" stroke="#087d66" stroke-width="5"/><text x="671" y="569.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x</text><path d="M710 557L766 557" fill="none" stroke="#142b28" stroke-width="6"/><path d="M786 557L762 571L762 543z" fill="#142b28"/><rect x="790" y="485" width="190" height="144" fill="#bfe0d3" stroke="#087d66" stroke-width="5"/><text x="880" y="549.0" text-anchor="middle" font-size="28" font-weight="750" fill="#087d66">Flow</text><text x="880" y="587.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">f (x)</text><path d="M984 557L1096 557" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1116 557L1092 571L1092 543z" fill="#142b28"/><rect x="1120" y="521" width="72" height="72" fill="#f2c9cf" stroke="#b3364a" stroke-width="5"/><text x="1156" y="569.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">z</text><path d="M1196 557L1306 557" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1326 557L1302 571L1302 543z" fill="#142b28"/><rect x="1330" y="485" width="190" height="144" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5"/><text x="1426" y="549.0" text-anchor="middle" font-size="28" font-weight="750" fill="#1d5fae">Inverse</text><text x="1426" y="587.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">f ⁻¹(z)</text><path d="M1524 557L1576 557" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1596 557L1572 571L1572 543z" fill="#142b28"/><rect x="1600" y="462" width="62" height="190" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5"/><text x="1631" y="569.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x′</text></g>
+    </svg>
+    <p class="src">重畫自 L. Weng, “Flow-based Deep Generative Models”，<a href="https://lilianweng.github.io/posts/2018-10-13-flow-models/">lilianweng.github.io</a>，2018</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>Flow：資料空間和 latent 空間，來回都走得通</h2>
+  <div class="body fill">
+    <canvas data-demo="moons" width="1680" height="712" style="margin:0 auto"></canvas>
+    <p class="src">依 L. Dinh, J. Sohl-Dickstein, S. Bengio, “Density estimation using Real NVP” 的圖 1 重做，<a href="https://arxiv.org/abs/1605.08803">arXiv:1605.08803</a>。八層 coupling layer，先訓練好，在瀏覽器裡計算。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>Jacobian Matrix</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;grid-template-columns:1fr 1.12fr;gap:60px">
+      <div class="big">
+        \[ \mathbf J_{ij}=\frac{\partial f_i}{\partial x_j} \]
+        \[ \mathbf J=\begin{bmatrix}\dfrac{\partial f_1}{\partial x_1}&\cdots&\dfrac{\partial f_1}{\partial x_n}\\ \vdots&\ddots&\vdots\\ \dfrac{\partial f_m}{\partial x_1}&\cdots&\dfrac{\partial f_m}{\partial x_n}\end{bmatrix} \]
+      </div>
+      <div class="stack" data-step="1">
+        <svg viewBox="0 0 700 250" role="img" aria-label="一個小正方形經過 f 變成平行四邊形"><g stroke="#142b28" stroke-width="5" stroke-linejoin="round"><rect x="40" y="70" width="120" height="120" fill="#c6dcf3"/><path class="a-pop" style="--d:.5s" d="M430 200L600 170L650 40L480 70z" fill="#f3dba8"/></g><path d="M210 130H360" stroke="#087d66" stroke-width="8"/><path d="M386 130l-32 -18v36z" fill="#087d66"/><text x="290" y="104" text-anchor="middle" font-size="38" font-weight="700" font-style="italic" fill="#087d66">f</text><text x="100" y="236" text-anchor="middle" font-size="28" fill="#56716a">面積 1</text><text x="545" y="240" text-anchor="middle" font-size="28" fill="#56716a">面積 |det J|</text></svg>
+        <p>空間被拉大或壓小多少倍，密度就除以多少倍：</p>
+        <div class="callout" style="font-size:36px;padding:14px 20px">\[ \log p(x)=\log p(z)+\log\left|\det \frac{\partial f(x)}{\partial x}\right| \]</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>每一層都可逆，機率就算得出來</h2>
+  <div class="body fill">
+    <p>反過來從 z 走到 x，每一層都記下 \(\log|\det J|\)，就能算出精確的機率。</p>
+    <canvas data-demo="flow" width="1420" height="610" style="margin:0 auto;width:1390px"></canvas>
+    <p class="src">四層手寫的 coupling layer。D. Kingma, P. Dhariwal, “Glow: Generative Flow with Invertible 1×1 Convolutions”, NeurIPS 2018，<a href="https://arxiv.org/abs/1807.03039">arXiv:1807.03039</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>FFJORD：把一層一層，換成連續的時間</h2>
+  <div class="body fill">
+    <canvas data-demo="ffjord" width="1560" height="676" style="margin:0 auto"></canvas>
+    <p class="src">依 W. Grathwohl et al., “FFJORD: Free-form Continuous Dynamics for Scalable Reversible Generative Models” 的圖 1 重做，<a href="https://arxiv.org/abs/1810.01367">arXiv:1810.01367</a>。這裡的軌跡直接由兩端的分佈算出。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>同樣的資料，Glow 和 FFJORD 學到的分佈</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:760px 1fr;gap:80px">
+      <div class="ff"><b>Data</b><b>Glow</b><b>FFJORD</b><img src="img/ff-00.webp" alt="八個高斯：Data"><img src="img/ff-01.webp" alt="八個高斯：Glow"><img src="img/ff-02.webp" alt="八個高斯：FFJORD"><img src="img/ff-10.webp" alt="棋盤格：Data"><img src="img/ff-11.webp" alt="棋盤格：Glow"><img src="img/ff-12.webp" alt="棋盤格：FFJORD"><img src="img/ff-20.webp" alt="雙螺旋：Data"><img src="img/ff-21.webp" alt="雙螺旋：Glow"><img src="img/ff-22.webp" alt="雙螺旋：FFJORD"></div>
+      <div class="stack" style="gap:36px">
+        <div class="card amber"><h3>Glow</h3><p>分開的色塊之間，留下細細的絲。</p></div>
+        <div class="card green"><h3>FFJORD</h3><p>色塊之間乾淨多了。</p></div>
+      </div>
+    </div>
+    <p class="src">圖：W. Grathwohl et al., “FFJORD”, ICLR 2019，<a href="https://arxiv.org/abs/1810.01367">arXiv:1810.01367</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>用 flow 畫圖：一團常態分佈，流成一隻貓頭鷹</h2>
+  <div class="body fill">
+    <img src="img/owl-flow.webp" alt="四格：常態分佈與方格、被扭曲的方格、流出來的樣本、目標圖" style="width:1640px;margin:0 auto">
+    <div class="four"><b>常態分佈 z</b><b>方格被扭成這樣</b><b>flow 畫出來的點</b><b>目標</b></div>
+    <p class="src">把一張圖的深淺當成機率密度，讓 flow 去學。24 層 coupling layer 的 RealNVP，畫出 30 萬個點。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>Diffusion 也放進來</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1680 690" role="img" aria-label="GAN、VAE、flow、diffusion 四種架構比較">
+      <g><text x="20" y="69.0" text-anchor="start" font-size="34" font-weight="750" fill="#142b28">GAN</text><text x="20" y="113.0" text-anchor="start" font-size="28" font-weight="500" fill="#56716a">Adversarial training</text><rect x="558" y="6" width="62" height="150" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5"/><text x="589" y="93.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x′</text><rect x="640" y="6" width="62" height="150" fill="#bfe0d3" stroke="#087d66" stroke-width="5"/><text x="671" y="93.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x</text><path d="M710 81L766 81" fill="none" stroke="#142b28" stroke-width="6"/><path d="M786 81L762 95L762 67z" fill="#142b28"/><path d="M790 6L980 39V123L790 156z" fill="#bfe0d3" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/><text x="880" y="73.0" text-anchor="middle" font-size="24" font-weight="750" fill="#087d66">Discriminator</text><text x="880" y="111.0" text-anchor="middle" font-size="32" font-weight="650" fill="#142b28">D(x)</text><path d="M984 81L1018 81" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1038 81L1014 95L1014 67z" fill="#142b28"/><circle cx="1080" cy="81" r="40" fill="#dccff2" stroke="#6a45b0" stroke-width="5"/><text x="1080" y="91.0" text-anchor="middle" font-size="28" font-weight="700" fill="#142b28">0/1</text><rect x="1180" y="45" width="72" height="72" fill="#f2c9cf" stroke="#b3364a" stroke-width="5"/><text x="1216" y="93.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">z</text><path d="M1256 81L1306 81" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1326 81L1302 95L1302 67z" fill="#142b28"/><path d="M1330 39L1520 6V156L1330 123z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round"/><text x="1428" y="73.0" text-anchor="middle" font-size="26" font-weight="750" fill="#1d5fae">Generator</text><text x="1428" y="111.0" text-anchor="middle" font-size="32" font-weight="650" fill="#142b28">G(z)</text><path d="M1524 81L1576 81" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1596 81L1572 95L1572 67z" fill="#142b28"/><rect x="1600" y="6" width="62" height="150" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5"/><text x="1631" y="93.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x′</text></g>
+      <g><text x="20" y="245.0" text-anchor="start" font-size="34" font-weight="750" fill="#142b28">VAE</text><text x="20" y="289.0" text-anchor="start" font-size="28" font-weight="500" fill="#56716a">maximize variational lower bound</text><rect x="640" y="182" width="62" height="150" fill="#bfe0d3" stroke="#087d66" stroke-width="5"/><text x="671" y="269.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x</text><path d="M710 257L766 257" fill="none" stroke="#142b28" stroke-width="6"/><path d="M786 257L762 271L762 243z" fill="#142b28"/><path d="M790 182L980 215V299L790 332z" fill="#bfe0d3" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/><text x="880" y="249.0" text-anchor="middle" font-size="28" font-weight="750" fill="#087d66">Encoder</text><text x="880" y="287.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">q<tspan font-size=".68em" dy=".28em">φ</tspan><tspan dy="-.19em"> </tspan>(z|x)</text><path d="M984 257L1096 257" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1116 257L1092 271L1092 243z" fill="#142b28"/><rect x="1120" y="221" width="72" height="72" fill="#f2c9cf" stroke="#b3364a" stroke-width="5"/><text x="1156" y="269.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">z</text><path d="M1196 257L1306 257" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1326 257L1302 271L1302 243z" fill="#142b28"/><path d="M1330 215L1520 182V332L1330 299z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round"/><text x="1426" y="249.0" text-anchor="middle" font-size="28" font-weight="750" fill="#1d5fae">Decoder</text><text x="1426" y="287.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">p<tspan font-size=".68em" dy=".28em">θ</tspan><tspan dy="-.19em"> </tspan>(x|z)</text><path d="M1524 257L1576 257" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1596 257L1572 271L1572 243z" fill="#142b28"/><rect x="1600" y="182" width="62" height="150" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5"/><text x="1631" y="269.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x′</text></g>
+      <g><text x="20" y="421.0" text-anchor="start" font-size="34" font-weight="750" fill="#142b28">Flow-based models</text><text x="20" y="465.0" text-anchor="start" font-size="28" font-weight="500" fill="#56716a">Invertible transform of distributions</text><rect x="640" y="358" width="62" height="150" fill="#bfe0d3" stroke="#087d66" stroke-width="5"/><text x="671" y="445.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x</text><path d="M710 433L766 433" fill="none" stroke="#142b28" stroke-width="6"/><path d="M786 433L762 447L762 419z" fill="#142b28"/><rect x="790" y="376" width="190" height="114" fill="#bfe0d3" stroke="#087d66" stroke-width="5"/><text x="880" y="425.0" text-anchor="middle" font-size="28" font-weight="750" fill="#087d66">Flow</text><text x="880" y="463.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">f (x)</text><path d="M984 433L1096 433" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1116 433L1092 447L1092 419z" fill="#142b28"/><rect x="1120" y="397" width="72" height="72" fill="#f2c9cf" stroke="#b3364a" stroke-width="5"/><text x="1156" y="445.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">z</text><path d="M1196 433L1306 433" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1326 433L1302 447L1302 419z" fill="#142b28"/><rect x="1330" y="376" width="190" height="114" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5"/><text x="1426" y="425.0" text-anchor="middle" font-size="28" font-weight="750" fill="#1d5fae">Inverse</text><text x="1426" y="463.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">f ⁻¹(z)</text><path d="M1524 433L1576 433" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1596 433L1572 447L1572 419z" fill="#142b28"/><rect x="1600" y="358" width="62" height="150" fill="#c6dcf3" stroke="#1d5fae" stroke-width="5"/><text x="1631" y="445.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x′</text></g>
+      <g data-step="1"><text x="20" y="597.0" text-anchor="start" font-size="34" font-weight="750" fill="#142b28">Diffusion models</text><text x="20" y="641.0" text-anchor="start" font-size="28" font-weight="500" fill="#56716a">Gradually add Gaussian noise<tspan x="20" dy="1.25em">and then reverse</tspan></text><rect x="640" y="534" width="62" height="150" fill="#bfe0d3" stroke="#087d66" stroke-width="5"/><text x="671" y="621.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x<tspan font-size=".68em" dy=".28em">0</tspan><tspan dy="-.19em"> </tspan></text><rect x="810" y="534" width="62" height="150" fill="#fff7e6" stroke="#d98200" stroke-width="5"/><text x="841" y="621.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x<tspan font-size=".68em" dy=".28em">1</tspan><tspan dy="-.19em"> </tspan></text><rect x="980" y="534" width="62" height="150" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><text x="1011" y="621.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">x<tspan font-size=".68em" dy=".28em">2</tspan><tspan dy="-.19em"> </tspan></text><rect x="1600" y="534" width="62" height="150" fill="#f2c9cf" stroke="#b3364a" stroke-width="5"/><text x="1631" y="621.0" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">z</text><path d="M706 595L786 595" fill="none" stroke="#142b28" stroke-width="5"/><path d="M806 595L782 609L782 581z" fill="#142b28"/><path d="M806 629L726 629" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="12 9"/><path d="M706 629L730 615L730 643z" fill="#087d66"/><path d="M876 595L956 595" fill="none" stroke="#142b28" stroke-width="5"/><path d="M976 595L952 609L952 581z" fill="#142b28"/><path d="M976 629L896 629" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="12 9"/><path d="M876 629L900 615L900 643z" fill="#087d66"/><path d="M1046 595L1180 595" fill="none" stroke="#142b28" stroke-width="5"/><path d="M1200 595L1176 609L1176 581z" fill="#142b28"/><path d="M1200 629L1066 629" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="12 9"/><path d="M1046 629L1070 615L1070 643z" fill="#087d66"/><path d="M1420 595L1576 595" fill="none" stroke="#142b28" stroke-width="5"/><path d="M1596 595L1572 609L1572 581z" fill="#142b28"/><path d="M1596 629L1440 629" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="12 9"/><path d="M1420 629L1444 615L1444 643z" fill="#087d66"/><text x="1310" y="617.0" text-anchor="middle" font-size="40" font-weight="650" fill="#142b28">… …</text></g>
+    </svg>
+    <p class="src">重畫自 L. Weng, “What are Diffusion Models?”，<a href="https://lilianweng.github.io/posts/2021-07-11-diffusion-models/">lilianweng.github.io</a>，2021</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>Diffusion：加雜訊很容易，倒著走要用學的</h2>
+  <div class="body fill">
+    <svg class="wide" style="max-height:400px" viewBox="0 0 1680 410" role="img" aria-label="DDPM 的 Markov chain">
+      <rect x="540" y="44" width="600" height="358" rx="30" fill="none" stroke="#56716a" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/><text x="840" y="28" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">Use variational lower bound</text>
+      <circle cx="110" cy="150" r="62" fill="#dbe8e2" stroke="#142b28" stroke-width="5"/><text x="114" y="166" text-anchor="middle" font-size="42" font-weight="700" fill="#142b28">x<tspan font-size=".68em" dy=".28em">T</tspan><tspan dy="-.19em"> </tspan></text><path d="M186 150L270 150" fill="none" stroke="#142b28" stroke-width="6"/><path d="M290 150L266 164L266 136z" fill="#142b28"/><text x="340" y="156" text-anchor="middle" font-size="46" font-weight="650" fill="#142b28">…</text><path d="M390 150L540 150" fill="none" stroke="#142b28" stroke-width="6"/><path d="M560 150L536 164L536 136z" fill="#142b28"/><circle cx="640" cy="150" r="62" fill="#dbe8e2" stroke="#142b28" stroke-width="5"/><text x="644" y="166" text-anchor="middle" font-size="42" font-weight="700" fill="#142b28">x<tspan font-size=".68em" dy=".28em">t</tspan><tspan dy="-.19em"> </tspan></text><path d="M716 150L938 150" fill="none" stroke="#087d66" stroke-width="6"/><path d="M958 150L934 164L934 136z" fill="#087d66"/><text x="838" y="120" text-anchor="middle" font-size="34" font-weight="650" fill="#087d66">p<tspan font-size=".68em" dy=".28em">θ</tspan><tspan dy="-.19em"> </tspan>(x<tspan font-size=".68em" dy=".28em">t−1</tspan><tspan dy="-.19em"> </tspan>| x<tspan font-size=".68em" dy=".28em">t</tspan><tspan dy="-.19em"> </tspan>)</text><circle cx="1036" cy="150" r="62" fill="#dbe8e2" stroke="#142b28" stroke-width="5"/><text x="1040" y="166" text-anchor="middle" font-size="42" font-weight="700" fill="#142b28">x<tspan font-size=".68em" dy=".28em">t−1</tspan><tspan dy="-.19em"> </tspan></text><path d="M1112 150L1270 150" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1290 150L1266 164L1266 136z" fill="#142b28"/><text x="1340" y="156" text-anchor="middle" font-size="46" font-weight="650" fill="#142b28">…</text><path d="M1390 150L1474 150" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1494 150L1470 164L1470 136z" fill="#142b28"/><circle cx="1570" cy="150" r="62" fill="#fff" stroke="#142b28" stroke-width="5"/><text x="1574" y="166" text-anchor="middle" font-size="42" font-weight="700" fill="#142b28">x<tspan font-size=".68em" dy=".28em">0</tspan><tspan dy="-.19em"> </tspan></text>
+      <path d="M980 206Q838 266 706 212" fill="none" stroke="#142b28" stroke-width="5" stroke-dasharray="14 10"/><path d="M690 202l31 -2l-13 26z" fill="#142b28"/><text x="838" y="286" text-anchor="middle" font-size="32" font-weight="650" fill="#142b28">q(x<tspan font-size=".68em" dy=".28em">t</tspan><tspan dy="-.19em"> </tspan>| x<tspan font-size=".68em" dy=".28em">t−1</tspan><tspan dy="-.19em"> </tspan>)</text>
+      <g data-step="1"><path d="M640 228Q660 340 838 340T1026 246" fill="none" stroke="#b3364a" stroke-width="6" stroke-dasharray="14 10"/><path d="M1032 222l8 32l-28 -4z" fill="#b3364a"/><text x="838" y="384" text-anchor="middle" font-size="32" font-weight="700" fill="#b3364a">q(x<tspan font-size=".68em" dy=".28em">t−1</tspan><tspan dy="-.19em"> </tspan>| x<tspan font-size=".68em" dy=".28em">t</tspan><tspan dy="-.19em"> </tspan>) is unknown</text></g>
+    </svg>
+    <img src="img/ddpm-steps.webp" alt="四列圖片，從雜訊慢慢變成飛機、鴕鳥、飛機、青蛙" style="width:1500px;margin:0 auto">
+    <p class="src">上圖重畫自 L. Weng, <a href="https://lilianweng.github.io/posts/2021-07-11-diffusion-models/">“What are Diffusion Models?”</a>。下圖：J. Ho, A. Jain, P. Abbeel, “Denoising Diffusion Probabilistic Models”, NeurIPS 2020，<a href="https://arxiv.org/abs/2006.11239">arXiv:2006.11239</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>Score：每一點都知道，往哪裡機率會變大</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:780px 1fr;gap:50px">
+      <canvas data-demo="score" width="780" height="700"></canvas>
+      <div class="stack" style="gap:36px">
+        <div class="callout">\[ \nabla_x \log p(x) \]</div>
+        <p>等高線是兩個高斯混合的分佈，箭頭是它的 score。</p>
+        <p>綠點從任意位置出發，<em>跟著箭頭走，再加一點亂數</em>，最後聚到兩個高點附近。</p>
+      </div>
+    </div>
+    <p class="src">依 Y. Song, “Generative Modeling by Estimating Gradients of the Data Distribution” 重新計算，2021，<a href="https://yang-song.github.io/blog/2021/score/">yang-song.github.io</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>2015 年的 diffusion：把瑞士捲攪散，再捲回來</h2>
+  <div class="body fill">
+    <canvas data-demo="swiss" width="1420" height="690" style="margin:0 auto"></canvas>
+    <p class="src">依 J. Sohl-Dickstein et al., “Deep Unsupervised Learning using Nonequilibrium Thermodynamics”, ICML 2015 的圖 1 重做，<a href="https://arxiv.org/abs/1503.03585">arXiv:1503.03585</a>。去雜訊的方向由資料分佈直接算出。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>2020 年的 DDPM：已經畫得出清楚的圖</h2>
+  <div class="body fill">
+    <div class="gal">
+      <figure><img src="img/ddpm-church.webp" alt="生成的教堂" style="width:350px"></figure>
+      <figure><img src="img/ddpm-bed1.webp" alt="生成的臥室" style="width:350px"></figure>
+      <figure><img src="img/ddpm-bed2.webp" alt="生成的臥室" style="width:350px"></figure>
+      <figure><img src="img/ddpm-cifar.webp" alt="生成的 CIFAR10 小圖，動物和交通工具" style="width:420px"></figure>
+    </div>
+    <p class="center">左：256 × 256 的教堂和臥室。右：unconditional CIFAR10。</p>
+    <p class="src">圖：J. Ho, A. Jain, P. Abbeel, “Denoising Diffusion Probabilistic Models”, NeurIPS 2020，<a href="https://arxiv.org/abs/2006.11239">arXiv:2006.11239</a>、<a href="https://github.com/hojonathanho/diffusion">github.com/hojonathanho/diffusion</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>2021 年：ImageNet 512 × 512，FID 3.85</h2>
+  <div class="body fill">
+    <img src="img/adm.webp" alt="十八張生成的圖：動物、網球、卡車、甜點" style="width:1330px;margin:0 auto">
+    <p class="src">挑選過的樣本。P. Dhariwal, A. Nichol, “Diffusion Models Beat GANs on Image Synthesis”, NeurIPS 2021，<a href="https://arxiv.org/abs/2105.05233">arXiv:2105.05233</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成模型家族</p>
+  <h2>哪一組是真的照片？</h2>
+  <div class="body fill">
+    <div class="cols a-stagger" style="--n:3;gap:60px;width:1620px;margin:0 auto">
+      <figure><img src="img/adm-gan.webp" alt="第一組：紅鶴與漢堡" style="width:475px"><figcaption class="ans" data-step="1"><b class="rose">BigGAN-deep</b><br>truncation 1.0，FID 6.95</figcaption></figure>
+      <figure><img src="img/adm-ours.webp" alt="第二組：紅鶴與漢堡" style="width:475px"><figcaption class="ans" data-step="1"><b class="green">Diffusion with guidance</b><br>FID 4.59</figcaption></figure>
+      <figure><img src="img/adm-train.webp" alt="第三組：紅鶴與漢堡" style="width:475px"><figcaption class="ans" data-step="1"><b class="blue">訓練資料</b><br>真的照片</figcaption></figure>
+    </div>
+    <p class="src">P. Dhariwal, A. Nichol, “Diffusion Models Beat GANs on Image Synthesis”, NeurIPS 2021，<a href="https://arxiv.org/abs/2105.05233">arXiv:2105.05233</a>。後來的發展：<a href="../../deep-generative-models-2026/stable-diffusion-3/">Stable Diffusion 3</a>、<a href="../../deep-generative-models-2026/diffusion-distillation/">Distillation of Diffusion Models</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="300" fill="#fdf0f1"/><path d="M20 604H620" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:.1s"><path d="M52 60h280a28 28 0 0 1 28 28v84a28 28 0 0 1 -28 28h-130l-38 48v-48h-112a28 28 0 0 1 -28 -28v-84a28 28 0 0 1 28 -28z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="192" y="118" text-anchor="middle" font-size="36" font-weight="700" fill="#142b28">戴紅帽的貓頭鷹</text><text x="192" y="166" text-anchor="middle" font-size="36" font-weight="700" fill="#b3364a">水彩風格</text></g>
+    <g transform="translate(150 378) scale(1.0)">
+      <path d="M-58 96Q-105 132 -104 140" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-104" cy="140" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q118 77 130 30" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="130" cy="30" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#087d66" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-18 6q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M350 560L318 602M560 560L592 602" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:.7s"><rect x="316" y="232" width="282" height="320" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M334 250h246v170q-120 40 -246 -10z" fill="#c6dcf3"/><path d="M334 410q126 50 246 10v114h-246z" fill="#bfe0d3"/><g transform="translate(458 424) scale(0.98) rotate(0)">
+      <path d="M-48 -88L-66 -132L-12 -104zM48 -88L66 -132L12 -104z" fill="#a85a00" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-78 40C-83 -70 -62 -112 0 -112S83 -70 78 40C70 122 -70 122 -78 40z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="0" cy="52" rx="45" ry="38" fill="#fff"/><path d="M-34 36q8 9 16 0M-8 36q8 9 16 0M18 36q8 9 16 0M-21 54q8 9 16 0M5 54q8 9 16 0M-8 72q8 9 16 0" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-75 -8C-103 14 -94 74 -66 84C-58 50 -62 20 -75 -8zM75 -8C103 14 94 74 66 84C58 50 62 20 75 -8z" fill="#a85a00" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-33" cy="-42" r="27" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="33" cy="-42" r="27" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-33" cy="-42" r="15" fill="#087d66"/><circle cx="33" cy="-42" r="15" fill="#087d66"/><circle cx="-33" cy="-42" r="8" fill="#142b28"/><circle cx="33" cy="-42" r="8" fill="#142b28"/>
+      <path d="M-13 -22H13L0 4z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-30 104v14M-42 118h24M30 104v14M18 118h24" fill="none" stroke="#a85a00" stroke-width="8" stroke-linecap="round"/>
+    </g><path d="M396 326q24 -58 62 -60t66 60q-60 -18 -128 0z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="458" cy="262" r="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <path d="M300 566H616" stroke="#a85a00" stroke-width="18" stroke-linecap="round"/><path d="M280 408L318 372" stroke="#a85a00" stroke-width="12" stroke-linecap="round"/><path d="M308 366l18 18q20 -12 20 -34q-24 -4 -38 16z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">5</p>
+  <h1>利用文字生成</h1>
+  <p class="sub">2022 年 5 月，一句話就能換一張圖</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>DALL·E: Creating Images from Text</h2>
+  <div class="body fill">
+    <div class="ask">an illustration of a baby daikon radish in a tutu walking a dog</div>
+    <img src="img/dalle-daikon.webp" alt="五張生成的插圖：穿芭蕾舞裙的白蘿蔔寶寶遛狗" style="width:1140px;margin:0 auto">
+    <div class="ask">an armchair in the shape of an avocado…</div>
+    <img src="img/dalle-avocado.webp" alt="五張生成的圖：酪梨形狀的扶手椅" style="width:1140px;margin:0 auto">
+    <p class="src">OpenAI, “DALL·E: Creating Images from Text”, 2021，<a href="https://openai.com/index/dall-e/">openai.com</a>。大圖和貓的例子：<a href="../programming-generative-art/#13">程式語言與生成藝術</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>CLIP，和 VQGAN + CLIP</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2;grid-template-columns:1.25fr 1fr">
+      <div class="card violet"><h3>CLIP: Connecting Text and Images</h3>
+        <div class="row" style="flex-wrap:nowrap;gap:34px;margin-top:26px"><img src="img/clip-guacamole.webp" alt="一盤酪梨醬" style="width:200px;border-radius:12px;align-self:flex-start"><svg viewBox="0 0 570 360" style="width:100%"><text x="0" y="30" font-size="28" font-weight="700" fill="#142b28">a photo of guacamole, a type of food.</text><rect x="0" y="42" width="560" height="14" rx="7" fill="#eef4f2"/><rect class="a-grow" x="0" y="42" width="505" height="14" rx="5" fill="#6a45b0"/><text x="0" y="104" font-size="28" font-weight="500" fill="#56716a">a photo of ceviche, a type of food.</text><rect x="0" y="116" width="560" height="14" rx="7" fill="#eef4f2"/><rect class="a-grow" x="0" y="116" width="28" height="14" rx="5" fill="#b9a3dd"/><text x="0" y="178" font-size="28" font-weight="500" fill="#56716a">a photo of edamame, a type of food.</text><rect x="0" y="190" width="560" height="14" rx="7" fill="#eef4f2"/><rect class="a-grow" x="0" y="190" width="9" height="14" rx="5" fill="#b9a3dd"/><text x="0" y="252" font-size="28" font-weight="500" fill="#56716a">a photo of tuna tartare, a type of food.</text><rect x="0" y="264" width="560" height="14" rx="7" fill="#eef4f2"/><rect class="a-grow" x="0" y="264" width="6" height="14" rx="5" fill="#b9a3dd"/><text x="0" y="326" font-size="28" font-weight="500" fill="#56716a">a photo of hummus, a type of food.</text><rect x="0" y="338" width="560" height="14" rx="7" fill="#eef4f2"/><rect class="a-grow" x="0" y="338" width="5" height="14" rx="5" fill="#b9a3dd"/></svg></div>
+        <p style="margin-top:20px">哪一句話和圖片最接近？<b>guacamole 90.1%</b>，101 個類別裡排第一。</p>
+      </div>
+      <div class="card rose center"><h3>VQGAN + CLIP</h3>
+        <img src="img/vqgan-parrot.webp" alt="立體派風格的鸚鵡和鳥籠" style="width:440px;margin:20px auto 12px;display:block;border-radius:12px">
+        <p class="small">“Colourful cubist painting of a parrot in a cage”</p>
+      </div>
+    </div>
+    <p class="src">OpenAI, “CLIP”, 2021，<a href="https://openai.com/index/clip/">openai.com</a>；NightCafe Creator，2021。CLIP 怎麼一步步引導畫面：<a href="../programming-generative-art/#20">程式語言與生成藝術</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>NightCafe 上，大家的作品</h2>
+  <div class="body fill">
+    <div class="gal">
+      <figure><img src="img/nc-forest.webp" alt="迷幻色彩的森林和城市" style="width:400px"><figcaption>♥ 8002</figcaption></figure>
+      <figure><img src="img/nc-space.webp" alt="牆壁和地板都是星空的房間" style="width:400px"><figcaption>♥ 7894</figcaption></figure>
+      <figure><img src="img/nc-noir.webp" alt="窗簾後面的城市天際線" style="width:400px"><figcaption>film noir view of the city skyline<br>♥ 7328</figcaption></figure>
+      <figure><img src="img/nc-child.webp" alt="一整面牆的詭異塗鴉" style="width:300px"><figcaption>Totally Normal Drawings by a child<br>♥ 7134</figcaption></figure>
+    </div>
+    <p class="src">圖：NightCafe Creator 社群貼文，2022 年截圖</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>GLIDE：塗掉一塊，用一句話補回來</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <figure><img src="img/glide-zebra.webp" alt="綠色遮罩蓋住草原，補上兩隻斑馬" style="width:610px"><figcaption>“zebras roaming in the field”</figcaption></figure>
+      <figure><img src="img/glide-car.webp" alt="綠色遮罩蓋住老車四周，換成雪地森林" style="width:610px"><figcaption>“an old car in a snowy forest”</figcaption></figure>
+    </div>
+    <div class="callout">左：綠色是要重畫的地方。右：GLIDE 依照文字補上的結果。</div>
+    <p class="src">A. Nichol et al., “GLIDE: Towards Photorealistic Image Generation and Editing with Text-Guided Diffusion Models”, 2021，<a href="https://arxiv.org/abs/2112.10741">arXiv:2112.10741</a>。文字怎麼引導去雜訊：<a href="../programming-generative-art/#22">程式語言與生成藝術</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>Imagen：先畫小張，再放大兩次</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1680 610" role="img" aria-label="Imagen 的流程：文字編碼後，生成 64x64，再兩次放大到 1024x1024">
+      <text x="40" y="136" text-anchor="start" font-size="34" font-weight="700" fill="#142b28">Text</text><path d="M116 125L166 125" fill="none" stroke="#142b28" stroke-width="6"/><path d="M186 125L162 139L162 111z" fill="#142b28"/><rect x="190" y="60" width="230" height="130" rx="16" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><text x="305.0" y="118" text-anchor="middle" font-size="32" font-weight="700" fill="#1d5fae">Frozen Text</text><text x="305.0" y="158" text-anchor="middle" font-size="32" font-weight="700" fill="#1d5fae">Encoder</text><path d="M424 125L536 125" fill="none" stroke="#142b28" stroke-width="6"/><path d="M556 125L532 139L532 111z" fill="#142b28"/><rect x="560" y="60" width="270" height="130" rx="16" fill="#fdf0f1" stroke="#b3364a" stroke-width="5"/><text x="695.0" y="118" text-anchor="middle" font-size="29" font-weight="700" fill="#b3364a">Text-to-Image</text><text x="695.0" y="158" text-anchor="middle" font-size="29" font-weight="700" fill="#b3364a">Diffusion Model</text><path d="M834 125L936 125" fill="none" stroke="#142b28" stroke-width="6"/><path d="M956 125L932 139L932 111z" fill="#142b28"/><rect x="960" y="60" width="270" height="130" rx="16" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><text x="1095.0" y="118" text-anchor="middle" font-size="29" font-weight="700" fill="#a85a00">Super-Resolution</text><text x="1095.0" y="158" text-anchor="middle" font-size="29" font-weight="700" fill="#a85a00">Diffusion Model</text><path d="M1234 125L1336 125" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1356 125L1332 139L1332 111z" fill="#142b28"/><rect x="1360" y="60" width="270" height="130" rx="16" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><text x="1495.0" y="118" text-anchor="middle" font-size="29" font-weight="700" fill="#087d66">Super-Resolution</text><text x="1495.0" y="158" text-anchor="middle" font-size="29" font-weight="700" fill="#087d66">Diffusion Model</text>
+      <path d="M490 125V24H1495V48M1095 24V48" fill="none" stroke="#1d5fae" stroke-width="5"/><path d="M1095 58l-12 -22h24zM1495 58l-12 -22h24z" fill="#1d5fae"/><text x="476" y="42" text-anchor="end" font-size="26" font-weight="600" fill="#1d5fae">Text embedding</text>
+      <g data-step="1"><path d="M695 196L695 230" fill="none" stroke="#142b28" stroke-width="6"/><path d="M695 250L681 226L709 226z" fill="#142b28"/><image href="img/imagen-dog-s.webp" x="663" y="262" width="64" height="64"/><text x="695" y="366" text-anchor="middle" font-size="28" font-weight="650" fill="#142b28">64 × 64</text></g>
+      <g data-step="2"><path d="M1095 196L1095 230" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1095 250L1081 226L1109 226z" fill="#142b28"/><image href="img/imagen-dog-m.webp" x="1023" y="262" width="144" height="144"/><text x="1095" y="446" text-anchor="middle" font-size="28" font-weight="650" fill="#142b28">256 × 256</text></g>
+      <g data-step="3"><path d="M1495 196L1495 230" fill="none" stroke="#142b28" stroke-width="6"/><path d="M1495 250L1481 226L1509 226z" fill="#142b28"/><image href="img/imagen-dog-l.webp" x="1350" y="262" width="290" height="290"/><text x="1495" y="592" text-anchor="middle" font-size="28" font-weight="650" fill="#142b28">1024 × 1024</text></g>
+      <rect x="30" y="420" width="880" height="140" rx="20" fill="#f4effc" stroke="#dccff2" stroke-width="4"/><text x="60" y="478" text-anchor="start" font-size="34" font-weight="650" fill="#142b28">“A Golden Retriever dog wearing a blue</text><text x="60" y="526" text-anchor="start" font-size="34" font-weight="650" fill="#142b28">checkered beret and red dotted turtleneck”</text>
+    </svg>
+    <p class="src">重畫自 C. Saharia et al., “Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding”, 2022 年 5 月，<a href="https://arxiv.org/abs/2205.11487">arXiv:2205.11487</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>Imagen 畫了什麼？</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:4;align-items:start;width:1492px;margin:0 auto">
+      <figure><img src="img/imagen-00.webp" alt=""><figcaption class="cap">Sprouts in the shape of text ‘Imagen’ coming out of a fairytale book.</figcaption></figure>
+      <figure><img src="img/imagen-01.webp" alt=""><figcaption class="cap">A photo of a Shiba Inu dog with a backpack riding a bike. It is wearing sunglasses and a beach hat.</figcaption></figure>
+      <figure><img src="img/imagen-02.webp" alt=""><figcaption class="cap">A high contrast portrait of a very happy fuzzy panda dressed as a chef in a high end kitchen making dough.</figcaption></figure>
+      <figure><img src="img/imagen-11.webp" alt=""><figcaption class="cap">A cute corgi lives in a house made out of sushi.</figcaption></figure>
+    </div>
+    <p class="src">圖：C. Saharia et al., “Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding”, 2022，<a href="https://arxiv.org/abs/2205.11487">arXiv:2205.11487</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>一句比一句奇怪</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:4;align-items:start;width:1492px;margin:0 auto">
+      <figure><img src="img/imagen-12.webp" alt=""><figcaption class="cap">A cute sloth holding a small treasure chest. A bright golden glow is coming from the chest.</figcaption></figure>
+      <figure><img src="img/imagen-20.webp" alt=""><figcaption class="cap">A brain riding a rocketship heading towards the moon.</figcaption></figure>
+      <figure><img src="img/imagen-21.webp" alt=""><figcaption class="cap">A dragon fruit wearing karate belt in the snow.</figcaption></figure>
+      <figure><img src="img/imagen-22.webp" alt=""><figcaption class="cap">A strawberry mug filled with white sesame seeds. The mug is floating in a dark chocolate sea.</figcaption></figure>
+    </div>
+    <p class="src">圖：C. Saharia et al., “Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding”, 2022，<a href="https://arxiv.org/abs/2205.11487">arXiv:2205.11487</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>文字也可以生成文字</h2>
+  <div class="body">
+    <div class="cols" style="--n:2;grid-template-columns:1fr 1.25fr">
+      <div class="card blue"><h4>輸入</h4><p class="big">邪王炎殺黑龍波<br>星爆氣流斬<br>曙光女神之寬恕<br>魔貫光殺砲…</p><p style="margin-top:22px"><b>請仿造以上，列出一些中二招式名稱</b></p></div>
+      <div class="card green" data-step="1"><h4>接下去的輸出</h4><p class="big">三昧真火爆炎<br>雷霆掃描器<br>破繭殺毒蛇<br>日月創生輪<br>黑龍黑龍破爆炎…</p></div>
+    </div>
+    <p>完整的招式表，還有「一句話、一整排臉」的例子：<a href="../programming-generative-art/#16">程式語言與生成藝術</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>一個字，長成一棟樓</h2>
+  <div class="body fill">
+    <img src="img/street.webp" alt="生成的街景：灰色大樓的外形像一個漢字" style="width:1120px;margin:0 auto;border-radius:12px">
+    <p class="center small">近看有屋簷、招牌和窗戶，遠看像一個字。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>外星人、恐龍，還有兔子武士</h2>
+  <div class="body fill">
+    <div class="tiles">
+      <img src="img/alien.webp" alt="黑白新聞畫面：天空有飛碟，地上有長腳的外星機械">
+      <img src="img/dino.webp" alt="恐龍跳過公路，旁邊是大卡車">
+      <img src="img/knight1.webp" alt="城堡前的兔子武士，拿著大劍">
+      <img src="img/knight2.webp" alt="穿盔甲的兔子武士，背景是城堡">
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>同樣的題材，又是另一種畫法</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:766px 1fr;gap:44px">
+      <img src="img/bunny.webp" alt="六張兔子與城堡的圖" style="width:766px;border-radius:12px">
+      <div class="stack">
+        <div class="gal" style="gap:24px"><img src="img/ink3.webp" alt="水墨畫風的對打" style="width:360px"><img src="img/ink4.webp" alt="浮世繪風的對打" style="width:288px"></div>
+        <img src="img/inva.webp" alt="新聞標題的圖，字母拼得不太對" style="width:680px;border-radius:10px">
+        <p class="center small">「ALIEN INVAVIASION」：像字，但拼不太對。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">利用文字生成</p>
+  <h2>從一張照片出發，畫成古典肖像</h2>
+  <div class="body fill">
+    <svg class="wide" viewBox="0 0 1680 580" role="img" aria-label="穿西裝的機器人照片，變成穿禮袍的古典油畫">
+      <rect x="150" y="10" width="560" height="560" rx="14" fill="#fff" stroke="#142b28" stroke-width="7"/><rect x="180" y="40" width="500" height="450" fill="#c6dcf3"/><clipPath id="ph"><rect x="180" y="40" width="500" height="450"/></clipPath><g clip-path="url(#ph)"><g transform="translate(430 330)"><path d="M-150 200Q-160 -20 -70 -40H70Q160 -20 150 200z" fill="#2b4a78" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><path d="M-44 -40L0 60L44 -40z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><path d="M-13 -36h26l-7 22l14 62l-20 26l-20 -26l14 -62z" fill="#1d5fae" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/><path d="M-44 -40L-66 20L0 90L66 20L44 -40" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><circle cx="0" cy="124" r="8" fill="#e8b04a"/><circle cx="0" cy="164" r="8" fill="#e8b04a"/><path d="M0 -196v-30" stroke="#142b28" stroke-width="7"/><circle cx="0" cy="-234" r="13" fill="#e8b04a" stroke="#142b28" stroke-width="6"/><rect x="-88" y="-196" width="176" height="134" rx="38" fill="#fff" stroke="#142b28" stroke-width="7"/><circle cx="-36" cy="-140" r="11" fill="#142b28"/><circle cx="36" cy="-140" r="11" fill="#142b28"/><path d="M-22 -106q22 14 44 0" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round"/></g></g><text x="430" y="544" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">照片</text>
+      <path d="M750 290L852 290" fill="none" stroke="#087d66" stroke-width="10"/><path d="M872 290L848 304L848 276z" fill="#087d66"/>
+      <g class="a-pop" style="--d:.5s"><rect x="910" y="10" width="620" height="560" rx="10" fill="#e8b04a" stroke="#142b28" stroke-width="7"/><rect x="936" y="36" width="568" height="508" fill="none" stroke="#a85a00" stroke-width="8"/><rect x="940" y="40" width="560" height="450" fill="#f3dba8"/><clipPath id="oil"><rect x="940" y="40" width="560" height="450"/></clipPath><g clip-path="url(#oil)"><path d="M960 90q34 -14 68 0" fill="none" stroke="#d9b56a" stroke-width="9" stroke-linecap="round" opacity=".7"/><path d="M1050 60q28 -14 56 0" fill="none" stroke="#c99a45" stroke-width="9" stroke-linecap="round" opacity=".7"/><path d="M1330 80q40 -14 80 0" fill="none" stroke="#d9b56a" stroke-width="9" stroke-linecap="round" opacity=".7"/><path d="M1440 130q26 -14 52 0" fill="none" stroke="#c99a45" stroke-width="9" stroke-linecap="round" opacity=".7"/><path d="M950 190q26 -14 52 0" fill="none" stroke="#c99a45" stroke-width="9" stroke-linecap="round" opacity=".7"/><path d="M970 330q20 -14 40 0" fill="none" stroke="#d9b56a" stroke-width="9" stroke-linecap="round" opacity=".7"/><path d="M1450 250q26 -14 52 0" fill="none" stroke="#d9b56a" stroke-width="9" stroke-linecap="round" opacity=".7"/><path d="M1440 360q20 -14 40 0" fill="none" stroke="#c99a45" stroke-width="9" stroke-linecap="round" opacity=".7"/><path d="M1130 56q30 -14 60 0" fill="none" stroke="#d9b56a" stroke-width="9" stroke-linecap="round" opacity=".7"/><g transform="translate(1220 330)"><path d="M-176 200Q-196 0 -84 -34H84Q196 0 176 200z" fill="#7d2233" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><path d="M-50 200Q-40 60 -30 -20H30Q40 60 50 200z" fill="#e8b04a" stroke="#142b28" stroke-width="6"/><path d="M0 10v180M-26 40h52M-30 90h60M-34 140h68" stroke="#a85a00" stroke-width="5"/><path d="M-176 90q40 -26 62 20M176 90q-40 -26 -62 20M-150 20q30 -10 50 30M150 20q-30 -10 -50 30" fill="none" stroke="#e8b04a" stroke-width="7" stroke-linecap="round"/><path d="M-102 -44q0 -34 17 -34t17 34t-17 34t-17 -34zM-68 -44q0 -34 17 -34t17 34t-17 34t-17 -34zM-34 -44q0 -34 17 -34t17 34t-17 34t-17 -34zM0 -44q0 -34 17 -34t17 34t-17 34t-17 -34zM34 -44q0 -34 17 -34t17 34t-17 34t-17 -34zM68 -44q0 -34 17 -34t17 34t-17 34t-17 -34z" fill="#fff" stroke="#142b28" stroke-width="5"/><path d="M0 -196v-30" stroke="#142b28" stroke-width="7"/><circle cx="0" cy="-234" r="13" fill="#e8b04a" stroke="#142b28" stroke-width="6"/><rect x="-88" y="-196" width="176" height="134" rx="38" fill="#fdf3dc" stroke="#142b28" stroke-width="7"/><circle cx="-36" cy="-140" r="11" fill="#142b28"/><circle cx="36" cy="-140" r="11" fill="#142b28"/><path d="M-22 -106q22 14 44 0" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round"/><path d="M-104 -190Q-110 -262 0 -262T112 -196Q60 -216 0 -200T-104 -190z" fill="#142b28"/><path d="M80 -226Q150 -290 166 -214Q130 -240 96 -206z" fill="#fff" stroke="#142b28" stroke-width="5"/></g></g><rect x="940" y="490" width="560" height="50" fill="#a85a00"/><text x="1220" y="527" text-anchor="middle" font-size="32" font-weight="700" fill="#fff">古典油畫</text></g>
+    </svg>
+    <p class="center">姿勢和構圖留著，衣服、光線和筆觸換一個時代。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="300" fill="#f4effc"/>
+    <g class="a-bob" transform="translate(56 -30)"><path d="M396 208L540 80M430 236L560 156M380 170L480 60" stroke="#e8b04a" stroke-width="16" stroke-linecap="round"/><circle cx="378" cy="226" r="56" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="362" cy="212" r="10" fill="#7d2233"/><circle cx="394" cy="244" r="13" fill="#7d2233"/><circle cx="386" cy="198" r="7" fill="#7d2233"/></g>
+    <path d="M30 520Q180 470 330 500T612 500Q570 622 320 622T30 520z" fill="#bfe0d3"/>
+    <!-- picnic -->
+    <path d="M350 540l210 0l34 48h-280z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M382 542l-20 44M432 542l-10 44M482 542v44M530 542l12 44" stroke="#b3364a" stroke-width="8"/>
+    <path d="M430 536v-34h52v34zM482 510h14v16h-14" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- dinosaur -->
+    <path d="M172 356l-40 0l24 34zM146 404l-40 6l28 30zM126 458l-38 14l34 20z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M176 556Q60 580 34 500Q92 526 128 470Q140 380 188 352Q168 330 172 296Q178 238 242 240Q318 240 324 288Q324 320 270 324L246 326Q300 380 296 456Q296 520 276 556z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M206 548Q170 470 214 404Q264 440 266 500Q266 540 258 552z" fill="#bfe0d3"/>
+    <path d="M166 552v26q0 14 14 14h40v-40zM236 552v40h52q8 -10 -10 -18v-22z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M284 414q34 8 50 -14" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="236" cy="272" r="13" fill="#fff"/><circle cx="240" cy="268" r="7" fill="#142b28"/><path d="M262 304q30 8 50 -10" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <h1>The End</h1>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="300" fill="#edf4fc"/>
+    <path d="M330 560V250h40v-36h36v36h40v-36h36v36h40v-36h36v36h40V560z" fill="#dbe8e2" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><path d="M430 560v-90a48 48 0 0 1 96 0v90z" fill="#7d938d" stroke="#142b28" stroke-width="6"/><path d="M478 214V120l74 26l-74 28" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><path d="M380 330h40M540 330h40M380 400h30M560 410h24" stroke="#9db3ac" stroke-width="8" stroke-linecap="round"/>
+    <path d="M20 586H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(200 0)"><path d="M-36 190Q-84 70 -46 40Q-6 60 -6 180zM36 190Q92 90 66 44Q18 50 6 180z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><path d="M-34 160Q-54 90 -38 68Q-20 90 -20 160zM32 160Q56 100 50 72Q30 84 20 160z" fill="#f2c9cf"/>
+    <path d="M-96 420Q-96 330 0 330T96 420V500H-96z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><path d="M-60 500v56h-30q-8 18 6 24h62v-80zM60 500v56h30q8 18 -6 24h-62v-80z" fill="#9cb9dc" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><path d="M-60 380H60M0 340v150" stroke="#142b28" stroke-width="5"/><path d="M-96 440h192v26h-192z" fill="#a85a00" stroke="#142b28" stroke-width="6"/>
+    <path d="M-94 380Q-150 390 -140 450M94 380Q140 376 150 340" fill="none" stroke="#142b28" stroke-width="20" stroke-linecap="round"/><circle cx="-140" cy="456" r="17" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <g class="a-bob"><path d="M142 330L168 90L186 332z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><path d="M112 330h104" stroke="#e8b04a" stroke-width="16" stroke-linecap="round"/><path d="M164 338v38" stroke="#a85a00" stroke-width="14" stroke-linecap="round"/><circle cx="160" cy="348" r="17" fill="#fff" stroke="#142b28" stroke-width="6"/></g>
+    <path d="M-84 250Q-84 168 0 168T84 250Q84 332 0 332T-84 250z" fill="#fff" stroke="#142b28" stroke-width="6"/><circle cx="-32" cy="238" r="9" fill="#142b28"/><circle cx="32" cy="238" r="9" fill="#142b28"/><path d="M-10 262h20l-10 12z" fill="#b3364a"/><path d="M0 274q-12 18 -26 8M0 274q12 18 26 8" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M-48 268h-52M-48 280l-48 14M48 268h52M48 280l48 14M-56 210l28 10M56 210l-28 10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+  </svg>
+  <p class="no">附錄</p>
+  <h1>用 DALL·E 2 玩一玩</h1>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">附錄：DALL·E 2</p>
+  <h2>坐著休息的忍者，和一排折紙武將</h2>
+  <div class="body fill">
+    <div class="gal" style="gap:44px">
+      <img src="img/ninja.webp" alt="穿忍者裝的猩猩坐在木椅上" style="width:500px">
+      <div class="gal" style="gap:24px"><img src="img/ori2.webp" alt="折紙武將，白色牛角" style="width:290px"><img src="img/ori3.webp" alt="折紙惡鬼，紅色長角" style="width:290px"><img src="img/ori4.webp" alt="折紙武士，綠色鎧甲" style="width:290px"></div>
+    </div>
+    <p class="src">圖：DALL·E 2 生成，2022</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">附錄：DALL·E 2</p>
+  <h2>會發光的中國寶劍</h2>
+  <div class="body fill">
+    <div class="ask">3d rendering of a shinnying Chinese sword with flame particle effect, unreal engine, black background</div>
+    <img src="img/sword.webp" alt="六把發光的劍，黑色背景" style="width:868px;margin:0 auto">
+    <p class="src">圖：DALL·E 2 生成，2022</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">附錄：DALL·E 2</p>
+  <h2>城堡前的兔子武士</h2>
+  <div class="body fill">
+    <div class="ask">a realistic 3d rendering of a rabbit warrior wearing silver armor holding a sword stand in front of a castle</div>
+    <img src="img/rabbit.webp" alt="六張穿銀色盔甲、拿劍的兔子" style="width:868px;margin:0 auto">
+    <p class="src">圖：DALL·E 2 生成，2022</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">附錄：DALL·E 2</p>
+  <h2>換成弓箭，火焰換成氣</h2>
+  <div class="body fill">
+    <div class="ask">3d rendering of a shinnying Chinese bow and arrow with qi particle effect, unreal engine, black background</div>
+    <img src="img/bow.webp" alt="六把發光的弓，黑色背景" style="width:868px;margin:0 auto">
+    <p class="src">圖：DALL·E 2 生成，2022</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="flow-weights.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

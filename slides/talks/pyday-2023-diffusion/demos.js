@@ -125,4 +125,18 @@ demo('looks', ({ ctx: c, W, H, P }) => {
     c.restore(); k.box(x, 50, w, H - 54, 14, null, P.line, 3); k.text(['動作', '外表 1', '外表 2', '外表 3'][i], x + 6, 34, 30, i ? P.green : P.ink, 'left', 700); }); } };
 });
 
+/* ---------- the other diffusion: solute particles doing a random walk, half of the tank is full at the start ---------- */
+demo('solute', ({ ctx: c, W, H, P }) => {
+  const k = kit(c, P), N = 130, F = 240, top = 96, bot = 420, g = gauss(rng(12)), r = rng(3);
+  let p = range(N).map(() => [16 + r() * W * .3, top + 14 + r() * (bot - top - 28)]); const path = [p];
+  for (let f = 0; f < F; f++) { p = p.map(([x, y]) => { x += 7.4 * g(); y += 7.4 * g(); if (x < 12) x = 24 - x; if (x > W - 12) x = 2 * (W - 12) - x; if (y < top + 12) y = 2 * (top + 12) - y; if (y > bot - 12) y = 2 * (bot - 12) - y; return [x, y]; }); path.push(p); }
+  return { dur: 9, draw(t) {
+    const u = clamp(t / 8.6) * F, i = Math.min(F - 1, Math.floor(u)), q = u - i, now = path[i].map((a, j) => [mix(a[0], path[i + 1][j][0], q), mix(a[1], path[i + 1][j][1], q)]);
+    c.clearRect(0, 0, W, H); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); k.text('Diffusion', W / 2, 62, 40, P.violet, 'center', 600);
+    c.fillStyle = '#cfe3f8'; c.fillRect(0, top, W, bot - top); now.forEach(a => k.dot(a[0], a[1], 9, P.rose, P.ink, 2));
+    const B = 10, n = Array(B).fill(0); now.forEach(a => n[Math.min(B - 1, Math.floor(a[0] / W * B))]++);   // how many particles are in each tenth of the tank
+    n.forEach((v, b) => { c.globalAlpha = clamp(.08 + v / 40); c.fillStyle = P.rose; c.fillRect(b * W / B, 444, W / B + .5, 30); c.globalAlpha = 1; });
+    k.text('Solute 的濃度', 20, 522, 26, P.ink, 'left', 600); } };
+});
+
 })();
