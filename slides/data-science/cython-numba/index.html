@@ -1,0 +1,2838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cython and Numba｜Data Science 2025</title>
+<meta name="deck" content="Data Science 2025 · Cython and Numba">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2025</p>
+  <h1>Cython and Numba</h1>
+  <p class="sub">C extensions, JIT compilers, JAX, and Rust for faster Python</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Resources</p>
+  <h2>Where to find the notebooks</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:52px">
+      <table>
+        <tr><th>Folder in <a href="https://github.com/tjwei/NCTU_IOG5017">tjwei/NCTU_IOG5017</a></th></tr>
+        <tr><td><code>basic_machine_learning</code></td></tr>
+        <tr class="hl"><td><b><code>cython_intro</code></b></td></tr>
+        <tr><td><code>matplotlib_intro</code></td></tr>
+        <tr class="hl"><td><b><code>numba</code></b></td></tr>
+        <tr><td><code>numpy_intro</code>, <code>pandas_intro</code>, <code>sympy_intro</code></td></tr>
+        <tr><td><code>python_intro</code>, <code>python_review</code></td></tr>
+      </table>
+      <div class="stack">
+        <div class="card green"><h4>cython_intro</h4><p>Links to the repo <a href="https://github.com/yungyuc/cythonup">yungyuc/cythonup</a> as a submodule.</p></div>
+        <div class="card blue"><h4>numba</h4><p>The numba example: <a href="https://github.com/tjwei/NCTU_IOG5017/tree/master/numba">open the folder</a></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>Python and its relatives</h1>
+  <p class="sub">Many implementations of one language, and some lookalikes</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python and its relatives</p>
+  <h2>Python implementations</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green stack">
+        <h3>CPython</h3>
+        <p>Extended through the <em>Python C API</em>.</p>
+      </div>
+      <div class="card blue stack">
+        <h3>PyPy</h3>
+        <ul>
+          <li><b>CFFI</b> to call C</li>
+          <li><b>RPython</b>, the language PyPy is written in</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python and its relatives</p>
+  <h2>Other Python implementations</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>Other platforms and variants</h4><p>Jython, IronPython, MicroPython, Stackless Python</p></div>
+      <div class="card blue"><h4>Implemented in other languages</h4><p>hython, CLPython, berp</p></div>
+      <div class="card amber"><h4>JavaScript</h4><p>Brython, pyjs, Transcrypt, Skulpt</p></div>
+      <div class="card violet"><h4>Compilers</h4><p>Shed Skin, Nuitka<br>Numba, Pythran</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python and its relatives</p>
+  <h2>Similar languages</h2>
+  <div class="body">
+    <div class="cols" style="--n:5;gap:24px">
+      <div class="card green center"><h3>Boo</h3></div>
+      <div class="card blue center"><h3>Nim</h3></div>
+      <div class="card amber center"><h3>Genie</h3></div>
+      <div class="card violet center"><h3>MyHDL</h3></div>
+      <div class="card rose center"><h3>Mojo</h3></div>
+    </div>
+    <div class="callout">Indentation, <code>def</code>, <code>for … in</code>: you can almost read them without learning them.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python and its relatives</p>
+  <h2>Nim: macros build code at compile time</h2>
+  <div class="body">
+    <pre><code class="language-python">import macros, strutils
+
+macro toLookupTable(data: static[string]): untyped =
+  result = newTree(nnkBracket)
+  for w in data.split(';'):
+    result.add newLit(w)
+
+const
+  data = "mov;btc;cli;xor"
+  opcodes = toLookupTable(data)
+
+for o in opcodes:
+  echo o</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python and its relatives</p>
+  <h2>Syntax you might wish for</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <pre class="l"><code class="language-python">D = {'a': 1, 'b': 2, 'c': 3, ...}
+a, c = **D</code></pre>
+      <div class="card rose"><h4>In Python</h4><p class="big"><code>SyntaxError</code></p><p>Tuples unpack with <code style="white-space:nowrap">a, c = t</code>. Dicts have no such form.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python and its relatives</p>
+  <h2>MyHDL: hardware description in Python</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.08fr 1fr;gap:32px">
+      <pre class="s"><code class="language-python">from random import randrange
+
+@block
+def test_dff():
+
+    q, d, clk = [Signal(bool(0)) for i in range(3)]
+
+    dff_inst = dff(q, d, clk)
+
+    @always(delay(10))
+    def clkgen():
+        clk.next = not clk
+
+    @always(clk.negedge)
+    def stimulus():
+        d.next = randrange(2)
+
+    return dff_inst, clkgen, stimulus</code></pre>
+      <div class="stack">
+        <pre class="s"><code class="language-python">def simulate(timesteps):
+    simInst = test_dff()
+    simInst.config_sim(trace=True,
+                       tracebackup=False)
+    simInst.run_sim(timesteps, quiet=0)
+
+simulate(2000)</code></pre>
+        <div class="card violet"><h4>Test bench for a D flip-flop</h4><p>Decorators mark what runs on a clock edge or after a delay.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python and its relatives</p>
+  <h2>Mojo: a Pythonic <code>def</code> and a Rust-like <code>fn</code></h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <pre><code class="language-python">def sub(x, y):
+    """A pythonic subtraction."""
+    res = x - y
+    return res</code></pre>
+        <p class="center muted">No types needed</p>
+      </div>
+      <div class="stack">
+        <pre><code class="language-python">fn add(x: Int, y: Int) -&gt; Int:
+    """A rustacean addition."""
+    let res: Int = x + y
+    return res</code></pre>
+        <p class="center muted">Types declared everywhere</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python and its relatives</p>
+  <h2>Boo</h2>
+  <div class="body">
+    <pre><code class="language-python">def fib():
+    a, b = 0L, 1L
+    # The 'L's make the numbers double word length (typically 64 bits)
+    while true:
+        yield b
+        a, b = b, a + b
+
+# Print the first 5 numbers in the series:
+for index as int, element in zip(range(5), fib()):
+    print("${index+1}: ${element}")</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python and its relatives</p>
+  <h2>Genie</h2>
+  <div class="body">
+    <div class="stack">
+      <pre><code class="language-python">init
+	pi:double = Math.PI
+	print pi.to_string()</code></pre>
+      <pre><code class="language-python">init
+	Intl.setlocale( LocaleCategory.ALL, "" )
+	print "Hello World! 你好世界"</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>C extensions</h1>
+  <p class="sub">Call C from Python, or write new Python types and functions in C</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions</p>
+  <h2>Ways to write a C extension</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;gap:28px">
+      <div class="card green"><h3>ctypes</h3><p>Load a shared library from Python</p></div>
+      <div class="card green"><h3>cffi</h3><p>Paste the C declarations, then call</p></div>
+      <div class="card blue"><h3>pybind11</h3><p>Expose C++ classes and functions</p></div>
+      <div class="card blue"><h3>SWIG</h3><p>Generate wrappers from an interface file</p></div>
+      <div class="card amber"><h3>Cython</h3><p>Write it in Python-like syntax</p></div>
+      <div class="card rose"><h3>maturin</h3><p>Build and ship extensions written in Rust</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · Python C API</p>
+  <h2>Python C API: one header to include</h2>
+  <div class="body">
+    <pre class="l"><code class="language-c">#define PY_SSIZE_T_CLEAN
+#include &lt;Python.h&gt;</code></pre>
+    <p class="big">Every Python object is a <code>PyObject *</code> on the C side.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · Python C API</p>
+  <h2>Building Python objects from C</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:1;gap:26px">
+      <div class="stack">
+        <h4>Item by item</h4>
+        <pre><code class="language-c">PyObject *t;
+
+t = PyTuple_New(3);
+PyTuple_SetItem(t, 0, PyLong_FromLong(1L));
+PyTuple_SetItem(t, 1, PyLong_FromLong(2L));
+PyTuple_SetItem(t, 2, PyUnicode_FromString("three"));</code></pre>
+      </div>
+      <div class="stack">
+        <h4>Or from a format string</h4>
+        <pre><code class="language-c">PyObject *tuple, *list;
+
+tuple = Py_BuildValue("(iis)", 1, 2, "three");
+list = Py_BuildValue("[iis]", 1, 2, "three");</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · Python C API</p>
+  <h2>Summing a sequence in C: take each item</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s"><code class="language-c">long
+sum_sequence(PyObject *sequence)
+{
+    Py_ssize_t i, n;
+    long total = 0, value;
+    PyObject *item;
+    n = PySequence_Length(sequence);
+    if (n &lt; 0)
+        return -1; /* Has no length */
+    for (i = 0; i &lt; n; i++) {
+        item = PySequence_GetItem(sequence, i);
+        if (item == NULL)
+            return -1; /* Not a sequence, or other failure */</code></pre>
+      <div class="stack">
+        <div class="card blue"><h4>Errors</h4><p>No exceptions in C: check the return value after every call.</p></div>
+        <div class="card green"><h4>Ownership</h4><p><code>PySequence_GetItem</code> gives us a reference. We have to release it.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · Python C API</p>
+  <h2>Summing a sequence in C: convert, then release</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:2.1fr 1fr;gap:36px">
+      <pre class="s"><code class="language-c">        if (PyLong_Check(item)) {
+            value = PyLong_AsLong(item);
+            Py_DECREF(item);
+            if (value == -1 &amp;&amp; PyErr_Occurred())
+                /* Integer too big to fit in a C long, bail out */
+                return -1;
+            total += value;
+        }
+        else {
+            Py_DECREF(item); /* Discard reference ownership */
+        }
+    }
+    return total;
+}</code></pre>
+      <div class="stack">
+        <div class="card rose"><h4><code>Py_DECREF</code></h4><p>Needed on every path, or the object leaks.</p></div>
+        <div class="card amber"><h4>-1 is ambiguous</h4><p>It may be the value or an error, so ask <code>PyErr_Occurred()</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · Python C API</p>
+  <h2>C API stability</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h4>Source (API)</h4><p>Covered by the Backwards Compatibility Policy, <b>PEP 387</b>. Most changes only add new API; changes and removals need a deprecation period or a serious issue.</p></div>
+      <div class="card green"><h4>Binary (ABI)</h4><p>Forward- and backward-compatible <em>across a minor release</em>, if compiled the same way.</p></div>
+    </div>
+    <figure>
+      <svg viewBox="0 0 1696 330" role="img" aria-label="ABI compatibility between Python versions">
+        <defs><marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="60" width="380" height="180" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="2.5"/>
+        <text x="190" y="145" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="700">3.9.x</text>
+        <text x="190" y="190" font-size="26" fill="#2b423e" text-anchor="middle">compile separately</text>
+        <rect x="500" y="60" width="696" height="180" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <rect x="1316" y="60" width="380" height="180" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="2.5"/>
+        <text x="1506" y="145" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="700">3.11.x</text>
+        <text x="1506" y="190" font-size="26" fill="#2b423e" text-anchor="middle">compile separately</text>
+        <text x="848" y="102" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">3.10.x: one build works for all</text>
+        <rect x="560" y="130" width="180" height="80" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="650" y="180.24" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">3.10.0</text>
+        <rect x="956" y="130" width="180" height="80" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="1046" y="180.24" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">3.10.8</text>
+        <path d="M752 170 L944 170" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah1)"/>
+        <path d="M944 170 L752 170" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah1)"/>
+        <text x="848" y="155" font-size="30" fill="#56716a" text-anchor="middle">…</text>
+      </svg>
+    </figure>
+    <p class="src">Source: Python documentation, C API Stability</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · Python C API</p>
+  <h2>Two tiers with different stability expectations</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card rose stack"><h3>Unstable API</h3><p>May change in minor versions <em>without a deprecation period</em>.</p><p>Marked by the <code>PyUnstable</code> prefix in names.</p></div>
+      <div class="card green stack"><h3>Limited API</h3><p>Compatible across <em>several minor releases</em>.</p><p>When <code>Py_LIMITED_API</code> is defined, only this subset is exposed from <code>Python.h</code>.</p></div>
+    </div>
+    <p class="src">Source: Python documentation, C API Stability</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · ctypes</p>
+  <h2>ctypes: load a shared library</h2>
+  <div class="body">
+    <pre><code class="language-python-repl">&gt;&gt;&gt; from ctypes import *
+&gt;&gt;&gt; print(windll.kernel32)
+&lt;WinDLL 'kernel32', handle ... at ...&gt;
+&gt;&gt;&gt; print(cdll.msvcrt)
+&lt;CDLL 'msvcrt', handle ... at ...&gt;
+&gt;&gt;&gt; libc = cdll.msvcrt
+&gt;&gt;&gt;</code></pre>
+    <p>On Windows, the C runtime is <code>msvcrt</code>. No compiler is needed on our side.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · ctypes</p>
+  <h2>ctypes: call <code>printf</code></h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.7fr 1fr;gap:44px">
+      <pre><code class="language-python-repl">&gt;&gt;&gt; printf = libc.printf
+&gt;&gt;&gt; printf(b"Hello, %s\n", b"World!")
+Hello, World!
+14
+&gt;&gt;&gt; printf(b"Hello, %S\n", "World!")
+Hello, World!
+14
+&gt;&gt;&gt; printf(b"%d bottles of beer\n", 42)
+42 bottles of beer
+19</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>%s and bytes</h4><p><code>b"World!"</code> is a <code>char *</code></p></div>
+        <div class="card blue"><h4>%S and str</h4><p><code>"World!"</code> is a wide string</p></div>
+        <div class="card amber"><h4>14 and 19</h4><p>The return value of <code>printf</code>: characters printed</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · ctypes</p>
+  <h2>ctypes does not know how to pass a float</h2>
+  <div class="body">
+    <div class="stack">
+      <pre style="border-left-color:var(--rose)"><code class="language-python-repl">&gt;&gt;&gt; printf(b"%f bottles of beer\n", 42.5)
+Traceback (most recent call last):
+  File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+ctypes.ArgumentError: argument 2: TypeError: Don't know how to convert parameter 2
+&gt;&gt;&gt;</code></pre>
+      <p>Wrap it in the C type yourself:</p>
+      <pre><code class="language-python-repl">&gt;&gt;&gt; printf(b"An int %d, a double %f\n", 1234, c_double(3.14))
+An int 1234, a double 3.140000
+31
+&gt;&gt;&gt;</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · CFFI</p>
+  <h2>CFFI: paste the C declaration, then call it</h2>
+  <div class="body fill">
+    <pre><code class="language-python-repl">&gt;&gt;&gt; from cffi import FFI
+&gt;&gt;&gt; ffi = FFI()
+&gt;&gt;&gt; ffi.cdef("""
+...     int printf(const char *format, ...);
+... """)
+&gt;&gt;&gt; C = ffi.dlopen(None)
+&gt;&gt;&gt; arg = ffi.new("char[]", b"world")
+&gt;&gt;&gt; C.printf(b"hi there, %s.\n", arg)
+hi there, world.
+17
+&gt;&gt;&gt;</code></pre>
+    <p class="src">Source: CFFI documentation</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · CFFI</p>
+  <h2>CFFI: C structs as a file buffer</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:30px">
+      <pre class="s"><code class="language-python">from cffi import FFI
+ffi = FFI()
+ffi.cdef("""
+    typedef struct {
+        unsigned char r, g, b;
+    } pixel_t;
+""")
+image = ffi.new("pixel_t[]", 800*600)
+
+f = open('data', 'rb')     # binary mode -- important
+f.readinto(ffi.buffer(image))
+f.close()</code></pre>
+      <pre class="s"><code class="language-python">image[100].r = 255
+image[100].g = 192
+image[100].b = 128
+
+f = open('data', 'wb')
+f.write(ffi.buffer(image))
+f.close()</code></pre>
+    </div>
+    <div class="cols" style="--n:2;gap:30px">
+      <div class="card green"><h4>Declare and read</h4><p>800 × 600 pixels, filled straight from the file</p></div>
+      <div class="card amber"><h4>Edit and write</h4><p>Change one pixel, then write the bytes back</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · CFFI</p>
+  <h2>CFFI with your own C source</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s" style="padding-top:18px;padding-bottom:18px"><code class="language-c">/* filename: pi.c*/
+# include &lt;stdlib.h&gt;
+# include &lt;math.h&gt;
+
+/* Returns a very crude approximation of Pi
+   given a int: a number of iteration */
+float pi_approx(int n){
+  double i,x,y,sum=0;
+
+  for(i=0;i&lt;n;i++){
+    x=rand();
+    y=rand();
+
+    if (sqrt(x*x+y*y) &lt; sqrt((double)RAND_MAX*RAND_MAX))
+      sum++; }
+
+  return 4*(float)sum/(float)n; }</code></pre>
+      <div class="stack">
+        <pre class="s"><code class="language-c">/* filename: pi.h*/
+float pi_approx(int n);</code></pre>
+        <figure style="--h:520px">
+          <svg viewBox="0 0 560 600" role="img" aria-label="Random points in a square, counted when inside the quarter circle">
+            <rect x="30" y="20" width="500" height="500" rx="0" fill="#fff" stroke="#7d948d" stroke-width="2.5"/>
+            <path d="M30 20 A500 500 0 0 1 530 520 L30 520z" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <circle cx="149" cy="248" r="6" fill="#087d66"/>
+            <circle cx="215" cy="218" r="6" fill="#087d66"/>
+            <circle cx="343" cy="487" r="6" fill="#087d66"/>
+            <circle cx="37" cy="101" r="6" fill="#087d66"/>
+            <circle cx="160" cy="403" r="6" fill="#087d66"/>
+            <circle cx="528" cy="285" r="6" fill="#a85a00"/>
+            <circle cx="448" cy="282" r="6" fill="#087d66"/>
+            <circle cx="350" cy="445" r="6" fill="#087d66"/>
+            <circle cx="347" cy="86" r="6" fill="#a85a00"/>
+            <circle cx="292" cy="149" r="6" fill="#087d66"/>
+            <circle cx="366" cy="488" r="6" fill="#087d66"/>
+            <circle cx="409" cy="224" r="6" fill="#087d66"/>
+            <circle cx="181" cy="504" r="6" fill="#087d66"/>
+            <circle cx="463" cy="284" r="6" fill="#087d66"/>
+            <circle cx="389" cy="81" r="6" fill="#a85a00"/>
+            <circle cx="387" cy="59" r="6" fill="#a85a00"/>
+            <circle cx="227" cy="120" r="6" fill="#087d66"/>
+            <circle cx="252" cy="52" r="6" fill="#a85a00"/>
+            <circle cx="469" cy="471" r="6" fill="#087d66"/>
+            <circle cx="98" cy="412" r="6" fill="#087d66"/>
+            <circle cx="513" cy="302" r="6" fill="#a85a00"/>
+            <circle cx="343" cy="369" r="6" fill="#087d66"/>
+            <circle cx="284" cy="327" r="6" fill="#087d66"/>
+            <circle cx="205" cy="227" r="6" fill="#087d66"/>
+            <circle cx="322" cy="68" r="6" fill="#a85a00"/>
+            <circle cx="371" cy="56" r="6" fill="#a85a00"/>
+            <circle cx="458" cy="25" r="6" fill="#a85a00"/>
+            <circle cx="366" cy="438" r="6" fill="#087d66"/>
+            <circle cx="460" cy="38" r="6" fill="#a85a00"/>
+            <circle cx="482" cy="235" r="6" fill="#a85a00"/>
+            <circle cx="387" cy="414" r="6" fill="#087d66"/>
+            <circle cx="446" cy="233" r="6" fill="#a85a00"/>
+            <circle cx="172" cy="488" r="6" fill="#087d66"/>
+            <circle cx="457" cy="25" r="6" fill="#a85a00"/>
+            <circle cx="74" cy="120" r="6" fill="#087d66"/>
+            <circle cx="235" cy="445" r="6" fill="#087d66"/>
+            <circle cx="177" cy="136" r="6" fill="#087d66"/>
+            <circle cx="466" cy="498" r="6" fill="#087d66"/>
+            <circle cx="337" cy="498" r="6" fill="#087d66"/>
+            <circle cx="389" cy="355" r="6" fill="#087d66"/>
+            <circle cx="470" cy="30" r="6" fill="#a85a00"/>
+            <circle cx="283" cy="21" r="6" fill="#a85a00"/>
+            <circle cx="185" cy="482" r="6" fill="#087d66"/>
+            <circle cx="330" cy="504" r="6" fill="#087d66"/>
+            <circle cx="129" cy="316" r="6" fill="#087d66"/>
+            <circle cx="335" cy="442" r="6" fill="#087d66"/>
+            <circle cx="51" cy="86" r="6" fill="#087d66"/>
+            <circle cx="187" cy="41" r="6" fill="#a85a00"/>
+            <circle cx="478" cy="331" r="6" fill="#087d66"/>
+            <circle cx="260" cy="260" r="6" fill="#087d66"/>
+            <circle cx="352" cy="222" r="6" fill="#087d66"/>
+            <circle cx="310" cy="210" r="6" fill="#087d66"/>
+            <circle cx="500" cy="266" r="6" fill="#a85a00"/>
+            <circle cx="246" cy="160" r="6" fill="#087d66"/>
+            <circle cx="149" cy="369" r="6" fill="#087d66"/>
+            <circle cx="519" cy="259" r="6" fill="#a85a00"/>
+            <circle cx="304" cy="514" r="6" fill="#087d66"/>
+            <circle cx="238" cy="230" r="6" fill="#087d66"/>
+            <circle cx="40" cy="212" r="6" fill="#087d66"/>
+            <circle cx="346" cy="490" r="6" fill="#087d66"/>
+            <circle cx="344" cy="287" r="6" fill="#087d66"/>
+            <circle cx="370" cy="344" r="6" fill="#087d66"/>
+            <circle cx="383" cy="151" r="6" fill="#a85a00"/>
+            <circle cx="41" cy="490" r="6" fill="#087d66"/>
+            <circle cx="368" cy="38" r="6" fill="#a85a00"/>
+            <circle cx="156" cy="292" r="6" fill="#087d66"/>
+            <circle cx="326" cy="360" r="6" fill="#087d66"/>
+            <circle cx="212" cy="364" r="6" fill="#087d66"/>
+            <circle cx="215" cy="222" r="6" fill="#087d66"/>
+            <circle cx="180" cy="331" r="6" fill="#087d66"/>
+            <circle cx="416" cy="507" r="6" fill="#087d66"/>
+            <circle cx="315" cy="152" r="6" fill="#087d66"/>
+            <circle cx="185" cy="409" r="6" fill="#087d66"/>
+            <circle cx="432" cy="401" r="6" fill="#087d66"/>
+            <circle cx="124" cy="302" r="6" fill="#087d66"/>
+            <circle cx="379" cy="469" r="6" fill="#087d66"/>
+            <circle cx="191" cy="353" r="6" fill="#087d66"/>
+            <circle cx="447" cy="301" r="6" fill="#087d66"/>
+            <circle cx="458" cy="435" r="6" fill="#087d66"/>
+            <circle cx="198" cy="195" r="6" fill="#087d66"/>
+            <circle cx="472" cy="294" r="6" fill="#087d66"/>
+            <circle cx="143" cy="460" r="6" fill="#087d66"/>
+            <circle cx="295" cy="425" r="6" fill="#087d66"/>
+            <circle cx="433" cy="101" r="6" fill="#a85a00"/>
+            <circle cx="122" cy="381" r="6" fill="#087d66"/>
+            <circle cx="434" cy="199" r="6" fill="#a85a00"/>
+            <circle cx="433" cy="347" r="6" fill="#087d66"/>
+            <circle cx="95" cy="374" r="6" fill="#087d66"/>
+            <circle cx="427" cy="384" r="6" fill="#087d66"/>
+            <circle cx="203" cy="312" r="6" fill="#087d66"/>
+            <text x="280" y="570" font-size="34" fill="#142b28" text-anchor="middle" font-weight="700">π ≈ 4 × green / all</text>
+          </svg>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · CFFI</p>
+  <h2>CFFI: build script and command</h2>
+  <div class="body fill">
+    <div class="stack">
+      <pre class="s"><code class="language-python">from cffi import FFI
+ffibuilder = FFI()
+
+ffibuilder.cdef("float pi_approx(int n);")
+
+ffibuilder.set_source("_pi",  # name of the output C extension
+"""
+    #include "pi.h"
+""",
+    sources=['pi.c'],   # includes pi.c as additional sources
+    libraries=['m'])    # on Unix, link with the math library
+
+if __name__ == "__main__":
+    ffibuilder.compile(verbose=True)</code></pre>
+      <pre><code class="language-bash">python pi_extension_build.py</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · CFFI</p>
+  <h2>CFFI: use the compiled extension</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:44px">
+      <pre><code class="language-python">from _pi.lib import pi_approx
+
+approx = pi_approx(10)
+assert str(approx).startswith("3.")
+
+approx = pi_approx(10000)
+assert str(approx).startswith("3.1")</code></pre>
+      <div class="card green"><h4>More iterations</h4><p>10 points give about 3, and 10000 points give about 3.1.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · pybind11</p>
+  <h2>pybind11: expose a C++ class</h2>
+  <div class="body fill">
+    <div class="stack">
+      <pre class="s" style="padding-top:16px;padding-bottom:16px"><code class="language-cpp">struct Pet {
+    Pet(const std::string &amp;name) : name(name) { }
+    void setName(const std::string &amp;name_) { name = name_; }
+    const std::string &amp;getName() const { return name; }
+
+    std::string name;
+};</code></pre>
+      <pre class="s" style="padding-top:16px;padding-bottom:16px"><code class="language-cpp">#include &lt;pybind11/pybind11.h&gt;
+
+namespace py = pybind11;
+
+PYBIND11_MODULE(example, m) {
+    py::class_&lt;Pet&gt;(m, "Pet")
+        .def(py::init&lt;const std::string &amp;&gt;())
+        .def("setName", &amp;Pet::setName)
+        .def("getName", &amp;Pet::getName);
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · pybind11</p>
+  <h2>pybind11: use it from Python</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.6fr 1fr;gap:44px">
+      <pre><code class="language-python-repl">&gt;&gt;&gt; import example
+&gt;&gt;&gt; p = example.Pet("Molly")
+&gt;&gt;&gt; print(p)
+&lt;example.Pet object at 0x10cd98060&gt;
+&gt;&gt;&gt; p.getName()
+'Molly'
+&gt;&gt;&gt; p.setName("Charly")
+&gt;&gt;&gt; p.getName()
+'Charly'</code></pre>
+      <div class="stack">
+        <div class="card blue"><h4>C++ side</h4><p><code>py::class_&lt;Pet&gt;</code></p></div>
+        <div class="card green"><h4>Python side</h4><p><code>example.Pet</code>, with the methods named in <code>.def</code></p></div>
+      </div>
+    </div>
+    <p class="src">Source: pybind11 documentation</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extensions · pybind11</p>
+  <h2>pybind11: use Python from C++</h2>
+  <div class="body">
+    <div class="stack">
+      <pre><code class="language-cpp">// Equivalent to "from decimal import Decimal"
+py::object Decimal = py::module_::import("decimal").attr("Decimal");</code></pre>
+      <pre><code class="language-cpp">// Construct a Python object of class Decimal
+py::object pi = Decimal("3.14159");</code></pre>
+      <pre><code class="language-cpp">// Use Python to make our directories
+py::object os = py::module_::import("os");
+py::object makedirs = os.attr("makedirs");
+makedirs("/tmp/path/to/somewhere");</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Cython</h1>
+  <p class="sub">Writing C extensions without writing C code</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython</p>
+  <h2>Hello world: two files</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1.5fr;gap:36px">
+      <div class="stack">
+        <h4>helloworld.pyx</h4>
+        <pre><code class="language-python">print("Hello World")</code></pre>
+      </div>
+      <div class="stack">
+        <h4>setup.py</h4>
+        <pre><code class="language-python">from setuptools import setup
+from Cython.Build import cythonize
+
+setup(
+    ext_modules = cythonize("helloworld.pyx")
+)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython</p>
+  <h2>Hello world: compile and import</h2>
+  <div class="body">
+    <pre><code class="language-bash">$ python setup.py build_ext --inplace</code></pre>
+    <figure>
+      <svg viewBox="0 0 1696 250" role="img" aria-label="Cython build pipeline">
+        <defs><marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="50" width="304" height="150" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="2.5"/>
+        <text x="152" y="116.6" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700">helloworld.pyx</text>
+        <text x="152" y="154.6" font-size="26" fill="#2b423e" text-anchor="middle">Python-like source</text>
+        <path d="M312 125 L454 125" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah3)"/>
+        <text x="384" y="100" font-size="24" fill="#56716a" text-anchor="middle">cythonize</text>
+        <rect x="464" y="50" width="304" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+        <text x="616" y="116.6" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">helloworld.c</text>
+        <text x="616" y="154.6" font-size="26" fill="#2b423e" text-anchor="middle">generated C</text>
+        <path d="M776 125 L918 125" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah3)"/>
+        <text x="848" y="100" font-size="24" fill="#56716a" text-anchor="middle">C compiler</text>
+        <rect x="928" y="50" width="304" height="150" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="2.5"/>
+        <text x="1080" y="116.6" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700">extension module</text>
+        <text x="1080" y="154.6" font-size="26" fill="#2b423e" text-anchor="middle">.so or .pyd</text>
+        <path d="M1240 125 L1382 125" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah3)"/>
+        <text x="1312" y="100" font-size="24" fill="#56716a" text-anchor="middle">import</text>
+        <rect x="1392" y="50" width="304" height="150" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="1544" y="116.6" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">import helloworld</text>
+        <text x="1544" y="154.6" font-size="26" fill="#2b423e" text-anchor="middle">from Python</text>
+      </svg>
+    </figure>
+    <pre><code class="language-python-repl">&gt;&gt;&gt; import helloworld
+Hello World</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython</p>
+  <h2>Two ways to think about Cython</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green stack"><span><span class="tag">From Python</span></span><p class="statement" style="font-size:56px">Type annotation, or how to write fast Python code</p></div>
+      <div class="card blue stack"><span><span class="tag blue">From C++</span></span><p class="statement" style="font-size:56px">Write C++ in Python syntax</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · Enhancing performance</p>
+  <h2>Enhancing performance: the test data</h2>
+  <div class="body">
+    <pre><code class="language-python">df = pd.DataFrame(
+    {
+        "a": np.random.randn(1000),
+        "b": np.random.randn(1000),
+        "N": np.random.randint(100, 1000, (1000)),
+        "x": "x",
+    }
+)</code></pre>
+    <div class="callout">1000 rows. For each row, integrate \(f(x)=x(x-1)\) from <code>a</code> to <code>b</code> in <code>N</code> steps.</div>
+    <p class="src">Source: Cython (writing C extensions for pandas), <a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · Enhancing performance</p>
+  <h2>Pure Python: the baseline</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">In [5]: %timeit df.apply(lambda x: integrate_f(x["a"], x["b"], x["N"]), axis=1)</code></pre>
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <pre><code class="language-python">def f(x):
+    return x * (x - 1)
+
+
+def integrate_f(a, b, N):
+    s = 0
+    dx = (b - a) / N
+    for i in range(N):
+        s += f(a + i * dx)
+    return s * dx</code></pre>
+      <div class="card rose">
+        <h4><code>%timeit</code></h4>
+        <div class="num rose">84 ms</div>
+        <p class="small muted">± 1.01 ms per loop (mean ± std. dev. of 7 runs, 10 loops each)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · Enhancing performance</p>
+  <h2>Where does the time go?</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># most time consuming 4 calls
+In [6]: %prun -l 4 df.apply(lambda x: integrate_f(x["a"], x["b"], x["N"]), axis=1)</code></pre>
+    <p><b>605956</b> function calls (605938 primitive calls) in <b>0.171 seconds</b>, ordered by internal time</p>
+    <table class="tight">
+      <tr><th class="r">ncalls</th><th class="r">tottime</th><th class="r">percall</th><th class="r">cumtime</th><th class="r">percall</th><th>filename:lineno(function)</th></tr>
+      <tr class="hl"><td class="r">1000</td><td class="r">0.099</td><td class="r">0.000</td><td class="r">0.152</td><td class="r">0.000</td><td><code>&lt;ipython-input-4-c2a74e076cf0&gt;:1(integrate_f)</code></td></tr>
+      <tr class="hl"><td class="r">552423</td><td class="r">0.053</td><td class="r">0.000</td><td class="r">0.053</td><td class="r">0.000</td><td><code>&lt;ipython-input-3-c138bdd570e3&gt;:1(f)</code></td></tr>
+      <tr><td class="r">3000</td><td class="r">0.003</td><td class="r">0.000</td><td class="r">0.013</td><td class="r">0.000</td><td><code>series.py:1095(__getitem__)</code></td></tr>
+      <tr><td class="r">3000</td><td class="r">0.002</td><td class="r">0.000</td><td class="r">0.006</td><td class="r">0.000</td><td><code>series.py:1220(_get_value)</code></td></tr>
+    </table>
+    <div class="callout">Almost all of it is inside <em>our own two functions</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · Enhancing performance</p>
+  <h2>Step 1: compile the same code with <code>%%cython</code></h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">In [9]: %timeit df.apply(lambda x: integrate_f_plain(x["a"], x["b"], x["N"]), axis=1)</code></pre>
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <pre><code class="language-python">%%cython
+def f_plain(x):
+    return x * (x - 1)
+def integrate_f_plain(a, b, N):
+    s = 0
+    dx = (b - a) / N
+    for i in range(N):
+        s += f_plain(a + i * dx)
+    return s * dx</code></pre>
+      <div class="card amber">
+        <h4><code>%timeit</code></h4>
+        <div class="num amber">47.2 ms</div>
+        <p class="small muted">± 366 µs per loop (mean ± std. dev. of 7 runs, 10 loops each)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · Enhancing performance</p>
+  <h2>Step 2: add C types</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">In [11]: %timeit df.apply(lambda x: integrate_f_typed(x["a"], x["b"], x["N"]), axis=1)</code></pre>
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s"><code class="language-python">%%cython
+cdef double f_typed(double x) except? -2:
+    return x * (x - 1)
+cpdef double integrate_f_typed(double a, double b, int N):
+    cdef int i
+    cdef double s, dx
+    s = 0
+    dx = (b - a) / N
+    for i in range(N):
+        s += f_typed(a + i * dx)
+    return s * dx</code></pre>
+      <div class="card green">
+        <h4><code>%timeit</code></h4>
+        <div class="num green">7.75 ms</div>
+        <p class="small muted">± 23.9 µs per loop (mean ± std. dev. of 7 runs, 100 loops each)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · Enhancing performance</p>
+  <h2>Now the time is spent in pandas</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">In [12]: %prun -l 4 df.apply(lambda x: integrate_f_typed(x["a"], x["b"], x["N"]), axis=1)</code></pre>
+    <p><b>52533</b> function calls (52515 primitive calls) in <b>0.019 seconds</b>, ordered by internal time</p>
+    <table class="tight">
+      <tr><th class="r">ncalls</th><th class="r">tottime</th><th class="r">percall</th><th class="r">cumtime</th><th class="r">percall</th><th>filename:lineno(function)</th></tr>
+      <tr class="hl"><td class="r">3000</td><td class="r">0.003</td><td class="r">0.000</td><td class="r">0.012</td><td class="r">0.000</td><td><code>series.py:1095(__getitem__)</code></td></tr>
+      <tr class="hl"><td class="r">3000</td><td class="r">0.002</td><td class="r">0.000</td><td class="r">0.005</td><td class="r">0.000</td><td><code>series.py:1220(_get_value)</code></td></tr>
+      <tr class="hl"><td class="r">3000</td><td class="r">0.002</td><td class="r">0.000</td><td class="r">0.002</td><td class="r">0.000</td><td><code>base.py:3777(get_loc)</code></td></tr>
+      <tr class="hl"><td class="r">3000</td><td class="r">0.002</td><td class="r">0.000</td><td class="r">0.002</td><td class="r">0.000</td><td><code>indexing.py:2765(check_dict_or_set_indexers)</code></td></tr>
+    </table>
+    <div class="callout">Building a Series and indexing it for each row: 3 lookups × 1000 rows.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · Enhancing performance</p>
+  <h2>Step 3: move the row loop into Cython</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s"><code class="language-python">%%cython
+cimport numpy as np
+import numpy as np
+cdef double f_typed(double x) except? -2:
+    return x * (x - 1)
+cpdef double integrate_f_typed(double a, double b, int N):
+    cdef int i
+    cdef double s, dx
+    s = 0
+    dx = (b - a) / N
+    for i in range(N):
+        s += f_typed(a + i * dx)
+    return s * dx</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>Same as before</h4><p>The two typed functions do not change.</p></div>
+        <div class="card blue"><h4>New: <code>cimport numpy</code></h4><p>Gives Cython the C-level definition of <code>np.ndarray</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · Enhancing performance</p>
+  <h2>Step 3: work on NumPy arrays, not Series</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">cpdef np.ndarray[double] apply_integrate_f(np.ndarray col_a, np.ndarray col_b,
+                                           np.ndarray col_N):
+    assert (col_a.dtype == np.float64
+            and col_b.dtype == np.float64 and col_N.dtype == np.dtype(int))
+    cdef Py_ssize_t i, n = len(col_N)
+    assert (len(col_a) == len(col_b) == n)
+    cdef np.ndarray[double] res = np.empty(n)
+    for i in range(len(col_a)):
+        res[i] = integrate_f_typed(col_a[i], col_b[i], col_N[i])
+    return res</code></pre>
+    <div class="cols mid" style="grid-template-columns:620px 1fr;gap:36px">
+      <pre class="s" style="padding-right:12px"><code class="language-python">In [14]: %timeit apply_integrate_f(
+    df["a"].to_numpy(),
+    df["b"].to_numpy(),
+    df["N"].to_numpy())</code></pre>
+      <div class="card green">
+        <h4><code>%timeit</code></h4>
+        <div class="num green">834 µs</div>
+        <p class="small muted">± 2.87 µs per loop (mean ± std. dev. of 7 runs, 1,000 loops each)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · Enhancing performance</p>
+  <h2>Step 4: exact NumPy types</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:40px">
+      <pre class="s"><code class="language-python">cdef np.float64_t f_typed(np.float64_t x) except? -2:
+    return x * (x - 1)
+cpdef np.float64_t integrate_f_typed(np.float64_t a,
+                                     np.float64_t b,
+                                     np.int64_t N):
+    cdef np.int64_t i
+    cdef np.float64_t s = 0.0, dx
+    dx = (b - a) / N
+    for i in range(N):
+        s += f_typed(a + i * dx)
+    return s * dx</code></pre>
+      <table>
+        <tr><th>Before</th><th>Now</th></tr>
+        <tr><td><code>double</code></td><td><code>np.float64_t</code></td></tr>
+        <tr><td><code>int</code></td><td><code>np.int64_t</code></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · Enhancing performance</p>
+  <h2>Step 4: turn off the safety checks</h2>
+  <div class="body fill">
+    <div class="stack">
+      <pre style="background:var(--amber-bg);border-color:var(--amber-line);border-left-color:var(--amber);padding:18px 34px"><code class="language-python">@cython.boundscheck(False)
+@cython.wraparound(False)</code></pre>
+      <div class="cols mid" style="grid-template-columns:2.35fr 1fr;gap:30px">
+        <pre class="s"><code class="language-python">cpdef np.ndarray[np.float64_t] apply_integrate_f_wrap(
+    np.ndarray[np.float64_t] col_a,
+    np.ndarray[np.float64_t] col_b,
+    np.ndarray[np.int64_t] col_N
+):
+    cdef np.int64_t i, n = len(col_N)
+    assert len(col_a) == len(col_b) == n
+    cdef np.ndarray[np.float64_t] res = np.empty(n, dtype=np.float64)
+    for i in range(n):
+        res[i] = integrate_f_typed(col_a[i], col_b[i], col_N[i])
+    return res</code></pre>
+        <div class="card green">
+          <h4><code>%timeit</code></h4>
+          <div class="num green">622 µs</div>
+          <p class="small muted">± 672 ns per loop (mean ± std. dev. of 7 runs, 1,000 loops each)</p>
+        </div>
+      </div>
+      <pre class="s" style="padding:16px 34px"><code class="language-python">In [17]: %timeit apply_integrate_f_wrap(df["a"].to_numpy(), df["b"].to_numpy(), df["N"].to_numpy())</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · Enhancing performance</p>
+  <h2>From 84 ms to 0.62 ms</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 1696 530" role="img" aria-label="Time per loop for each step">
+        <line x1="460" y1="0" x2="460" y2="530" stroke="#9db5ad" stroke-width="2"/>
+        <text x="442" y="57.68" font-size="32" fill="#142b28" text-anchor="end">Python</text>
+        <rect x="460" y="22.48" width="1046" height="58.24" rx="5" fill="#b3364a"/>
+        <text x="1520" y="59.68" font-size="36" fill="#b3364a" text-anchor="start" font-weight="700">84 ms</text>
+        <text x="442" y="161.68" font-size="32" fill="#142b28" text-anchor="end">%%cython, no types</text>
+        <rect x="460" y="126.48" width="587.752" height="58.24" rx="5" fill="#a85a00"/>
+        <text x="1061.75" y="163.68" font-size="36" fill="#a85a00" text-anchor="start" font-weight="700">47.2 ms</text>
+        <text x="442" y="265.68" font-size="32" fill="#142b28" text-anchor="end">C types</text>
+        <rect x="460" y="230.48" width="96.506" height="58.24" rx="5" fill="#087d66"/>
+        <text x="570.506" y="267.68" font-size="36" fill="#087d66" text-anchor="start" font-weight="700">7.75 ms</text>
+        <text x="442" y="369.68" font-size="32" fill="#142b28" text-anchor="end">loop over NumPy arrays</text>
+        <rect x="460" y="334.48" width="10.3853" height="58.24" rx="5" fill="#087d66"/>
+        <text x="484.385" y="371.68" font-size="36" fill="#087d66" text-anchor="start" font-weight="700">834 µs</text>
+        <text x="442" y="473.68" font-size="32" fill="#142b28" text-anchor="end">no bounds checks</text>
+        <rect x="460" y="438.48" width="7.74538" height="58.24" rx="5" fill="#087d66"/>
+        <text x="481.745" y="475.68" font-size="36" fill="#087d66" text-anchor="start" font-weight="700">622 µs</text>
+      </svg>
+    </figure>
+    <div class="callout">Compiling alone gives less than 2×. <em>Types</em>, and <em>keeping Python objects out of the loop</em>, give the rest.</div>
+    <p class="src">Source: <a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>Numba</h1>
+  <p class="sub">A just-in-time compiler for Python and NumPy code</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · with pandas</p>
+  <h2>pandas has a Numba engine</h2>
+  <div class="body">
+    <p class="big">If Numba is installed, <code>engine="numba"</code> in select pandas methods executes the method using Numba.</p>
+    <div class="callout blue">Those methods also take <code>engine_kwargs</code>, a dictionary of boolean values passed into the <code>@jit</code> decorator.</div>
+    <table>
+      <tr><th>Key</th><th>Default</th></tr>
+      <tr><td><code>"nogil"</code></td><td><code>False</code></td></tr>
+      <tr class="hl"><td><code>"nopython"</code></td><td><code>True</code></td></tr>
+      <tr><td><code>"parallel"</code></td><td><code>False</code></td></tr>
+    </table>
+    <p class="src">Source: <a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · with pandas</p>
+  <h2>Rolling apply: the first call pays for compilation</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1026px 1fr;gap:26px">
+      <pre class="s"><code class="language-python">In [1]: data = pd.Series(range(1_000_000))
+
+In [2]: roll = data.rolling(10)
+
+In [3]: def f(x):
+   ...:     return np.sum(x) + 5
+
+# first run: includes compilation
+In [4]: %timeit -r 1 -n 1 roll.apply(f, engine='numba', raw=True)
+
+# function is cached
+In [5]: %timeit roll.apply(f, engine='numba', raw=True)
+
+In [6]: %timeit roll.apply(f, engine='cython', raw=True)</code></pre>
+      <table>
+        <tr><th>Run</th><th class="r">Time per loop</th></tr>
+        <tr><td>numba, first run</td><td class="r"><b>1.23 s</b><br><span class="muted small">± 0 ns, 1 run, 1 loop</span></td></tr>
+        <tr class="hl"><td>numba, cached</td><td class="r"><b>188 ms</b><br><span class="muted small">± 1.93 ms, 7 runs,<br>10 loops</span></td></tr>
+        <tr><td>cython</td><td class="r"><b>3.92 s</b><br><span class="muted small">± 59 ms, 7 runs, 1 loop</span></td></tr>
+      </table>
+    </div>
+    <p class="src">Source: <a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · with pandas</p>
+  <h2>Rolling mean on two threads</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.6fr 1fr;gap:40px">
+      <pre class="s"><code class="language-python">In [1]: import numba
+
+In [2]: numba.set_num_threads(1)
+
+In [3]: df = pd.DataFrame(np.random.randn(10_000, 100))
+
+In [4]: roll = df.rolling(100)
+
+In [5]: %timeit roll.mean(engine="numba",
+                          engine_kwargs={"parallel": True})
+
+In [6]: numba.set_num_threads(2)
+
+In [7]: %timeit roll.mean(engine="numba",
+                          engine_kwargs={"parallel": True})</code></pre>
+      <div class="stack">
+        <div class="card amber">
+          <h4><code>1 thread</code></h4>
+          <div class="num amber">347 ms</div>
+          <p class="small muted">± 26 ms per loop (7 runs, 1 loop each)</p>
+        </div>
+        <div class="card green">
+          <h4><code>2 threads</code></h4>
+          <div class="num green">201 ms</div>
+          <p class="small muted">± 2.97 ms per loop (7 runs, 1 loop each)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · with pandas</p>
+  <h2>The same integral, with a decorator</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <pre><code class="language-python">@numba.jit
+def f_plain(x):
+    return x * (x - 1)
+
+
+@numba.jit
+def integrate_f_numba(a, b, N):
+    s = 0
+    dx = (b - a) / N
+    for i in range(N):
+        s += f_plain(a + i * dx)
+    return s * dx</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>Plain Python</h4><p>No <code>cdef</code>, no type names, no build step.</p></div>
+        <div class="card blue"><h4>Types</h4><p>Numba infers them from the arguments at the first call.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · with pandas</p>
+  <h2>Loop over the columns with Numba too</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:2.1fr 1fr;gap:34px">
+      <pre class="s"><code class="language-python">@numba.jit
+def apply_integrate_f_numba(col_a, col_b, col_N):
+    n = len(col_N)
+    result = np.empty(n, dtype="float64")
+    assert len(col_a) == len(col_b) == n
+    for i in range(n):
+        result[i] = integrate_f_numba(col_a[i], col_b[i], col_N[i])
+    return result
+
+
+def compute_numba(df):
+    result = apply_integrate_f_numba(
+        df["a"].to_numpy(), df["b"].to_numpy(), df["N"].to_numpy()
+    )
+    return pd.Series(result, index=df.index, name="result")</code></pre>
+      <div class="card green">
+        <h4><code>%timeit compute_numba(df)</code></h4>
+        <div class="num green">798 µs</div>
+        <p class="small muted">1000 loops, best of 3</p>
+      </div>
+    </div>
+    <p class="src">Source: <a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · with pandas</p>
+  <h2>Vectorize a custom function</h2>
+  <div class="body">
+    <div class="stack">
+      <pre><code class="language-python">@numba.vectorize
+def double_every_value_withnumba(x):
+    return x * 2</code></pre>
+      <table>
+        <tr><th></th><th>In</th><th class="r">Best of 3, per loop</th></tr>
+        <tr><td>Custom function without numba</td><td><code>df["a"].apply(double_every_value_nonumba)</code></td><td class="r"><b>797 µs</b></td></tr>
+        <tr><td>Standard implementation (faster than a custom function)</td><td><code>df["a"] * 2</code></td><td class="r"><b>233 µs</b></td></tr>
+        <tr class="hl"><td>Custom function with numba</td><td><code>double_every_value_withnumba(<br>&nbsp;&nbsp;df["a"].to_numpy())</code></td><td class="r"><b>145 µs</b></td></tr>
+      </table>
+    </div>
+    <p class="src">Source: <a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · Performance tips</p>
+  <h2>No Python mode vs object mode</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>No Python mode</h4><p>Really the key to good performance.</p></div>
+      <div class="card rose"><h4>Object mode</h4><p>The fallback. Loop-lifting can still give some performance increase.</p></div>
+    </div>
+    <p class="big"><code>@jit</code> first tries no Python mode. If this fails, it tries again in object mode.</p>
+    <div class="callout"><code>@njit</code> is an alias of <code>@jit(nopython=True)</code>: only no Python mode, and an <em>exception</em> if compilation fails.</div>
+    <p class="src">Source: Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · Performance tips</p>
+  <h2>Loops are fine</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;gap:36px">
+      <pre class="s"><code class="language-python">@njit
+def ident_np(x):
+    return np.cos(x) ** 2 + np.sin(x) ** 2
+
+@njit
+def ident_loops(x):
+    r = np.empty_like(x)
+    n = len(x)
+    for i in range(n):
+        r[i] = (np.cos(x[i]) ** 2
+                + np.sin(x[i]) ** 2)
+    return r</code></pre>
+      <figure>
+        <svg viewBox="0 0 860 410" role="img" aria-label="Execution time with and without njit">
+          <line x1="300" y1="0" x2="300" y2="410" stroke="#9db5ad" stroke-width="2"/>
+          <text x="282" y="56" font-size="25" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">ident_np</text>
+          <rect x="300" y="22" width="8.53056" height="56" rx="5" fill="#7d948d"/>
+          <text x="322.531" y="58" font-size="29" fill="#7d948d" text-anchor="start" font-weight="700">0.581 s</text>
+          <text x="282" y="156" font-size="25" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">ident_np @njit</text>
+          <rect x="300" y="122" width="9.67579" height="56" rx="5" fill="#087d66"/>
+          <text x="323.676" y="158" font-size="29" fill="#087d66" text-anchor="start" font-weight="700">0.659 s</text>
+          <text x="282" y="256" font-size="25" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">ident_loops</text>
+          <rect x="300" y="222" width="370" height="56" rx="5" fill="#b3364a"/>
+          <text x="684" y="258" font-size="29" fill="#b3364a" text-anchor="start" font-weight="700">25.2 s</text>
+          <text x="282" y="356" font-size="25" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">ident_loops @njit</text>
+          <rect x="300" y="322" width="9.8373" height="56" rx="5" fill="#087d66"/>
+          <text x="323.837" y="358" font-size="29" fill="#087d66" text-anchor="start" font-weight="700">0.670 s</text>
+        </svg>
+      </figure>
+    </div>
+    <p>NumPy favours vector operations, but Numba is perfectly happy with loops too. Writing Python in C or Fortran style works fine.</p>
+    <p class="src">Source: Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · Performance tips</p>
+  <h2>Fastmath: trade strict IEEE 754 for speed</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:44px">
+      <pre><code class="language-python">@njit(fastmath=True)
+def do_sum_fast(A):
+    acc = 0.
+    # the reduction can be vectorized
+    for x in A:
+        acc += np.sqrt(x)
+    return acc</code></pre>
+      <table>
+        <tr><th>Function name</th><th class="r">Execution time</th></tr>
+        <tr><td><code>do_sum</code></td><td class="r"><b>35.2 ms</b></td></tr>
+        <tr class="hl"><td><code>do_sum_fast</code></td><td class="r"><b>17.8 ms</b></td></tr>
+      </table>
+    </div>
+    <div class="callout">Some applications do not need strict IEEE 754 compliance. Relaxing some numerical rigour gains additional performance.</div>
+    <p class="src">Source: Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · Performance tips</p>
+  <h2><code>parallel=True</code></h2>
+  <div class="body">
+    <pre><code class="language-python">@njit(parallel=True)
+def ident_parallel(x):
+    return np.cos(x) ** 2 + np.sin(x) ** 2</code></pre>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Automatic</h4><p>Works when the code contains supported parallelisable operations.</p></div>
+      <div class="card blue"><h4>Native threads</h4><p>Runs on multiple threads, with <b>no GIL</b>.</p></div>
+      <div class="card amber"><h4>One keyword</h4><p>Simply add the <code>parallel</code> argument.</p></div>
+    </div>
+    <p class="src">Source: Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · Performance tips</p>
+  <h2>Intel SVML: a short vector math library</h2>
+  <div class="body fill">
+    <pre><code class="language-bash">conda install -c numba icc_rt</code></pre>
+    <figure>
+      <svg viewBox="0 0 1696 560" role="img" aria-label="Execution time with and without SVML">
+        <rect x="520" y="0" width="30" height="26" rx="4" fill="#7d948d"/>
+        <text x="562" y="22" font-size="26" fill="#142b28" text-anchor="start">without SVML</text>
+        <rect x="820" y="0" width="30" height="26" rx="4" fill="#087d66"/>
+        <text x="862" y="22" font-size="26" fill="#142b28" text-anchor="start">with SVML</text>
+        <line x1="520" y1="50" x2="520" y2="560" stroke="#9db5ad" stroke-width="2"/>
+        <text x="498" y="122" font-size="28" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">None</text>
+        <rect x="520" y="64" width="1037.28" height="44" rx="5" fill="#7d948d"/>
+        <text x="1571.28" y="96" font-size="28" fill="#2b423e" text-anchor="start" font-weight="700">5.95 s</text>
+        <rect x="520" y="114" width="393.993" height="44" rx="5" fill="#087d66"/>
+        <text x="927.993" y="146" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">2.26 s</text>
+        <text x="498" y="246" font-size="28" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">fastmath=True</text>
+        <rect x="520" y="188" width="1040.77" height="44" rx="5" fill="#7d948d"/>
+        <text x="1574.77" y="220" font-size="28" fill="#2b423e" text-anchor="start" font-weight="700">5.97 s</text>
+        <rect x="520" y="238" width="313.8" height="44" rx="5" fill="#087d66"/>
+        <text x="847.8" y="270" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">1.8 s</text>
+        <text x="498" y="370" font-size="28" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">parallel=True</text>
+        <rect x="520" y="312" width="237.093" height="44" rx="5" fill="#7d948d"/>
+        <text x="771.093" y="344" font-size="28" fill="#2b423e" text-anchor="start" font-weight="700">1.36 s</text>
+        <rect x="520" y="362" width="108.784" height="44" rx="5" fill="#087d66"/>
+        <text x="642.784" y="394" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">0.624 s</text>
+        <text x="498" y="494" font-size="28" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">parallel=True, fastmath=True</text>
+        <rect x="520" y="436" width="230.12" height="44" rx="5" fill="#7d948d"/>
+        <text x="764.12" y="468" font-size="28" fill="#2b423e" text-anchor="start" font-weight="700">1.32 s</text>
+        <rect x="520" y="486" width="100.416" height="44" rx="5" fill="#087d66"/>
+        <text x="634.416" y="518" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">0.576 s</text>
+      </svg>
+      <figcaption>Execution time of <code>ident_np</code> for each set of <code>@njit</code> arguments</figcaption>
+    </figure>
+    <p class="src">Source: Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · Performance tips</p>
+  <h2>Linear algebra</h2>
+  <div class="body">
+    <p class="big">Numba supports most of <code>numpy.linalg</code> in no Python mode.</p>
+    <figure>
+      <svg viewBox="0 0 1696 190" role="img" aria-label="Numba linear algebra stack">
+        <defs><marker id="ah7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="20" width="500" height="150" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="250" y="86.88" font-size="34" fill="#087d66" text-anchor="middle" font-weight="700">numpy.linalg</text>
+        <text x="250" y="126.88" font-size="28" fill="#2b423e" text-anchor="middle">in no Python mode</text>
+        <path d="M508 95 L588 95" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah7)"/>
+        <rect x="598" y="20" width="500" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+        <text x="848" y="86.88" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="700">SciPy</text>
+        <text x="848" y="126.88" font-size="28" fill="#2b423e" text-anchor="middle">provides the bindings</text>
+        <path d="M1106 95 L1186 95" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah7)"/>
+        <rect x="1196" y="20" width="500" height="150" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="2.5"/>
+        <text x="1446" y="86.88" font-size="34" fill="#a85a00" text-anchor="middle" font-weight="700">LAPACK / BLAS</text>
+        <text x="1446" y="126.88" font-size="28" fill="#2b423e" text-anchor="middle">does the numerical work</text>
+      </svg>
+    </figure>
+    <div class="callout">Good performance needs a SciPy built against a <em>well optimised</em> LAPACK/BLAS. In the Anaconda distribution, that is Intel’s MKL.</div>
+    <p class="src">Source: Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>Numba for CUDA GPUs: programming model</h2>
+  <div class="body">
+    <div class="callout">Most CUDA programming facilities exposed by Numba <em>map directly to the CUDA C language</em> offered by NVIDIA.</div>
+    <p class="big">So it is recommended to read the official CUDA C programming guide.</p>
+    <p class="src">Source: Numba documentation, Numba for CUDA GPUs</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>A kernel looks like a JIT function</h2>
+  <div class="body">
+    <pre><code class="language-python">@cuda.jit
+def increment_by_one(an_array):
+    """
+    Increment all array elements by one.
+    """
+    # code elided here; read further for different implementations</code></pre>
+    <p>Writing a CUDA kernel with Numba looks very much like writing a JIT function for the CPU.</p>
+    <p class="src">Source: Numba documentation, Writing CUDA kernels</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>Each thread finds its own element</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.7fr 1fr;gap:36px">
+      <pre class="s"><code class="language-python">@cuda.jit
+def increment_by_one(an_array):
+    # Thread id in a 1D block
+    tx = cuda.threadIdx.x
+    # Block id in a 1D grid
+    ty = cuda.blockIdx.x
+    # Block width, i.e. number of threads per block
+    bw = cuda.blockDim.x
+    # Compute flattened index inside the array
+    pos = tx + ty * bw
+    if pos &lt; an_array.size:  # Check array boundaries
+        an_array[pos] += 1</code></pre>
+      <div class="card green"><h4>pos = tx + ty × bw</h4><p>Below: <code>bw</code> = 4, three blocks, array of 12 elements.</p></div>
+    </div>
+    <figure>
+      <svg viewBox="0 0 1696 250" role="img" aria-label="Thread and block indices map to array positions">
+        <rect x="30" y="34" width="520" height="108" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="290" y="24" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">block ty = 0</text>
+        <rect x="50" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#087d66" stroke-width="2"/>
+        <text x="106" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 0</text>
+        <rect x="50" y="180" width="125" height="60" rx="0" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <text x="112" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">0</text>
+        <line x1="106" y1="122" x2="112" y2="180" stroke="#087d66" stroke-width="2"/>
+        <rect x="172" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#087d66" stroke-width="2"/>
+        <text x="228" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 1</text>
+        <rect x="183" y="180" width="125" height="60" rx="0" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <text x="245" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">1</text>
+        <line x1="228" y1="122" x2="245" y2="180" stroke="#087d66" stroke-width="2"/>
+        <rect x="294" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#087d66" stroke-width="2"/>
+        <text x="350" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 2</text>
+        <rect x="316" y="180" width="125" height="60" rx="0" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <text x="378" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">2</text>
+        <line x1="350" y1="122" x2="378" y2="180" stroke="#087d66" stroke-width="2"/>
+        <rect x="416" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#087d66" stroke-width="2"/>
+        <text x="472" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 3</text>
+        <rect x="449" y="180" width="125" height="60" rx="0" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <text x="511" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">3</text>
+        <line x1="472" y1="122" x2="511" y2="180" stroke="#087d66" stroke-width="2"/>
+        <rect x="590" y="34" width="520" height="108" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+        <text x="850" y="24" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="700">block ty = 1</text>
+        <rect x="610" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#1d5fae" stroke-width="2"/>
+        <text x="666" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 0</text>
+        <rect x="582" y="180" width="125" height="60" rx="0" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <text x="644" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">4</text>
+        <line x1="666" y1="122" x2="644" y2="180" stroke="#1d5fae" stroke-width="2"/>
+        <rect x="732" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#1d5fae" stroke-width="2"/>
+        <text x="788" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 1</text>
+        <rect x="715" y="180" width="125" height="60" rx="0" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <text x="777" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">5</text>
+        <line x1="788" y1="122" x2="777" y2="180" stroke="#1d5fae" stroke-width="2"/>
+        <rect x="854" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#1d5fae" stroke-width="2"/>
+        <text x="910" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 2</text>
+        <rect x="848" y="180" width="125" height="60" rx="0" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <text x="910" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">6</text>
+        <line x1="910" y1="122" x2="910" y2="180" stroke="#1d5fae" stroke-width="2"/>
+        <rect x="976" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#1d5fae" stroke-width="2"/>
+        <text x="1032" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 3</text>
+        <rect x="981" y="180" width="125" height="60" rx="0" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <text x="1043" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">7</text>
+        <line x1="1032" y1="122" x2="1043" y2="180" stroke="#1d5fae" stroke-width="2"/>
+        <rect x="1150" y="34" width="520" height="108" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="2.5"/>
+        <text x="1410" y="24" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="700">block ty = 2</text>
+        <rect x="1170" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#a85a00" stroke-width="2"/>
+        <text x="1226" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 0</text>
+        <rect x="1114" y="180" width="125" height="60" rx="0" fill="#fff7e6" stroke="#a85a00" stroke-width="2"/>
+        <text x="1176" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">8</text>
+        <line x1="1226" y1="122" x2="1176" y2="180" stroke="#a85a00" stroke-width="2"/>
+        <rect x="1292" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#a85a00" stroke-width="2"/>
+        <text x="1348" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 1</text>
+        <rect x="1247" y="180" width="125" height="60" rx="0" fill="#fff7e6" stroke="#a85a00" stroke-width="2"/>
+        <text x="1309" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">9</text>
+        <line x1="1348" y1="122" x2="1309" y2="180" stroke="#a85a00" stroke-width="2"/>
+        <rect x="1414" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#a85a00" stroke-width="2"/>
+        <text x="1470" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 2</text>
+        <rect x="1380" y="180" width="125" height="60" rx="0" fill="#fff7e6" stroke="#a85a00" stroke-width="2"/>
+        <text x="1442" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">10</text>
+        <line x1="1470" y1="122" x2="1442" y2="180" stroke="#a85a00" stroke-width="2"/>
+        <rect x="1536" y="54" width="112" height="68" rx="10" fill="#fff" stroke="#a85a00" stroke-width="2"/>
+        <text x="1592" y="97" font-size="24" fill="#142b28" text-anchor="middle">tx = 3</text>
+        <rect x="1513" y="180" width="125" height="60" rx="0" fill="#fff7e6" stroke="#a85a00" stroke-width="2"/>
+        <text x="1575" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">11</text>
+        <line x1="1592" y1="122" x2="1575" y2="180" stroke="#a85a00" stroke-width="2"/>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>CUDA C examples: tjwei/cuda_tutorial</h2>
+  <div class="body">
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card green"><div class="num" style="font-size:72px">01</div><h3>hello</h3></div>
+      <div class="card blue"><div class="num blue" style="font-size:72px">02</div><h3>threads</h3></div>
+      <div class="card amber"><div class="num amber" style="font-size:72px">03</div><h3>naive</h3></div>
+      <div class="card violet"><div class="num violet" style="font-size:72px">04</div><h3>shared-mem</h3></div>
+    </div>
+    <p class="big"><a href="https://github.com/tjwei/cuda_tutorial">github.com/tjwei/cuda_tutorial</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>Matrix multiplication: naive implementation</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.55fr 1fr;gap:40px">
+      <pre class="s"><code class="language-python">@cuda.jit
+def matmul(A, B, C):
+    """Perform square matrix multiplication of C = A * B
+    """
+    i, j = cuda.grid(2)
+    if i &lt; C.shape[0] and j &lt; C.shape[1]:
+        tmp = 0.
+        for k in range(A.shape[1]):
+            tmp += A[i, k] * B[k, j]
+        C[i, j] = tmp</code></pre>
+      <figure style="--h:600px">
+        <svg viewBox="0 0 680 560" role="img" aria-label="One element of C needs one row of A and one column of B">
+          <text x="130" y="44" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">A</text>
+          <rect x="20" y="60" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="64" y="60" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="108" y="60" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="152" y="60" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="196" y="60" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="20" y="104" width="44" height="44" rx="0" fill="#1d5fae" stroke="#fff" stroke-width="1.5"/>
+          <rect x="64" y="104" width="44" height="44" rx="0" fill="#1d5fae" stroke="#fff" stroke-width="1.5"/>
+          <rect x="108" y="104" width="44" height="44" rx="0" fill="#1d5fae" stroke="#fff" stroke-width="1.5"/>
+          <rect x="152" y="104" width="44" height="44" rx="0" fill="#1d5fae" stroke="#fff" stroke-width="1.5"/>
+          <rect x="196" y="104" width="44" height="44" rx="0" fill="#1d5fae" stroke="#fff" stroke-width="1.5"/>
+          <rect x="20" y="148" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="64" y="148" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="108" y="148" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="152" y="148" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="196" y="148" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="20" y="192" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="64" y="192" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="108" y="192" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="152" y="192" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="196" y="192" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="20" y="236" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="64" y="236" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="108" y="236" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="152" y="236" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="196" y="236" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <text x="450" y="44" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">B</text>
+          <rect x="340" y="60" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="384" y="60" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="428" y="60" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="472" y="60" width="44" height="44" rx="0" fill="#a85a00" stroke="#fff" stroke-width="1.5"/>
+          <rect x="516" y="60" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="340" y="104" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="384" y="104" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="428" y="104" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="472" y="104" width="44" height="44" rx="0" fill="#a85a00" stroke="#fff" stroke-width="1.5"/>
+          <rect x="516" y="104" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="340" y="148" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="384" y="148" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="428" y="148" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="472" y="148" width="44" height="44" rx="0" fill="#a85a00" stroke="#fff" stroke-width="1.5"/>
+          <rect x="516" y="148" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="340" y="192" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="384" y="192" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="428" y="192" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="472" y="192" width="44" height="44" rx="0" fill="#a85a00" stroke="#fff" stroke-width="1.5"/>
+          <rect x="516" y="192" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="340" y="236" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="384" y="236" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="428" y="236" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="472" y="236" width="44" height="44" rx="0" fill="#a85a00" stroke="#fff" stroke-width="1.5"/>
+          <rect x="516" y="236" width="44" height="44" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <text x="280" y="324" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">C</text>
+          <rect x="180" y="340" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="220" y="340" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="260" y="340" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="300" y="340" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="340" y="340" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="180" y="380" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="220" y="380" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="260" y="380" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="300" y="380" width="40" height="40" rx="0" fill="#087d66" stroke="#fff" stroke-width="1.5"/>
+          <rect x="340" y="380" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="180" y="420" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="220" y="420" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="260" y="420" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="300" y="420" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="340" y="420" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="180" y="460" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="220" y="460" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="260" y="460" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="300" y="460" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="340" y="460" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="180" y="500" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="220" y="500" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="260" y="500" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="300" y="500" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <rect x="340" y="500" width="40" height="40" rx="0" fill="#fff" stroke="#dbe8e2" stroke-width="1.5"/>
+          <text x="290" y="180" font-size="46" fill="#142b28" text-anchor="middle">×</text>
+          <text x="420" y="420" font-size="30" fill="#087d66" text-anchor="start" font-weight="700">C[i, j]</text>
+          <text x="420" y="462" font-size="26" fill="#2b423e" text-anchor="start">= row i · column j</text>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>Blocked algorithm: fewer accesses to device memory</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 430" role="img" aria-label="Blocked matrix multiplication through shared memory">
+        <defs><marker id="ah10" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="46" width="700" height="380" rx="14" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="2.5"/>
+        <text x="350" y="30" font-size="28" fill="#56716a" text-anchor="middle" font-weight="700">Device memory (large, slow)</text>
+        <rect x="900" y="46" width="400" height="380" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="1100" y="30" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">Shared memory (per block)</text>
+        <text x="180" y="106" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">A</text>
+        <rect x="50" y="120" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="115" y="120" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="180" y="120" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="245" y="120" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="50" y="185" width="65" height="65" rx="0" fill="#edf4fc" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="115" y="185" width="65" height="65" rx="0" fill="#edf4fc" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="180" y="185" width="65" height="65" rx="0" fill="#1d5fae" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="245" y="185" width="65" height="65" rx="0" fill="#edf4fc" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="50" y="250" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="115" y="250" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="180" y="250" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="245" y="250" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="50" y="315" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="115" y="315" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="180" y="315" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="245" y="315" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <text x="520" y="106" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">B</text>
+        <rect x="390" y="120" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="455" y="120" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="520" y="120" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="585" y="120" width="65" height="65" rx="0" fill="#fff7e6" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="390" y="185" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="455" y="185" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="520" y="185" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="585" y="185" width="65" height="65" rx="0" fill="#fff7e6" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="390" y="250" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="455" y="250" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="520" y="250" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="585" y="250" width="65" height="65" rx="0" fill="#a85a00" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="390" y="315" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="455" y="315" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="520" y="315" width="65" height="65" rx="0" fill="#fff" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="585" y="315" width="65" height="65" rx="0" fill="#fff7e6" stroke="#b9cdc5" stroke-width="1.5"/>
+        <rect x="960" y="90" width="130" height="130" rx="0" fill="#1d5fae"/>
+        <text x="1025" y="165" font-size="36" fill="#fff" text-anchor="middle" font-weight="700">sA</text>
+        <rect x="1110" y="240" width="130" height="130" rx="0" fill="#a85a00"/>
+        <text x="1175" y="315" font-size="36" fill="#fff" text-anchor="middle" font-weight="700">sB</text>
+        <text x="1175" y="160" font-size="24" fill="#2b423e" text-anchor="middle">TPB × TPB</text>
+        <text x="1025" y="315" font-size="24" fill="#2b423e" text-anchor="middle">TPB × TPB</text>
+        <path d="M706 235 L892 235" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah10)"/>
+        <text x="800" y="215" font-size="24" fill="#56716a" text-anchor="middle">preload tile i</text>
+        <path d="M1306 235 L1440 235" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah10)"/>
+        <text x="1370" y="215" font-size="24" fill="#56716a" text-anchor="middle">multiply</text>
+        <rect x="1450" y="170" width="246" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="1573" y="228.38" font-size="34" fill="#087d66" text-anchor="middle" font-weight="700">tmp</text>
+        <text x="1573" y="265.38" font-size="25" fill="#2b423e" text-anchor="middle">added up over i</text>
+      </svg>
+    </figure>
+    <p>It is faster to copy one tile of A and one tile of B into <em>shared memory</em>, and let all threads of the block reuse them.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>Blocked version: shared memory and indices</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:2.3fr 1fr;gap:30px">
+      <pre class="s" style="padding-top:18px;padding-bottom:18px"><code class="language-python">from numba import cuda, float32
+
+# Controls threads per block and shared memory usage.
+# The computation will be done on blocks of TPBxTPB elements.
+TPB = 16
+
+@cuda.jit
+def fast_matmul(A, B, C):
+    # Define an array in the shared memory
+    # The size and type of the arrays must be known at compile time
+    sA = cuda.shared.array(shape=(TPB, TPB), dtype=float32)
+    sB = cuda.shared.array(shape=(TPB, TPB), dtype=float32)
+
+    x, y = cuda.grid(2)
+
+    tx = cuda.threadIdx.x
+    ty = cuda.threadIdx.y
+    bpg = cuda.gridDim.x    # blocks per grid</code></pre>
+      <div class="stack">
+        <div class="card amber"><h4>TPB</h4><p>Threads per block, in each direction</p></div>
+        <div class="card green"><h4>x, y</h4><p>Position in the whole grid</p></div>
+        <div class="card blue"><h4>tx, ty</h4><p>Position inside the block</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>Blocked version: preload, sync, multiply, sync</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:2.3fr 1fr;gap:30px">
+      <pre class="s" style="line-height:1.4;padding:12px 28px"><code class="language-python">    if x &gt;= C.shape[0] and y &gt;= C.shape[1]:
+        # Quit if (x, y) is outside of valid C boundary
+        return
+    # Each thread computes one element in the result matrix.
+    # The dot product is chunked into dot products of TPB-long vectors.
+    tmp = 0.
+    for i in range(bpg):
+        # Preload data into shared memory
+        sA[tx, ty] = A[x, ty + i * TPB]
+        sB[tx, ty] = B[tx + i * TPB, y]
+        # Wait until all threads finish preloading
+        cuda.syncthreads()
+
+        # Computes partial product on the shared memory
+        for j in range(TPB):
+            tmp += sA[tx, j] * sB[j, ty]
+        # Wait until all threads finish computing
+        cuda.syncthreads()
+    C[x, y] = tmp</code></pre>
+      <div class="stack">
+        <div class="card green"><h4><code>syncthreads()</code> twice</h4><p>Wait for the tiles before using them, and for all threads before overwriting them.</p></div>
+        <div class="card blue"><h4>Inner loop</h4><p>Reads shared memory only</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · AMD GPUs</p>
+  <h2>Numba for AMD ROC GPUs <span class="tag rose">Outdated</span></h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s"><code class="language-python">@roc.jit
+def increment_by_one(an_array):
+    # workitem id in a 1D workgroup
+    tx = roc.get_local_id(0)
+    # workgroup id in a 1D grid
+    ty = roc.get_group_id(0)
+    # workgroup size, i.e. number of workitem per workgroup
+    bw = roc.get_local_size(0)
+    # Compute flattened index inside the array
+    pos = tx + ty * bw
+    # The above is equivalent to pos = roc.get_global_id(0)
+    if pos &lt; an_array.size:  # Check array boundaries
+        an_array[pos] += 1</code></pre>
+      <div class="stack">
+        <div class="card rose"><h4>Then</h4><p><code>@roc.jit</code>, in the <a href="https://numba.pydata.org/numba-doc/dev/roc/index.html">old Numba documentation</a></p></div>
+        <div class="card green"><h4>Now</h4><h3><a href="https://github.com/ROCm/numba-hip">ROCm/numba-hip</a></h3><p>HIP backend patch for Numba, the NumPy aware dynamic Python compiler using LLVM.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">5</p>
+  <h1>NumExpr, PyPy, and CuPy</h1>
+  <p class="sub">Evaluate expressions, swap the interpreter, or use the GPU</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NumExpr</p>
+  <h2>NumExpr: write the expression as a string</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">In [1]: import numpy as np
+In [2]: import numexpr as ne
+In [3]: a = np.random.rand(1e6)
+In [4]: b = np.random.rand(1e6)
+In [5]: timeit 2*a + 3*b
+In [6]: timeit ne.evaluate("2*a + 3*b")
+In [7]: timeit 2*a + b**10
+In [8]: timeit ne.evaluate("2*a + b**10")</code></pre>
+    <table>
+      <tr><th>Expression</th><th class="r">NumPy</th><th class="r">NumExpr</th><th>Speed-up</th></tr>
+      <tr><td><code>2*a + 3*b</code></td><td class="r">18.9 ms</td><td class="r">5.83 ms</td><td><b>3.2×</b>, medium (simple expression)</td></tr>
+      <tr class="hl"><td><code>2*a + b**10</code></td><td class="r">158 ms</td><td class="r">7.59 ms</td><td><b>20×</b>, large, due to optimised <code>pow()</code></td></tr>
+    </table>
+    <p class="small muted">Best of 3, per loop</p>
+    <p class="src">Source: <a href="https://github.com/pydata/numexpr">pydata/numexpr</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NumExpr</p>
+  <h2><code>DataFrame.eval()</code></h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.9fr;gap:44px">
+      <p>Evaluate an expression in the “context” of a <code>DataFrame</code>, in addition to the top level <code>pandas.eval()</code>.</p>
+      <pre><code class="language-python">In [42]: df = pd.DataFrame(np.random.randn(5, 2),
+                           columns=["a", "b"])
+
+In [43]: df.eval("a + b")
+Out[43]:
+0   -0.161099
+1    0.805452
+2    0.747447
+3    1.189042
+4   -2.057490
+dtype: float64</code></pre>
+    </div>
+    <p class="src">Source: <a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NumExpr</p>
+  <h2><code>DataFrame.eval()</code> pays off on large frames</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:768px 1fr;gap:50px">
+      <figure>
+        <img src="img/eval-perf.webp" alt="Time against number of rows, python and numexpr engines" style="width:768px">
+      </figure>
+      <div class="stack">
+        <div class="card amber"><h4>Small frames</h4><p>Plain Python is a little faster.</p></div>
+        <div class="card green"><h4>From about 10<sup>5</sup> rows</h4><p>NumExpr is faster, and the gap grows.</p></div>
+      </div>
+    </div>
+    <p class="src">Source: <a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PyPy</p>
+  <h2>PyPy: the same Python, another interpreter</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>How it gets faster</h4><p>A just-in-time compiler inside the interpreter. No decorators and no type declarations.</p></div>
+      <div class="card blue"><h4>How to read the next charts</h4><p>Each bar is a benchmark. CPython = 1, and <em>shorter is faster</em>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PyPy</p>
+  <h2>How fast is PyPy3.10?</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 690" role="img" aria-label="Bar chart of 45 benchmarks, time relative to CPython 3.7.19">
+        <line x1="70" y1="446" x2="1696" y2="446" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="454" font-size="22" fill="#56716a" text-anchor="end">0</text>
+        <line x1="70" y1="312.667" x2="1696" y2="312.667" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="320.667" font-size="22" fill="#56716a" text-anchor="end">0.5</text>
+        <line x1="70" y1="179.333" x2="1696" y2="179.333" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="187.333" font-size="22" fill="#56716a" text-anchor="end">1</text>
+        <line x1="70" y1="46" x2="1696" y2="46" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="54" font-size="22" fill="#56716a" text-anchor="end">1.5</text>
+        <rect x="85" y="390.697" width="21.9111" height="55.303" rx="2" fill="#087d66"/>
+        <text x="103" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 103 464)">ai</text>
+        <rect x="120.911" y="347.768" width="21.9111" height="98.2323" rx="2" fill="#087d66"/>
+        <text x="139" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 139 464)">bm_chameleon</text>
+        <rect x="156.822" y="292.212" width="21.9111" height="153.788" rx="2" fill="#087d66"/>
+        <text x="175" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 175 464)">bm_dulwich_log</text>
+        <rect x="192.733" y="340.192" width="21.9111" height="105.808" rx="2" fill="#087d66"/>
+        <text x="211" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 211 464)">bm_mako</text>
+        <rect x="228.644" y="52.3131" width="21.9111" height="393.687" rx="2" fill="#a85a00"/>
+        <text x="247" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 247 464)">bm_mdp</text>
+        <rect x="264.556" y="431.101" width="21.9111" height="14.899" rx="2" fill="#087d66"/>
+        <text x="283" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 283 464)">chaos</text>
+        <rect x="300.467" y="436.152" width="21.9111" height="9.84848" rx="2" fill="#087d66"/>
+        <text x="318" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 318 464)">crypto_pyaes</text>
+        <rect x="336.378" y="289.687" width="21.9111" height="156.313" rx="2" fill="#087d66"/>
+        <text x="354" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 354 464)">deltablue</text>
+        <rect x="372.289" y="408.374" width="21.9111" height="37.6263" rx="2" fill="#087d66"/>
+        <text x="390" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 390 464)">django</text>
+        <rect x="408.2" y="299.788" width="21.9111" height="146.212" rx="2" fill="#087d66"/>
+        <text x="426" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 426 464)">eparse</text>
+        <rect x="444.111" y="403.323" width="21.9111" height="42.6768" rx="2" fill="#087d66"/>
+        <text x="462" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 462 464)">fannkuch</text>
+        <rect x="480.022" y="418.475" width="21.9111" height="27.5253" rx="2" fill="#087d66"/>
+        <text x="498" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 498 464)">float</text>
+        <rect x="515.933" y="393.222" width="21.9111" height="52.7778" rx="2" fill="#087d66"/>
+        <text x="534" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 534 464)">go</text>
+        <rect x="551.844" y="410.899" width="21.9111" height="35.101" rx="2" fill="#087d66"/>
+        <text x="570" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 570 464)">hexiom2</text>
+        <rect x="587.756" y="370.495" width="21.9111" height="75.5051" rx="2" fill="#087d66"/>
+        <text x="606" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 606 464)">html5lib</text>
+        <rect x="623.667" y="378.071" width="21.9111" height="67.9293" rx="2" fill="#087d66"/>
+        <text x="642" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 642 464)">json_bench</text>
+        <rect x="659.578" y="327.566" width="21.9111" height="118.434" rx="2" fill="#087d66"/>
+        <text x="678" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 678 464)">meteor-contest</text>
+        <rect x="695.489" y="405.848" width="21.9111" height="40.1515" rx="2" fill="#087d66"/>
+        <text x="713" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 713 464)">nbody_modified</text>
+        <rect x="731.4" y="259.384" width="21.9111" height="186.616" rx="2" fill="#087d66"/>
+        <text x="749" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 749 464)">nqueens</text>
+        <rect x="767.311" y="213.929" width="21.9111" height="232.071" rx="2" fill="#087d66"/>
+        <text x="785" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 785 464)">pidigits</text>
+        <rect x="803.222" y="327.566" width="21.9111" height="118.434" rx="2" fill="#087d66"/>
+        <text x="821" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 821 464)">pyflate-fast</text>
+        <rect x="839.133" y="322.515" width="21.9111" height="123.485" rx="2" fill="#087d66"/>
+        <text x="857" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 857 464)">pyxl_bench</text>
+        <rect x="875.044" y="441.202" width="21.9111" height="4.79798" rx="2" fill="#087d66"/>
+        <text x="893" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 893 464)">raytrace-simple</text>
+        <rect x="910.956" y="438.677" width="21.9111" height="7.32323" rx="2" fill="#087d66"/>
+        <text x="929" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 929 464)">richards</text>
+        <rect x="946.867" y="441.202" width="21.9111" height="4.79798" rx="2" fill="#087d66"/>
+        <text x="965" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 965 464)">scimark_fft</text>
+        <rect x="982.778" y="443.727" width="21.9111" height="2.27273" rx="2" fill="#087d66"/>
+        <text x="1001" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1001 464)">scimark_lu</text>
+        <rect x="1018.69" y="438.677" width="21.9111" height="7.32323" rx="2" fill="#087d66"/>
+        <text x="1037" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1037 464)">scimark_montecarlo</text>
+        <rect x="1054.6" y="444.99" width="21.9111" height="1.0101" rx="2" fill="#087d66"/>
+        <text x="1073" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1073 464)">scimark_sor</text>
+        <rect x="1090.51" y="438.677" width="21.9111" height="7.32323" rx="2" fill="#087d66"/>
+        <text x="1108" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1108 464)">scimark_sparsematmult</text>
+        <rect x="1126.42" y="433.626" width="21.9111" height="12.3737" rx="2" fill="#087d66"/>
+        <text x="1144" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1144 464)">spectral-norm</text>
+        <rect x="1162.33" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1163 40 L1173 24 L1183 40z" fill="#a85a00"/>
+        <text x="1180" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1180 464)">sphinx</text>
+        <rect x="1198.24" y="277.061" width="21.9111" height="168.939" rx="2" fill="#087d66"/>
+        <text x="1216" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1216 464)">spitfire2</text>
+        <rect x="1234.16" y="367.97" width="21.9111" height="78.0303" rx="2" fill="#087d66"/>
+        <text x="1252" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1252 464)">spitfire_cstringio2</text>
+        <rect x="1270.07" y="112.919" width="21.9111" height="333.081" rx="2" fill="#a85a00"/>
+        <text x="1288" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1288 464)">sqlalchemy_declarative</text>
+        <rect x="1305.98" y="92.7172" width="21.9111" height="353.283" rx="2" fill="#a85a00"/>
+        <text x="1324" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1324 464)">sqlalchemy_imperative</text>
+        <rect x="1341.89" y="128.071" width="21.9111" height="317.929" rx="2" fill="#a85a00"/>
+        <text x="1360" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1360 464)">sqlitesynth</text>
+        <rect x="1377.8" y="317.465" width="21.9111" height="128.535" rx="2" fill="#087d66"/>
+        <text x="1396" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1396 464)">sympy_expand</text>
+        <rect x="1413.71" y="72.5152" width="21.9111" height="373.485" rx="2" fill="#a85a00"/>
+        <text x="1432" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1432 464)">sympy_integrate</text>
+        <rect x="1449.62" y="135.646" width="21.9111" height="310.354" rx="2" fill="#a85a00"/>
+        <text x="1468" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1468 464)">sympy_str</text>
+        <rect x="1485.53" y="135.646" width="21.9111" height="310.354" rx="2" fill="#a85a00"/>
+        <text x="1503" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1503 464)">sympy_sum</text>
+        <rect x="1521.44" y="171" width="21.9111" height="275" rx="2" fill="#a85a00"/>
+        <text x="1539" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1539 464)">telco</text>
+        <rect x="1557.36" y="418.475" width="21.9111" height="27.5253" rx="2" fill="#087d66"/>
+        <text x="1575" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1575 464)">twisted_iteration</text>
+        <rect x="1593.27" y="365.444" width="21.9111" height="80.5556" rx="2" fill="#087d66"/>
+        <text x="1611" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1611 464)">twisted_names</text>
+        <rect x="1629.18" y="408.374" width="21.9111" height="37.6263" rx="2" fill="#087d66"/>
+        <text x="1647" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1647 464)">twisted_pb</text>
+        <rect x="1665.09" y="342.717" width="21.9111" height="103.283" rx="2" fill="#087d66"/>
+        <text x="1683" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1683 464)">twisted_tcp</text>
+        <line x1="70" y1="179.333" x2="1696" y2="179.333" stroke="#b3364a" stroke-width="4" stroke-dasharray="12 8"/>
+        <rect x="890" y="127.333" width="250" height="40" rx="6" fill="#fff" opacity=".92"/>
+        <text x="1015" y="157.333" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="700">CPython 3.7.19 = 1</text>
+      </svg>
+    </figure>
+    <p class="src">Source: speed.pypy.org. Bar heights read from the original chart; ▲ goes past 1.5</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PyPy</p>
+  <h2>How fast is PyPy3.11?</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 690" role="img" aria-label="Bar chart of 45 benchmarks, time relative to CPython 3.11.9">
+        <line x1="70" y1="446" x2="1696" y2="446" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="454" font-size="22" fill="#56716a" text-anchor="end">0</text>
+        <line x1="70" y1="312.667" x2="1696" y2="312.667" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="320.667" font-size="22" fill="#56716a" text-anchor="end">0.5</text>
+        <line x1="70" y1="179.333" x2="1696" y2="179.333" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="187.333" font-size="22" fill="#56716a" text-anchor="end">1</text>
+        <line x1="70" y1="46" x2="1696" y2="46" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="54" font-size="22" fill="#56716a" text-anchor="end">1.5</text>
+        <rect x="85" y="360.761" width="21.9111" height="85.2386" rx="2" fill="#087d66"/>
+        <text x="103" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 103 464)">ai</text>
+        <rect x="120.911" y="263.092" width="21.9111" height="182.908" rx="2" fill="#087d66"/>
+        <text x="139" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 139 464)">bm_chameleon</text>
+        <rect x="156.822" y="239.415" width="21.9111" height="206.585" rx="2" fill="#087d66"/>
+        <text x="175" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 175 464)">bm_dulwich_log</text>
+        <rect x="192.733" y="218.697" width="21.9111" height="227.303" rx="2" fill="#087d66"/>
+        <text x="211" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 211 464)">bm_mako</text>
+        <rect x="228.644" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M230 40 L240 24 L250 40z" fill="#a85a00"/>
+        <text x="247" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 247 464)">bm_mdp</text>
+        <rect x="264.556" y="419.955" width="21.9111" height="26.0451" rx="2" fill="#087d66"/>
+        <text x="283" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 283 464)">chaos</text>
+        <rect x="300.467" y="437.713" width="21.9111" height="8.28709" rx="2" fill="#087d66"/>
+        <text x="318" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 318 464)">crypto_pyaes</text>
+        <rect x="336.378" y="76.6326" width="21.9111" height="369.367" rx="2" fill="#a85a00"/>
+        <text x="354" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 354 464)">deltablue</text>
+        <rect x="372.289" y="366.681" width="21.9111" height="79.3193" rx="2" fill="#087d66"/>
+        <text x="390" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 390 464)">django</text>
+        <rect x="408.2" y="263.092" width="21.9111" height="182.908" rx="2" fill="#087d66"/>
+        <text x="426" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 426 464)">eparse</text>
+        <rect x="444.111" y="384.439" width="21.9111" height="61.5612" rx="2" fill="#087d66"/>
+        <text x="462" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 462 464)">fannkuch</text>
+        <rect x="480.022" y="402.197" width="21.9111" height="43.8032" rx="2" fill="#087d66"/>
+        <text x="498" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 498 464)">float</text>
+        <rect x="515.933" y="313.407" width="21.9111" height="132.593" rx="2" fill="#087d66"/>
+        <text x="534" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 534 464)">go</text>
+        <rect x="551.844" y="378.519" width="21.9111" height="67.4806" rx="2" fill="#087d66"/>
+        <text x="570" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 570 464)">hexiom2</text>
+        <rect x="587.756" y="319.326" width="21.9111" height="126.674" rx="2" fill="#087d66"/>
+        <text x="606" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 606 464)">html5lib</text>
+        <rect x="623.667" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M625 40 L635 24 L645 40z" fill="#a85a00"/>
+        <text x="642" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 642 464)">json_bench</text>
+        <rect x="659.578" y="289.729" width="21.9111" height="156.271" rx="2" fill="#087d66"/>
+        <text x="678" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 678 464)">meteor-contest</text>
+        <rect x="695.489" y="384.439" width="21.9111" height="61.5612" rx="2" fill="#087d66"/>
+        <text x="713" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 713 464)">nbody_modified</text>
+        <rect x="731.4" y="206.858" width="21.9111" height="239.142" rx="2" fill="#087d66"/>
+        <text x="749" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 749 464)">nqueens</text>
+        <rect x="767.311" y="183.181" width="21.9111" height="262.819" rx="2" fill="#087d66"/>
+        <text x="785" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 785 464)">pidigits</text>
+        <rect x="803.222" y="230.536" width="21.9111" height="215.464" rx="2" fill="#087d66"/>
+        <text x="821" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 821 464)">pyflate-fast</text>
+        <rect x="839.133" y="248.294" width="21.9111" height="197.706" rx="2" fill="#087d66"/>
+        <text x="857" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 857 464)">pyxl_bench</text>
+        <rect x="875.044" y="434.753" width="21.9111" height="11.2468" rx="2" fill="#087d66"/>
+        <text x="893" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 893 464)">raytrace-simple</text>
+        <rect x="910.956" y="434.753" width="21.9111" height="11.2468" rx="2" fill="#087d66"/>
+        <text x="929" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 929 464)">richards</text>
+        <rect x="946.867" y="440.673" width="21.9111" height="5.32741" rx="2" fill="#087d66"/>
+        <text x="965" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 965 464)">scimark_fft</text>
+        <rect x="982.778" y="443.632" width="21.9111" height="2.36774" rx="2" fill="#087d66"/>
+        <text x="1001" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1001 464)">scimark_lu</text>
+        <rect x="1018.69" y="434.753" width="21.9111" height="11.2468" rx="2" fill="#087d66"/>
+        <text x="1037" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1037 464)">scimark_montecarlo</text>
+        <rect x="1054.6" y="444.816" width="21.9111" height="1.18387" rx="2" fill="#087d66"/>
+        <text x="1073" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1073 464)">scimark_sor</text>
+        <rect x="1090.51" y="437.713" width="21.9111" height="8.28709" rx="2" fill="#087d66"/>
+        <text x="1108" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1108 464)">scimark_sparsematmult</text>
+        <rect x="1126.42" y="428.834" width="21.9111" height="17.1661" rx="2" fill="#087d66"/>
+        <text x="1144" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1144 464)">spectral-norm</text>
+        <rect x="1162.33" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1163 40 L1173 24 L1183 40z" fill="#a85a00"/>
+        <text x="1180" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1180 464)">sphinx</text>
+        <rect x="1198.24" y="239.415" width="21.9111" height="206.585" rx="2" fill="#087d66"/>
+        <text x="1216" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1216 464)">spitfire2</text>
+        <rect x="1234.16" y="325.245" width="21.9111" height="120.755" rx="2" fill="#087d66"/>
+        <text x="1252" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1252 464)">spitfire_cstringio2</text>
+        <rect x="1270.07" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1271 40 L1281 24 L1291 40z" fill="#a85a00"/>
+        <text x="1288" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1288 464)">sqlalchemy_declarative</text>
+        <rect x="1305.98" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1307 40 L1317 24 L1327 40z" fill="#a85a00"/>
+        <text x="1324" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1324 464)">sqlalchemy_imperative</text>
+        <rect x="1341.89" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1343 40 L1353 24 L1363 40z" fill="#a85a00"/>
+        <text x="1360" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1360 464)">sqlitesynth</text>
+        <rect x="1377.8" y="260.132" width="21.9111" height="185.868" rx="2" fill="#087d66"/>
+        <text x="1396" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1396 464)">sympy_expand</text>
+        <rect x="1413.71" y="52.9552" width="21.9111" height="393.045" rx="2" fill="#a85a00"/>
+        <text x="1432" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1432 464)">sympy_integrate</text>
+        <rect x="1449.62" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1451 40 L1461 24 L1471 40z" fill="#a85a00"/>
+        <text x="1468" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1468 464)">sympy_str</text>
+        <rect x="1485.53" y="91.431" width="21.9111" height="354.569" rx="2" fill="#a85a00"/>
+        <text x="1503" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1503 464)">sympy_sum</text>
+        <rect x="1521.44" y="357.802" width="21.9111" height="88.1983" rx="2" fill="#087d66"/>
+        <text x="1539" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1539 464)">telco</text>
+        <rect x="1557.36" y="396.277" width="21.9111" height="49.7225" rx="2" fill="#087d66"/>
+        <text x="1575" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1575 464)">twisted_iteration</text>
+        <rect x="1593.27" y="334.124" width="21.9111" height="111.876" rx="2" fill="#087d66"/>
+        <text x="1611" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1611 464)">twisted_names</text>
+        <rect x="1629.18" y="396.277" width="21.9111" height="49.7225" rx="2" fill="#087d66"/>
+        <text x="1647" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1647 464)">twisted_pb</text>
+        <rect x="1665.09" y="310.447" width="21.9111" height="135.553" rx="2" fill="#087d66"/>
+        <text x="1683" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1683 464)">twisted_tcp</text>
+        <line x1="70" y1="179.333" x2="1696" y2="179.333" stroke="#b3364a" stroke-width="4" stroke-dasharray="12 8"/>
+        <rect x="890" y="127.333" width="250" height="40" rx="6" fill="#fff" opacity=".92"/>
+        <text x="1015" y="157.333" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="700">CPython 3.11.9 = 1</text>
+      </svg>
+    </figure>
+    <p class="src">Source: speed.pypy.org. Bar heights read from the original chart; ▲ goes past 1.5</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PyPy</p>
+  <h2>How has PyPy performance evolved over time?</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 640" role="img" aria-label="Speed of PyPy releases relative to CPython 3.11.9">
+        <line x1="70" y1="560" x2="1696" y2="560" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="568" font-size="24" fill="#56716a" text-anchor="end">0</text>
+        <line x1="70" y1="425" x2="1696" y2="425" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="433" font-size="24" fill="#56716a" text-anchor="end">1</text>
+        <line x1="70" y1="290" x2="1696" y2="290" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="298" font-size="24" fill="#56716a" text-anchor="end">2</text>
+        <line x1="70" y1="155" x2="1696" y2="155" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="163" font-size="24" fill="#56716a" text-anchor="end">3</text>
+        <line x1="70" y1="20" x2="1696" y2="20" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="28" font-size="24" fill="#56716a" text-anchor="end">4</text>
+        <rect x="100" y="425" width="120.667" height="135" rx="5" fill="#7d948d"/>
+        <text x="160.333" y="411" font-size="30" fill="#2b423e" text-anchor="middle" font-weight="700">1.0×</text>
+        <text x="160.333" y="600" font-size="23" fill="#142b28" text-anchor="middle">CPython 3.11.9</text>
+        <rect x="280.667" y="418.25" width="120.667" height="141.75" rx="5" fill="#7d948d"/>
+        <text x="341" y="404.25" font-size="30" fill="#2b423e" text-anchor="middle" font-weight="700">1.05×</text>
+        <text x="341" y="600" font-size="23" fill="#142b28" text-anchor="middle">CPython 3.12.4</text>
+        <rect x="461.333" y="137.45" width="120.667" height="422.55" rx="5" fill="#087d66"/>
+        <text x="521.667" y="123.45" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">3.1×</text>
+        <text x="521.667" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.8</text>
+        <rect x="642" y="110.45" width="120.667" height="449.55" rx="5" fill="#087d66"/>
+        <text x="702.333" y="96.45" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">3.3×</text>
+        <text x="702.333" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.10</text>
+        <rect x="822.667" y="110.45" width="120.667" height="449.55" rx="5" fill="#087d66"/>
+        <text x="883" y="96.45" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">3.3×</text>
+        <text x="883" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.12</text>
+        <rect x="1003.33" y="109.1" width="120.667" height="450.9" rx="5" fill="#087d66"/>
+        <text x="1063.67" y="95.1" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">3.3×</text>
+        <text x="1063.67" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.14</text>
+        <rect x="1184" y="117.2" width="120.667" height="442.8" rx="5" fill="#087d66"/>
+        <text x="1244.33" y="103.2" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">3.3×</text>
+        <text x="1244.33" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.17</text>
+        <rect x="1364.67" y="167.15" width="120.667" height="392.85" rx="5" fill="#087d66"/>
+        <text x="1425" y="153.15" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">2.9×</text>
+        <text x="1425" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.18</text>
+        <rect x="1545.33" y="179.3" width="120.667" height="380.7" rx="5" fill="#087d66"/>
+        <text x="1605.67" y="165.3" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">2.8×</text>
+        <text x="1605.67" y="600" font-size="23" fill="#142b28" text-anchor="middle">latest PyPy3.11</text>
+      </svg>
+      <figcaption>Speed relative to CPython 3.11.9, taller is faster</figcaption>
+    </figure>
+    <p class="src">Source: speed.pypy.org</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CuPy</p>
+  <h2>CuPy: write your own elementwise kernel</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:40px">
+      <pre class="s"><code class="language-python-repl">&gt;&gt;&gt; x = cp.arange(6, dtype='f').reshape(2, 3)
+&gt;&gt;&gt; y = cp.arange(3, dtype='f')
+&gt;&gt;&gt; kernel = cp.ElementwiseKernel(
+...     'float32 x, float32 y', 'float32 z',
+...     '''
+...     if (x - 2 &gt; y) {
+...       z = x * y;
+...     } else {
+...       z = x + y;
+...     }
+...     ''', 'my_kernel')
+&gt;&gt;&gt; kernel(x, y)
+array([[ 0.,  2.,  4.],
+       [ 0.,  4., 10.]], dtype=float32)</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>NumPy-like arrays</h4><p><code>cp.arange</code>, <code>reshape</code>, and broadcasting of <code>y</code> work as in NumPy.</p></div>
+        <div class="card blue"><h4>C-like kernel</h4><p>Inputs, outputs, then the code for <em>one</em> element.</p></div>
+      </div>
+    </div>
+    <p class="src">Source: <a href="https://github.com/cupy/cupy">cupy/cupy</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CuPy</p>
+  <h2>CuPy speedup over NumPy</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 650" role="img" aria-label="CuPy speedup over NumPy, log scale">
+        <line x1="90" y1="576" x2="1696" y2="576" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="584" font-size="22" fill="#56716a" text-anchor="end">1</text>
+        <line x1="90" y1="518.002" x2="1696" y2="518.002" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="526.002" font-size="22" fill="#56716a" text-anchor="end">2</text>
+        <line x1="90" y1="441.332" x2="1696" y2="441.332" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="449.332" font-size="22" fill="#56716a" text-anchor="end">5</text>
+        <line x1="90" y1="383.334" x2="1696" y2="383.334" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="391.334" font-size="22" fill="#56716a" text-anchor="end">10</text>
+        <line x1="90" y1="325.336" x2="1696" y2="325.336" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="333.336" font-size="22" fill="#56716a" text-anchor="end">20</text>
+        <line x1="90" y1="248.666" x2="1696" y2="248.666" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="256.666" font-size="22" fill="#56716a" text-anchor="end">50</text>
+        <line x1="90" y1="190.668" x2="1696" y2="190.668" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="198.668" font-size="22" fill="#56716a" text-anchor="end">100</text>
+        <line x1="90" y1="132.67" x2="1696" y2="132.67" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="140.67" font-size="22" fill="#56716a" text-anchor="end">200</text>
+        <line x1="90" y1="56" x2="1696" y2="56" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="64" font-size="22" fill="#56716a" text-anchor="end">500</text>
+        <rect x="990" y="0" width="30" height="26" rx="4" fill="#6a45b0"/>
+        <text x="1032" y="22" font-size="26" fill="#142b28" text-anchor="start">Array size 800 MB</text>
+        <rect x="1330" y="0" width="30" height="26" rx="4" fill="#1f9bb0"/>
+        <text x="1372" y="22" font-size="26" fill="#142b28" text-anchor="start">Array size 8 MB</text>
+        <rect x="114" y="107.559" width="73.375" height="468.441" rx="3" fill="#6a45b0"/>
+        <text x="150.688" y="97.5586" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">270×</text>
+        <rect x="193.375" y="156.741" width="73.375" height="419.259" rx="3" fill="#1f9bb0"/>
+        <text x="230.062" y="146.741" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">150×</text>
+        <text x="190.375" y="616" font-size="25" fill="#142b28" text-anchor="middle">Elementwise</text>
+        <rect x="314.75" y="128.587" width="73.375" height="447.413" rx="3" fill="#6a45b0"/>
+        <text x="351.438" y="118.587" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">210×</text>
+        <rect x="394.125" y="436.457" width="73.375" height="139.543" rx="3" fill="#1f9bb0"/>
+        <text x="430.812" y="426.457" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">5.3×</text>
+        <text x="391.125" y="616" font-size="25" fill="#142b28" text-anchor="middle">FFT</text>
+        <rect x="515.5" y="136.961" width="73.375" height="439.039" rx="3" fill="#6a45b0"/>
+        <text x="552.188" y="126.961" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">190×</text>
+        <rect x="594.875" y="468.819" width="73.375" height="107.181" rx="3" fill="#1f9bb0"/>
+        <text x="631.562" y="458.819" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">3.6×</text>
+        <text x="591.875" y="616" font-size="25" fill="#142b28" text-anchor="middle">Array slicing</text>
+        <rect x="716.25" y="156.741" width="73.375" height="419.259" rx="3" fill="#6a45b0"/>
+        <text x="752.938" y="146.741" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">150×</text>
+        <rect x="795.625" y="439.675" width="73.375" height="136.325" rx="3" fill="#1f9bb0"/>
+        <text x="832.312" y="429.675" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">5.1×</text>
+        <text x="792.625" y="616" font-size="25" fill="#142b28" text-anchor="middle">Stencil</text>
+        <rect x="917" y="225.436" width="73.375" height="350.564" rx="3" fill="#6a45b0"/>
+        <text x="953.688" y="215.436" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">66×</text>
+        <rect x="996.375" y="398.925" width="73.375" height="177.075" rx="3" fill="#1f9bb0"/>
+        <text x="1033.06" y="388.925" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">8.3×</text>
+        <text x="993.375" y="616" font-size="25" fill="#142b28" text-anchor="middle">Sum</text>
+        <rect x="1117.75" y="375.359" width="73.375" height="200.641" rx="3" fill="#6a45b0"/>
+        <text x="1154.44" y="365.359" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">11×</text>
+        <rect x="1197.12" y="334.152" width="73.375" height="241.848" rx="3" fill="#1f9bb0"/>
+        <text x="1233.81" y="324.152" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">18×</text>
+        <text x="1194.12" y="616" font-size="25" fill="#142b28" text-anchor="middle">Matrix mult.</text>
+        <rect x="1318.5" y="338.934" width="73.375" height="237.066" rx="3" fill="#6a45b0"/>
+        <text x="1355.19" y="328.934" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">17×</text>
+        <rect x="1397.88" y="542.073" width="73.375" height="33.9268" rx="3" fill="#1f9bb0"/>
+        <text x="1434.56" y="532.073" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">1.5×</text>
+        <text x="1394.88" y="616" font-size="25" fill="#142b28" text-anchor="middle">SVD</text>
+        <rect x="1519.25" y="471.177" width="73.375" height="104.823" rx="3" fill="#6a45b0"/>
+        <text x="1555.94" y="461.177" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">3.5×</text>
+        <rect x="1598.62" y="568.025" width="73.375" height="7.97497" rx="3" fill="#1f9bb0"/>
+        <text x="1635.31" y="558.025" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">1.1×</text>
+        <text x="1595.62" y="616" font-size="25" fill="#142b28" text-anchor="middle">Std. deviation</text>
+      </svg>
+    </figure>
+    <p class="src">Source: CuPy website, quoted from RAPIDS AI. Log scale; values read from the original chart</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">6</p>
+  <h1>JAX</h1>
+  <p class="sub">NumPy-like arrays, with JIT, automatic differentiation, and vectorization</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>JAX: array-oriented numerical computation</h2>
+  <div class="body">
+    <p class="big">A library <em>à la NumPy</em>, with automatic differentiation and JIT compilation to enable high-performance machine learning research.</p>
+    <div class="cols" style="--n:4;gap:24px">
+      <div class="card green"><h4>One interface</h4><p>NumPy-like, on CPU, GPU, or TPU, local or distributed</p></div>
+      <div class="card blue"><h4>JIT</h4><p>Built-in compilation via OpenXLA</p></div>
+      <div class="card amber"><h4>Gradients</h4><p>Efficient, by automatic differentiation</p></div>
+      <div class="card violet"><h4>Batches</h4><p>Functions are automatically vectorized over arrays</p></div>
+    </div>
+    <p class="src">Source: JAX documentation, Quickstart</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>JAX as NumPy</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:40px">
+      <div class="stack">
+        <p>Most JAX usage is through the familiar <code>jax.numpy</code> API, imported as <code>jnp</code>.</p>
+        <pre class="s"><code class="language-python">import jax.numpy as jnp
+
+def selu(x, alpha=1.67, lmbda=1.05):
+  return lmbda * jnp.where(x &gt; 0, x,
+           alpha * jnp.exp(x) - alpha)
+
+x = jnp.arange(5.0)
+print(selu(x))</code></pre>
+        <pre class="s"><code class="language-plaintext">[0.        1.05      2.1       3.1499999 4.2      ]</code></pre>
+      </div>
+      <figure style="--h:600px">
+        <svg viewBox="0 0 760 600" role="img" aria-label="The selu function, with its values at 0, 1, 2, 3, 4">
+          <line x1="80" y1="30" x2="80" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="80" y="574" font-size="24" fill="#56716a" text-anchor="middle">-4</text>
+          <line x1="234.762" y1="30" x2="234.762" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="234.762" y="574" font-size="24" fill="#56716a" text-anchor="middle">-2</text>
+          <line x1="389.524" y1="30" x2="389.524" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="389.524" y="574" font-size="24" fill="#56716a" text-anchor="middle">0</text>
+          <line x1="544.286" y1="30" x2="544.286" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="544.286" y="574" font-size="24" fill="#56716a" text-anchor="middle">2</text>
+          <line x1="699.048" y1="30" x2="699.048" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="699.048" y="574" font-size="24" fill="#56716a" text-anchor="middle">4</text>
+          <line x1="80" y1="525.833" x2="730" y2="525.833" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="66" y="533.833" font-size="24" fill="#56716a" text-anchor="end">-2</text>
+          <line x1="80" y1="384.167" x2="730" y2="384.167" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="66" y="392.167" font-size="24" fill="#56716a" text-anchor="end">0</text>
+          <line x1="80" y1="242.5" x2="730" y2="242.5" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="66" y="250.5" font-size="24" fill="#56716a" text-anchor="end">2</text>
+          <line x1="80" y1="100.833" x2="730" y2="100.833" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="66" y="108.833" font-size="24" fill="#56716a" text-anchor="end">4</text>
+          <path d="M80.0 506.1 88.1 505.8 96.2 505.6 104.4 505.3 112.5 504.9 120.6 504.5 128.8 504.1 136.9 503.6 145.0 503.1 153.1 502.5 161.2 501.9 169.4 501.2 177.5 500.4 185.6 499.5 193.8 498.5 201.9 497.4 210.0 496.2 218.1 494.8 226.2 493.3 234.4 491.6 242.5 489.8 250.6 487.7 258.8 485.5 266.9 482.9 275.0 480.1 283.1 477.0 291.2 473.5 299.4 469.6 307.5 465.3 315.6 460.6 323.8 455.3 331.9 449.4 340.0 442.9 348.1 435.6 356.2 427.6 364.4 418.6 372.5 408.7 380.6 397.7 388.8 385.4 396.9 377.1 405.0 369.3 413.1 361.5 421.2 353.7 429.4 345.9 437.5 338.1 445.6 330.2 453.8 322.4 461.9 314.6 470.0 306.8 478.1 299.0 486.2 291.2 494.4 283.4 502.5 275.6 510.6 267.8 518.8 260.0 526.9 252.2 535.0 244.3 543.1 236.5 551.2 228.7 559.4 220.9 567.5 213.1 575.6 205.3 583.8 197.5 591.9 189.7 600.0 181.9 608.1 174.1 616.2 166.2 624.4 158.4 632.5 150.6 640.6 142.8 648.8 135.0 656.9 127.2 665.0 119.4 673.1 111.6 681.2 103.8 689.4 96.0 697.5 88.2 705.6 80.3 713.8 72.5 721.9 64.7 730.0 56.9" fill="none" stroke="#087d66" stroke-width="6" stroke-linejoin="round"/>
+          <text x="312.143" y="157.5" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">selu(x)</text>
+          <circle cx="389.5" cy="384.2" r="10" fill="#a85a00" stroke="#fff" stroke-width="3"/>
+          <circle cx="466.9" cy="309.8" r="10" fill="#a85a00" stroke="#fff" stroke-width="3"/>
+          <circle cx="544.3" cy="235.4" r="10" fill="#a85a00" stroke="#fff" stroke-width="3"/>
+          <circle cx="621.7" cy="161.0" r="10" fill="#a85a00" stroke="#fff" stroke-width="3"/>
+          <circle cx="699.0" cy="86.7" r="10" fill="#a85a00" stroke="#fff" stroke-width="3"/>
+        </svg>
+      </figure>
+    </div>
+    <p class="src">Source: JAX documentation, Quickstart</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>JAX arrays: array creation</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:44px">
+      <div class="stack">
+        <p>We typically don’t call the <code>jax.Array</code> constructor directly. We create arrays via JAX API functions.</p>
+        <div class="card green"><h4>NumPy-style, in <code>jax.numpy</code></h4><p><code>zeros()</code>, <code>linspace()</code>, <code>arange()</code>, etc.</p></div>
+      </div>
+      <pre><code class="language-python">import jax
+import jax.numpy as jnp
+
+x = jnp.arange(5)
+isinstance(x, jax.Array)</code></pre>
+    </div>
+    <p class="src">Source: JAX documentation, Key concepts</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>Array devices and sharding</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <h4>Where is the array?</h4>
+        <pre><code class="language-python">x.devices()</code></pre>
+        <pre><code class="language-plaintext">{CpuDevice(id=0)}</code></pre>
+      </div>
+      <div class="stack">
+        <h4>How is it split?</h4>
+        <pre><code class="language-python">x.sharding</code></pre>
+        <pre><code class="language-plaintext">SingleDeviceSharding(
+  device=CpuDevice(id=0),
+  memory_kind=unpinned_host)</code></pre>
+      </div>
+    </div>
+    <div class="callout">In general, an array may be <em>sharded across multiple devices</em>, in a manner that can be inspected via the <code>sharding</code> attribute.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>Transformations: functions that operate on functions</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h3><code>jax.jit()</code></h3><p>Just-in-time (JIT) compilation</p></div>
+      <div class="card green"><h3><code>jax.vmap()</code></h3><p>Vectorizing transform</p></div>
+      <div class="card amber"><h3><code>jax.grad()</code></h3><p>Gradient transform</p></div>
+    </div>
+    <div class="callout">Along with functions to operate on arrays, JAX includes transformations which operate on <em>JAX functions</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2><code>jax.jit</code>: compile the whole function</h2>
+  <div class="body">
+    <pre><code class="language-python">@jax.jit
+def selu(x, alpha=1.67, lambda_=1.05):
+  return lambda_ * jnp.where(x &gt; 0, x, alpha * jnp.exp(x) - alpha)</code></pre>
+    <figure>
+      <svg viewBox="0 0 1696 190" role="img" aria-label="From a Python function to compiled code">
+        <defs><marker id="ah16" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="20" width="340" height="150" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="2.5"/>
+        <text x="170" y="86.74" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="700">Python function</text>
+        <text x="170" y="125.74" font-size="27" fill="#2b423e" text-anchor="middle">selu(x)</text>
+        <path d="M348 95 L442 95" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah16)"/>
+        <rect x="452" y="20" width="340" height="150" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="2.5"/>
+        <text x="622" y="86.74" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="700">jaxpr</text>
+        <text x="622" y="125.74" font-size="27" fill="#2b423e" text-anchor="middle">JAX operations</text>
+        <path d="M800 95 L894 95" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah16)"/>
+        <rect x="904" y="20" width="340" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+        <text x="1074" y="86.74" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700">OpenXLA</text>
+        <text x="1074" y="125.74" font-size="27" fill="#2b423e" text-anchor="middle">compiler</text>
+        <path d="M1252 95 L1346 95" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah16)"/>
+        <rect x="1356" y="20" width="340" height="150" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="1526" y="86.74" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">compiled code</text>
+        <text x="1526" y="125.74" font-size="27" fill="#2b423e" text-anchor="middle">CPU, GPU, TPU</text>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>Jaxprs: JAX has its own intermediate representation</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:40px">
+      <div class="stack">
+        <p>It is a sequence of simple operations. The function <code>selu</code> becomes:</p>
+        <pre><code class="language-python">def selu(x, alpha=1.67,
+         lambda_=1.05):
+  return lambda_ * jnp.where(
+      x &gt; 0,
+      x,
+      alpha * jnp.exp(x) - alpha)</code></pre>
+      </div>
+      <figure style="--h:700px">
+        <svg viewBox="0 0 860 640" role="img" aria-label="Graph of the operations in selu">
+          <defs><marker id="ah17" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+          <rect x="330" y="0" width="170" height="74" rx="14" fill="#f6f9f8" stroke="#7d948d" stroke-width="2.5"/>
+          <text x="415" y="45.64" font-size="27" fill="#7d948d" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">x</text>
+          <text x="512" y="46" font-size="30" fill="#7d948d" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">a</text>
+          <rect x="40" y="130" width="210" height="74" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="2.5"/>
+          <text x="145" y="175.64" font-size="27" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">gt 0.0</text>
+          <text x="262" y="176" font-size="30" fill="#a85a00" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">b</text>
+          <rect x="560" y="120" width="200" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+          <text x="660" y="165.64" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">exp</text>
+          <text x="772" y="166" font-size="30" fill="#1d5fae" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">c</text>
+          <rect x="560" y="235" width="200" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+          <text x="660" y="280.64" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">mul 1.67</text>
+          <text x="772" y="281" font-size="30" fill="#1d5fae" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">d</text>
+          <rect x="560" y="350" width="200" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+          <text x="660" y="395.64" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">sub 1.67</text>
+          <text x="772" y="396" font-size="30" fill="#1d5fae" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">e</text>
+          <rect x="260" y="440" width="240" height="74" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="2.5"/>
+          <text x="380" y="485.64" font-size="27" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">_where</text>
+          <text x="512" y="486" font-size="30" fill="#6a45b0" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">f</text>
+          <rect x="275" y="560" width="210" height="74" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+          <text x="380" y="605.64" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">mul 1.05</text>
+          <text x="497" y="606" font-size="30" fill="#087d66" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">k</text>
+          <path d="M360 76 L165 126" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M415 76 L415 436" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M480 76 L640 116" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M660 196 L660 231" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M660 311 L660 346" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M145 206 L145 477 L254 477" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M660 426 L660 477 L560 477" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M380 516 L380 556" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>Print it with <code>jax.make_jaxpr</code></h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <div class="stack">
+        <pre class="s"><code class="language-python">x = jnp.arange(5.0)
+jax.make_jaxpr(selu)(x)</code></pre>
+        <pre class="s"><code class="language-plaintext">{ lambda ; a:f32[5]. let
+    b:bool[5] = gt a 0.0
+    c:f32[5] = exp a
+    d:f32[5] = mul 1.6699999570846558 c
+    e:f32[5] = sub d 1.6699999570846558
+    f:f32[5] = pjit[
+      name=_where
+      jaxpr={ lambda ; g:bool[5] h:f32[5] i:f32[5]. let
+          j:f32[5] = select_n g i h
+        in (j,) }
+    ] b a e
+    k:f32[5] = mul 1.0499999523162842 f
+  in (k,) }</code></pre>
+      </div>
+      <div class="stack">
+        <div class="card green"><h4>One line, one operation</h4><p>Every value has a name, a type, and a shape.</p></div>
+        <div class="card violet"><h4><code>pjit</code></h4><p><code>jnp.where</code> stays a function inside the function.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>Automatic vectorization with <code>jax.vmap</code></h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:30px">
+      <pre class="s"><code class="language-python">auto_batch_convolve_v2 = jax.vmap(convolve, in_axes=1, out_axes=1)
+
+xst = jnp.transpose(xs)
+wst = jnp.transpose(ws)
+
+auto_batch_convolve_v2(xst, wst)</code></pre>
+      <pre class="s"><code class="language-plaintext">Array([[11., 11.],
+       [20., 20.],
+       [29., 29.]], dtype=float32)</code></pre>
+    </div>
+    <figure>
+      <svg viewBox="0 0 1696 330" role="img" aria-label="vmap maps convolve over columns">
+        <defs><marker id="ah18" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="20" width="330" height="120" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="165" y="71.6" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">column 0 of xst</text>
+        <text x="165" y="109.6" font-size="26" fill="#2b423e" text-anchor="middle">and of wst</text>
+        <rect x="560" y="20" width="380" height="120" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="2.5"/>
+        <text x="750" y="90.24" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">convolve(x, w)</text>
+        <rect x="1170" y="20" width="330" height="120" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="1335" y="71.6" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">[11, 20, 29]</text>
+        <text x="1335" y="109.6" font-size="26" fill="#2b423e" text-anchor="middle">column 0 of the result</text>
+        <path d="M338 80 L550 80" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah18)"/>
+        <path d="M948 80 L1160 80" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah18)"/>
+        <rect x="0" y="180" width="330" height="120" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+        <text x="165" y="231.6" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">column 1 of xst</text>
+        <text x="165" y="269.6" font-size="26" fill="#2b423e" text-anchor="middle">and of wst</text>
+        <rect x="560" y="180" width="380" height="120" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="2.5"/>
+        <text x="750" y="250.24" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">convolve(x, w)</text>
+        <rect x="1170" y="180" width="330" height="120" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+        <text x="1335" y="231.6" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">[11, 20, 29]</text>
+        <text x="1335" y="269.6" font-size="26" fill="#2b423e" text-anchor="middle">column 1 of the result</text>
+        <path d="M338 240 L550 240" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah18)"/>
+        <path d="M948 240 L1160 240" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah18)"/>
+        <text x="444" y="170" font-size="26" fill="#56716a" text-anchor="middle" style="font-family:'JetBrains Mono',monospace">in_axes=1</text>
+        <text x="1054" y="170" font-size="26" fill="#56716a" text-anchor="middle" style="font-family:'JetBrains Mono',monospace">out_axes=1</text>
+      </svg>
+    </figure>
+    <p>Write <code>convolve</code> for one signal, and let JAX add the batch axis.</p>
+    <p class="src">Source: JAX documentation, Automatic vectorization</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>Taking gradients with <code>jax.grad</code></h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr;gap:44px">
+      <div class="stack">
+        <p>In JAX, you can differentiate a <em>scalar-valued</em> function with the <code>jax.grad()</code> transformation:</p>
+        <pre><code class="language-python">import jax
+import jax.numpy as jnp
+from jax import grad
+
+grad_tanh = grad(jnp.tanh)
+print(grad_tanh(2.0))</code></pre>
+        <pre><code class="language-plaintext">0.070650816</code></pre>
+      </div>
+      <figure style="--h:600px">
+        <svg viewBox="0 0 760 600" role="img" aria-label="tanh and its tangent line at x = 2">
+          <line x1="178.485" y1="30" x2="178.485" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="178.485" y="574" font-size="24" fill="#56716a" text-anchor="middle">-2</text>
+          <line x1="375.455" y1="30" x2="375.455" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="375.455" y="574" font-size="24" fill="#56716a" text-anchor="middle">0</text>
+          <line x1="572.424" y1="30" x2="572.424" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="572.424" y="574" font-size="24" fill="#56716a" text-anchor="middle">2</text>
+          <line x1="80" y1="500.769" x2="730" y2="500.769" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="66" y="508.769" font-size="24" fill="#56716a" text-anchor="end">-1</text>
+          <line x1="80" y1="304.615" x2="730" y2="304.615" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="66" y="312.615" font-size="24" fill="#56716a" text-anchor="end">0</text>
+          <line x1="80" y1="108.462" x2="730" y2="108.462" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="66" y="116.462" font-size="24" fill="#56716a" text-anchor="end">1</text>
+          <path d="M80.0 499.8 88.1 499.6 96.2 499.4 104.4 499.2 112.5 498.9 120.6 498.6 128.8 498.2 136.9 497.7 145.0 497.2 153.1 496.5 161.3 495.8 169.4 494.9 177.5 493.9 185.6 492.6 193.8 491.2 201.9 489.5 210.0 487.6 218.1 485.3 226.2 482.7 234.4 479.6 242.5 476.1 250.6 472.0 258.8 467.2 266.9 461.8 275.0 455.6 283.1 448.6 291.2 440.7 299.4 431.8 307.5 421.9 315.6 411.0 323.8 399.1 331.9 386.2 340.0 372.3 348.1 357.7 356.2 342.4 364.4 326.6 372.5 310.5 380.6 294.3 388.8 278.3 396.9 262.6 405.0 247.5 413.1 233.0 421.2 219.5 429.4 206.8 437.5 195.2 445.6 184.5 453.7 174.9 461.9 166.3 470.0 158.6 478.1 151.8 486.2 145.9 494.4 140.6 502.5 136.1 510.6 132.1 518.8 128.7 526.9 125.8 535.0 123.2 543.1 121.1 551.2 119.2 559.4 117.6 567.5 116.2 575.6 115.1 583.8 114.1 591.9 113.2 600.0 112.5 608.1 111.9 616.2 111.4 624.4 110.9 632.5 110.6 640.6 110.3 648.8 110.0 656.9 109.8 665.0 109.6 673.1 109.4 681.2 109.2 689.4 109.1 697.5 109.0 705.6 108.9 713.8 108.9 721.9 108.8 730.0 108.8" fill="none" stroke="#087d66" stroke-width="6" stroke-linejoin="round"/>
+          <line x1="414.848" y1="137.691" x2="710.303" y2="96.1159" stroke="#a85a00" stroke-width="5" stroke-dasharray="14 8"/>
+          <text x="572.424" y="69.2308" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700">slope 0.0707</text>
+          <text x="208.03" y="265.385" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">tanh(x)</text>
+          <circle cx="572.4" cy="115.5" r="10" fill="#a85a00" stroke="#fff" stroke-width="3"/>
+        </svg>
+      </figure>
+    </div>
+    <p class="src">Source: JAX documentation, Automatic differentiation</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX · Modules</p>
+  <h2><code>jax.nn</code>: activation functions</h2>
+  <div class="body">
+    <table class="tight">
+      <tr><th>Function</th><th>Description</th></tr>
+      <tr><td><code>relu</code></td><td>Rectified linear unit activation function</td></tr>
+      <tr><td><code>relu6</code></td><td>Rectified Linear Unit 6 activation function</td></tr>
+      <tr><td><code>sigmoid(x)</code></td><td>Sigmoid activation function</td></tr>
+      <tr><td><code>softplus(x)</code></td><td>Softplus activation function</td></tr>
+      <tr><td><code>sparse_plus(x)</code></td><td>Sparse plus function</td></tr>
+      <tr><td><code>sparse_sigmoid(x)</code></td><td>Sparse sigmoid activation function</td></tr>
+      <tr><td><code>soft_sign(x)</code></td><td>Soft-sign activation function</td></tr>
+      <tr><td><code>silu(x)</code>, <code>swish(x)</code></td><td>SiLU (aka swish) activation function</td></tr>
+    </table>
+    <p class="src">Source: JAX documentation, jax.nn module</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX · Modules</p>
+  <h2>The rest of the public API</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h3><code>jax.numpy</code></h3></div>
+      <div class="card green"><h3><code>jax.scipy</code></h3></div>
+      <div class="card amber"><h3><code>jax.lax</code></h3></div>
+    </div>
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h3><code>jax.random</code></h3></div>
+      <div class="card blue"><h3><code>jax.sharding</code></h3></div>
+    </div>
+    <div class="callout amber"><code>jax.lax</code> holds the primitive operations that <code>jax.numpy</code> is built on.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX · Modules</p>
+  <h2>Built on JAX</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h3><a href="https://github.com/google/flax">Flax</a></h3><p>Neural network library for JAX</p></div>
+      <div class="card rose"><h3><a href="https://github.com/keras-team/keras">Keras</a></h3><p>Deep learning API with JAX as one of its backends</p></div>
+      <div class="card blue"><h3><a href="https://github.com/AI-Hypercomputer/maxtext">MaxText</a></h3><p>LLM library written in Python and JAX</p></div>
+    </div>
+    <p class="big">More in the JAX docs: <a href="https://jax.readthedocs.io/en/latest/#ecosystem">Ecosystem</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">7</p>
+  <h1>Rust and Polars</h1>
+  <p class="sub">Python extensions, and a DataFrame library, written in Rust</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust</p>
+  <h2>Rust</h2>
+  <div class="body">
+    <p class="statement">A language empowering everyone to build reliable and efficient software.</p>
+    <p class="big"><a href="https://www.rust-lang.org/">rust-lang.org</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust</p>
+  <h2>Quick intro to Rust: the tools</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;gap:28px">
+      <div class="card green stack">
+        <h3>rustup</h3>
+        <p>Manage the toolchain.</p>
+        <p><code>rustup self uninstall</code><br>to uninstall it</p>
+        <p><code>rustup doc</code><br>to read local documents in a web browser</p>
+      </div>
+      <div class="card blue stack">
+        <h3>rustc</h3>
+        <p>The compiler.</p>
+        <p>Try it on one file:<br><code>rustc simple.rs</code></p>
+      </div>
+      <div class="card amber stack">
+        <h3>cargo</h3>
+        <p>The management command.</p>
+        <p><code>cargo new hello_world</code><br><code>cd hello_world</code><br><code>cargo build</code> or<br><code>cargo run</code></p>
+      </div>
+    </div>
+    <p>Code used in class: <a href="https://github.com/tjwei/DataScienceSoftware/tree/main/00_rust_intro">DataScienceSoftware/00_rust_intro</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust</p>
+  <h2>Quick intro to Rust: install, and a one-line test</h2>
+  <div class="body">
+    <div class="stack">
+      <h4>Install, for Linux-like systems</h4>
+      <pre><code class="language-bash">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></pre>
+      <h4>Compile a program from standard input and run it</h4>
+      <pre><code class="language-bash">echo 'fn main(){println!("test");}'|rustc -o ss - &amp;&amp; ./ss</code></pre>
+    </div>
+    <p class="src">Source: <a href="https://www.rust-lang.org/tools/install">rust-lang.org/tools/install</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust · Rust and Python</p>
+  <h2>Rust and Python</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h3>PyO3</h3><p>Rust bindings for Python</p></div>
+      <div class="card blue"><h3>Maturin</h3><p>Build and publish Rust-based Python packages</p></div>
+      <div class="card amber"><h3>RustPython</h3><p>A Python interpreter written in Rust</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust · Rust and Python</p>
+  <h2>A Python module in Rust, step by step</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 1696 170" role="img" aria-label="Steps with maturin">
+        <defs><marker id="ah20" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="10" width="340" height="150" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="170" y="76.74" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">maturin new</text>
+        <text x="170" y="115.74" font-size="27" fill="#2b423e" text-anchor="middle">create the project</text>
+        <path d="M348 85 L442 85" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah20)"/>
+        <rect x="452" y="10" width="340" height="150" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="2.5"/>
+        <text x="622" y="76.74" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">src/lib.rs</text>
+        <text x="622" y="115.74" font-size="27" fill="#2b423e" text-anchor="middle">write Rust</text>
+        <path d="M800 85 L894 85" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah20)"/>
+        <rect x="904" y="10" width="340" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+        <text x="1074" y="76.74" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">maturin develop</text>
+        <text x="1074" y="115.74" font-size="27" fill="#2b423e" text-anchor="middle">build and install</text>
+        <path d="M1252 85 L1346 85" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah20)"/>
+        <rect x="1356" y="10" width="340" height="150" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="2.5"/>
+        <text x="1526" y="76.74" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">import</text>
+        <text x="1526" y="115.74" font-size="27" fill="#2b423e" text-anchor="middle">use it in Python</text>
+      </svg>
+    </figure>
+    <pre><code class="language-bash">pipx install maturin
+maturin new -b pyo3 guessing_game</code></pre>
+    <p class="src">Source: <a href="https://www.maturin.rs/tutorial#tutorial">maturin tutorial</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust · Rust and Python</p>
+  <h2>Write the function in Rust</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s" style="padding-top:10px;padding-bottom:8px"><code class="language-rust">use pyo3::prelude::*;
+use rand::Rng;
+use std::cmp::Ordering;
+use std::io;
+#[pyfunction]
+fn guess_the_number() {
+    println!("Guess the number!");
+
+    let secret_number = rand::thread_rng().gen_range(1..101);
+
+    loop {
+        println!("Please input your guess.");
+        let mut guess = String::new();
+
+        io::stdin()
+            .read_line(&amp;mut guess)
+            .expect("Failed to read line");</code></pre>
+      <div class="stack">
+        <div class="card green"><h4><code>#[pyfunction]</code></h4><p>One attribute makes it callable from Python.</p></div>
+        <div class="card blue"><h4>The rest</h4><p>Is the guessing game from The Rust Book.</p></div>
+        <p class="small muted">The full listing is in the tutorial.</p>
+      </div>
+    </div>
+    <p class="src">Source: <a href="https://www.maturin.rs/tutorial#tutorial">maturin tutorial</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust · Rust and Python</p>
+  <h2>Export it, build it, and play</h2>
+  <div class="body fill">
+    <div class="stack">
+      <pre><code class="language-rust">#[pymodule]
+fn guessing_game(m: &amp;Bound&lt;'_, PyModule&gt;) -&gt; PyResult&lt;()&gt; {
+    m.add_function(wrap_pyfunction!(guess_the_number, m)?)?;
+
+    Ok(())
+}</code></pre>
+      <div class="cols" style="grid-template-columns:1fr 1.6fr;gap:36px">
+        <div class="stack">
+          <h4>Build and install</h4>
+          <pre><code class="language-bash">% maturin develop</code></pre>
+        </div>
+        <div class="stack">
+          <h4>Play</h4>
+          <pre><code class="language-python-repl">&gt;&gt;&gt; import guessing_game
+&gt;&gt;&gt; guessing_game.guess_the_number()
+Guess the number!
+Please input your guess.
+42</code></pre>
+        </div>
+      </div>
+    </div>
+    <p class="src">Source: <a href="https://www.maturin.rs/tutorial#tutorial">maturin tutorial</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust · Crates</p>
+  <h2>crates.io: the Rust community’s crate registry</h2>
+  <div class="body">
+    <table>
+      <tr><th>Crate</th><th>Description</th><th class="r">All-time</th><th class="r">Recent</th><th>Updated</th></tr>
+      <tr class="hl"><td><b>polars</b><br><span class="muted small">v0.44.2</span></td><td>DataFrame library based on Apache Arrow</td><td class="r">2,110,123</td><td class="r">516,606</td><td style="white-space:nowrap">1 month ago</td></tr>
+      <tr><td><b>polars-ai</b><br><span class="muted small">v0.0.2</span></td><td>A CLI and a library for interacting with Polars DataFrames using natural language queries and AI</td><td class="r">2,045</td><td class="r">611</td><td style="white-space:nowrap">1 year ago</td></tr>
+      <tr><td><b>polars-cli</b><br><span class="muted small">v0.8.0</span></td><td>CLI interface for running SQL queries with Polars as backend</td><td class="r">7,286</td><td class="r">1,940</td><td style="white-space:nowrap">6 months ago</td></tr>
+      <tr><td style="white-space:nowrap"><b>pyo3-polars</b><br><span class="muted small">v0.18.0</span></td><td>Expression plugins and PyO3 types for polars</td><td class="r">849,169</td><td class="r">300,747</td><td style="white-space:nowrap">1 month ago</td></tr>
+    </table>
+    <p class="src">Source: <a href="https://crates.io/">crates.io</a>, search results for “polars”, downloads at the time of the screenshot</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Polars</p>
+  <h2>Polars</h2>
+  <div class="body">
+    <p class="statement">DataFrames for the new era</p>
+    <div class="cols" style="--n:2">
+      <div class="card blue"><div class="num blue">90M+</div><p>downloads to date</p></div>
+      <div class="card green"><div class="num">30k+</div><p>GitHub stars</p></div>
+    </div>
+    <p><a href="https://github.com/pola-rs/polars">github.com/pola-rs/polars</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Polars</p>
+  <h2>Polars: key features</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:24px;font-size:31px">
+      <div class="card green"><h4>Fast</h4><p>From scratch in Rust, close to the machine, no external dependencies</p></div>
+      <div class="card green"><h4>I/O</h4><p>First class support for local, cloud storage, and databases</p></div>
+      <div class="card blue"><h4>Out of core</h4><p>The streaming API does not need all the data in memory at the same time</p></div>
+    </div>
+    <div class="cols" style="--n:3;gap:24px;font-size:31px;margin-top:-10px">
+      <div class="card blue"><h4>Parallel</h4><p>Divides the workload among the CPU cores, without extra configuration</p></div>
+      <div class="card amber"><h4>Vectorized query engine</h4><p>Apache Arrow, a columnar data format, and SIMD</p></div>
+      <div class="card amber"><h4>GPU support</h4><p>Optionally run queries on NVIDIA GPUs for in-memory workloads</p></div>
+    </div>
+    <div class="callout" style="font-size:34px;padding:18px 38px"><b>Intuitive API</b>: write your queries the way they were intended. The query optimizer determines the most efficient way to execute them.</div>
+    <p class="src">Source: Polars user guide</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Polars</p>
+  <h2>Polars example: a lazy query</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:44px">
+      <pre><code class="language-python">import polars as pl
+
+q = (
+    pl.scan_csv("docs/assets/data/iris.csv")
+    .filter(pl.col("sepal_length") &gt; 5)
+    .group_by("species")
+    .agg(pl.all().sum())
+)
+
+df = q.collect()</code></pre>
+      <ol>
+        <li><code>scan_csv</code>: describe the source</li>
+        <li><code>filter</code>: keep some rows</li>
+        <li><code>group_by</code>, <code>agg</code>: sum per species</li>
+        <li><code>collect</code>: optimize and run</li>
+      </ol>
+    </div>
+    <p class="src">Source: Polars user guide</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+</body>
+</html>
