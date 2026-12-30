@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevFest Taipei 2026 — 我用 AI 參與了藝術展覽（tjwei）</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #111827;
+    --muted: #4b5563;
+    --accent: #047857;
+    --accent-2: #1d4ed8;
+    --warn: #b45309;
+    --alert: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #e5e7eb; color: var(--text);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .deck {
+    position: relative; width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .slide {
+    display: none;
+    width: min(100vw, 177.78vh);
+    height: min(100vh, 56.25vw);
+    background: radial-gradient(circle at 94% 6%, rgba(4,120,87,0.055), transparent 38%),
+                radial-gradient(circle at 6% 94%, rgba(29,78,216,0.045), transparent 38%),
+                var(--bg);
+    border: 1px solid #d1d5db;
+    box-shadow: 0 10px 30px rgba(15,23,42,0.08);
+    padding: 4.2% 5.5% 5.0%;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  .slide-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: clamp(11px, 1.0vw, 15px); color: var(--muted);
+    letter-spacing: 0.06em;
+    border-bottom: 1.5px solid var(--border); padding-bottom: 0.9%;
+    min-height: 36px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 13px; border-radius: 999px;
+    background: #ecfdf5; color: var(--accent); border: 1px solid #a7f3d0;
+    font-weight: 700; font-size: clamp(11px, 0.95vw, 14px);
+    letter-spacing: 0.04em;
+  }
+  .pill.blue { background: #eff6ff; color: var(--accent-2); border-color: #bfdbfe; }
+  .pill.amber { background: #fffbeb; color: var(--warn); border-color: #fde68a; }
+
+  .slide-body {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    gap: 2.2vh; padding: 1.8vh 0; min-height: 0;
+  }
+  .slide-body.center { align-items: center; text-align: center; }
+
+  h1 {
+    font-size: clamp(30px, 4.1vw, 66px); line-height: 1.2; font-weight: 800;
+    letter-spacing: -0.02em; color: #0f172a;
+  }
+  .hero-statement {
+    font-size: clamp(32px, 4.4vw, 72px); line-height: 1.26; font-weight: 800;
+    letter-spacing: -0.02em; color: #0f172a; max-width: 90%;
+  }
+  h2 {
+    font-size: clamp(22px, 2.7vw, 42px); line-height: 1.26; font-weight: 800;
+    letter-spacing: -0.015em; color: #0f172a;
+  }
+  h3 {
+    font-size: clamp(16px, 1.55vw, 24px); line-height: 1.35; font-weight: 700;
+    color: var(--accent);
+  }
+  p, li {
+    font-size: clamp(14px, 1.38vw, 22px); line-height: 1.6; color: #1f2937;
+  }
+  .lead { font-size: clamp(16px, 1.65vw, 26px); color: var(--muted); line-height: 1.55; }
+  .hl { color: var(--accent); font-weight: 800; }
+  .hl-blue { color: var(--accent-2); font-weight: 800; }
+  .hl-warn { color: var(--warn); font-weight: 800; }
+  .hl-red { color: var(--alert); font-weight: 800; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4vw; align-items: center; min-height: 0; }
+  .grid-2-wide { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 2.4vw; align-items: center; min-height: 0; }
+  .grid-2-media { display: grid; grid-template-columns: 0.72fr 1.28fr; gap: 2.2vw; align-items: center; min-height: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; align-items: stretch; }
+  .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5vw; }
+
+  .card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 1.7vw;
+    display: flex; flex-direction: column; gap: 0.9vh;
+  }
+  .card.accent { border-color: #a7f3d0; background: #f0fdf4; }
+  .card.blue { border-color: #bfdbfe; background: #eff6ff; }
+  .card.amber { border-color: #fde68a; background: #fffbeb; }
+  .card.subtle { background: #fafafa; border-color: #e5e7eb; padding: 1.2vw 1.4vw; }
+
+  ul.clean { list-style: none; display: flex; flex-direction: column; gap: 1.2vh; }
+  ul.clean li { position: relative; padding-left: 1.35em; }
+  ul.clean li::before {
+    content: "▸"; position: absolute; left: 0; color: var(--accent); font-weight: 800;
+  }
+
+  .media-box {
+    background: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    max-height: 64vh; box-shadow: 0 6px 20px rgba(15,23,42,0.08);
+  }
+  .media-box.light { background: #f8fafc; }
+  .media-box img, .media-box video {
+    width: 100%; height: auto; max-height: 58vh; object-fit: contain; display: block;
+  }
+  .caption {
+    font-size: clamp(11px, 0.95vw, 14px); color: #334155; font-weight: 600;
+    padding: 8px 12px; text-align: center; width: 100%;
+    background: #f8fafc; border-top: 1px solid #e2e8f0;
+  }
+
+  .stat-row { display: flex; gap: 1.5vw; flex-wrap: wrap; }
+  .stat {
+    flex: 1; min-width: 160px; background: var(--surface-2); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 1.1vw 1.4vw;
+  }
+  .stat .num { font-size: clamp(20px, 2.3vw, 38px); font-weight: 800; color: var(--accent); }
+  .stat .lbl { font-size: clamp(12px, 1.0vw, 15px); color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+  .quote {
+    border-left: 4px solid var(--accent); padding: 1.2vh 1.8vw;
+    background: #f0fdf4; border-radius: 0 12px 12px 0;
+    font-size: clamp(15px, 1.45vw, 23px); line-height: 1.55; color: #064e3b; font-weight: 600;
+  }
+  .flow {
+    display: flex; align-items: center; justify-content: space-between; gap: 1.0vw;
+    flex-wrap: nowrap;
+  }
+  .flow-step {
+    flex: 1; background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 1.4vw; text-align: center;
+  }
+  .flow-step.hero-bridge {
+    flex: 1.3; padding: 2.0vw 1.6vw;
+    border: 2.5px solid var(--accent); background: #ecfdf5;
+    box-shadow: 0 10px 26px rgba(4,120,87,0.12);
+  }
+  .flow-arrow { color: var(--accent); font-size: clamp(20px, 2.0vw, 34px); font-weight: 800; }
+
+  .slide-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: clamp(11px, 0.92vw, 14px); color: var(--muted);
+    border-top: 1.5px solid var(--border); padding-top: 0.8%;
+  }
+  .progress {
+    position: absolute; bottom: 0; left: 0; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.25s ease;
+  }
+
+  .notes-drawer {
+    position: fixed; right: 20px; bottom: 20px; width: min(540px, 90vw);
+    max-height: 42vh; overflow-y: auto; z-index: 50;
+    background: rgba(255,255,255,0.98); border: 2px solid var(--accent);
+    border-radius: 14px; padding: 16px 20px; display: none;
+    box-shadow: 0 16px 40px rgba(15,23,42,0.18);
+  }
+  .notes-drawer.open { display: block; }
+  .notes-drawer h4 { color: var(--accent); font-size: 13px; margin-bottom: 8px; letter-spacing: 0.06em; }
+  .notes-drawer p { font-size: 14px; line-height: 1.65; color: #1f2937; }
+
+  .controls {
+    position: fixed; left: 20px; bottom: 14px; z-index: 40;
+    display: flex; gap: 8px; opacity: 0.45; transition: opacity 0.2s;
+  }
+  .controls:hover { opacity: 1; }
+  .controls button {
+    background: rgba(255,255,255,0.95); color: #111827;
+    border: 1.5px solid #cbd5e1; border-radius: 8px;
+    padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .controls button:hover { border-color: var(--accent); color: var(--accent); }
+  .ver-btn {
+    background: #ffffff; color: #1f2937; border: 1.5px solid #cbd5e1;
+    border-radius: 8px; padding: 5px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .ver-btn.on { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+  @media print {
+    @page { size: 16in 9in; margin: 0; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body { width: 16in; height: auto; overflow: visible !important; background: #ffffff !important; }
+    .deck { display: block !important; width: 16in; height: auto; }
+    .slide {
+      display: flex !important;
+      width: 16in !important; height: 9in !important;
+      border: none !important; box-shadow: none !important;
+      page-break-after: always; break-after: page;
+    }
+    .slide:last-of-type { page-break-after: auto; break-after: auto; }
+    .controls, .notes-drawer, .progress, .ver-btn { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- SLIDE 01: Cover -->
+  <section class="slide active" data-notes="大家好，我是魏澤人（tjwei）。今天很開心在 DevFest Taipei 跟大家輕鬆聊一個這一年來覺得很有趣的跨界經驗：我如何用 AI 跟程式，參與了一場從台灣一路展到英國的當代藝術展覽。">
+    <div class="slide-top">
+      <span class="pill">DEVFEST TAIPEI 2026 · 2026/12/13 · 台大博雅教學館</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h1>我用 AI 參與了藝術展覽<br><span class="hl">當程式技術變得便宜，工程師的危機與轉機</span></h1>
+      <p class="lead">從當代藝術家崔廣宇《擬態艾利絲行動計畫》出發的跨界經驗與趨勢觀察</p>
+      <div class="stat-row" style="margin-top:1.5vh;">
+        <div class="stat"><div class="num" style="font-size:clamp(18px,1.8vw,28px);">魏澤人 tjwei</div><div class="lbl">講者</div></div>
+        <div class="stat"><div class="num" style="font-size:clamp(18px,1.8vw,28px);">台灣 C-LAB × 英國 Sheffield</div><div class="lbl">展覽合作足跡</div></div>
+        <div class="stat"><div class="num" style="font-size:clamp(18px,1.8vw,28px);">Gemini · Antigravity · Colab</div><div class="lbl">工作流中的技術角色</div></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>← / → / Space 換頁 · N 講者備忘 · F 全螢幕</span>
+      <span>01 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: CS Trend Visualized with Real NSC & CRA Data -->
+  <section class="slide" data-notes="引用真實數據：根據美國 National Student Clearinghouse (NSC) 統計，美國四年制大學資工（CIS）大學部註冊人數從 2024 秋季高點約 66 萬人，2025 秋年減 8.1% 降至約 60.6 萬，2026 秋初估再減 12.4%，兩年累計減少約 18.4%（研究所累計減 27.1%）；北美 CRA Taulbee Survey 也記錄到大學部新主修人數年減 12.9%。台灣雖因半導體需求研究所仍熱，但今年分發也引發大量討論。背後很直接的原因之一，就是 AI 取代程式設計師的焦慮。">
+    <div class="slide-top">
+      <span class="pill">PART 1 · 工程師的危機？</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>從一個真實數據聊起：<br><span class="hl-warn">這幾年，念資工（CS）的學生明顯變少了</span></h2>
+      <div class="grid-2-wide" style="margin-top:0.8vh;">
+        <div class="card" style="padding:1.3vw;">
+          <svg viewBox="0 0 560 275" style="width:100%;height:auto;" aria-label="US 4-year CS undergraduate enrollment 2024-2026 (NSC)">
+            <rect x="0" y="0" width="560" height="275" rx="10" fill="#ffffff"/>
+            <text x="20" y="24" font-size="14" font-weight="800" fill="#0f172a">美國四年制大學 CS 大學部註冊人數趨勢（千人）</text>
+            <!-- Y axis & grid (0 to 700k -> y=220 down to y=50, scale: 170px / 700k = 0.2428px/k) -->
+            <line x1="60" y1="220" x2="530" y2="220" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="60" y1="48" x2="60" y2="220" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="60" y1="171" x2="530" y2="171" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <line x1="60" y1="123" x2="530" y2="123" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <line x1="60" y1="74"  x2="530" y2="74"  stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <text x="52" y="224" text-anchor="end" font-size="12" fill="#64748b">0</text>
+            <text x="52" y="175" text-anchor="end" font-size="12" fill="#64748b">200k</text>
+            <text x="52" y="127" text-anchor="end" font-size="12" fill="#64748b">400k</text>
+            <text x="52" y="78"  text-anchor="end" font-size="12" fill="#64748b">600k</text>
+            <!-- Bar 1: Fall 2024 Peak ~660k -> h=160, y=60 -->
+            <rect x="105" y="60" width="88" height="160" rx="6" fill="#1d4ed8"/>
+            <text x="149" y="52" text-anchor="middle" font-size="15" font-weight="800" fill="#1e3a8a">~660k</text>
+            <text x="149" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">2024 秋（高點）</text>
+            <!-- Bar 2: Fall 2025 ~606k (-8.1% YoY) -> h=147, y=73 -->
+            <rect x="250" y="73" width="88" height="147" rx="6" fill="#f59e0b"/>
+            <text x="294" y="65" text-anchor="middle" font-size="15" font-weight="800" fill="#b45309">~606k</text>
+            <text x="294" y="102" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">-8.1%</text>
+            <text x="294" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">2025 秋</text>
+            <!-- Bar 3: Fall 2026 Prelim ~539k (cum -18.4%) -> h=131, y=89 -->
+            <rect x="395" y="89" width="88" height="131" rx="6" fill="#dc2626"/>
+            <text x="439" y="81" text-anchor="middle" font-size="15" font-weight="800" fill="#dc2626">~539k</text>
+            <text x="439" y="118" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">累計 -18.4%</text>
+            <text x="439" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">2026 秋（初估）</text>
+            <!-- Source caption -->
+            <text x="20" y="266" font-size="11" fill="#64748b">資料來源：National Student Clearinghouse (NSC) 2025–2026 報告；CRA Taulbee Survey</text>
+          </svg>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1.4vh;">
+          <div class="card amber">
+            <h3 style="color:var(--warn);">美國 CS 學生數連兩年明顯下滑（NSC）</h3>
+            <ul class="clean" style="gap:0.8vh;">
+              <li>大學部兩年累計 <span class="hl-red">-18.4%</span>（2026 秋年減 -12.4%）</li>
+              <li>研究所兩年累計更達 <span class="hl-red">-27.1%</span></li>
+              <li>北美研究型大學 CS 新主修年減 <span class="hl-warn">-12.9%</span>（CRA Taulbee）</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>背後最直接的焦慮</h3>
+            <p>科技業招募降溫，加上大家開始擔心：「AI 這麼會寫程式，以後還需要工程師嗎？」</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · 資料來源：National Student Clearinghouse (2025–2026) / CRA Taulbee Survey</span>
+      <span>02 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: Single Question Hero -->
+  <section class="slide" data-notes="停頓一秒讓全場思考這個核心問題：這真的是程式設計師、或是程式設計領域獨有的危機嗎？">
+    <div class="slide-top">
+      <span class="pill">PART 1 · 工程師的危機？</span>
+      <span></span>
+    </div>
+    <div class="slide-body center">
+      <div class="hero-statement">這真的是<span class="hl-warn">程式設計師</span><br>獨有的危機嗎？</div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · 工程師的危機？</span>
+      <span>03 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: Single Statement Hero -->
+  <section class="slide" data-notes="直接給出觀察：可能只是程式設計師比較早遇到而已。其實各行各業都會陸續面對。">
+    <div class="slide-top">
+      <span class="pill">PART 1 · 工程師的危機？</span>
+      <span></span>
+    </div>
+    <div class="slide-body center">
+      <div class="hero-statement">可能只是<span class="hl">程式設計師</span><br>比較早遇到而已</div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · 工程師的危機？</span>
+      <span>04 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: Mathematics Contrast -->
+  <section class="slide" data-notes="舉最鮮明的例子：數學。就在去年，如果你跟大家甚至數學家說 AI 會衝擊最前端的數學工作，大部分人都不太相信；但今年我們已經親眼看到很多最前沿的數學工作正在被 AI 參與或取代。">
+    <div class="slide-top">
+      <span class="pill blue">PART 1 · 鮮明的例子</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>最鮮明的對照：<span class="hl-blue">數學（Mathematics）</span></h2>
+      <div class="grid-2" style="margin-top:1.5vh;">
+        <div class="card">
+          <h3 style="color:var(--muted);">去年</h3>
+          <p style="font-size:clamp(18px,1.9vw,30px);font-weight:700;color:#334155;">幾乎沒有這種憂慮</p>
+          <p>若說 AI 會衝擊數學研究，多數人——甚至數學家自己——都不太相信。</p>
+        </div>
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">今年</h3>
+          <p style="font-size:clamp(18px,1.9vw,30px);font-weight:700;color:#1e3a8a;">最前端的工作已被衝擊</p>
+          <p>許多最前沿的數學證明與研究工作，已經開始被 AI 快速參與、甚至改寫。</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · 鮮明的例子：數學</span>
+      <span>05 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 06: Engineers as Early Movers -->
+  <section class="slide" data-notes="原綠框獨立成頁：既然這不是單一科系的危機，而是各行各業都會遇到的浪潮，那工程師其實是最早站在浪頭上、最早拿到新工具的一群人。">
+    <div class="slide-top">
+      <span class="pill">PART 1 · 換個角度看</span>
+      <span></span>
+    </div>
+    <div class="slide-body center">
+      <div class="card accent" style="max-width:82%;padding:3.2vw;gap:1.8vh;">
+        <h2 style="color:#065f46;">工程師不是唯一的受害者</h2>
+        <p style="font-size:clamp(18px,2.0vw,32px);line-height:1.55;color:#064e3b;font-weight:700;">
+          只是最早站在浪頭上、<br>最早學會駕馭這套新工具的「先行者」
+        </p>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · 換個角度看工程師</span>
+      <span>06 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 07: What Got Cheaper -->
+  <section class="slide" data-notes="避開「拆開來看」的說法，直接列出：當我們說技術變便宜了，到底是哪些東西變便宜了？實作、探索、修改、協作這四件事。">
+    <div class="slide-top">
+      <span class="pill">PART 1 · 成本的變化</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>技術變便宜，到底是<span class="hl">哪些東西</span>變便宜了？</h2>
+      <div class="grid-4" style="margin-top:1vh;">
+        <div class="card"><h3>01 實作成本</h3><p>把想法寫成程式、串接模型與工具，不再動輒花好幾週。</p></div>
+        <div class="card"><h3>02 探索成本</h3><p>一天生出十幾種不同版本，讓合作對象直接用眼睛挑。</p></div>
+        <div class="card"><h3>03 修改成本</h3><p>面對「感覺差一點」的抽象回饋，能快速微調與重跑。</p></div>
+        <div class="card"><h3>04 協作成本</h3><p>把進度變成預覽片與雲端文件，讓不同領域的人直接參與。</p></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · 哪些東西變便宜了</span>
+      <span>07 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 08: Previously Unprofitable Ideas Become Feasible -->
+  <section class="slide" data-notes="獨立一頁講核心轉機：有很多原本完全不符成本、沒有商業市場的小眾／高度客製化事情，現在突然變得符合成本了！例如只服務單一藝術展覽的作品、或自己寫個跑步機心率自動控制工具。">
+    <div class="slide-top">
+      <span class="pill">PART 1 · 新打開的空間</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>很多原本<span class="hl-warn">不符成本</span>的事情，<br>現在開始變得<span class="hl">符合成本</span>了</h2>
+      <div class="grid-3" style="margin-top:1.2vh;">
+        <div class="card accent">
+          <h3>單一藝術展覽</h3>
+          <p>只服務一件作品、沒有規格書、反覆修改，以前根本請不起專職開發團隊。</p>
+        </div>
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">個人專屬工具</h3>
+          <p>例如為自己的跑步機寫心率連動控速——沒什麼商業市場，但自己用起來超爽。</p>
+        </div>
+        <div class="card">
+          <h3>超小眾客製需求</h3>
+          <p>只給三個人用的資料整理、實驗室或社團專用腳本，現在一下午就做得出來。</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · 原本不符成本的事</span>
+      <span>08 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 09: Traffic / Driving Analogy Conclusion -->
+  <section class="slide" data-notes="Part 1 小結論：程式未來可能就像「交通」一樣。開車當然本身是一個專業（賽車手、職業駕駛），但當交通變普遍、變便宜之後，我們日常大多數時候就是自己開車、自己騎車，不會處處都需要一位專職司機；寫程式未來也很可能會融入任何工作之中。">
+    <div class="slide-top">
+      <span class="pill">PART 1 · 小結論</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>寫程式，可能會像<span class="hl">「交通」</span>一樣融入各種工作</h2>
+      <div class="grid-2" style="margin-top:1vh;">
+        <div class="card">
+          <h3>交通普及之後</h3>
+          <ul class="clean">
+            <li>駕駛本身依然是一門專業（職業司機、物流、賽車）。</li>
+            <li>但當交通變得普遍又便宜，多數時候我們<strong>自己開車、自己騎車</strong>，不再處處需要專職駕駛。</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>程式變便宜之後</h3>
+          <ul class="clean">
+            <li>軟體工程本身依然是專業。</li>
+            <li>但程式會融入研究、設計、藝術、日常工作——變成每個人都能順手運用的能力。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · 小結論</span>
+      <span>09 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: Part 2 Artwork Intro -->
+  <section class="slide" data-notes="進入 Part 2：先讓大家看一段實拍作品預覽片，一眼看懂《擬態艾利絲行動計畫》到底長什麼樣子！附上崔廣宇官網 kuangyutsui.com 與台灣 C-LAB、英國雪菲爾展訊。">
+    <div class="slide-top">
+      <span class="pill">PART 2 · 從程式設計到藝術展覽</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2-media">
+        <div style="display:flex;flex-direction:column;gap:1.5vh;">
+          <h2>《擬態艾利絲行動計畫》<br><span class="hl">先看看作品長什麼樣子</span></h2>
+          <p>與當代藝術家<strong>崔廣宇</strong>合作：讓 80 公分遙控垃圾桶／藍色塑膠袋「艾利絲（Elise）」走上台北與英國雪菲爾街頭。</p>
+          <ul class="clean">
+            <li><strong>台灣 C-LAB</strong>《我們正成為》（2026/5–8，已展出）</li>
+            <li><strong>英國 Sheffield</strong>：Bloc Projects（11/14–12/5）＆ C &amp; G Artpartment（11/21–12/19，<span class="hl">展期進行中</span>）</li>
+            <li><strong>官網作品頁</strong>：<a href="https://www.kuangyutsui.com/" target="_blank" style="color:var(--accent-2);font-weight:700;">kuangyutsui.com</a></li>
+          </ul>
+        </div>
+        <div class="media-box">
+          <video controls preload="metadata" poster="media/am_018_poster.png" style="max-height:54vh;">
+            <source src="media/am_018_real_artwork_preview.mp4" type="video/mp4">
+          </video>
+          <div class="caption">作品實拍預覽（am_018 霞海城隍廟前）：路人與貼滿貼紙的艾利絲互動＋原作極簡 HUD</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · 《擬態艾利絲》合作記</span>
+      <span>10 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: Multi-Camera & Thermal IR Footage -->
+  <section class="slide" data-notes="單頁展示多機位素材長什麼樣子：遠景攝影機、裝在 80 公分垃圾桶上的 DJI 第一人稱視角、還有紅外線熱成像攝影機，一次拍回滿滿硬碟的不同視角。">
+    <div class="slide-top">
+      <span class="pill">PART 2 · 素材長什麼樣子？</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>我們面對的素材：<span class="hl">多機位實拍＋紅外線熱成像</span></h2>
+      <div class="media-box light" style="max-height:60vh;">
+        <img src="media/multicam_thermal_montage.png" alt="Real multi-camera and thermal IR frames" style="max-height:56vh;">
+      </div>
+      <p style="text-align:center;color:var(--muted);">同一個街頭現場，同時錄下遠景、80 公分低角度第一人稱視角與熱成像畫面</p>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · 多機位與熱成像素材</span>
+      <span>11 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: FFT Audio Cross-Correlation Sync -->
+  <section class="slide" data-notes="單頁聚焦一個具體工程動作：多機位不同攝影機時間軸都不一致，靠程式做 FFT 音訊互相關自動對齊，誤差壓到 0.1 秒以內，省去大量人工聽音對軌。">
+    <div class="slide-top">
+      <span class="pill">PART 2 · 素材自動對齊</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>多機位怎麼自動對齊？<span class="hl">FFT 音訊互相關</span></h2>
+      <div class="flow" style="margin:2vh 0;">
+        <div class="flow-step"><h3>多台攝影機音軌</h3><p style="font-size:clamp(13px,1.15vw,18px);">Canon / Panasonic / DJI / 熱成像各自開錄</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="border-color:var(--accent);background:#ecfdf5;"><h3>FFT Cross-Correlation</h3><p style="font-size:clamp(13px,1.15vw,18px);">直接比對環境音波形找出精確時間差</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><h3>同步多格預覽</h3><p style="font-size:clamp(13px,1.15vw,18px);">誤差 <span class="hl">&lt; 0.1 秒</span>，交給模型一次看懂全局</p></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · 多機位音畫同步</span>
+      <span>12 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 13: Honest Tool Evolution -->
+  <section class="slide" data-notes="單頁坦誠分享工具演進史：初期 Gemini CLI -> Antigravity；中段很長一段時間寫程式確實 Claude Code 執行力更強；直到近期 Gemini 4 Neon + Antigravity 把工程能力補齊了。">
+    <div class="slide-top">
+      <span class="pill">PART 2 · 工具演進真心話</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>這個專案橫跨快一年，<span class="hl">我用的工具也換了好幾輪</span></h2>
+      <div class="flow" style="margin:2vh 0;">
+        <div class="flow-step"><h3>初期起步</h3><p style="font-size:clamp(13px,1.15vw,18px);"><strong>Gemini CLI</strong><br>後來由 Antigravity 接棒</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="background:#fffbeb;border-color:#fde68a;"><h3 style="color:var(--warn);">中段主力</h3><p style="font-size:clamp(13px,1.15vw,18px);"><strong>Claude Code</strong><br>有很長一段時間寫程式執行力確實更強</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="background:#ecfdf5;border-color:#a7f3d0;"><h3>現在（近期）</h3><p style="font-size:clamp(13px,1.15vw,18px);"><strong>Gemini 4 Neon + Antigravity</strong><br>工程執行力補齊，搭配變得很順</p></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · 工具演進史</span>
+      <span>13 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: Why Gemini for Video & Narrative -->
+  <section class="slide" data-notes="單頁聚焦為什麼一直把看影片與文字交給 Gemini：除了長影片多模態理解本來就是強項，更現實的是藝術家明確最喜歡 Gemini 寫出來的文字味道與觀點！註明原作最終剪輯與配音由人類完成。">
+    <div class="slide-top">
+      <span class="pill blue">PART 2 · 為什麼一直愛用 Gemini？</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>就算寫程式換過工具，<br><span class="hl-blue">看影片與發想文字，始終留給 Gemini</span></h2>
+      <div class="grid-2" style="margin-top:1vh;">
+        <div class="card">
+          <h3>長影片多模態理解</h3>
+          <ul class="clean">
+            <li>直接看長片段整理事件、時間碼與人物互動。</li>
+            <li>幫花博 Cosplay 片段做角色考證，發展生態紀錄片式旁白。</li>
+          </ul>
+        </div>
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">最直接的理由</h3>
+          <p style="font-size:clamp(18px,1.8vw,28px);font-weight:800;color:#1e3a8a;line-height:1.45;">「藝術家明確最喜歡 Gemini 產生的文字與觀點。」</p>
+          <p style="font-size:clamp(12px,1.0vw,15px);color:var(--muted);margin-top:0.5vh;">* 原作最終剪輯與配音仍由人類團隊完成。</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · Gemini 的強項</span>
+      <span>14 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 15: Fancy VFX vs Minimal (Enlarged + Integrated Comparison Toggle) -->
+  <section class="slide" data-notes="整合原本第 7 頁與第 8 頁！把實際特效畫面放大讓大家看得更清楚，重點放在「藝術家與工程師的視角差異」：我們一天試了十幾種花俏特效，結果藝術家選了最簡單的那一種！右上角按鈕可以直接切換播放 am_022 原作極簡版 vs. Gemini 4 Neon 強化重製對照影片。">
+    <div class="slide-top">
+      <span class="pill">PART 2 · 藝術家與工程師的視角差異</span>
+      <span style="display:flex;gap:8px;align-items:center;">
+        <button class="ver-btn on" id="btnVfx4" onclick="setVfxView('grid')">四風格放大圖</button>
+        <button class="ver-btn" id="btnVfxVid" onclick="setVfxView('video')">極簡 vs. 強化動態對照</button>
+      </span>
+    </div>
+    <div class="slide-body" style="gap:1.4vh;">
+      <h2 style="font-size:clamp(20px,2.3vw,35px);">一天試了十幾種花俏特效，<span class="hl">最後藝術家選了最簡單的那一種</span></h2>
+      <div id="vfxGridBox" class="media-box" style="max-height:62vh;">
+        <img src="media/stage1_4styles_comparison.png" alt="Enlarged 4 HUD styles comparison" style="max-height:55vh;">
+        <div class="caption">左上：彗星軌跡｜右上：旋轉雷達｜左下：殘影｜右下：極簡版（藝術家最終選擇）— 數值為幽默藝術表現，非生理測量</div>
+      </div>
+      <div id="vfxVidBox" class="media-box" style="max-height:62vh;display:none;">
+        <video id="vfxVid" controls preload="metadata" poster="media/am_022_comparison_still.png" style="max-height:55vh;">
+          <source src="media/am_022_comparison_minimal_vs_enhanced.mp4" type="video/mp4">
+        </video>
+        <div class="caption">同一份追蹤資料（am_022）：上為原作極簡版，下為本場演講以 Gemini 4 Neon + Antigravity 重製之強化版</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · 藝術家與工程師對「好看」的不同想像</span>
+      <span>15 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 16: Engineer as Two-Way Bridge (Clear Visual Hierarchy) -->
+  <section class="slide" data-notes="強化視覺層級：上方「創作者／需求方 ⇄ 工程師（橋樑）⇄ AI Agent」是整頁最大視覺焦點，下方三個小點退居輔助說明。">
+    <div class="slide-top">
+      <span class="pill">PART 3 · 工程師的價值</span>
+      <span></span>
+    </div>
+    <div class="slide-body" style="gap:3.2vh;">
+      <h2>當 Agent 會寫程式，工程師成了<span class="hl">雙向橋樑</span></h2>
+      <!-- Primary Visual Focal Point -->
+      <div class="flow">
+        <div class="flow-step" style="padding:1.8vw 1.4vw;">
+          <h3 style="font-size:clamp(18px,1.8vw,28px);color:#1e293b;">創作者 / 需求方</h3>
+          <p style="font-size:clamp(13px,1.15vw,18px);color:var(--muted);margin-top:6px;">抽象感受、美感直覺、隨時變動的想法</p>
+        </div>
+        <div class="flow-arrow">⇄</div>
+        <div class="flow-step hero-bridge">
+          <h3 style="font-size:clamp(20px,2.1vw,34px);color:var(--accent);">工程師（橋樑）</h3>
+          <p style="font-size:clamp(14px,1.25vw,20px);color:#064e3b;font-weight:700;margin-top:8px;">翻譯意圖 · 判斷難度 · 把關品質 · 提出選項</p>
+        </div>
+        <div class="flow-arrow">⇄</div>
+        <div class="flow-step" style="padding:1.8vw 1.4vw;">
+          <h3 style="font-size:clamp(18px,1.8vw,28px);color:var(--accent-2);">AI Agent &amp; 模型</h3>
+          <p style="font-size:clamp(13px,1.15vw,18px);color:var(--muted);margin-top:6px;">快速實作、批次處理、多版本試作</p>
+        </div>
+      </div>
+      <!-- Secondary Supporting Row -->
+      <div class="grid-3" style="opacity:0.88;">
+        <div class="card subtle"><p style="font-size:clamp(12px,1.05vw,16px);"><strong>知道有哪些招</strong>：組合現有工具即可，不用重訓模型。</p></div>
+        <div class="card subtle"><p style="font-size:clamp(12px,1.05vw,16px);"><strong>知道難題藏在哪</strong>：畫骨架容易，遮擋與硬切下穩定很難。</p></div>
+        <div class="card subtle"><p style="font-size:clamp(12px,1.05vw,16px);"><strong>把限制翻回選項</strong>：不只說能不能，而是給出取捨方案。</p></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 3 · 需求與 Agent 之間的橋樑</span>
+      <span>16 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 17: Three Real Pitfalls (Objective Storytelling Title) -->
+  <section class="slide" data-notes="拿掉太早下結論的標題，直接用輕鬆客觀的「三個真實小踩坑」說故事：神像骨架亂跳、避臉避字幕最佳化、AI 把都聖者看成都聖寺／把大人認成小孩。">
+    <div class="slide-top">
+      <span class="pill">PART 3 · 合作過程的小故事</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>三個真實小踩坑</h2>
+      <div class="grid-3" style="margin-top:1vh;">
+        <div class="card">
+          <h3>1. 會跳舞的神像骨架</h3>
+          <p>石門金剛宮的神像與臥佛明明不動，YOLO Pose 卻每格亂跳。</p>
+          <p style="color:var(--muted);font-size:clamp(12px,1.05vw,16px);">→ 改用 <strong>SAM3 遮罩 + 光流對齊 + 多幀投票共識骨架</strong>才穩下來。</p>
+        </div>
+        <div class="card">
+          <h3>2. 「別擋臉」變成最佳化</h3>
+          <p>把「穩一點、別擋到人跟字幕」寫成四角成本函數、遲滯門檻與 45 格最短停留。</p>
+          <p style="color:var(--muted);font-size:clamp(12px,1.05vw,16px);">→ 最後輸出 <strong>10GB ProRes 4444 透明軌</strong>給剪輯師套用。</p>
+        </div>
+        <div class="card">
+          <h3>3. AI 認錯字也認錯人</h3>
+          <p>視覺模型曾把廟名「都聖者」看成「都聖寺」，把紅髮女子認成小孩。</p>
+          <p style="color:var(--muted);font-size:clamp(12px,1.05vw,16px);">→ 後來加上「描述 → 校對 → 聯絡表抽檢」三關檢查。</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 3 · 三個真實小踩坑</span>
+      <span>17 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 18: Abandoned Proposal Before/After (No Preachy Value Framing) -->
+  <section class="slide" data-notes="拿掉「廢棄方案的價值」這種上價值的寫法，單純說故事：『廢棄方案前後對照——把模糊（甚至自我矛盾）的想法洗出來』。從 4/30 Gemini Low-Poly 拼貼到 5/4 Codex 虎林街 5 張紅字截圖，一路對焦到最後整案廢棄，也催生了後面讓客戶直接看圖回饋的想法。">
+    <div class="slide-top">
+      <span class="pill amber">PART 3 · 溝通案例</span>
+      <span></span>
+    </div>
+    <div class="slide-body" style="gap:1.5vh;">
+      <h2 style="font-size:clamp(20px,2.3vw,35px);">廢棄方案前後對照：<span class="hl-warn">把模糊（甚至矛盾）的想法洗出來</span></h2>
+      <div class="grid-3" style="align-items:center;">
+        <div class="media-box" style="max-height:42vh;">
+          <img src="media/hulin_fusion_early_v1.png" alt="Early fusion beast attempt" style="max-height:35vh;">
+          <div class="caption">① 早期版：街景＋金屬網籃（還像坐在籃子裡）</div>
+        </div>
+        <div class="media-box" style="max-height:42vh;">
+          <img src="media/hulin_fusion_beast_final.png" alt="Final black background fusion beast" style="max-height:35vh;">
+          <div class="caption">② 修正版：純黑底＋收傘戳刺＋黑花布車雙頭嵌合</div>
+        </div>
+        <div class="media-box" style="max-height:42vh;">
+          <img src="media/donmen_half_fusion.png" alt="Donmen half fusion" style="max-height:35vh;">
+          <div class="caption">③ 東門實驗：半阿嬤／半鼎泰豐頭推輪椅拼貼</div>
+        </div>
+      </div>
+      <div class="quote" style="font-size:clamp(13px,1.15vw,18px);padding:1vh 1.4vw;">
+        <strong>4/30 Gemini（小北／花博 Low-Poly 拼貼）→ 5/4 Codex（5 張紅字截圖反覆對焦）</strong>：從「前半菜籃車」改到「機車龍頭換大媽、後座黑布拉車長雙頭」。這個方案最後沒有採用，但也催生了「自動把圖丟給客戶看再回饋」的點子。
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 3 · 「融合獸」廢棄方案前後對照</span>
+      <span>18 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 19: Taiwan-UK 8hr Async Collab + Google Drive Logo + Progress Table -->
+  <section class="slide" data-notes="加上 Google Drive 官方色系 Logo！重點補充：非同步協作時，因為 AI 跑渲染跟上傳影片需要時間，藝術家一開始看不到回應會焦慮、以為 AI 沒改或聽不懂；後來我們請 AI 在 Google Drive 維護一張即時進度表（寫明還剩多久、正在上傳中），才真正解決中間的資訊落差！">
+    <div class="slide-top">
+      <span class="pill blue" style="gap:10px;">
+        <!-- Authentic Google Drive multicolor triangle SVG logo -->
+        <svg viewBox="0 0 87.3 78" width="20" height="18" aria-label="Google Drive">
+          <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
+          <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/>
+          <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/>
+          <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/>
+          <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
+          <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
+        </svg>
+        PART 3 · 台灣 × 英國 8 小時時差協作
+      </span>
+      <span></span>
+    </div>
+    <div class="slide-body" style="gap:1.8vh;">
+      <h2>用 <span class="hl-blue">Google Drive</span> 讓藝術家<br>隔著 8 小時時差直接驅動本機 AI Agent</h2>
+      <div class="flow">
+        <div class="flow-step"><h3 style="color:var(--accent-2);">本機 AI Agent</h3><p style="font-size:clamp(12px,1.05vw,16px);">算完特效與截圖，自動寫成 Google 文件上傳 Drive</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><h3 style="color:var(--warn);">藝術家（英國）</h3><p style="font-size:clamp(12px,1.05vw,16px);">直接在文件留言、畫箭頭，用熟悉的工具就能協作</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><h3>即時進度表消弭焦慮</h3><p style="font-size:clamp(12px,1.05vw,16px);">Agent 自動更新<strong>進度表</strong>（還剩多久／上傳中），避免誤以為沒改</p></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="num">17 小時</div><div class="lbl">10/29–30 完成 v3 → v9 七輪修改</div></div>
+        <div class="stat"><div class="num">166 → 31</div><div class="lbl">畫面面板抖動次數大幅下降</div></div>
+        <div class="stat"><div class="num">99.3% / 99.9%</div><div class="lbl">臨時改剪輯，逐格比對自動搬移既有特效</div></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 3 · Google Drive &amp; Docs 作為非工程師的 Agent 介面</span>
+      <span>19 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 20: Part 4 Bridge — Unfinished Idea from C-LAB First Exhibition -->
+  <section class="slide" data-notes="順暢銜接 Part 4！先說清楚脈絡：在第一次 C-LAB 展覽（2026/5 開展）籌備期間，我們其實就曾提出一個構想——讓 AI 自己生一段延伸影片；但當時（2025 年底～2026 年 4 月）AI 生成影片還在 Veo 3/3.1、Kling 2.x–3.0、Runway Gen-4、Wan 2.2 階段，空間與物件控制還不夠穩，加上展期時間太趕就先擱著了。現在到了年底，我們把這個構想拿出來重新試做看看！">
+    <div class="slide-top">
+      <span class="pill">PART 4 · 一個當初沒來得及做的構想</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>延伸實驗的起點：<br><span class="hl">當年想讓 AI 自己生影片，為什麼沒做成？</span></h2>
+      <div class="grid-2" style="margin-top:1.2vh;">
+        <div class="card amber">
+          <h3 style="color:var(--warn);">C-LAB 首展籌備期（2025 年底 – 2026/4）</h3>
+          <ul class="clean">
+            <li>當時就曾構想讓 AI 自己生成延伸互動影片。</li>
+            <li>當時主流模型（<strong>Veo 3 / 3.1、Kling 2.x–3.0、Runway Gen-4、Wan 2.2</strong>）在多人互動、道具數量與空間控制上還不夠成熟，加上展期趕工只好先放棄。</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>現在（2026 年底）重新回來試試看</h3>
+          <ul class="clean">
+            <li>生成模型（<strong>Nano Banana 3 + Gemini Omni 1.2</strong>）與 Agent 寫 3D 腳本的能力都大幅進步。</li>
+            <li>趁這次分享，把當初沒做完的構想實際跑一遍看看！</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · 從首展未竟構想出發</span>
+      <span>20 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 21: Why 3D Guidance -->
+  <section class="slide" data-notes="展示純文字生影片的痛點：物件數量錯亂（憑空多一杯）、80 公分垃圾桶比例漂移。解法：先用 Blender 3D 把空間與動作釘死，再交給模型畫質感。">
+    <div class="slide-top">
+      <span class="pill">PART 4 · 3D 引導影片生成</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2-media">
+        <div style="display:flex;flex-direction:column;gap:1.6vh;">
+          <h2>為什麼先做 3D，<br><span class="hl">再交給 AI 生成影片？</span></h2>
+          <ul class="clean">
+            <li><strong>純文字許願的痛點</strong>：憑空多出一杯飲料、80 公分垃圾桶比例失真、鏡頭漂移。</li>
+            <li><strong>工程解法</strong>：讓 AI 先在 <strong>Blender</strong> 排好 3D 站位與動作，再交給生成模型畫質感。</li>
+            <li><strong>分工清楚</strong>：3D 管空間與時序，模型管光影與材質。</li>
+          </ul>
+        </div>
+        <div class="media-box">
+          <video controls preload="metadata" poster="media/process_pipeline_4panel.png">
+            <source src="media/comparison_text_vs_3d.mp4" type="video/mp4">
+          </video>
+          <div class="caption">純文字生成（左）vs. Blender 3D 引導（右）直觀對照</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · 3D 引導影片生成</span>
+      <span>21 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 22: Multi-Style from One 3D Guide -->
+  <section class="slide" data-notes="播放四風格同步影片：同一個 Blender 5.0 + MPFB 2 3D 動畫，經由 Nano Banana 3（Location Plate 鎖背景）＋ Gemini Omni 1.2 1080p，一鍵切換電影寫實、手繪 2D 動畫、台灣水墨版畫。">
+    <div class="slide-top">
+      <span class="pill">PART 4 · 同一個 3D 骨架，三種視覺世界</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2 style="font-size:clamp(20px,2.2vw,34px);">同一套 3D 引導：<span class="hl">3D 原稿 / 寫實電影 / 2D 動畫 / 台灣版畫</span></h2>
+      <div class="media-box" style="max-height:66vh;">
+        <video controls preload="metadata" poster="media/oracle_4style_keyframes_grid.png" style="max-height:60vh;">
+          <source src="media/oracle_4style_sync_video.mp4" type="video/mp4">
+        </video>
+        <div class="caption">四風格同步播放：人物站位、下跪節奏與桶蓋開啟瞬間完全對齊</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · 3D 引導多風格比較</span>
+      <span>22 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 23: Documentary-Authentic Character Design -->
+  <section class="slide" data-notes="介紹進階挑戰：怎樣讓 AI 生成看起來幾乎像 Stage 2 真實紀錄片？1. 不抄真實路人的臉，先寫超詳細文字設定純文字捏出三位台灣日常路人；2. 還原 Stage 2 貼紙綠色 Elise；3. 改成斜角 3/4 街拍；4. 去表演化，改成工程師太久沒運動蹲到腳麻跌倒。">
+    <div class="slide-top">
+      <span class="pill">PART 4 · 挑戰真實紀錄片質感</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2-wide">
+        <div style="display:flex;flex-direction:column;gap:1.5vh;">
+          <h2>不抄真人臉，用文字捏出<br><span class="hl">最像台北街頭的日常烏龍</span></h2>
+          <ul class="clean">
+            <li><strong>隱私原則</strong>：不拿實拍路人臉餵 AI，先列出詳盡文字設定合成三位台灣日常路人。</li>
+            <li><strong>鏡頭與道具</strong>：斜角 3/4 街拍、台北陰天漫射光，還原 Stage 2 貼滿貼紙的 Elise。</li>
+            <li><strong>劇情去表演化</strong>：不刻意演「拜拜」，改成蹲下查感應器、起身時<strong>工程師太久沒運動腳麻跌倒</strong>——再疊回復古 CRT 儀表板！</li>
+          </ul>
+        </div>
+        <div class="media-box">
+          <img src="media/character_cast_sheet.png" alt="Text-synthesized Taiwanese everyday characters">
+          <div class="caption">純文字描述生成的三位虛構台北街頭角色設定表</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · 紀錄片風格挑戰</span>
+      <span>23 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 24: Finale Demo 2B (Terminator CRT / Stage 2 Orig Switcher) -->
+  <section class="slide" data-notes="播放壓軸彩蛋（24 秒）：空杯敲不開 -> 蹲下看感應器 -> 丟空杯 -> 起身腳麻重心不穩摔倒雙手撐地 -> 疊上復古 CRT 魔鬼終結者／Stage 2 儀表板驚慌破表！順便分享小眉角：prompt 寫「膜拜」會太假，刪掉只寫純物理摔倒，喜劇感交給冷面旁白！">
+    <div class="slide-top">
+      <span class="pill amber">PART 4 · 壓軸彩蛋</span>
+      <span style="display:flex;gap:8px;align-items:center;">
+        <button class="ver-btn on" id="btnTerm" onclick="setDemo2B('term')">魔鬼終結者 CRT 版</button>
+        <button class="ver-btn" id="btnOrig" onclick="setDemo2B('orig')">原汁原味 Stage 2 版</button>
+      </span>
+    </div>
+    <div class="slide-body">
+      <h2 style="font-size:clamp(20px,2.2vw,34px);">當日常腳麻跌倒，遇上 <span class="hl-red">復古 CRT 驚慌破表儀表板</span></h2>
+      <div class="media-box" style="max-height:66vh;">
+        <video id="demo2bVid" controls preload="metadata" poster="media/verify_terminator_crt_sheet.png" style="max-height:60vh;">
+          <source id="demo2bSrc" src="media/ORACLE_V4_TRIP_TERMINATOR_CRT_24S.mp4" type="video/mp4">
+        </video>
+        <div class="caption" id="demo2bCap">24 秒完整版：Blender 斜角構圖 + Nano Banana 3 + Omni 1.2 + 復古 CRT 魔鬼終結者 HUD + 冷面旁白</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · 3D 構圖 × AI 影片 × 復古 CRT 儀表板</span>
+      <span>24 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 25: Bonus Short Film 1 — 80cm Oracle 5-Shot Short Film -->
+  <section class="slide" data-notes="彈性彩蛋 1：《80 公分的神諭》46 秒五鏡多機位切換＋原生台味中文對白＋電影配樂＋雙語字幕，展示目前 AI 影片在鏡頭語言與完整敘事上能做到什麼程度。">
+    <div class="slide-top">
+      <span class="pill">PART 4 · 彈性彩蛋（一）</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2 style="font-size:clamp(20px,2.2vw,34px);">多鏡頭敘事實驗：<span class="hl">《80 公分的神諭》五鏡微電影</span></h2>
+      <div class="media-box" style="max-height:66vh;">
+        <video controls preload="metadata" poster="media/storyboard_5shots.png" style="max-height:60vh;">
+          <source src="media/THE_80CM_ORACLE_SHORT_FILM.mp4" type="video/mp4">
+        </video>
+        <div class="caption">46 秒、5 鏡頭多機位切換＋原生中文對白＋電影配樂＋雙語字幕</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · 延伸趣味實驗（一）</span>
+      <span>25 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 26: Bonus Short Film 2 — Reborn Blue Trash Bag Parody -->
+  <section class="slide" data-notes="彈性彩蛋 2：拿崔廣宇的藍色垃圾袋艾利絲當主角，諧仿最近很紅的『重生、復仇、穿越』AI 短劇——《重生之我變成台北市專用藍色垃圾袋》！">
+    <div class="slide-top">
+      <span class="pill amber">PART 4 · 彈性彩蛋（二）</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2 style="font-size:clamp(20px,2.2vw,34px);">諧仿 AI 爽劇：<span class="hl-warn">《重生之我變成台北市專用藍色垃圾袋》</span></h2>
+      <div class="media-box" style="max-height:66vh;">
+        <video controls preload="metadata" poster="media/v3_poster.png" style="max-height:60vh;">
+          <source src="media/REBORN_BLUE_BAG_V3_FINAL.mp4" type="video/mp4">
+        </video>
+        <div class="caption">以崔廣宇作品中的藍色垃圾袋艾利絲為主角，8 鏡連貫 1080p 重生復仇短劇諧仿</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · 延伸趣味實驗（二）</span>
+      <span>26 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 27: Current Workflow (Local + Colab G4 & Cross-Tool Pipeline) -->
+  <section class="slide" data-notes="中性說明我們現在的流程：本機跑開發、Agent 與 Blender；吃顯卡的開源影片推論丟給 Colab G4（每分鐘自動備份輸出回本機、閒置自動關機）；高階卡較緊時彈性切換 API 與 ComfyUI 雙軌。同樣的跨工具串接方式也延伸到數位人物原型（照片->ComfyUI->Blender/MPFB->Three.js）。">
+    <div class="slide-top">
+      <span class="pill">PART 4 · 算力分工與跨工具整合</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>我們現在的流程</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>本機與雲端分工</h3>
+          <p>本機跑 Agent、寫程式與 Blender 算圖（幾十秒）；吃顯卡的開源影片推論丟給 <strong>Colab G4</strong>。</p>
+        </div>
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">備份與雙軌切換</h3>
+          <p>每分鐘自動同步輸出回本機、閒置自動關機；高階卡較緊時彈性切換 <strong>API 與 ComfyUI 雙軌</strong>。</p>
+        </div>
+        <div class="card">
+          <h3>跨工具串接延伸</h3>
+          <p>同樣的流程也用在持續探索中的<strong>數位人物原型</strong>：照片 → ComfyUI → Blender / MPFB → Three.js。</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · 我們現在的流程</span>
+      <span>27 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 28: Google AI Ultra 3P Agents (Plain Facts, No Jargon) -->
+  <section class="slide" data-notes="2026/12/9 新動向：Google AI Ultra 推出 30 天試點，讓個人訂閱者免額外 API Key 就能在 OpenCode、OpenClaw、Hermes Agent、Pi 等第三方 Agent 工具裡使用 Gemini 4 系列。貼心提醒：試點僅推論授權、每 7 天重驗、適用免費資料條款，較適合個人實驗與創意原型。">
+    <div class="slide-top">
+      <span class="pill blue">PART 4 · 2026/12/9 最新動向</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>Google AI Ultra 開放<span class="hl-blue">第三方 Agent 工具</span></h2>
+      <div class="grid-2" style="margin-top:1vh;">
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">30 天試點內容</h3>
+          <ul class="clean">
+            <li>提供獨立額度，免額外 API Key 即可在 <strong>OpenCode、OpenClaw、Hermes Agent、Pi</strong> 等工具使用 Gemini 4 系列。</li>
+            <li>讓不同的開發介面、終端機與自動化工具，都能直接呼叫 Gemini 模型。</li>
+          </ul>
+        </div>
+        <div class="card amber">
+          <h3 style="color:var(--warn);">目前的試點限制</h3>
+          <ul class="clean">
+            <li>試點期至 2027/1/9，僅推論授權、每 7 天需重新驗證。</li>
+            <li>適用免費服務資料條款（資料可能用於改進模型），較適合個人實驗與創意原型。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · Google AI Ultra 第三方 Agent 試點</span>
+      <span>28 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 29: Part 5 (1/2) — Exploration & Quality Control -->
+  <section class="slide" data-notes="Part 5 收尾（一）：製作成本變低，換來的是更自由的探索與實驗空間；但生成變快、變便宜，不代表可以犧牲品質。成果能不能真正派上用場、有沒有藏著錯誤，依然仰賴嚴格的檢查與品質把關。">
+    <div class="slide-top">
+      <span class="pill">PART 5 · 價廉？物美！</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h1>價廉？<span class="hl">物美！</span></h1>
+      <div class="card accent" style="margin-top:1.5vh;padding:2.6vw;gap:1.6vh;">
+        <h2 style="color:#065f46;font-size:clamp(22px,2.4vw,38px);">01 探索與實驗更容易，但<span class="hl">成品品質把關</span>依然是核心</h2>
+        <p style="font-size:clamp(16px,1.55vw,25px);line-height:1.6;color:#1f2937;">
+          技術門檻降低，讓我們有更多餘裕去<strong>探索與實驗</strong>不同方向；但生成變快不代表可以放水——結果能不能真的用、有沒有藏著細微錯誤，最後還是靠嚴格的檢查與把關。
+        </p>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 5 · 價廉？物美！（一）品質把關</span>
+      <span>29 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 30: Part 5 (2/2) — Cross-Domain Communication & Feedback -->
+  <section class="slide" data-notes="Part 5 收尾（二）：跨領域溝通與回饋。一方面設計師或藝術家跟 AI 溝通的語言和邏輯不太一樣，需要有人幫忙轉譯；另一方面，當成果跨進自己不熟悉的領域（如當代藝術）時，依然必須仰賴藝術家的回饋，我們才知道交出去的東西到底對不對。">
+    <div class="slide-top">
+      <span class="pill blue">PART 5 · 價廉？物美！</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>02 <span class="hl-blue">跨領域溝通與回饋</span>，決定成品對不對味</h2>
+      <div class="grid-2" style="margin-top:1.2vh;">
+        <div class="card blue" style="padding:2.2vw;">
+          <h3 style="color:var(--accent-2);">與 AI 的語言落差</h3>
+          <p>設計師與藝術家的思維、語言和 AI 的執行邏輯不太一樣，需要有人在中間幫忙轉譯。</p>
+        </div>
+        <div class="card accent" style="padding:2.2vw;">
+          <h3>不熟悉領域的雙向回饋</h3>
+          <p>即使我們能順暢驅動 AI，當成果進入藝術等不熟悉的領域時，依然需要藝術家給回饋，才知道交出去的東西對不對。</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 5 · 價廉？物美！（二）跨領域溝通與回饋</span>
+      <span>30 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 29: Three Questions & Thank You -->
+  <section class="slide" data-notes="最後留三個輕鬆的問題給大家帶回家想，感謝聽眾與藝術家崔廣宇團隊，開放 Q&A！">
+    <div class="slide-top">
+      <span class="pill">THANK YOU · Q&amp;A</span>
+      <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>帶回家的三個小問題</h2>
+      <div class="grid-3" style="margin:1vh 0 2vh;">
+        <div class="card accent">
+          <h3>01 被擱著的點子</h3>
+          <p>有沒有哪個想法，以前因為「預算太小、受眾太少」而一直沒動手？</p>
+        </div>
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">02 專屬小工具</h3>
+          <p>生活或工作裡有哪些重複小麻煩，現在花一個下午就能做成自己的小工具？</p>
+        </div>
+        <div class="card amber">
+          <h3 style="color:var(--warn);">03 跨領域借力</h3>
+          <p>把你的工程直覺借給一個完全不同的領域（藝術、教育、生活），會長出什麼有趣作品？</p>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+        <div>
+          <h2 style="font-size:clamp(20px,2.2vw,34px);">謝謝大家！歡迎提問與交流</h2>
+          <p style="color:var(--muted);margin-top:4px;">魏澤人（tjwei）｜特別感謝：藝術家崔廣宇與《擬態艾利絲》團隊</p>
+        </div>
+        <span class="pill">DEVFEST TAIPEI 2026</span>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>N 切換講者備忘 · Home 回到第一頁</span>
+      <span>31 / 31</span>
+    </div>
+  </section>
+
+  <div class="progress" id="progress"></div>
+</div>
+
+<div class="controls">
+  <button onclick="prevSlide()">← 上一頁</button>
+  <button onclick="nextSlide()">下一頁 →</button>
+  <button onclick="toggleNotes()">備忘 (N)</button>
+  <button onclick="toggleFS()">全螢幕 (F)</button>
+</div>
+
+<div class="notes-drawer" id="notesDrawer">
+  <h4>講者提示（按 N 關閉）</h4>
+  <p id="notesText"></p>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const progress = document.getElementById('progress');
+  const notesDrawer = document.getElementById('notesDrawer');
+  const notesText = document.getElementById('notesText');
+  let idx = 0;
+
+  function show(n) {
+    slides[idx].querySelectorAll('video').forEach(v => v.pause());
+    slides[idx].classList.remove('active');
+    idx = (n + slides.length) % slides.length;
+    slides[idx].classList.add('active');
+    progress.style.width = (((idx + 1) / slides.length) * 100) + '%';
+    notesText.textContent = slides[idx].dataset.notes || '';
+  }
+  function nextSlide() { if (idx < slides.length - 1) show(idx + 1); }
+  function prevSlide() { if (idx > 0) show(idx - 1); }
+  function toggleNotes() { notesDrawer.classList.toggle('open'); }
+  function toggleFS() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+  function setVfxView(mode) {
+    const g = document.getElementById('vfxGridBox');
+    const v = document.getElementById('vfxVidBox');
+    const vid = document.getElementById('vfxVid');
+    const bg = document.getElementById('btnVfx4');
+    const bv = document.getElementById('btnVfxVid');
+    if (mode === 'video') {
+      g.style.display = 'none'; v.style.display = 'flex';
+      bv.classList.add('on'); bg.classList.remove('on');
+    } else {
+      vid.pause();
+      v.style.display = 'none'; g.style.display = 'flex';
+      bg.classList.add('on'); bv.classList.remove('on');
+    }
+  }
+  function setDemo2B(mode) {
+    const v = document.getElementById('demo2bVid');
+    const s = document.getElementById('demo2bSrc');
+    const c = document.getElementById('demo2bCap');
+    const bt = document.getElementById('btnTerm');
+    const bo = document.getElementById('btnOrig');
+    if (mode === 'orig') {
+      s.src = 'media/ORACLE_V4_TRIP_STAGE2_ORIG_24S.mp4';
+      v.poster = 'media/verify_stage2_orig_sheet.png';
+      c.textContent = '24 秒完整版：直接呼叫原版 Stage 2 render_vfx.py（動態避臉浮動面板＋雙語頭環）+ 冷面旁白';
+      bo.classList.add('on'); bt.classList.remove('on');
+    } else {
+      s.src = 'media/ORACLE_V4_TRIP_TERMINATOR_CRT_24S.mp4';
+      v.poster = 'media/verify_terminator_crt_sheet.png';
+      c.textContent = '24 秒完整版：Blender 斜角構圖 + Nano Banana 3 + Omni 1.2 + 復古 CRT 魔鬼終結者 HUD + 冷面旁白';
+      bt.classList.add('on'); bo.classList.remove('on');
+    }
+    v.load();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) {
+      if (e.target.tagName !== 'VIDEO') { e.preventDefault(); nextSlide(); }
+    } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
+      e.preventDefault(); prevSlide();
+    } else if (e.key === 'Home') { show(0); }
+    else if (e.key === 'End') { show(slides.length - 1); }
+    else if (e.key.toLowerCase() === 'n') { toggleNotes(); }
+    else if (e.key.toLowerCase() === 'f') { toggleFS(); }
+  });
+
+  show(0);
+</script>
+</body>
+</html>
