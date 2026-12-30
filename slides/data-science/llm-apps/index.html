@@ -1,0 +1,1553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Apps and Vision-Language Models｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · LLM Apps and Vision-Language Models">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+.body>pre,.stack>pre{flex:none}
+.right{text-align:right}
+.src code{font-size:1em}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1 style="max-width:980px">LLM Apps and Vision-Language Models</h1>
+  <p class="sub" style="max-width:880px">Memory, JSON, tools, retrieval, 4-bit weights and images: the code around a language model</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="320" cy="596" rx="230" ry="20" fill="#eaf6f1"/>
+    <path d="M236 372 Q150 380 128 300" fill="none" stroke="#142b28" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M404 372 Q490 380 512 300" fill="none" stroke="#142b28" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(320 280) scale(1.25)">
+    <rect x="-22" y="62" width="44" height="26" rx="6" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <rect x="-74" y="82" width="148" height="120" rx="30" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <circle cx="0" cy="130" r="13" fill="#087d66"/>
+    <rect x="-30" y="164" width="60" height="10" rx="5" fill="#fff" stroke="#142b28" stroke-width="0"/>
+    <path d="M0 -72 V-100" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="0" cy="-112" r="13" fill="#a85a00"/>
+    <rect x="-108" y="-24" width="20" height="48" rx="8" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <rect x="88" y="-24" width="20" height="48" rx="8" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <rect x="-92" y="-72" width="184" height="142" rx="38" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <rect x="-66" y="-44" width="132" height="86" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+    <circle cx="-30" cy="-6" r="9" fill="#142b28"/>
+    <circle cx="30" cy="-6" r="9" fill="#142b28"/>
+    <path d="M-16 18 Q0 32 16 18" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="-30" cy="-6" r="24" fill="none" stroke="#142b28" stroke-width="5"/>
+    <circle cx="30" cy="-6" r="24" fill="none" stroke="#142b28" stroke-width="5"/>
+    <path d="M-6 -6 H6" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <circle cx="128" cy="292" r="18" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <circle cx="512" cy="292" r="18" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <g class="a-pop" style="--d:0.3s"><g transform="translate(112 196) scale(1)">
+    <rect x="-78" y="-62" width="156" height="124" rx="14" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <g transform="translate(0 8) scale(0.62)">
+    <path d="M-62 -20 L-58 -84 L-18 -56 Q0 -60 18 -56 L58 -84 L62 -20 Q66 48 0 52 Q-66 48 -62 -20 Z" fill="#e9a94e" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="-24" cy="-10" r="7" fill="#142b28"/>
+    <circle cx="24" cy="-10" r="7" fill="#142b28"/>
+    <path d="M-14 14 Q-7 24 0 14 Q7 24 14 14" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-7 4 H7 L0 12 Z" fill="#b3364a"/>
+    <path d="M-46 10 L-80 4 M-46 18 L-80 22 M46 10 L80 4 M46 18 L80 22" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </g></g>
+    <g class="a-pop" style="--d:0.5s"><g transform="translate(528 196) scale(1)">
+    <path d="M-60.0 -70.0 H32.0 L60.0 -42.0 V70.0 H-60.0 Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M32.0 -70.0 V-42.0 H60.0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="0" y="24" font-size="50" fill="#6a45b0" text-anchor="middle" font-weight="800" style="font-family:var(--mono);white-space:pre;">{ }</text>
+    </g></g>
+    <g class="a-pop" style="--d:0.7s"><g transform="translate(300 64) scale(0.85)">
+    <rect x="-70" y="-46" width="140" height="92" rx="24" fill="#fff7e6" stroke="#142b28" stroke-width="5"/>
+    <path d="M-30 46 L-36 72 L-2 46" fill="#fff7e6" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <text x="0" y="16" font-size="44" fill="#a85a00" text-anchor="middle" font-weight="800">?  !</text>
+    </g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>Open the notebooks</h2>
+  <div class="body">
+    <div class="cols" style="--n:2;gap:40px">
+    <div class="card green"><h3>04 LLM Applications</h3><p>Chat, JSON, tools, RAG, quantization</p><p class="muted">Qwen3-1.7B, Qwen3-Embedding-0.6B, Qwen3-4B in 4 bits</p><p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">GitHub</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">Colab</a></p></div>
+    <div class="card blue"><h3>06 Images and Text</h3><p>Image search, zero-shot classification, questions about pictures</p><p class="muted">SigLIP 2, Qwen3-VL-2B-Instruct</p><p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/06-Vision-Language.ipynb">GitHub</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/06-Vision-Language.ipynb">Colab</a></p></div>
+    </div>
+    <div class="callout amber"><b>Use a T4 GPU.</b> In Colab: Runtime → Change runtime type → T4 GPU. Its 15 GB of memory decides which models we can load.</div>
+    <p>The answers of these models change from run to run, so run the cells to see them.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>The model only turns text into more text</h2>
+  <div class="body fill">
+    <figure>
+    <svg viewBox="-3 -3 1486 526" role="img" aria-label="A language model in the middle, six kinds of code around it">
+            <rect x="560" y="190" width="360" height="170" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <text x="740" y="287.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650">language model</text>
+            <text x="740" y="410" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">tokens in, tokens out</text>
+            <path d="M470 90 C520 90 510 275 556 275" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M470 260 C520 260 510 275 556 275" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M470 430 C520 430 510 275 556 275" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M1010 90 C960 90 970 275 924 275" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M1010 260 C960 260 970 275 924 275" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M1010 430 C960 430 970 275 924 275" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="a-pop" style="--d:0.15s"><rect x="40" y="20" width="430" height="140" rx="18" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+            <text x="255" y="82" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="750">Chat</text>
+            <text x="255" y="124" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">resend the history</text>
+            <g class="a-pop" style="--d:0.27s"><rect x="40" y="190" width="430" height="140" rx="18" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+            <text x="255" y="252" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="750">Structured output</text>
+            <text x="255" y="294" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">parse the text as JSON</text>
+            <g class="a-pop" style="--d:0.39s"><rect x="40" y="360" width="430" height="140" rx="18" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+            <text x="255" y="422" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="750">RAG</text>
+            <text x="255" y="464" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">look things up first</text>
+            <g class="a-pop" style="--d:0.51s"><rect x="1010" y="20" width="430" height="140" rx="18" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+            <text x="1225" y="82" font-size="34" fill="#a85a00" text-anchor="middle" font-weight="750">Tools</text>
+            <text x="1225" y="124" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">run the functions it asks for</text>
+            <g class="a-pop" style="--d:0.63s"><rect x="1010" y="190" width="430" height="140" rx="18" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/></g>
+            <text x="1225" y="252" font-size="34" fill="#6a45b0" text-anchor="middle" font-weight="750">Quantization</text>
+            <text x="1225" y="294" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">make it fit on the GPU</text>
+            <g class="a-pop" style="--d:0.75s"><rect x="1010" y="360" width="430" height="140" rx="18" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/></g>
+            <text x="1225" y="422" font-size="34" fill="#b3364a" text-anchor="middle" font-weight="750">Vision</text>
+            <text x="1225" y="464" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">turn images into tokens</text>
+          </svg>
+    </figure>
+    <p class="center">It cannot remember, look up, calculate or run anything. The rest is <em>ordinary code</em>.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 1</p>
+  <h1 style="max-width:980px">Chat</h1>
+  <p class="sub" style="max-width:900px">A model with no memory, and a program that remembers for it</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">04-LLM-Apps.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="250" cy="560" rx="190" ry="18" fill="#eaf6f1"/>
+    <path d="M140 250 Q60 330 82 440 Q100 540 180 552 H320 Q400 540 418 440 Q440 330 360 250 Z" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <path d="M92 340 Q170 318 250 340 T408 340 Q424 400 412 450 Q396 536 320 546 H180 Q104 536 88 450 Q78 400 92 340 Z" fill="#dcebfa"/>
+    <ellipse cx="250" cy="250" rx="112" ry="20" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <g class="a-bob"><g transform="translate(250 436) scale(1)">
+    <path d="M62 0 Q110 -46 118 -34 Q108 0 118 34 Q110 46 62 0 Z" fill="#e58a2b" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="0" rx="74" ry="46" fill="#f3a33f" stroke="#142b28" stroke-width="5"/>
+    <circle cx="-36" cy="-8" r="10" fill="#fff"/>
+    <circle cx="-38" cy="-8" r="5" fill="#142b28"/>
+    <path d="M-58 16 Q-46 24 -36 18" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4 -10 Q22 4 8 22" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></g>
+    <circle cx="170" cy="390" r="9" fill="#fff" stroke="#1d5fae" stroke-width="4"/>
+    <circle cx="186" cy="362" r="6" fill="#fff" stroke="#1d5fae" stroke-width="4"/>
+    <g class="a-pop" style="--d:0.3s"><g transform="translate(520 440) scale(1)">
+    <path d="M-75.0 -95.0 H47.0 L75.0 -67.0 V95.0 H-75.0 Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M47.0 -95.0 V-67.0 H75.0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 -51.0 H35.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 -27.0 H55.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 -3.0 H35.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 21.0 H55.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></g>
+    <g class="a-pop" style="--d:0.5s"><g transform="translate(506 400) scale(1)">
+    <path d="M-75.0 -95.0 H47.0 L75.0 -67.0 V95.0 H-75.0 Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M47.0 -95.0 V-67.0 H75.0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 -51.0 H35.0" fill="none" stroke="#087d66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 -27.0 H55.0" fill="none" stroke="#087d66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 -3.0 H35.0" fill="none" stroke="#087d66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 21.0 H55.0" fill="none" stroke="#087d66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></g>
+    <g class="a-pop" style="--d:0.7s"><g transform="translate(530 362) scale(1)">
+    <path d="M-75.0 -95.0 H47.0 L75.0 -67.0 V95.0 H-75.0 Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M47.0 -95.0 V-67.0 H75.0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 -51.0 H35.0" fill="none" stroke="#a85a00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 -27.0 H55.0" fill="none" stroke="#a85a00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 -3.0 H35.0" fill="none" stroke="#a85a00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-55.0 21.0 H55.0" fill="none" stroke="#a85a00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></g>
+    <text x="520" y="232" font-size="34" fill="#142b28" text-anchor="middle" font-weight="700">history</text>
+    <path d="M520 246 L520.0 253.0" fill="none" stroke="#142b28" stroke-width="4"/><polygon points="520.0,268.0 511.4,253.0 528.6,253.0" fill="#142b28"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Chat</p>
+  <h2>One function for the whole lecture</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">def chat(messages, max_new_tokens=512, thinking=False, **kwargs):
+    """Take a list of messages and return the model's reply (a string)."""
+    inputs = tokenizer.apply_chat_template(
+        messages, add_generation_prompt=True, enable_thinking=thinking,
+        return_dict=True, return_tensors="pt", **kwargs).to(model.device)
+    gen_kwargs = dict(do_sample=True, temperature=0.7, top_p=0.8, top_k=20)
+    out = model.generate(**inputs, max_new_tokens=max_new_tokens, **gen_kwargs)
+    return tokenizer.decode(out[0, inputs.input_ids.shape[1]:],
+                            skip_special_tokens=True).strip()</code></pre>
+    <div class="cols" style="--n:3;gap:30px">
+    <div class="card green"><h3>Messages in</h3><p>the template makes one long text</p></div>
+    <div class="card blue"><h3>Generate</h3><p>thinking on: temperature 0.6, top-p 0.95</p></div>
+    <div class="card amber"><h3>Cut and decode</h3><p>keep only the new tokens</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Chat</p>
+  <h2>Memory is the history, sent again</h2>
+  <div class="body fill">
+    <canvas data-demo="memory" width="1660" height="610"></canvas>
+    <p class="center">The third question only makes sense because <em>reply 1</em> is still in the prompt.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Chat</p>
+  <h2>The loop that makes it a conversation</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">history = [{"role": "system", "content": "You are a friendly data science "
+            "teaching assistant. Keep your answers short."}]
+for question in ["I want to learn deep learning. What should I learn first?",
+                 "How much math background do I need?",
+                 "What did you just suggest I learn first?"]:
+    history.append({"role": "user", "content": question})
+    answer = chat(history)
+    history.append({"role": "assistant", "content": answer})</code></pre>
+    <div class="cols" style="--n:2;gap:40px">
+    <div class="card green"><h3>Try this</h3><p>Call <code>chat</code> with only the last question. The model has no idea what “just” refers to.</p></div>
+    <div class="card amber"><h3>The price</h3><p>Every turn makes the prompt longer: more to compute, more memory, and at some point the context window is full.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Chat</p>
+  <h2>Several questions at once: pad on the left</h2>
+  <div class="body fill">
+    <canvas data-demo="padding" width="1560" height="490"></canvas>
+    <p class="center">A generative model writes on the right, so the empty places have to be <em>on the left</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Chat</p>
+  <h2>Batch generation</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">tokenizer.padding_side = "left"
+questions = ["What is the capital of France?", "What is 1+1?",
+             "Please recommend a science fiction novel.", "Who created Python?"]
+texts = [tokenizer.apply_chat_template([{"role": "user", "content": q}],
+             tokenize=False, add_generation_prompt=True, enable_thinking=False)
+         for q in questions]
+inputs = tokenizer(texts, padding=True, return_tensors="pt").to(model.device)
+out = model.generate(**inputs, max_new_tokens=100, do_sample=False)</code></pre>
+    <ul><li>One matrix of tokens, four answers: the GPU is used much more efficiently.</li><li>With left padding every prompt ends in the same column, so one slice, <code>o[inputs.input_ids.shape[1]:]</code>, cuts off every prompt.</li></ul>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 2</p>
+  <h1 style="max-width:980px">Structured output</h1>
+  <p class="sub" style="max-width:900px">A program cannot use “it was quite nice”. It can use JSON.</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">04-LLM-Apps.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="320" cy="590" rx="220" ry="18" fill="#eaf6f1"/>
+    <g class="a-pop" style="--d:0.2s"><g transform="translate(320 96) scale(1)">
+    <path d="M-96 -58 L-20 -70 L70 -50 L98 6 L64 60 L-30 66 L-90 40 Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-64 -26 q20 -16 36 0 t36 0 t36 0 M-62 4 q20 -16 36 0 t36 0 t36 0 M-52 32 q20 -16 36 0 t36 0" fill="none" stroke="#56716a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></g>
+    <path d="M190 190 H450 L390 270 H250 Z" fill="#cfe9df" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="200" y="268" width="240" height="170" rx="30" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <circle cx="280" cy="338" r="10" fill="#142b28"/>
+    <circle cx="360" cy="338" r="10" fill="#142b28"/>
+    <path d="M300 366 Q320 384 340 366" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="228" cy="408" r="8" fill="#a85a00"/>
+    <circle cx="252" cy="408" r="8" fill="#1d5fae"/>
+    <circle cx="276" cy="408" r="8" fill="#b3364a"/>
+    <rect x="238" y="424" width="164" height="24" rx="8" fill="#dbe8e2" stroke="#142b28" stroke-width="5"/>
+    <g class="a-pop" style="--d:0.6s"><g transform="translate(320 520) scale(1)">
+    <rect x="-130" y="-60" width="260" height="120" rx="14" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <rect x="-112" y="-42" width="80" height="20" rx="6" fill="#cfe9df" stroke="#142b28" stroke-width="0"/><rect x="-18" y="-42" width="110" height="20" rx="6" fill="#eaf0ee" stroke="#142b28" stroke-width="0"/>
+    <rect x="-112" y="-10" width="80" height="20" rx="6" fill="#cfe1f6" stroke="#142b28" stroke-width="0"/><rect x="-18" y="-10" width="70" height="20" rx="6" fill="#eaf0ee" stroke="#142b28" stroke-width="0"/>
+    <rect x="-112" y="22" width="80" height="20" rx="6" fill="#f6dfae" stroke="#142b28" stroke-width="0"/><rect x="-18" y="22" width="90" height="20" rx="6" fill="#eaf0ee" stroke="#142b28" stroke-width="0"/>
+    </g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Structured output</p>
+  <h2>From a review to a record</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:70px">
+    <p class="big" style="line-height:1.75">“Last weekend I tried that new <mark style="background:#cfe1f6">ramen shop</mark> in the <mark style="background:#ddd0f3">Xinyi district</mark>. <mark style="background:#cfe9df">The broth was rich and the chashu was tender</mark>, but <mark style="background:#f3c9d0">we waited in line for an hour and a half</mark>, and <mark style="background:#f6dfae">NT$320 a bowl</mark> is <mark style="background:#f3c9d0">a bit pricey</mark>.”</p>
+    <table class="tight">
+    <tr><th>Field</th><th>Type</th><th>In the text?</th></tr>
+    <tr data-step="1"><td><code>shop_type</code></td><td><code>str</code></td><td><span style="display:inline-block;width:26px;height:26px;border-radius:7px;background:#cfe1f6;vertical-align:-4px;margin-right:12px"></span>yes</td></tr>
+    <tr data-step="2"><td><code>location</code></td><td><code>str</code></td><td><span style="display:inline-block;width:26px;height:26px;border-radius:7px;background:#ddd0f3;vertical-align:-4px;margin-right:12px"></span>yes</td></tr>
+    <tr data-step="3"><td><code>price</code></td><td><code>int</code></td><td><span style="display:inline-block;width:26px;height:26px;border-radius:7px;background:#f6dfae;vertical-align:-4px;margin-right:12px"></span>yes</td></tr>
+    <tr data-step="4"><td><code>pros</code></td><td><code>[str]</code></td><td><span style="display:inline-block;width:26px;height:26px;border-radius:7px;background:#cfe9df;vertical-align:-4px;margin-right:12px"></span>yes</td></tr>
+    <tr data-step="5"><td><code>cons</code></td><td><code>[str]</code></td><td><span style="display:inline-block;width:26px;height:26px;border-radius:7px;background:#f3c9d0;vertical-align:-4px;margin-right:12px"></span>yes</td></tr>
+    <tr data-step="6"><td><code>rating(1-5)</code></td><td><code>int</code></td><td><b>no:</b> the model has to judge</td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Structured output</p>
+  <h2>Ask for JSON, and show the format</h2>
+  <div class="body">
+    <pre class=""><code class="language-python">prompt = f"""Extract information from the review below.
+Output only JSON, in this format:
+{{"shop_type": str, "location": str, "price": int,
+  "pros": [str], "cons": [str], "rating(1-5)": int}}
+
+Review: {review}"""
+answer = chat([{"role": "user", "content": prompt}])</code></pre>
+    <div class="cols" style="--n:2;gap:40px">
+    <div class="card blue"><h3><code>{{</code> and <code>}}</code></h3><p>In an f-string, doubled braces become one brace in the text the model reads.</p></div>
+    <div class="card amber"><h3>Still only a string</h3><p>“Output only JSON” is a request. The model can add a greeting, or put the JSON in a <code>```json</code> block.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Structured output</p>
+  <h2>Find the braces, then parse</h2>
+  <div class="body">
+    <pre class=""><code class="language-python">def extract_json(text):
+    m = re.search(r"\{.*\}", text, re.S)
+    return json.loads(m.group(0))</code></pre>
+    <table class="tight">
+    <tr><th>If the model writes …</th><th><code>extract_json</code> gives</th></tr>
+    <tr data-step="1"><td><code>Sure! ```json {"shop_type": "ramen", "price": 320} ```</code></td><td><span class="tag green">dict</span> <code>{'shop_type': 'ramen', …}</code></td></tr>
+    <tr data-step="2"><td><code>I could not find a price.</code></td><td><span class="tag rose">AttributeError</span> no match, so <code>m</code> is <code>None</code></td></tr>
+    <tr data-step="3"><td><code>{'price': 320,}</code></td><td><span class="tag rose">JSONDecodeError</span> needs double quotes</td></tr>
+    </table>
+    <p class="small muted">Three texts written by hand to test the function. <code>re.S</code> lets the dot match line breaks too, so JSON spread over several lines is found.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Structured output</p>
+  <h2><span class="tag amber">Q</span> Parse a course description</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:60px">
+    <div class="stack">
+    <p>Write <code>parse_course(text)</code> that extracts <code>course_name</code>, <code>instructor</code>, <code>time</code> and <code>credits</code> from a course description and returns a dict.</p>
+    <ul><li>Test it on several descriptions written in <em>different styles</em>. Is it reliable?</li><li>If parsing fails, how could you handle it?</li></ul>
+    </div>
+    <figure>
+    <svg viewBox="-3 -3 686 436" role="img" aria-label="A course description turned into four fields">
+            <g class="a-pop" style="--d:0.3s"><rect x="400" y="30" width="260" height="74" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <text x="530" y="76.8" font-size="28" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">course_name</text></g>
+            <path d="M292 191 L378.8 78.9" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="388.0,67.0 385.6,84.1 372.0,73.6" fill="#087d66"/>
+            <g class="a-pop" style="--d:0.44999999999999996s"><rect x="400" y="128" width="260" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="530" y="174.8" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">instructor</text></g>
+            <path d="M292 207 L374.3 171.0" fill="none" stroke="#1d5fae" stroke-width="4"/><polygon points="388.0,165.0 377.7,178.9 370.8,163.1" fill="#1d5fae"/>
+            <g class="a-pop" style="--d:0.6s"><rect x="400" y="226" width="260" height="74" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+            <text x="530" y="272.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">time</text></g>
+            <path d="M292 223 L374.2 257.2" fill="none" stroke="#6a45b0" stroke-width="4"/><polygon points="388.0,263.0 370.8,265.2 377.5,249.3" fill="#6a45b0"/>
+            <g class="a-pop" style="--d:0.75s"><rect x="400" y="324" width="260" height="74" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+            <text x="530" y="370.8" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">credits</text></g>
+            <path d="M292 239 L378.7 349.2" fill="none" stroke="#a85a00" stroke-width="4"/><polygon points="388.0,361.0 372.0,354.5 385.5,343.9" fill="#a85a00"/>
+            <g transform="translate(160 215) scale(1.5)">
+            <path d="M-75.0 -95.0 H47.0 L75.0 -67.0 V95.0 H-75.0 Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M47.0 -95.0 V-67.0 H75.0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-55.0 -51.0 H35.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-55.0 -27.0 H55.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-55.0 -3.0 H35.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-55.0 21.0 H55.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </svg>
+    </figure>
+    </div>
+    <p class="src">Reference solution: <code>q_json.py</code> in the notebook folder</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 3</p>
+  <h1 style="max-width:980px">Tool calling</h1>
+  <p class="sub" style="max-width:900px">The model decides what to call. Your code makes the call.</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">04-LLM-Apps.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="320" cy="600" rx="280" ry="18" fill="#eaf6f1"/>
+    <path d="M196 452 Q250 452 286 400" fill="none" stroke="#142b28" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M444 452 Q390 452 354 400" fill="none" stroke="#142b28" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(150 350) scale(1)">
+    <rect x="-22" y="62" width="44" height="26" rx="6" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <rect x="-74" y="82" width="148" height="120" rx="30" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <circle cx="0" cy="130" r="13" fill="#087d66"/>
+    <rect x="-30" y="164" width="60" height="10" rx="5" fill="#fff" stroke="#142b28" stroke-width="0"/>
+    <path d="M0 -72 V-100" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="0" cy="-112" r="13" fill="#a85a00"/>
+    <rect x="-108" y="-24" width="20" height="48" rx="8" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <rect x="88" y="-24" width="20" height="48" rx="8" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <rect x="-92" y="-72" width="184" height="142" rx="38" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <rect x="-66" y="-44" width="132" height="86" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+    <circle cx="-30" cy="-6" r="9" fill="#142b28"/>
+    <circle cx="30" cy="-6" r="9" fill="#142b28"/>
+    <path d="M-16 18 Q0 32 16 18" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(490 350) scale(1)">
+    <rect x="-22" y="62" width="44" height="26" rx="6" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <rect x="-74" y="82" width="148" height="120" rx="30" fill="#cfe1f6" stroke="#142b28" stroke-width="5"/>
+    <circle cx="0" cy="130" r="13" fill="#1d5fae"/>
+    <rect x="-30" y="164" width="60" height="10" rx="5" fill="#fff" stroke="#142b28" stroke-width="0"/>
+    <path d="M0 -72 V-100" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="0" cy="-112" r="13" fill="#a85a00"/>
+    <rect x="-108" y="-24" width="20" height="48" rx="8" fill="#cfe1f6" stroke="#142b28" stroke-width="5"/>
+    <rect x="88" y="-24" width="20" height="48" rx="8" fill="#cfe1f6" stroke="#142b28" stroke-width="5"/>
+    <rect x="-92" y="-72" width="184" height="142" rx="38" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <rect x="-66" y="-44" width="132" height="86" rx="24" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <circle cx="-30" cy="-6" r="9" fill="#142b28"/>
+    <circle cx="30" cy="-6" r="9" fill="#142b28"/>
+    <path d="M-16 18 Q0 32 16 18" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-84 -66 Q-80 -132 0 -134 Q80 -132 84 -66 Z" fill="#f2b632" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M-104 -66 H104" fill="none" stroke="#142b28" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M0 -132 V-96" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g class="a-pop" style="--d:0.4s"><g transform="translate(320 352) scale(1)">
+    <rect x="-58" y="-50" width="116" height="100" rx="10" fill="#fff7e6" stroke="#142b28" stroke-width="5"/>
+    <path d="M-36 -22 H36 M-36 2 H20 M-36 26 H30" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></g>
+    <circle cx="286" cy="398" r="13" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <circle cx="354" cy="398" r="13" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <g class="a-pop" style="--d:0.2s"><g transform="translate(150 128) scale(1)">
+    <rect x="-104" y="-44" width="208" height="88" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+    <text x="0" y="11" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">please call</text>
+    </g></g>
+    <g class="a-pop" style="--d:0.7s"><g transform="translate(490 112) scale(1)">
+    <rect x="-104" y="-44" width="208" height="88" rx="24" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/>
+    <text x="0" y="11" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">on it</text>
+    </g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tool calling</p>
+  <h2>Two things a language model is bad at</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;gap:40px">
+    <div class="card amber"><h3>Arithmetic</h3><p class="big center" style="font-family:var(--mono)">12345 × 6789 − 1000</p><p>It predicts digits that look right. A calculator computes them.</p></div>
+    <div class="card blue"><h3>Anything after training</h3><p class="big center">the weather right now</p><p>The answer is not in its weights. A program can go and ask.</p></div>
+    </div>
+    <div class="callout"><b>Tools.</b> The model decides <em>when</em> to call a function and with <em>which arguments</em>. Our code runs it and sends the result back. This is the foundation of <em>AI agents</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tool calling</p>
+  <h2>The docstring is the manual</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr;gap:40px">
+    <pre class="s"><code class="language-python">def get_weather(city: str) -&gt; str:
+    """
+    Get the current weather for a city.
+
+    Args:
+        city: The city name, e.g. "Taipei"
+    """
+    fake_data = {"Taipei": "Cloudy, 24°C",
+                 "Taichung": "Sunny, 28°C",
+                 "Kaohsiung": "Sunny, 30°C"}
+    return fake_data.get(city, "No data found")</code></pre>
+    <div class="stack">
+    <p><code>apply_chat_template(tools=...)</code> builds this JSON schema (shortened):</p>
+    <pre class="s"><code class="language-json">{"name": "get_weather",
+ "description":
+   "Get the current weather for a city.",
+ "parameters": {
+   "type": "object",
+   "properties": {"city": {
+     "type": "string",
+     "description": "The city name, ..."}},
+   "required": ["city"]}}</code></pre>
+    </div>
+    </div>
+    <p class="center">Type hints and docstring become the description. The model never sees the body, so <em>an unclear docstring is a bug</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tool calling</p>
+  <h2>What the two sides write to each other</h2>
+  <div class="body">
+    <div class="cols" style="--n:2;gap:50px">
+    <div class="stack">
+    <h3>In the prompt</h3>
+    <pre class="s"><code class="language-text"># Tools
+...
+&lt;tools&gt;
+{"type": "function", "function":
+  {"name": "get_weather", ...}}
+{"type": "function", "function":
+  {"name": "calculator", ...}}
+&lt;/tools&gt;</code></pre>
+    </div>
+    <div class="stack">
+    <h3>From the model</h3>
+    <pre class="s"><code class="language-text">&lt;tool_call&gt;
+{"name": "get_weather",
+ "arguments": {"city": "Taipei"}}
+&lt;/tool_call&gt;</code></pre>
+    <h3>Back to the model</h3>
+    <pre class="s"><code class="language-json">{"role": "tool", "name": "get_weather",
+ "content": "Cloudy, 24°C"}</code></pre>
+    </div>
+    </div>
+    <p>It is all text. This is Qwen3’s format, and other models use other tags. Print the template with <code>tokenize=False</code> to read the whole prompt.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tool calling</p>
+  <h2>One question, two calls</h2>
+  <div class="body fill">
+    <canvas data-demo="agent" width="1620" height="680"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tool calling</p>
+  <h2>The agent loop</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">def run_agent(question, max_turns=5):
+    messages = [{"role": "user", "content": question}]
+    available = {f.__name__: f for f in tools}
+    for _ in range(max_turns):
+        text = ...           # template with tools=tools, generate, decode
+        calls = parse_tool_calls(text)
+        if not calls:
+            return text
+        messages.append({"role": "assistant", "content": "", "tool_calls":
+            [{"type": "function", "function": c} for c in calls]})
+        for c in calls:
+            result = available[c["name"]](**c["arguments"])
+            messages.append({"role": "tool", "name": c["name"], "content": result})</code></pre>
+    <ul><li>No tool call in the text means the model is ready to answer.</li><li><code>max_turns</code> stops a model that keeps calling tools.</li></ul>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tool calling</p>
+  <h2>Reading the calls out of the text</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">def parse_tool_calls(text):
+    return [json.loads(m) for m in
+            re.findall(r"&lt;tool_call&gt;\s*(\{.*?\})\s*&lt;/tool_call&gt;", text, re.S)]</code></pre>
+    <div class="cols" style="grid-template-columns:1.45fr 1fr;gap:40px">
+    <div class="stack">
+    <p>Two calls in Qwen3’s format:</p>
+    <pre class="s"><code class="language-text">&lt;tool_call&gt;
+{"name": "get_weather", "arguments": {"city": "Taipei"}}
+&lt;/tool_call&gt;
+&lt;tool_call&gt;
+{"name": "get_weather", "arguments": {"city": "Kaohsiung"}}
+&lt;/tool_call&gt;</code></pre>
+    </div>
+    <div class="stack">
+    <p>The function returns:</p>
+    <pre class="s out"><code>[{'name': 'get_weather',
+  'arguments': {'city': 'Taipei'}},
+ {'name': 'get_weather',
+  'arguments': {'city': 'Kaohsiung'}}]</code></pre>
+    </div>
+    </div>
+    <p><code>.*?</code> stops at the first closing tag. A greedy <code>.*</code> would swallow both calls as one.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tool calling</p>
+  <h2>A calculator for the model</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:50px">
+    <div class="stack">
+    <pre class="s"><code class="language-python">def calculator(expression: str) -&gt; str:
+    """
+    Evaluate a math expression, e.g. "(3+5)*2".
+
+    Args:
+        expression: A math expression in Python syntax
+    """
+    return str(eval(expression, {"__builtins__": {}}))</code></pre>
+    <p>Ask: “What is 12345 times 6789, minus 1000?”</p>
+    </div>
+    <div class="stack">
+    <div class="card green"><h4>If the model sends</h4><p><code>12345*6789-1000</code></p><h4>the tool returns</h4><p class="num" style="font-size:64px">83809205</p></div>
+    </div>
+    </div>
+    <div class="callout rose"><b>Good enough for class.</b> Python code can still reach dangerous objects from a plain <code>()</code>, even with empty builtins, so an app for other people needs a real expression parser instead of <code>eval</code>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tool calling</p>
+  <h2><span class="tag amber">Q</span> What day is it today?</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:60px">
+    <div class="stack">
+    <p>Add a tool <code>get_time()</code> that returns the current date and time (<code>datetime.now()</code>). Then ask the model “What day of the week is it today?”</p>
+    <div class="card amber"><h4>Watch out</h4><p>Small models don’t always call the tool as they should. Sometimes they just make up an answer (<em>hallucination</em>).</p></div>
+    <p>Try different phrasings, or ask it explicitly to use a tool, and compare the results.</p>
+    </div>
+    <figure>
+    <svg viewBox="-3 -3 666 416" role="img" aria-label="A clock and a puzzled robot">
+            <circle cx="170" cy="170" r="130" fill="#fff" stroke="#a85a00" stroke-width="10"/>
+            <path d="M282.0 170.0 L254.0 170.0" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M267.0 226.0 L251.4 217.0" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M226.0 267.0 L217.0 251.4" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M170.0 282.0 L170.0 254.0" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M114.0 267.0 L123.0 251.4" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M73.0 226.0 L88.6 217.0" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M58.0 170.0 L86.0 170.0" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M73.0 114.0 L88.6 123.0" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M114.0 73.0 L123.0 88.6" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M170.0 58.0 L170.0 86.0" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M226.0 73.0 L217.0 88.6" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M267.0 114.0 L251.4 123.0" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M170 170 V96" fill="none" stroke="#142b28" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M170 170 L222 200" fill="none" stroke="#142b28" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="170" cy="170" r="10" fill="#142b28"/>
+            <g transform="translate(470 200) scale(0.95)">
+            <rect x="-22" y="62" width="44" height="26" rx="6" fill="#fff" stroke="#142b28" stroke-width="5"/>
+            <rect x="-74" y="82" width="148" height="120" rx="30" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+            <circle cx="0" cy="130" r="13" fill="#087d66"/>
+            <rect x="-30" y="164" width="60" height="10" rx="5" fill="#fff" stroke="#142b28" stroke-width="0"/>
+            <path d="M0 -72 V-100" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="0" cy="-112" r="13" fill="#a85a00"/>
+            <rect x="-108" y="-24" width="20" height="48" rx="8" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+            <rect x="88" y="-24" width="20" height="48" rx="8" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+            <rect x="-92" y="-72" width="184" height="142" rx="38" fill="#fff" stroke="#142b28" stroke-width="6"/>
+            <rect x="-66" y="-44" width="132" height="86" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <circle cx="-30" cy="-6" r="9" fill="#142b28"/>
+            <circle cx="30" cy="-6" r="9" fill="#142b28"/>
+            <path d="M-14 24 H14" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <text x="600" y="80" font-size="90" fill="#a85a00" text-anchor="middle" font-weight="800">?</text>
+          </svg>
+    </figure>
+    </div>
+    <p class="src">Reference solution: <code>q_tool.py</code> in the notebook folder</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 4</p>
+  <h1 style="max-width:980px">Retrieval: RAG</h1>
+  <p class="sub" style="max-width:900px">An exam with an open book, and somebody who finds the right page</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">04-LLM-Apps.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="70" y="60.8" width="60" height="115.2" rx="6" fill="#cfe9df" stroke="#142b28" stroke-width="5"/><path d="M84 89.6 H116" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="138" y="75.2" width="76" height="100.8" rx="6" fill="#cfe1f6" stroke="#142b28" stroke-width="5"/><path d="M152 100.39999999999999 H200" fill="none" stroke="#1d5fae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="222" y="51.2" width="60" height="124.8" rx="6" fill="#f6dfae" stroke="#142b28" stroke-width="5"/><path d="M236 82.39999999999999 H268" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="290" y="70.4" width="70" height="105.6" rx="6" fill="#f3c9d0" stroke="#142b28" stroke-width="5"/><path d="M304 96.8 H346" fill="none" stroke="#b3364a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="368" y="58.4" width="62" height="117.6" rx="6" fill="#ddd0f3" stroke="#142b28" stroke-width="5"/><path d="M382 87.8 H416" fill="none" stroke="#6a45b0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="50" y="176" width="540" height="20" rx="6" fill="#e6cfa6" stroke="#142b28" stroke-width="5"/>
+    <g class="a-pop" style="--d:0.2s"><g transform="translate(490 120) scale(1)">
+    <path d="M-26 0 V-60" fill="none" stroke="#142b28" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-45.0 -52.0 H17.0 L45.0 -24.0 V52.0 H-45.0 Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M17.0 -52.0 V-24.0 H45.0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-25.0 -8.0 H5.0" fill="none" stroke="#087d66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-25.0 16.0 H25.0" fill="none" stroke="#087d66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-25.0 40.0 H5.0" fill="none" stroke="#087d66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></g>
+    <g transform="translate(320 360) scale(1.05)">
+    <rect x="-22" y="62" width="44" height="26" rx="6" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <rect x="-74" y="82" width="148" height="120" rx="30" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <circle cx="0" cy="130" r="13" fill="#087d66"/>
+    <rect x="-30" y="164" width="60" height="10" rx="5" fill="#fff" stroke="#142b28" stroke-width="0"/>
+    <path d="M0 -72 V-100" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="0" cy="-112" r="13" fill="#a85a00"/>
+    <rect x="-108" y="-24" width="20" height="48" rx="8" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <rect x="88" y="-24" width="20" height="48" rx="8" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <rect x="-92" y="-72" width="184" height="142" rx="38" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <rect x="-66" y="-44" width="132" height="86" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+    <circle cx="-30" cy="-6" r="9" fill="#142b28"/>
+    <circle cx="30" cy="-6" r="9" fill="#142b28"/>
+    <path d="M-16 18 Q0 32 16 18" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="-30" cy="-6" r="24" fill="none" stroke="#142b28" stroke-width="5"/>
+    <circle cx="30" cy="-6" r="24" fill="none" stroke="#142b28" stroke-width="5"/>
+    <path d="M-6 -6 H6" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <rect x="70" y="560" width="500" height="24" rx="8" fill="#e6cfa6" stroke="#142b28" stroke-width="5"/>
+    <path d="M320 556 Q250 506 150 522 V444 Q250 430 320 478 Q390 430 490 444 V522 Q390 506 320 556 Z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M320 478 V556" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M184 468 Q240 464 286 488 M184 492 Q240 488 286 512" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M456 468 Q400 464 354 488" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-pop" style="--d:.6s"><path d="M456 494 Q400 490 354 514" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Retrieval: RAG</p>
+  <h2>Look it up first, then answer</h2>
+  <div class="body fill">
+    <figure>
+    <svg viewBox="-3 -3 1546 506" role="img" aria-label="The RAG pipeline">
+            <g transform="translate(100 110) scale(1)">
+            <path d="M-50.0 -65.0 H22.0 L50.0 -37.0 V65.0 H-50.0 Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M22.0 -65.0 V-37.0 H50.0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-30.0 -21.0 H10.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-30.0 3.0 H30.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-30.0 27.0 H10.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(116 96) scale(1)">
+            <path d="M-50.0 -65.0 H22.0 L50.0 -37.0 V65.0 H-50.0 Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M22.0 -65.0 V-37.0 H50.0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-30.0 -21.0 H10.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-30.0 3.0 H30.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-30.0 27.0 H10.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(132 82) scale(1)">
+            <path d="M-50.0 -65.0 H22.0 L50.0 -37.0 V65.0 H-50.0 Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M22.0 -65.0 V-37.0 H50.0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-30.0 -21.0 H10.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-30.0 3.0 H30.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-30.0 27.0 H10.0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <path d="M210 100 L283.0 100.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="300.0,100.0 283.0,109.5 283.0,90.5" fill="#56716a"/>
+            <rect x="310" y="45" width="240" height="110" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+            <text x="430" y="92.44" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">embedding</text>
+            <text x="430" y="127.16" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">model</text>
+            <path d="M560 100 L633.0 100.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="650.0,100.0 633.0,109.5 633.0,90.5" fill="#56716a"/>
+            <rect x="660" y="45" width="250" height="110" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+            <text x="785" y="92.44" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">one vector</text>
+            <text x="785" y="127.16" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">per chunk</text>
+            <text x="140" y="215" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">documents, in chunks</text>
+            <rect x="20" y="300" width="240" height="100" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+            <text x="140" y="360.5" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650">question</text>
+            <path d="M272 350 L283.0 350.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="300.0,350.0 283.0,359.5 283.0,340.5" fill="#56716a"/>
+            <rect x="310" y="295" width="240" height="110" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+            <text x="430" y="342.44" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">embedding</text>
+            <text x="430" y="377.16" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">model</text>
+            <path d="M560 350 L633.0 350.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="650.0,350.0 633.0,359.5 633.0,340.5" fill="#56716a"/>
+            <rect x="660" y="295" width="250" height="110" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <text x="785" y="342.44" font-size="28" fill="#087d66" text-anchor="middle" font-weight="650">most similar</text>
+            <text x="785" y="377.16" font-size="28" fill="#087d66" text-anchor="middle" font-weight="650">chunks</text>
+            <path d="M785 160 L785.0 268.0" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="785.0,285.0 775.5,268.0 794.5,268.0" fill="#087d66"/>
+            <path d="M920 350 L993.0 350.0" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="1010.0,350.0 993.0,359.5 993.0,340.5" fill="#087d66"/>
+            <rect x="1020" y="270" width="270" height="160" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="1155" y="325.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">prompt:</text>
+            <text x="1155" y="359.8" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">chunks +</text>
+            <text x="1155" y="394.52" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">question</text>
+            <path d="M1300 350 L1353.0 350.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1370.0,350.0 1353.0,359.5 1353.0,340.5" fill="#56716a"/>
+            <rect x="1380" y="295" width="150" height="110" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <text x="1455" y="362.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650">LLM</text>
+            <path d="M140 410 V480 H1155 V470" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M1155 482 L1155.0 453.0" fill="none" stroke="#a85a00" stroke-width="5"/><polygon points="1155.0,436.0 1164.5,453.0 1145.5,453.0" fill="#a85a00"/>
+          </svg>
+    </figure>
+    <div class="cols" style="--n:3;gap:30px">
+    <div class="card violet"><h3>1 Split and embed</h3><p>Cut the documents into small chunks and turn each into a vector.</p></div>
+    <div class="card green"><h3>2 Retrieve</h3><p>Find the chunks most similar to the question.</p></div>
+    <div class="card blue"><h3>3 Generate</h3><p>Put them into the prompt together with the question.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Retrieval: RAG</p>
+  <h2>Six facts the model has never seen</h2>
+  <div class="body">
+    <table class="tight">
+    <tr><td style="width:70px"><b>1</b></td><td>Three homework assignments, 20% each; final project 40%</td></tr>
+    <tr><td style="width:70px"><b>2</b></td><td>Late homework loses 10% per day; more than one week late, no credit</td></tr>
+    <tr><td style="width:70px"><b>3</b></td><td>Final projects in groups of 2 to 3, week 16, 10 minutes per group</td></tr>
+    <tr><td style="width:70px"><b>4</b></td><td>TA office hours: Wednesdays 2 to 4 PM, Room 305, Computer Science Building</td></tr>
+    <tr><td style="width:70px"><b>5</b></td><td>The course uses the T4 GPU on Google Colab</td></tr>
+    <tr><td style="width:70px"><b>6</b></td><td>Lectures: Tuesdays 9 AM to 12 PM, Room 201, General Classroom Building</td></tr>
+    </table>
+    <pre class="s"><code class="language-python">embedder = SentenceTransformer("Qwen/Qwen3-Embedding-0.6B", device=device)
+embedder.half()                  # fp16
+doc_emb = embedder.encode(docs)  # one row per sentence</code></pre>
+    <p class="muted">The rules of this course, shortened here. Each sentence is one chunk.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Retrieval: RAG</p>
+  <h2>Near in the space means near in meaning</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:60px">
+    <canvas data-demo="embed" width="900" height="620"></canvas>
+    <div class="stack">
+    <p class="big">Each text becomes a point. A question lands near the texts that <em>mean</em> something similar.</p>
+    <p>Real vectors have many more than two numbers, and nearness is measured by cosine similarity.</p>
+    <p class="small muted">A schematic map: the places are chosen to show the idea.</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Retrieval: RAG</p>
+  <h2>Why not just match words?</h2>
+  <div class="body">
+    <div class="cols" style="--n:2;gap:70px">
+    <div class="stack">
+    <p>“What happens if I hand in <b>homework late</b>?”</p>
+    <figure>
+    <svg viewBox="-3 -3 686 342" role="img" aria-label="TF-IDF similarity, first question">
+            <text x="0" y="30" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 1</text>
+            <rect x="90" y="0" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <rect class="a-grow" x="90" y="0" width="72" height="40" rx="8" fill="#9cc7ba"/>
+            <text x="590" y="30" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0.15</text>
+            <text x="0" y="86" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 2</text>
+            <rect x="90" y="56" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <rect class="a-grow" x="90" y="56" width="360" height="40" rx="8" fill="#087d66"/>
+            <text x="590" y="86" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0.75</text>
+            <text x="0" y="142" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 3</text>
+            <rect x="90" y="112" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <text x="590" y="142" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0</text>
+            <text x="0" y="198" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 4</text>
+            <rect x="90" y="168" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <text x="590" y="198" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0</text>
+            <text x="0" y="254" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 5</text>
+            <rect x="90" y="224" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <text x="590" y="254" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0</text>
+            <text x="0" y="310" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 6</text>
+            <rect x="90" y="280" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <text x="590" y="310" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0</text>
+          </svg>
+    </figure>
+    </div>
+    <div class="stack">
+    <p>“What happens if my <b>assignment</b> is <b>overdue</b>?”</p>
+    <figure>
+    <svg viewBox="-3 -3 686 342" role="img" aria-label="TF-IDF similarity, second question">
+            <text x="0" y="30" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 1</text>
+            <rect x="90" y="0" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <text x="590" y="30" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0</text>
+            <text x="0" y="86" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 2</text>
+            <rect x="90" y="56" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <text x="590" y="86" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0</text>
+            <text x="0" y="142" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 3</text>
+            <rect x="90" y="112" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <text x="590" y="142" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0</text>
+            <text x="0" y="198" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 4</text>
+            <rect x="90" y="168" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <text x="590" y="198" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0</text>
+            <text x="0" y="254" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 5</text>
+            <rect x="90" y="224" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <text x="590" y="254" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0</text>
+            <text x="0" y="310" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">doc 6</text>
+            <rect x="90" y="280" width="480" height="40" rx="8" fill="#f1f4f3"/>
+            <text x="590" y="310" font-size="26" fill="#142b28" text-anchor="start" font-weight="700">0</text>
+          </svg>
+    </figure>
+    </div>
+    </div>
+    <p class="center">TF-IDF counts shared words, and to it “assignment” and “assignments” are two different words. An embedding model is trained to see <em>the same meaning</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Retrieval: RAG</p>
+  <h2>Retrieve: compare one vector with all of them</h2>
+  <div class="body">
+    <pre class=""><code class="language-python">def retrieve(query, k=2):
+    q_emb = embedder.encode([query], prompt_name="query")
+    scores = embedder.similarity(q_emb, doc_emb)[0]
+    top = scores.argsort(descending=True)[:k]
+    return [(docs[i], scores[i].item()) for i in top]</code></pre>
+    <div class="cols" style="--n:2;gap:40px">
+    <div class="card violet"><h3><code>prompt_name="query"</code></h3><p>Qwen3-Embedding wants an instruction in front of a <em>question</em>. Documents go in as they are.</p></div>
+    <div class="card green"><h3>Top <code>k</code></h3><p>Too few and the answer may be missing. Too many and the prompt fills up with things that don’t matter.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Retrieval: RAG</p>
+  <h2>Put the chunks into the prompt</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">def rag(question):
+    context = "\n".join(f"- {d}" for d, _ in retrieve(question, k=3))
+    prompt = ("Answer the question based on the information below. "
+              "If the answer is not in the information, say you don't know."
+              f"\n\nInformation:\n{context}\n\nQuestion: {question}")
+    return chat([{"role": "user", "content": prompt}])</code></pre>
+    <table class="tight">
+    <tr><th>Question</th><th>What a good answer needs</th></tr>
+    <tr data-step="1"><td>What happens if my homework is three days late?</td><td>doc 2, and 3 × 10%</td></tr>
+    <tr data-step="2"><td>Where can I go to ask the TA questions?</td><td>doc 4</td></tr>
+    <tr data-step="3"><td>What does the final exam cover?</td><td>no document has it: the model should say it <em>doesn’t know</em></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Retrieval: RAG</p>
+  <h2><span class="tag amber">Q</span> RAG on a document of your own</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:70px">
+    <div class="stack">
+    <p class="big">Pick a document, for example a Wikipedia article or a course syllabus. Split it into paragraphs, build a RAG system on it, and ask it a few questions.</p>
+    <div class="card amber"><h4>Hint</h4><p><code>text.split("\n\n")</code> is a simple way to split paragraphs.</p></div>
+    </div>
+    <figure>
+    <svg viewBox="-3 -3 606 446" role="img" aria-label="A long page cut into paragraphs">
+            <rect x="30" y="10" width="230" height="420" rx="14" fill="#fff" stroke="#142b28" stroke-width="5"/>
+            <path d="M56 44 H234" fill="none" stroke="#1d5fae" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 71 H234" fill="none" stroke="#1d5fae" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 98 H170" fill="none" stroke="#1d5fae" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 145 H234" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 172 H234" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 199 H170" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 246 H234" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 273 H234" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 300 H170" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 347 H234" fill="none" stroke="#6a45b0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 374 H234" fill="none" stroke="#6a45b0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 401 H170" fill="none" stroke="#6a45b0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M280 220 L331.0 220.0" fill="none" stroke="#56716a" stroke-width="6"/><polygon points="350.0,220.0 331.0,230.4 331.0,209.6" fill="#56716a"/>
+            <g class="a-pop" style="--d:0.2s"><rect x="370" y="14" width="210" height="88" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+            <path d="M392 40 H556" fill="none" stroke="#1d5fae" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M392 60 H556" fill="none" stroke="#1d5fae" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M392 80 H500" fill="none" stroke="#1d5fae" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="a-pop" style="--d:0.35s"><rect x="370" y="120" width="210" height="88" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+            <path d="M392 146 H556" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M392 166 H556" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M392 186 H500" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="a-pop" style="--d:0.5s"><rect x="370" y="226" width="210" height="88" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+            <path d="M392 252 H556" fill="none" stroke="#a85a00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M392 272 H556" fill="none" stroke="#a85a00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M392 292 H500" fill="none" stroke="#a85a00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="a-pop" style="--d:0.6499999999999999s"><rect x="370" y="332" width="210" height="88" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/></g>
+            <path d="M392 358 H556" fill="none" stroke="#6a45b0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M392 378 H556" fill="none" stroke="#6a45b0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M392 398 H500" fill="none" stroke="#6a45b0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+    </figure>
+    </div>
+    <p class="src">Reference solution: <code>q_rag.py</code> in the notebook folder</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 5</p>
+  <h1 style="max-width:980px">Quantization</h1>
+  <p class="sub" style="max-width:900px">A larger model on the same T4</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">04-LLM-Apps.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/04-LLM-Apps.ipynb">Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="250" cy="470" rx="220" ry="18" fill="#eaf6f1"/>
+    <g transform="translate(262 330) scale(1.12)">
+    <path d="M-92 70 V128 M-30 80 V128 M50 80 V128 M104 66 V128" fill="none" stroke="#8fa6a0" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="6" cy="10" rx="136" ry="92" fill="#c9d8d3" stroke="#142b28" stroke-width="5"/>
+    <path d="M140 -20 q34 10 28 56" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-168 30 Q-176 104 -150 128 Q-138 138 -128 124 Q-146 96 -132 48 Z" fill="#c9d8d3" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="-118" cy="-10" r="66" fill="#c9d8d3" stroke="#142b28" stroke-width="5"/>
+    <ellipse cx="-64" cy="-18" rx="40" ry="54" fill="#b3c8c1" stroke="#142b28" stroke-width="5"/>
+    <circle cx="-138" cy="-18" r="7" fill="#142b28"/>
+    <path d="M-134 14 Q-120 26 -106 16" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="-112" cy="6" r="9" fill="#f3c9d0"/>
+    </g>
+    <text x="250" y="150" font-size="36" fill="#56716a" text-anchor="middle" font-weight="700">16 bits per weight</text>
+    <g class="a-pop" style="--d:0.5s"><g transform="translate(530 462) scale(0.42)">
+    <path d="M-92 70 V128 M-30 80 V128 M50 80 V128 M104 66 V128" fill="none" stroke="#8fa6a0" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="6" cy="10" rx="136" ry="92" fill="#c9d8d3" stroke="#142b28" stroke-width="5"/>
+    <path d="M140 -20 q34 10 28 56" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-168 30 Q-176 104 -150 128 Q-138 138 -128 124 Q-146 96 -132 48 Z" fill="#c9d8d3" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="-118" cy="-10" r="66" fill="#c9d8d3" stroke="#142b28" stroke-width="5"/>
+    <ellipse cx="-64" cy="-18" rx="40" ry="54" fill="#b3c8c1" stroke="#142b28" stroke-width="5"/>
+    <circle cx="-138" cy="-18" r="7" fill="#142b28"/>
+    <path d="M-134 14 Q-120 26 -106 16" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="-112" cy="6" r="9" fill="#f3c9d0"/>
+    </g></g>
+    <text x="530" y="560" font-size="36" fill="#087d66" text-anchor="middle" font-weight="700">4 bits</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Quantization</p>
+  <h2>16 bits down to 4</h2>
+  <div class="body fill">
+    <figure>
+    <svg viewBox="-3 -3 1506 446" role="img" aria-label="Memory bars in gigabytes">
+            <text x="0" y="64" font-size="32" fill="#142b28" text-anchor="start" font-weight="700">Qwen3-1.7B, fp16</text>
+            <text x="0" y="100" font-size="24" fill="#56716a" text-anchor="start" font-weight="500">used so far</text>
+            <rect class="a-grow" style="--d:0s" x="420" y="20" width="231" height="84" rx="12" fill="#1d5fae"/>
+            <text x="673" y="76" font-size="36" fill="#1d5fae" text-anchor="start" font-weight="800">≈ 3.5 GB</text>
+            <text x="0" y="194" font-size="32" fill="#142b28" text-anchor="start" font-weight="700">Qwen3-4B, fp16</text>
+            <text x="0" y="230" font-size="24" fill="#56716a" text-anchor="start" font-weight="500">16 bits a weight</text>
+            <rect class="a-grow" style="--d:0.3s" x="420" y="150" width="528" height="84" rx="12" fill="#a85a00"/>
+            <text x="970" y="206" font-size="36" fill="#a85a00" text-anchor="start" font-weight="800">8 GB</text>
+            <text x="0" y="324" font-size="32" fill="#142b28" text-anchor="start" font-weight="700">Qwen3-4B, NF4</text>
+            <text x="0" y="360" font-size="24" fill="#56716a" text-anchor="start" font-weight="500">4 bits a weight</text>
+            <rect class="a-grow" style="--d:0.6s" x="420" y="280" width="165" height="84" rx="12" fill="#087d66"/>
+            <text x="607" y="336" font-size="36" fill="#087d66" text-anchor="start" font-weight="800">≈ 2.5 GB</text>
+            <path d="M1410 0 V390" fill="none" stroke="#b3364a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+            <text x="1398" y="424" font-size="26" fill="#b3364a" text-anchor="end" font-weight="700">15 GB on a T4</text>
+          </svg>
+    <figcaption>Sizes from the notebook</figcaption>
+    </figure>
+    <p class="center">About a quarter of the memory, with little loss in quality. The larger 4B model now takes <em>less room</em> than the 1.7B one did.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Quantization</p>
+  <h2>Four bits: every weight picks one of 16 levels</h2>
+  <div class="body fill">
+    <canvas data-demo="nf4" width="1640" height="570"></canvas>
+    <p class="center">Weights crowd around zero, and NF4 puts more of its 16 levels there. The weights here are random numbers from a normal distribution, scaled in blocks of 64.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Quantization</p>
+  <h2>Loading a model in 4 bits</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">from transformers import BitsAndBytesConfig
+bnb_config = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                bnb_4bit_compute_dtype=torch.float16)
+model = AutoModelForCausalLM.from_pretrained(
+    "Qwen/Qwen3-4B-Instruct-2507",
+    quantization_config=bnb_config, device_map="auto")
+print(f"Memory: {model.get_memory_footprint()/1e9:.2f} GB")</code></pre>
+    <div class="cols" style="--n:2;gap:40px">
+    <div class="card green"><h3>Stored in 4 bits</h3><p>NF4 codes, plus one scale for every block of 64 weights</p></div>
+    <div class="card blue"><h3>Computed in 16</h3><p>A layer turns its weights back into fp16 just before it multiplies.</p></div>
+    </div>
+    <p class="muted">Free the old models first: <code>del model, embedder</code>, then <code>gc.collect()</code> and <code>torch.cuda.empty_cache()</code>.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 6</p>
+  <h1 style="max-width:980px">Images and text</h1>
+  <p class="sub" style="max-width:900px">One space for pictures and words, then a model that reads both</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/06-Vision-Language.ipynb">06-Vision-Language.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/06-Vision-Language.ipynb">Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="200" cy="600" rx="170" ry="18" fill="#eaf6f1"/>
+    <g class="a-fade" style="--d:.5s"><path d="M264 344 L384 200 M264 372 L384 380" fill="none" stroke="#087d66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(200 372) scale(1.08)">
+    <rect x="-22" y="62" width="44" height="26" rx="6" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <rect x="-74" y="82" width="148" height="120" rx="30" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <circle cx="0" cy="130" r="13" fill="#087d66"/>
+    <rect x="-30" y="164" width="60" height="10" rx="5" fill="#fff" stroke="#142b28" stroke-width="0"/>
+    <path d="M0 -72 V-100" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="0" cy="-112" r="13" fill="#a85a00"/>
+    <rect x="-108" y="-24" width="20" height="48" rx="8" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <rect x="88" y="-24" width="20" height="48" rx="8" fill="#cfe9df" stroke="#142b28" stroke-width="5"/>
+    <rect x="-92" y="-72" width="184" height="142" rx="38" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <rect x="-66" y="-44" width="132" height="86" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+    <circle cx="-30" cy="-6" r="9" fill="#142b28"/>
+    <circle cx="30" cy="-6" r="9" fill="#142b28"/>
+    <path d="M-16 18 Q0 32 16 18" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="-30" cy="-6" r="24" fill="none" stroke="#142b28" stroke-width="5"/>
+    <circle cx="30" cy="-6" r="24" fill="none" stroke="#142b28" stroke-width="5"/>
+    <path d="M-6 -6 H6" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <rect x="376" y="150" width="230" height="250" rx="12" fill="#e6cfa6" stroke="#142b28" stroke-width="6"/>
+    <rect x="396" y="170" width="190" height="210" rx="4" fill="#edf4fc" stroke="#142b28" stroke-width="4"/>
+    <g transform="translate(491 284) scale(1)">
+    <path d="M-62 -20 L-58 -84 L-18 -56 Q0 -60 18 -56 L58 -84 L62 -20 Q66 48 0 52 Q-66 48 -62 -20 Z" fill="#e9a94e" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="-24" cy="-10" r="7" fill="#142b28"/>
+    <circle cx="24" cy="-10" r="7" fill="#142b28"/>
+    <path d="M-14 14 Q-7 24 0 14 Q7 24 14 14" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-7 4 H7 L0 12 Z" fill="#b3364a"/>
+    <path d="M-46 10 L-80 4 M-46 18 L-80 22 M46 10 L80 4 M46 18 L80 22" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g class="a-pop" style="--d:0.8s"><g transform="translate(330 70) scale(1)">
+    <rect x="-150" y="-42" width="300" height="84" rx="26" fill="#fff" stroke="#087d66" stroke-width="4"/>
+    <text x="0" y="11" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">image + text</text>
+    </g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2>SigLIP 2: one space for images and texts</h2>
+  <div class="body fill">
+    <figure>
+    <svg viewBox="-3 -3 1296 426" role="img" aria-label="Two encoders produce vectors on the same sphere">
+            <rect x="0" y="20" width="170" height="150" rx="14" fill="#fff" stroke="#142b28" stroke-width="5"/>
+            <g transform="translate(85 104) scale(0.85)">
+            <path d="M-62 -20 L-58 -84 L-18 -56 Q0 -60 18 -56 L58 -84 L62 -20 Q66 48 0 52 Q-66 48 -62 -20 Z" fill="#2f3b39" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-24" cy="-10" r="8" fill="#fff"/>
+            <circle cx="24" cy="-10" r="8" fill="#fff"/>
+            <circle cx="-24" cy="-10" r="4" fill="#142b28"/>
+            <circle cx="24" cy="-10" r="4" fill="#142b28"/>
+            <path d="M-14 14 Q-7 24 0 14 Q7 24 14 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-46 10 L-80 4 M-46 18 L-80 22 M46 10 L80 4 M46 18 L80 22" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <rect x="250" y="40" width="260" height="110" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <text x="380" y="105.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">image encoder</text>
+            <path d="M182 95 L223.0 95.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="240.0,95.0 223.0,104.5 223.0,85.5" fill="#56716a"/>
+            <path d="M520 95 L624.5 142.9" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="640.0,150.0 620.6,151.6 628.5,134.3" fill="#087d66"/>
+            <rect x="0" y="280" width="190" height="90" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="95" y="334.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">“a black cat”</text>
+            <rect x="250" y="270" width="260" height="110" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="380" y="335.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650">text encoder</text>
+            <path d="M200 325 L223.0 325.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="240.0,325.0 223.0,334.5 223.0,315.5" fill="#56716a"/>
+            <path d="M520 325 L624.9 269.9" fill="none" stroke="#1d5fae" stroke-width="5"/><polygon points="640.0,262.0 629.4,278.3 620.5,261.5" fill="#1d5fae"/>
+            <circle cx="850" cy="206" r="200" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="4"/>
+            <path d="M850 206 L992.6 94.6" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="1007.6,82.9 999.0,102.8 986.2,86.4" fill="#087d66"/>
+            <text x="1023.6" y="74.8677" font-size="26" fill="#087d66" text-anchor="start" font-weight="700">cat picture</text>
+            <path d="M850 206 L1012.7 126.7" fill="none" stroke="#1d5fae" stroke-width="6"/><polygon points="1029.8,118.3 1017.2,136.0 1008.1,117.3" fill="#1d5fae"/>
+            <text x="1047.76" y="130.326" font-size="26" fill="#1d5fae" text-anchor="start" font-weight="700">“a black cat”</text>
+            <path d="M850 206 L1000.1 307.2" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="1015.8,317.8 994.2,315.8 1005.9,298.6" fill="#087d66"/>
+            <text x="1033.81" y="323.839" font-size="26" fill="#087d66" text-anchor="start" font-weight="700">dog picture</text>
+            <path d="M850 206 L975.7 336.2" fill="none" stroke="#1d5fae" stroke-width="6"/><polygon points="988.9,349.9 968.3,343.4 983.2,329.0" fill="#1d5fae"/>
+            <text x="1004.93" y="373.868" font-size="26" fill="#1d5fae" text-anchor="start" font-weight="700">“a dog on the grass”</text>
+            <text x="845" y="412" font-size="10" fill="#142b28" text-anchor="middle" font-weight="500"></text>
+          </svg>
+    <figcaption>A schematic picture: nearby arrows mean a picture and a text that match</figcaption>
+    </figure>
+    <div class="cols" style="--n:2;gap:40px">
+    <div class="card green"><h3>Trained on pairs</h3><p>A large number of images with captions. A matching image and text get nearby vectors: <em>contrastive learning</em>.</p></div>
+    <div class="card blue"><h3>Good for</h3><p>text-to-image search, zero-shot classification, and as the eyes of a multimodal LLM</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2>Pull the pairs together, push the rest apart</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr;gap:70px">
+    <canvas data-demo="siglip" width="760" height="680"></canvas>
+    <div class="stack">
+    <p class="big">Five images, five texts, 25 yes-or-no questions: <em>do these two belong together?</em></p>
+    <ul><li>On the diagonal the answer is yes</li><li>Everywhere else it is no</li></ul>
+    <p>The numbers are cosine similarities. SigLIP judges each pair <em>on its own</em> with a sigmoid, which gave the model its name.</p>
+    <p class="small muted">Here the loss trains ten random vectors with 8 numbers each, live on this page. The real model trains two whole networks.</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2>Turning pictures and texts into vectors</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">def image_embeddings(images):                   # shortened: no batching
+    inputs = siglip_proc(images=images, return_tensors="pt").to(device)
+    out = siglip.get_image_features(**inputs)
+    return normalize(out.pooler_output.float(), dim=-1)
+
+def text_embeddings(texts):
+    inputs = siglip_proc(text=texts, padding="max_length", max_length=64,
+                         return_tensors="pt").to(device)
+    out = siglip.get_text_features(**inputs)
+    return normalize(out.pooler_output.float(), dim=-1)</code></pre>
+    <ul><li>SigLIP 2 was trained with texts padded to 64 tokens, so we do the same.</li><li>Data: 300 cat and dog photos from Oxford-IIIT Pet, <em>streamed</em> instead of downloaded.</li></ul>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2>Search photos with a sentence</h2>
+  <div class="body">
+    <figure>
+    <svg viewBox="-3 -3 1656 202" role="img" aria-label="A sentence finds the matching drawing among six">
+            <g class="a-pop" style="--d:0.0s"><g transform="translate(560 100) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#fff" stroke="#dbe8e2" stroke-width="4"/>
+            <g transform="translate(0 8) scale(0.82)">
+            <path d="M-62 -20 L-58 -84 L-18 -56 Q0 -60 18 -56 L58 -84 L62 -20 Q66 48 0 52 Q-66 48 -62 -20 Z" fill="#e9a94e" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-24" cy="-10" r="7" fill="#142b28"/>
+            <circle cx="24" cy="-10" r="7" fill="#142b28"/>
+            <path d="M-14 14 Q-7 24 0 14 Q7 24 14 14" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-7 4 H7 L0 12 Z" fill="#b3364a"/>
+            <path d="M-46 10 L-80 4 M-46 18 L-80 22 M46 10 L80 4 M46 18 L80 22" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+            <g class="a-pop" style="--d:0.1s"><g transform="translate(756 100) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#fff" stroke="#dbe8e2" stroke-width="4"/>
+            <g transform="translate(0 0) scale(0.82)">
+            <path d="M-88 66 q8 -30 14 0 q8 -36 16 0 q8 -26 16 0 q8 -34 16 0 q8 -28 16 0 q8 -36 16 0 q8 -26 16 0 q8 -34 16 0 q8 -28 16 0 q6 -30 14 0" fill="none" stroke="#087d66" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-52 -30 Q-46 -70 0 -70 Q46 -70 52 -30 Q60 46 0 48 Q-60 46 -52 -30 Z" fill="#fff" stroke="#142b28" stroke-width="5"/>
+            <path d="M-44 -58 Q-84 -62 -82 -10 Q-80 22 -58 14 Q-50 -10 -44 -58 Z" fill="#a85a00" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M44 -58 Q84 -62 82 -10 Q80 22 58 14 Q50 -10 44 -58 Z" fill="#a85a00" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-20" cy="-18" r="7" fill="#142b28"/>
+            <circle cx="20" cy="-18" r="7" fill="#142b28"/>
+            <ellipse cx="0" cy="6" rx="13" ry="9" fill="#142b28"/>
+            <path d="M0 14 V22 M-14 24 Q-7 32 0 22 Q7 32 14 24" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+            <g class="a-pop" style="--d:0.2s"><g transform="translate(952 100) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#eaf6f1" stroke="#087d66" stroke-width="8"/>
+            <g transform="translate(0 8) scale(0.82)">
+            <path d="M-62 -20 L-58 -84 L-18 -56 Q0 -60 18 -56 L58 -84 L62 -20 Q66 48 0 52 Q-66 48 -62 -20 Z" fill="#2f3b39" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-24" cy="-10" r="8" fill="#fff"/>
+            <circle cx="24" cy="-10" r="8" fill="#fff"/>
+            <circle cx="-24" cy="-10" r="4" fill="#142b28"/>
+            <circle cx="24" cy="-10" r="4" fill="#142b28"/>
+            <path d="M-14 14 Q-7 24 0 14 Q7 24 14 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-46 10 L-80 4 M-46 18 L-80 22 M46 10 L80 4 M46 18 L80 22" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+            <g class="a-pop" style="--d:0.30000000000000004s"><g transform="translate(1148 100) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#fff" stroke="#dbe8e2" stroke-width="4"/>
+            <g transform="translate(0 8) scale(0.82)">
+            <path d="M-52 -30 Q-46 -70 0 -70 Q46 -70 52 -30 Q60 46 0 48 Q-60 46 -52 -30 Z" fill="#c98f5a" stroke="#142b28" stroke-width="5"/>
+            <path d="M-44 -58 Q-84 -62 -82 -10 Q-80 22 -58 14 Q-50 -10 -44 -58 Z" fill="#6d4420" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M44 -58 Q84 -62 82 -10 Q80 22 58 14 Q50 -10 44 -58 Z" fill="#6d4420" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-20" cy="-18" r="7" fill="#142b28"/>
+            <circle cx="20" cy="-18" r="7" fill="#142b28"/>
+            <ellipse cx="0" cy="6" rx="13" ry="9" fill="#142b28"/>
+            <path d="M0 14 V22 M-14 24 Q-7 32 0 22 Q7 32 14 24" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+            <g class="a-pop" style="--d:0.4s"><g transform="translate(1344 100) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#fff" stroke="#dbe8e2" stroke-width="4"/>
+            <g transform="translate(0 8) scale(0.82)">
+            <path d="M-52 72 Q-52 38 0 38 Q52 38 52 72 Z" fill="#1d5fae" stroke="#142b28" stroke-width="5"/><path d="M-34 56 H34" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-52 -30 Q-46 -70 0 -70 Q46 -70 52 -30 Q60 46 0 48 Q-60 46 -52 -30 Z" fill="#e9d2ae" stroke="#142b28" stroke-width="5"/>
+            <path d="M-44 -58 Q-84 -62 -82 -10 Q-80 22 -58 14 Q-50 -10 -44 -58 Z" fill="#8a5a2b" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M44 -58 Q84 -62 82 -10 Q80 22 58 14 Q50 -10 44 -58 Z" fill="#8a5a2b" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-20" cy="-18" r="7" fill="#142b28"/>
+            <circle cx="20" cy="-18" r="7" fill="#142b28"/>
+            <ellipse cx="0" cy="6" rx="13" ry="9" fill="#142b28"/>
+            <path d="M0 14 V22 M-14 24 Q-7 32 0 22 Q7 32 14 24" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+            <g class="a-pop" style="--d:0.5s"><g transform="translate(1540 100) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#fff" stroke="#dbe8e2" stroke-width="4"/>
+            <g transform="translate(0 8) scale(0.82)">
+            <path d="M-62 -20 L-58 -84 L-18 -56 Q0 -60 18 -56 L58 -84 L62 -20 Q66 48 0 52 Q-66 48 -62 -20 Z" fill="#f3f1ea" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-24" cy="-10" r="7" fill="#142b28"/>
+            <circle cx="24" cy="-10" r="7" fill="#142b28"/>
+            <path d="M-14 14 Q-7 24 0 14 Q7 24 14 14" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-7 4 H7 L0 12 Z" fill="#b3364a"/>
+            <path d="M-46 10 L-80 4 M-46 18 L-80 22 M46 10 L80 4 M46 18 L80 22" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+            <rect x="20" y="50" width="300" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="170" y="108.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650">“a black cat”</text>
+            <path d="M332 98 L433.0 98.0" fill="none" stroke="#1d5fae" stroke-width="6"/><polygon points="452.0,98.0 433.0,108.4 433.0,87.6" fill="#1d5fae"/>
+            <text x="238" y="196" font-size="10" fill="#142b28" text-anchor="middle" font-weight="500"></text>
+          </svg>
+    </figure>
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:60px">
+    <pre class="s"><code class="language-python">def search(query, k=5):
+    scores = (text_embeddings([query]) @ img_emb.T)[0]
+    top = scores.topk(k).indices.tolist()
+    ...                      # show the k best photos</code></pre>
+    <div class="stack">
+    <p><b>Try it:</b></p>
+    <ul><li>“a black cat”</li><li>“a dog lying on the grass”</li><li>“a dog wearing clothes”</li></ul>
+    </div>
+    </div>
+    <p>Nobody labelled these photos with “black” or “clothes”. The dataset only knows <em>breeds</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2>Search with a photo instead</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:60px">
+    <div class="stack">
+    <figure>
+    <svg viewBox="-3 -3 916 226" role="img" aria-label="One drawing finds similar ones">
+            <g class="a-pop" style="--d:0s"><g transform="translate(100 110) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#fff" stroke="#dbe8e2" stroke-width="4"/>
+            <g transform="translate(0 0) scale(0.82)">
+            <path d="M-88 66 q8 -30 14 0 q8 -36 16 0 q8 -26 16 0 q8 -34 16 0 q8 -28 16 0 q8 -36 16 0 q8 -26 16 0 q8 -34 16 0 q8 -28 16 0 q6 -30 14 0" fill="none" stroke="#087d66" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-52 -30 Q-46 -70 0 -70 Q46 -70 52 -30 Q60 46 0 48 Q-60 46 -52 -30 Z" fill="#fff" stroke="#142b28" stroke-width="5"/>
+            <path d="M-44 -58 Q-84 -62 -82 -10 Q-80 22 -58 14 Q-50 -10 -44 -58 Z" fill="#a85a00" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M44 -58 Q84 -62 82 -10 Q80 22 58 14 Q50 -10 44 -58 Z" fill="#a85a00" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-20" cy="-18" r="7" fill="#142b28"/>
+            <circle cx="20" cy="-18" r="7" fill="#142b28"/>
+            <ellipse cx="0" cy="6" rx="13" ry="9" fill="#142b28"/>
+            <path d="M0 14 V22 M-14 24 Q-7 32 0 22 Q7 32 14 24" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+            <path d="M212 110 L281.0 110.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="300.0,110.0 281.0,120.4 281.0,99.6" fill="#087d66"/>
+            <g class="a-pop" style="--d:0.2s"><g transform="translate(410 110) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#eaf6f1" stroke="#087d66" stroke-width="8"/>
+            <g transform="translate(0 8) scale(0.82)">
+            <path d="M-52 72 Q-52 38 0 38 Q52 38 52 72 Z" fill="#1d5fae" stroke="#142b28" stroke-width="5"/><path d="M-34 56 H34" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-52 -30 Q-46 -70 0 -70 Q46 -70 52 -30 Q60 46 0 48 Q-60 46 -52 -30 Z" fill="#e9d2ae" stroke="#142b28" stroke-width="5"/>
+            <path d="M-44 -58 Q-84 -62 -82 -10 Q-80 22 -58 14 Q-50 -10 -44 -58 Z" fill="#8a5a2b" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M44 -58 Q84 -62 82 -10 Q80 22 58 14 Q50 -10 44 -58 Z" fill="#8a5a2b" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-20" cy="-18" r="7" fill="#142b28"/>
+            <circle cx="20" cy="-18" r="7" fill="#142b28"/>
+            <ellipse cx="0" cy="6" rx="13" ry="9" fill="#142b28"/>
+            <path d="M0 14 V22 M-14 24 Q-7 32 0 22 Q7 32 14 24" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+            <g class="a-pop" style="--d:0.32s"><g transform="translate(606 110) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#fff" stroke="#dbe8e2" stroke-width="4"/>
+            <g transform="translate(0 8) scale(0.82)">
+            <path d="M-52 -30 Q-46 -70 0 -70 Q46 -70 52 -30 Q60 46 0 48 Q-60 46 -52 -30 Z" fill="#c98f5a" stroke="#142b28" stroke-width="5"/>
+            <path d="M-44 -58 Q-84 -62 -82 -10 Q-80 22 -58 14 Q-50 -10 -44 -58 Z" fill="#6d4420" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M44 -58 Q84 -62 82 -10 Q80 22 58 14 Q50 -10 44 -58 Z" fill="#6d4420" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-20" cy="-18" r="7" fill="#142b28"/>
+            <circle cx="20" cy="-18" r="7" fill="#142b28"/>
+            <ellipse cx="0" cy="6" rx="13" ry="9" fill="#142b28"/>
+            <path d="M0 14 V22 M-14 24 Q-7 32 0 22 Q7 32 14 24" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+            <g class="a-pop" style="--d:0.44s"><g transform="translate(802 110) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#fff" stroke="#dbe8e2" stroke-width="4"/>
+            <g transform="translate(0 8) scale(0.82)">
+            <path d="M-62 -20 L-58 -84 L-18 -56 Q0 -60 18 -56 L58 -84 L62 -20 Q66 48 0 52 Q-66 48 -62 -20 Z" fill="#f3f1ea" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-24" cy="-10" r="7" fill="#142b28"/>
+            <circle cx="24" cy="-10" r="7" fill="#142b28"/>
+            <path d="M-14 14 Q-7 24 0 14 Q7 24 14 14" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-7 4 H7 L0 12 Z" fill="#b3364a"/>
+            <path d="M-46 10 L-80 4 M-46 18 L-80 22 M46 10 L80 4 M46 18 L80 22" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+          </svg>
+    </figure>
+    <pre class=""><code class="language-python">q = 7
+scores = img_emb @ img_emb[q]
+top = scores.topk(6).indices.tolist()[1:]</code></pre>
+    </div>
+    <div class="stack">
+    <p class="big">Same space, same dot product. The question is now one of the image vectors.</p>
+    <p><code>[1:]</code> drops the first hit: every photo is most similar <em>to itself</em>.</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2><span class="tag amber">Q</span> Zero-shot classification</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;gap:60px">
+    <div class="stack">
+    <p>Build a text prompt from each of the <b>37 breed names</b>, for example</p>
+    <p><code>"a photo of a {name}, a type of pet."</code></p>
+    <p>and compute the zero-shot accuracy on the 300 images.</p>
+    <div class="card amber"><h4>Compare</h4><p>The previous unit used supervised training on 3680 images. This one has seen <em>no labelled example</em> of the task.</p></div>
+    </div>
+    <figure>
+    <svg viewBox="-3 -3 696 436" role="img" aria-label="One image compared with many texts">
+            <g class="a-pop" style="--d:0s"><g transform="translate(135 216) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#fff" stroke="#dbe8e2" stroke-width="4"/>
+            <g transform="translate(0 8) scale(0.82)">
+            <path d="M-62 -20 L-58 -84 L-18 -56 Q0 -60 18 -56 L58 -84 L62 -20 Q66 48 0 52 Q-66 48 -62 -20 Z" fill="#e9a94e" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-24" cy="-10" r="7" fill="#142b28"/>
+            <circle cx="24" cy="-10" r="7" fill="#142b28"/>
+            <path d="M-14 14 Q-7 24 0 14 Q7 24 14 14" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-7 4 H7 L0 12 Z" fill="#b3364a"/>
+            <path d="M-46 10 L-80 4 M-46 18 L-80 22 M46 10 L80 4 M46 18 L80 22" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+            <g class="a-pop" style="--d:0.0s"><rect x="294" y="40" width="390" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="489" y="91.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">a photo of a Bengal, …</text></g>
+            <path d="M232 192 L277.6 95.6" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="284.0,82.0 285.4,99.2 269.8,91.9" fill="#56716a"/>
+            <g class="a-pop" style="--d:0.2s"><rect x="294" y="160" width="390" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="489" y="211.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">a photo of a Beagle, …</text></g>
+            <path d="M232 216 L269.5 205.9" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="284.0,202.0 271.8,214.2 267.3,197.6" fill="#56716a"/>
+            <g class="a-pop" style="--d:0.4s"><rect x="294" y="280" width="390" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="489" y="331.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">a photo of a Sphynx, …</text></g>
+            <path d="M232 240 L276.0 309.3" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="284.0,322.0 268.7,313.9 283.2,304.7" fill="#56716a"/>
+            <text x="489" y="412" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">… and 34 more</text>
+            <text x="138" y="350" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">which text is nearest?</text>
+          </svg>
+    </figure>
+    </div>
+    <p class="src">Reference solution: <code>q_siglip_zeroshot.py</code> in the notebook folder</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2>VLM = vision encoder + LLM</h2>
+  <div class="body fill">
+    <figure>
+    <svg viewBox="-3 -3 1516 416" role="img" aria-label="An image and a question become one token sequence for an LLM">
+            <rect x="0" y="30" width="190" height="160" rx="14" fill="#fff" stroke="#142b28" stroke-width="5"/>
+            <g transform="translate(95 118) scale(0.9)">
+            <path d="M-88 66 q8 -30 14 0 q8 -36 16 0 q8 -26 16 0 q8 -34 16 0 q8 -28 16 0 q8 -36 16 0 q8 -26 16 0 q8 -34 16 0 q8 -28 16 0 q6 -30 14 0" fill="none" stroke="#087d66" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-52 -30 Q-46 -70 0 -70 Q46 -70 52 -30 Q60 46 0 48 Q-60 46 -52 -30 Z" fill="#fff" stroke="#142b28" stroke-width="5"/>
+            <path d="M-44 -58 Q-84 -62 -82 -10 Q-80 22 -58 14 Q-50 -10 -44 -58 Z" fill="#a85a00" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M44 -58 Q84 -62 82 -10 Q80 22 58 14 Q50 -10 44 -58 Z" fill="#a85a00" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-20" cy="-18" r="7" fill="#142b28"/>
+            <circle cx="20" cy="-18" r="7" fill="#142b28"/>
+            <ellipse cx="0" cy="6" rx="13" ry="9" fill="#142b28"/>
+            <path d="M0 14 V22 M-14 24 Q-7 32 0 22 Q7 32 14 24" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <path d="M202 110 L253.0 110.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="270.0,110.0 253.0,119.5 253.0,100.5" fill="#56716a"/>
+            <rect x="280" y="50" width="270" height="120" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <text x="415" y="121.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="650">vision encoder</text>
+            <path d="M560 110 L613.0 110.0" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="630.0,110.0 613.0,119.5 613.0,100.5" fill="#087d66"/>
+            <rect class="a-pop" style="--d:0.20s" x="645" y="64" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <rect class="a-pop" style="--d:0.24s" x="691" y="64" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <rect class="a-pop" style="--d:0.28s" x="737" y="64" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <rect class="a-pop" style="--d:0.32s" x="783" y="64" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <rect class="a-pop" style="--d:0.36s" x="829" y="64" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <rect class="a-pop" style="--d:0.40s" x="875" y="64" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <rect class="a-pop" style="--d:0.44s" x="645" y="110" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <rect class="a-pop" style="--d:0.48s" x="691" y="110" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <rect class="a-pop" style="--d:0.52s" x="737" y="110" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <rect class="a-pop" style="--d:0.56s" x="783" y="110" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <rect class="a-pop" style="--d:0.60s" x="829" y="110" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <rect class="a-pop" style="--d:0.64s" x="875" y="110" width="38" height="38" rx="8" fill="#cfe9df" stroke="#087d66" stroke-width="3"/>
+            <text x="780" y="190" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">visual tokens</text>
+            <rect x="0" y="290" width="520" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="260" y="340.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650">“What is the dog doing?”</text>
+            <path d="M532 330 L613.0 330.0" fill="none" stroke="#1d5fae" stroke-width="5"/><polygon points="630.0,330.0 613.0,339.5 613.0,320.5" fill="#1d5fae"/>
+            <rect x="645" y="311" width="38" height="38" rx="8" fill="#cfe1f6" stroke="#1d5fae" stroke-width="3"/>
+            <rect x="691" y="311" width="38" height="38" rx="8" fill="#cfe1f6" stroke="#1d5fae" stroke-width="3"/>
+            <rect x="737" y="311" width="38" height="38" rx="8" fill="#cfe1f6" stroke="#1d5fae" stroke-width="3"/>
+            <rect x="783" y="311" width="38" height="38" rx="8" fill="#cfe1f6" stroke="#1d5fae" stroke-width="3"/>
+            <rect x="829" y="311" width="38" height="38" rx="8" fill="#cfe1f6" stroke="#1d5fae" stroke-width="3"/>
+            <rect x="875" y="311" width="38" height="38" rx="8" fill="#cfe1f6" stroke="#1d5fae" stroke-width="3"/>
+            <text x="780" y="392" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="700">text tokens</text>
+            <path d="M940 110 L1026.4 174.8" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="1040.0,185.0 1020.7,182.4 1032.1,167.2" fill="#087d66"/>
+            <path d="M940 330 L1026.4 265.2" fill="none" stroke="#1d5fae" stroke-width="5"/><polygon points="1040.0,255.0 1032.1,272.8 1020.7,257.6" fill="#1d5fae"/>
+            <rect x="1050" y="140" width="240" height="160" rx="22" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+            <text x="1170" y="236.8" font-size="48" fill="#6a45b0" text-anchor="middle" font-weight="650">LLM</text>
+            <path d="M1302 220 L1353.0 220.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1370.0,220.0 1353.0,229.5 1353.0,210.5" fill="#56716a"/>
+            <text x="1385" y="230" font-size="34" fill="#142b28" text-anchor="start" font-weight="700">answer</text>
+          </svg>
+    </figure>
+    <p class="center">To the LLM a picture is <em>a row of tokens, like a sentence</em>. Then it predicts the next token, as always.</p>
+    <p class="center muted">Qwen3-VL-2B-Instruct takes about 4.5 GB in fp16, so it runs on a T4.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2>A receipt becomes 192 tokens</h2>
+  <div class="body fill">
+    <canvas data-demo="patches" width="1640" height="520"></canvas>
+    <p class="center">Qwen3-VL cuts patches of 16 × 16 pixels and merges 2 × 2 of them, so one token covers <em>32&nbsp;×&nbsp;32&nbsp;pixels</em>. Bigger pictures cost more tokens.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2>Ask about an image</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">def ask(images, question, max_new_tokens=256):
+    images = images if isinstance(images, list) else [images]
+    messages = [{"role": "user", "content":
+        [{"type": "image", "image": im} for im in images] +
+        [{"type": "text", "text": question}]}]
+    inputs = processor.apply_chat_template(messages, tokenize=True,
+        add_generation_prompt=True, return_dict=True, return_tensors="pt")
+    out = vlm.generate(**inputs.to(vlm.device),
+                       max_new_tokens=max_new_tokens, do_sample=False)
+    return processor.decode(out[0, inputs.input_ids.shape[1]:],
+                            skip_special_tokens=True)</code></pre>
+    <p>The same pattern as <code>chat</code>. Only the <code>content</code> changed: from a string to <em>a list of images and text</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2>What to try</h2>
+  <div class="body">
+    <div class="cols" style="--n:2;gap:40px">
+    <div class="card green"><h3>Describe</h3><p>“Describe this image in detail.”<br>“What breed is the dog? What is it doing?”</p></div>
+    <div class="card blue"><h3>Check against the label</h3><p>“What animal is this? What breed?”<br>Compare with <code>class_names[labels[0]]</code>.</p></div>
+    </div>
+    <div class="cols mid" style="grid-template-columns:1.7fr 1fr;gap:60px">
+    <div class="stack">
+    <div class="card violet"><h3>Several images at once</h3><p>“What do the animals in these two images have in common, and how do they differ?”</p></div>
+    </div>
+    <figure>
+    <svg viewBox="-3 -3 406 206" role="img" aria-label="Two pet drawings side by side">
+            <g class="a-pop" style="--d:0s"><g transform="translate(100 100) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#fff" stroke="#dbe8e2" stroke-width="4"/>
+            <g transform="translate(0 8) scale(0.82)">
+            <path d="M-62 -20 L-58 -84 L-18 -56 Q0 -60 18 -56 L58 -84 L62 -20 Q66 48 0 52 Q-66 48 -62 -20 Z" fill="#e9a94e" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-24" cy="-10" r="7" fill="#142b28"/>
+            <circle cx="24" cy="-10" r="7" fill="#142b28"/>
+            <path d="M-14 14 Q-7 24 0 14 Q7 24 14 14" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-7 4 H7 L0 12 Z" fill="#b3364a"/>
+            <path d="M-46 10 L-80 4 M-46 18 L-80 22 M46 10 L80 4 M46 18 L80 22" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+            <g class="a-pop" style="--d:0.15s"><g transform="translate(300 100) scale(1)">
+            <rect x="-88" y="-88" width="176" height="176" rx="16" fill="#fff" stroke="#dbe8e2" stroke-width="4"/>
+            <g transform="translate(0 8) scale(0.82)">
+            <path d="M-52 -30 Q-46 -70 0 -70 Q46 -70 52 -30 Q60 46 0 48 Q-60 46 -52 -30 Z" fill="#c98f5a" stroke="#142b28" stroke-width="5"/>
+            <path d="M-44 -58 Q-84 -62 -82 -10 Q-80 22 -58 14 Q-50 -10 -44 -58 Z" fill="#6d4420" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M44 -58 Q84 -62 82 -10 Q80 22 58 14 Q50 -10 44 -58 Z" fill="#6d4420" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="-20" cy="-18" r="7" fill="#142b28"/>
+            <circle cx="20" cy="-18" r="7" fill="#142b28"/>
+            <ellipse cx="0" cy="6" rx="13" ry="9" fill="#142b28"/>
+            <path d="M0 14 V22 M-14 24 Q-7 32 0 22 Q7 32 14 24" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            </g></g>
+          </svg>
+    </figure>
+    </div>
+    <p>It sounds just as sure when it is wrong. For the breed we have the true label, so <em>check</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2>Reading text: draw your own receipt</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;gap:60px">
+    <figure><img src="img/receipt.png" alt="Receipt of Sunshine Cafe: Latte x2 $9.00, Bagel x1 $3.50, Cheesecake x1 $5.25, subtotal $17.75, tax $1.42, total $19.17" style="border:2px solid var(--line);border-radius:12px;width:680px"><figcaption>Drawn by the notebook’s code</figcaption></figure>
+    <div class="stack">
+    <pre class="s"><code class="language-python">receipt = Image.new("RGB", (520, 400), "white")
+draw = ImageDraw.Draw(receipt)
+font = ImageFont.load_default(size=26)
+for i, line in enumerate(lines):
+    draw.text((30, 20 + i * 36), line,
+              fill="black", font=font)</code></pre>
+    <ul><li>Which store is this receipt from?</li><li>What is the total?</li><li>What items were bought?</li></ul>
+    <p>We made the picture, so we know <em>every right answer</em>.</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Images and text</p>
+  <h2><span class="tag amber">Q</span> From a receipt to checked data</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:60px">
+    <div class="stack">
+    <p>Have the VLM output the receipt as JSON:</p>
+    <ul><li>store name, date and total amount</li><li>a list of items with quantity and price</li></ul>
+    <p>Parse it with <code>json.loads</code>. Then check <em>in code</em> whether the item prices add up to the subtotal.</p>
+    <div class="card amber"><h4>Watch the “x2”</h4><p>$9.00 is the price of both lattes together. What does your <code>price</code> field mean?</p></div>
+    </div>
+    <div class="card green"><table>
+    <tr><td>Latte x2</td><td class="right"><code>9.00</code></td></tr>
+    <tr><td>Bagel x1</td><td class="right"><code>3.50</code></td></tr>
+    <tr><td>Cheesecake x1</td><td class="right"><code>5.25</code></td></tr>
+    <tr class="hl"><td><b>Subtotal</b></td><td class="right"><code><b>17.75</b></code></td></tr>
+    </table><p class="center muted">On paper the sum is right. Is it in your JSON?</p></div>
+    </div>
+    <p class="src">Reference solution: <code>q_vlm_json.py</code> in the notebook folder</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>What to take home</h2>
+  <div class="body">
+    <table>
+    <tr><th>You want …</th><th>The code around the model</th></tr>
+    <tr><td>a conversation</td><td>send the whole history every turn</td></tr>
+    <tr><td>data, not prose</td><td>ask for JSON, extract it, check it</td></tr>
+    <tr><td>facts and actions</td><td>tools: the model asks, your code runs</td></tr>
+    <tr><td>your own documents</td><td>embed, retrieve, put into the prompt</td></tr>
+    <tr><td>a bigger model on a T4</td><td>4-bit NF4 weights</td></tr>
+    <tr><td>pictures</td><td>SigLIP to search, a VLM to ask</td></tr>
+    </table>
+    <p>Before this: <a href="../transformers-basics/">pipelines, tokenizers and generation</a> and <a href="../transformers-finetuning/">fine-tuning with LoRA</a>. For fun: <a href="../transformer-computer/">a Transformer that is a computer</a>.</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

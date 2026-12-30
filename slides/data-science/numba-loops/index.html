@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numba: Fast Loops｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · Numba: Fast Loops">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* this deck only */
+.body>pre,.stack>pre{flex:none}
+pre.out{border-left-color:var(--blue);background:var(--blue-bg)}
+.tag.q{font-size:34px;padding:2px 24px;margin-right:10px;vertical-align:.18em}
+.card h3 code,.card h4 code{background:none;padding:0;color:inherit}
+.shot{border:2px solid var(--line);border-radius:14px}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="a-fade" style="--d:.3s"><path d="M10 330 h80 M0 386 h50 M24 440 h40" stroke="#bfe0d3" stroke-width="10" stroke-linecap="round"/></g>
+    <g transform="translate(300 480) scale(1.2)"><g class="a-bob" style="--d:0s">
+    <path d="M-150 0 q30 -44 90 -46 H110 q40 -4 40 -50 q0 -58 48 -58 q48 0 48 56 q0 98 -96 98 Z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M184 -152 q-4 -30 -22 -48 M212 -150 q8 -30 28 -42" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="160" cy="-204" r="11" fill="#142b28"/><circle cx="243" cy="-196" r="11" fill="#142b28"/>
+    <circle cx="184" cy="-124" r="6" fill="#142b28"/><circle cx="212" cy="-124" r="6" fill="#142b28"/>
+    <path d="M182 -108 q12 12 26 2" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-10" cy="-96" r="84" fill="#f3c98b" stroke="#142b28" stroke-width="6"/>
+    <path d="M-10 -96 a12 12 0 0 1 22 8 a26 26 0 0 1 -48 6 a42 42 0 0 1 60 -46 a56 56 0 0 1 -6 104" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round"/>
+    <path d="M-118 -186 q-54 6 -86 30 q34 2 40 8 q-24 10 -34 24 q50 -4 80 -18 Z" fill="#f0a020" stroke="#a85a00" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-112 -196 H20 q56 12 74 34 q-18 22 -74 34 H-112 Z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" transform="translate(-10 -34) rotate(0)"/>
+    <path d="M10 -230 q56 12 74 34 q-18 22 -74 34 Z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M-122 -238 h-26 v84 h26 Z" fill="#56716a" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <text x="-56" y="-186" font-size="32" font-weight="700" fill="#1d5fae" text-anchor="middle" style="font-family:var(--mono)">@njit</text>
+    </g></g>
+    <path d="M20 500 H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>Numba:<br>Fast Loops</h1>
+  <p class="sub">Keep the Python loop and let<br>a compiler do the running</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Outline</p>
+  <h2>Open the notebooks</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green stack">
+        <h3>01 Numba Basics</h3>
+        <ul class="small">
+          <li>Why a Python loop is slow</li>
+          <li><code>@njit</code>, compilation and types</li>
+          <li>Loops that skip work: circles, Mandelbrot</li>
+        </ul>
+        <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">Notebook on GitHub</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">Open in Colab</a></p>
+      </div>
+      <div class="card blue stack">
+        <h3>02 Loops You Cannot Vectorize</h3>
+        <ul class="small">
+          <li>Gambler’s ruin</li>
+          <li>Edit distance</li>
+          <li>The Ising model</li>
+        </ul>
+        <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/02-Loops-You-Cannot-Vectorize.ipynb">Notebook on GitHub</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/02-Loops-You-Cannot-Vectorize.ipynb">Open in Colab</a></p>
+      </div>
+    </div>
+    <p class="row"><span class="tag">Runtime</span> A CPU runtime is enough. Numba is preinstalled on Colab.</p>
+    <p class="row"><span class="tag amber">Q</span> marks an exercise. Reference solutions are the <code>q_*.py</code> files next to the notebooks.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g transform="translate(300 480) scale(1.2)"><g>
+    <path d="M-150 0 q30 -44 90 -46 H110 q40 -4 40 -50 q0 -58 48 -58 q48 0 48 56 q0 98 -96 98 Z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M184 -152 q-4 -30 -22 -48 M212 -150 q8 -30 28 -42" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="160" cy="-204" r="11" fill="#142b28"/><circle cx="243" cy="-196" r="11" fill="#142b28"/>
+    <circle cx="184" cy="-124" r="6" fill="#142b28"/><circle cx="212" cy="-124" r="6" fill="#142b28"/>
+    <path d="M184 -104 h22" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-10" cy="-96" r="84" fill="#f3c98b" stroke="#142b28" stroke-width="6"/>
+    <path d="M-10 -96 a12 12 0 0 1 22 8 a26 26 0 0 1 -48 6 a42 42 0 0 1 60 -46 a56 56 0 0 1 -6 104" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round"/>
+    
+    </g></g>
+    <path d="M20 500 H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:.3s"><path d="M150 40 h300 a20 20 0 0 1 20 20 v80 a20 20 0 0 1 -20 20 h-20 l24 44 l-70 -44 h-234 a20 20 0 0 1 -20 -20 v-80 a20 20 0 0 1 20 -20 Z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <text x="300" y="112" font-size="34" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">what type is i?</text>
+    </g>
+  </svg>
+  <p class="no">1</p>
+  <h1>Why is a Python<br>loop slow?</h1>
+  <p class="sub">And what a compiler can do about it</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">07-numba/01-Numba-Basics.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">Open in Colab</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">A Python loop</p>
+  <h2>Two ways out of a slow loop</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <pre class=""><code class="language-python" style="font-size:34px">def py_sum_sq(n):
+    s = 0.0
+    for i in range(n):
+        s += i * i
+    return s</code></pre>
+        <p class="muted">Our test case: ten million turns of a tiny loop.</p>
+      </div>
+      <div class="stack">
+        <div class="card blue stack">
+          <span><span class="tag blue">NumPy unit</span></span>
+          <h3>Avoid the loop</h3>
+          <p>Write whole-array operations. The loop still runs, but in C.</p>
+        </div>
+        <div class="card green stack">
+          <span><span class="tag">This unit</span></span>
+          <h3>Keep the loop</h3>
+          <p>Let <em>Numba</em> turn it into machine code.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">A Python loop</p>
+  <h2>The arithmetic is a tiny part of the work</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="overhead" width="1396" height="430"></canvas><figcaption>Both lanes last as long as one turn of the Python loop: 47 ns. The compiled loop needs 0.62 ns per turn. Measured on one core of a 2.3 GHz cloud Xeon, Numba 0.68.</figcaption></figure>
+    <div class="callout">For every <code>s += i * i</code> the interpreter asks for types, looks up operators and creates objects.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">A Python loop</p>
+  <h2>The NumPy way: rewrite the algorithm</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python">(np.arange(10_000_000, dtype=np.float64) ** 2).sum()</code></pre>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>What you gain</h4><p>The loop runs in C: one type, checked once for the whole array.</p></div>
+      <div class="card amber"><h4>What you pay</h4><p>A different way of writing it, and a temporary array of 10 million elements, 80 MB.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba</p>
+  <h2>The Numba way: the same code, one decorator</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <h4 class="muted">Python</h4>
+        <pre class=""><code class="language-python" style="font-size:32px">def py_sum_sq(n):
+    s = 0.0
+    for i in range(n):
+        s += i * i
+    return s</code></pre>
+      </div>
+      <div class="stack">
+        <h4>Numba</h4>
+        <pre class=""><code class="language-python" style="font-size:32px">@njit
+def nb_sum_sq(n):
+    s = 0.0
+    for i in range(n):
+        s += i * i
+    return s</code></pre>
+      </div>
+    </div>
+    <p class="big center"><code>@njit</code> is short for <code>@jit(nopython=True)</code>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba</p>
+  <h2>Ten million turns, timed</h2>
+  <div class="body fill">
+    <figure style="--h:460px">
+      <svg viewBox="-3 -3 1706 396" role="img" aria-label="Python 470 ms, NumPy 50 ms, Numba first call 275 ms, second call 6.2 ms">
+              <text x="342" y="47.9" font-size="34" fill="#142b28" text-anchor="end" font-weight="650">Python loop</text>
+              <rect class="a-grow" style="--d:0.15s" x="360" y="0" width="1150.0" height="72" rx="8" fill="#a85a00"/>
+              <text x="1526" y="47.9" font-size="34" fill="#a85a00" text-anchor="start" font-weight="750" style="--d:0.6s" class="a-fade">470 ms</text>
+              <text x="342" y="153.9" font-size="34" fill="#142b28" text-anchor="end" font-weight="650">NumPy</text>
+              <rect class="a-grow" style="--d:0.40s" x="360" y="106" width="122.3" height="72" rx="8" fill="#1d5fae"/>
+              <text x="498.34" y="153.9" font-size="34" fill="#1d5fae" text-anchor="start" font-weight="750" style="--d:0.85s" class="a-fade">50 ms</text>
+              <text x="342" y="259.9" font-size="34" fill="#142b28" text-anchor="end" font-weight="650">Numba, first call</text>
+              <rect class="a-grow" style="--d:0.65s" x="360" y="212" width="672.9" height="72" rx="8" fill="#56716a"/>
+              <text x="1048.87" y="259.9" font-size="34" fill="#56716a" text-anchor="start" font-weight="750" style="--d:1.1s" class="a-fade">275 ms: compile, then run</text>
+              <text x="342" y="365.9" font-size="34" fill="#142b28" text-anchor="end" font-weight="650">Numba, second call</text>
+              <rect class="a-grow" style="--d:0.90s" x="360" y="318" width="15.2" height="72" rx="8" fill="#087d66"/>
+              <text x="391.17" y="365.9" font-size="34" fill="#087d66" text-anchor="start" font-weight="750" style="--d:1.35s" class="a-fade">6.2 ms</text>
+            </svg>
+      <figcaption>Measured on one core of a 2.3 GHz cloud Xeon, Numba 0.68</figcaption>
+    </figure>
+    <div class="callout">Same code, about <em>75 times faster</em>, once it has been compiled.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba</p>
+  <h2>Just-in-time: compiled at the first call</h2>
+  <div class="body fill">
+    <figure style="--h:360px">
+      <svg viewBox="-3 -3 1696 341" role="img" aria-label="First call: look at the types, infer the rest, LLVM, machine code. Later calls go straight to the machine code.">
+              <g class="a-pop" style="--d:0.0s"><rect x="0" y="60" width="296" height="150" rx="14" fill="#ffffff" stroke="#56716a" stroke-width="3"/></g>
+              <text x="148" y="118" font-size="30" fill="#56716a" text-anchor="middle" font-weight="720" style="--d:0.0s" class="a-fade">your function</text>
+              <text x="148" y="166" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;--d:0.0s" class="a-fade">def nb_sum_sq(n)</text>
+              <g class="a-pop" style="--d:0.25s"><rect x="346" y="60" width="296" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+              <text x="494" y="118" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="720" style="--d:0.25s" class="a-fade">look at the types</text>
+              <text x="494" y="166" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;--d:0.25s" class="a-fade">n is int64</text>
+              <g class="a-fade" style="--d:0.25s"><path d="M300 135 L325.0 135.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="340.0,135.0 325.0,143.6 325.0,126.4" fill="#56716a"/></g>
+              <g class="a-pop" style="--d:0.5s"><rect x="692" y="60" width="296" height="150" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/></g>
+              <text x="840" y="118" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="720" style="--d:0.5s" class="a-fade">infer the rest</text>
+              <text x="840" y="166" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;--d:0.5s" class="a-fade">s: float64, i: int64</text>
+              <g class="a-fade" style="--d:0.5s"><path d="M646 135 L671.0 135.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="686.0,135.0 671.0,143.6 671.0,126.4" fill="#56716a"/></g>
+              <g class="a-pop" style="--d:0.75s"><rect x="1038" y="60" width="296" height="150" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+              <text x="1186" y="118" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="720" style="--d:0.75s" class="a-fade">LLVM</text>
+              <text x="1186" y="156" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="--d:0.75s" class="a-fade">the compiler behind</text>
+              <text x="1186" y="186" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="--d:0.75s" class="a-fade">clang, Rust, Julia</text>
+              <g class="a-fade" style="--d:0.75s"><path d="M992 135 L1017.0 135.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1032.0,135.0 1017.0,143.6 1017.0,126.4" fill="#56716a"/></g>
+              <g class="a-pop" style="--d:1.0s"><rect x="1384" y="60" width="296" height="150" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+              <text x="1532" y="118" font-size="30" fill="#087d66" text-anchor="middle" font-weight="720" style="--d:1.0s" class="a-fade">machine code</text>
+              <text x="1532" y="166" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="--d:1.0s" class="a-fade">kept for the next call</text>
+              <g class="a-fade" style="--d:1.0s"><path d="M1338 135 L1363.0 135.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1378.0,135.0 1363.0,143.6 1363.0,126.4" fill="#56716a"/></g>
+              <path d="M20 330 V270 H1528 V218" fill="none" stroke="#087d66" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+              <text x="774" y="312" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">next call with the same types: straight to the machine code</text>
+              <path d="M1528 250 L1528.0 233.0" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="1528.0,216.0 1537.5,233.0 1518.5,233.0" fill="#087d66"/>
+            </svg>
+    </figure>
+    <div class="cols" style="--n:2">
+      <div class="card amber"><h4>Before the first call</h4><p><code>@njit</code> does nothing.</p></div>
+      <div class="card green"><h4>After it</h4><p>Calls with the same argument types skip every step.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Types</p>
+  <h2>One compiled version per type</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <pre class=""><code class="language-python" style="font-size:29px">@njit
+def add(a, b):
+    return a + b
+
+add(1, 2)               # 3
+add(1.5, 2)             # 3.5
+add(np.arange(3), 10)   # [10 11 12]
+
+add.signatures</code></pre>
+      <table>
+        <tr><th>Call</th><th>New version for</th></tr>
+        <tr data-step="1"><td><code>add(1, 2)</code></td><td>int64, int64</td></tr>
+        <tr data-step="2"><td><code>add(1.5, 2)</code></td><td>float64, int64</td></tr>
+        <tr data-step="3"><td><code>add(np.arange(3), 10)</code></td><td>array of int64, int64</td></tr>
+      </table>
+    </div>
+    <div class="callout">A Python function works for any type. Machine code does not, so Numba compiles <em>one version per combination</em> of argument types.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Types</p>
+  <h2>Every JIT compiler asks the same question</h2>
+  <div class="body">
+    <p class="statement center">When is the old compiled code still valid?</p>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>Numba</h4><p>While the <em>types</em> of the arguments stay the same. Arrays of any length share one version.</p></div>
+      <div class="card violet"><h4><code>torch.compile</code></h4><p>While its <em>guards</em> hold. A new shape or dtype can mean compiling again: see <a href="../torch-compile/">torch.compile and Friends</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Machine numbers</p>
+  <h2>int64 has an end, and then it starts again</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <figure><canvas data-demo="wrap" width="980" height="620"></canvas><figcaption>The running sum of \(i^2\) in 64-bit integers, computed exactly and wrapped at \(2^{64}\)</figcaption></figure>
+      <div class="stack">
+        <pre class="s"><code class="language-python">def py_sum_sq_int(n):
+    s = 0
+    for i in range(n):
+        s += i * i
+    return s
+
+nb_sum_sq_int = njit(py_sum_sq_int)</code></pre>
+        <table class="tight" style="font-size:27px">
+          <tr><th>n = 10,000,000</th><th></th></tr>
+          <tr><td>Python</td><td class="mono">333333283333335000000</td></tr>
+          <tr><td>Numba</td><td class="mono rose">1291890006563070912</td></tr>
+        </table>
+        <p>No error, no warning, just a <b class="rose">wrong answer</b>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Machine numbers</p>
+  <h2>Not a Numba problem</h2>
+  <div class="body">
+    <div class="cols" style="--n:4">
+      <div class="card rose"><h4>C</h4><p>overflows silently</p></div>
+      <div class="card rose"><h4>Rust, release mode</h4><p>overflows silently</p></div>
+      <div class="card rose"><h4>NumPy</h4><p>overflows silently</p></div>
+      <div class="card rose"><h4>PyTorch</h4><p>overflows silently</p></div>
+    </div>
+    <p class="statement center">When you speed up code, always compare the result with the slow version.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber q">Q</span> A sum that stays small</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <p class="big">Write a Numba function that computes</p>
+        <p>\[ \Big(\sum_{i=0}^{n-1} i^2\Big) \bmod 1000000007 \]</p>
+        <p class="big">without overflow.</p>
+      </div>
+      <div class="stack">
+        <div class="card amber">
+          <h4>Check it</h4>
+          <p>For <code>n = 10_000_000</code>, against the exact answer from the formula, computed with Python integers:</p>
+          <p>\[ \sum_{i=0}^{n-1} i^2 = \frac{(n-1)\,n\,(2n-1)}{6} \]</p>
+        </div>
+      </div>
+    </div>
+    <p class="src">Reference solution: 07-numba/q_sum_sq_mod.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What Numba understands</p>
+  <h2>A subset of Python, the numerical part</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.7fr 1fr">
+      <div class="card green"><h3>Yes</h3>
+        <ul class="small">
+          <li><code>int</code>, <code>float</code>, <code>complex</code>, <code>bool</code>, <code>math</code>, <code>cmath</code></li>
+          <li>NumPy arrays: indexing, slicing, most methods, many <code>np.*</code> functions, <code>np.random</code></li>
+          <li><code>for</code>, <code>while</code>, <code>if</code>, tuples, other <code>@njit</code> functions</li>
+          <li><code>numba.typed.List</code> and <code>Dict</code>, with items of one type</li>
+        </ul>
+      </div>
+      <div class="card rose"><h3>No</h3>
+        <ul class="small">
+          <li>pandas</li>
+          <li>most third-party libraries</li>
+          <li>general Python objects</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">The main rule: every variable must have <em>one type</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What Numba understands</p>
+  <h2>A variable that changes its type</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr">
+      <pre class=""><code class="language-python" style="font-size:29px">@njit
+def sign_name(x):
+    result = 0
+    if x &gt; 0:
+        result = "positive"   # was an int
+    return result
+
+sign_name(3)</code></pre>
+      <pre class="s out"><code style="font-size:26px">TypingError
+Failed in nopython mode pipeline
+(step: nopython frontend)
+Cannot unify Literal[int](0) and
+Literal[str](positive) for 'result.2'
+...
+File "...", line 7:
+def sign_name(x):
+    &lt;source elided&gt;
+    return result
+    ^</code></pre>
+    </div>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>What went wrong</h4><p>the first lines</p></div>
+      <div class="card blue"><h4>Where</h4><p>the <code>File ..., line ...</code> part</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="330" y="60" width="270" height="360" rx="10" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <circle class="a-pop" style="--d:.2s" cx="410" cy="160" r="44" fill="#1d5fae"/><circle class="a-pop" style="--d:.4s" cx="520" cy="130" r="30" fill="#b3364a"/><circle class="a-pop" style="--d:.6s" cx="500" cy="320" r="52" fill="#f0a020"/>
+    <rect class="a-fade" style="--d:.8s" x="440" y="260" width="120" height="120" fill="none" stroke="#56716a" stroke-width="4" stroke-dasharray="12 9"/>
+    <path d="M360 420 L330 500 M570 420 L600 500" stroke="#142b28" stroke-width="8" stroke-linecap="round"/>
+    <rect x="60" y="250" width="180" height="170" rx="26" fill="#bfe0d3" stroke="#142b28" stroke-width="6"/>
+    <rect x="78" y="110" width="144" height="116" rx="28" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <path d="M150 110 V76" stroke="#142b28" stroke-width="6"/><circle cx="150" cy="66" r="12" fill="#b3364a" stroke="#142b28" stroke-width="5"/>
+    <circle cx="124" cy="160" r="9" fill="#142b28"/><circle cx="176" cy="160" r="9" fill="#142b28"/><path d="M130 190 q20 18 40 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <path d="M150 226 V250" stroke="#142b28" stroke-width="16"/>
+    <path d="M110 420 V496 M190 420 V496" stroke="#142b28" stroke-width="18" stroke-linecap="round"/>
+    <path d="M240 300 Q300 330 372 330" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/>
+    <path d="M360 330 L436 326" stroke="#a85a00" stroke-width="12" stroke-linecap="round"/><path d="M432 312 q34 2 40 14 q-10 16 -40 14 Z" fill="#f0a020" stroke="#142b28" stroke-width="4"/>
+    <path d="M20 500 H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <p class="no">2</p>
+  <h1>Loops that<br>skip work</h1>
+  <p class="sub">The fastest step is the one you never take</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">07-numba/01-Numba-Basics.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">Open in Colab</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Painting with loops</p>
+  <h2>One circle, three times</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:26px">def slow_circle(img, cx, cy, r, color):
+    for y in range(img.shape[0]):
+        for x in range(img.shape[1]):
+            if (x-cx)**2 + (y-cy)**2 &lt; r*r:
+                img[y, x] = color
+
+def numpy_circle(img, cx, cy, r, color):
+    y, x = np.indices(img.shape[:2])
+    img[(x-cx)**2 + (y-cy)**2 &lt; r*r] = color
+
+fast_circle = njit(slow_circle)</code></pre>
+      <figure style="--h:320px">
+        <svg viewBox="-3 -3 766 278" role="img" aria-label="slow_circle 26 ms, numpy_circle 2.4 ms, fast_circle 0.27 ms">
+                <text x="202" y="42.5" font-size="30" fill="#142b28" text-anchor="end" font-weight="650">slow_circle</text>
+                <rect class="a-grow" style="--d:0.15s" x="220" y="0" width="350.0" height="64" rx="8" fill="#a85a00"/>
+                <text x="586" y="42.5" font-size="30" fill="#a85a00" text-anchor="start" font-weight="750" style="--d:0.6s" class="a-fade">26 ms</text>
+                <text x="202" y="146.5" font-size="30" fill="#142b28" text-anchor="end" font-weight="650">numpy_circle</text>
+                <rect class="a-grow" style="--d:0.40s" x="220" y="104" width="32.3" height="64" rx="8" fill="#1d5fae"/>
+                <text x="268.308" y="146.5" font-size="30" fill="#1d5fae" text-anchor="start" font-weight="750" style="--d:0.85s" class="a-fade">2.4 ms</text>
+                <text x="202" y="250.5" font-size="30" fill="#142b28" text-anchor="end" font-weight="650">fast_circle</text>
+                <rect class="a-grow" style="--d:0.65s" x="220" y="208" width="6.0" height="64" rx="8" fill="#087d66"/>
+                <text x="242" y="250.5" font-size="30" fill="#087d66" text-anchor="start" font-weight="750" style="--d:1.1s" class="a-fade">0.27 ms</text>
+              </svg>
+        <figcaption>600 × 400 canvas. Measured on one core of a 2.3 GHz cloud Xeon, Numba 0.68</figcaption>
+      </figure>
+    </div>
+    <p class="big center">The slow version becomes the fastest when we simply <em>compile it</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Painting with loops</p>
+  <h2>A small circle does not need the whole canvas</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="paint" width="1560" height="620"></canvas></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Painting with loops</p>
+  <h2>300 small circles</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:25px">@njit
+def nb_circles(img, cxs, cys, rs, colors):
+    H, W = img.shape[:2]
+    for k in range(len(rs)):
+        cx, cy, r = cxs[k], cys[k], rs[k]
+        for y in range(max(cy-r, 0), min(cy+r+1, H)):
+            for x in range(max(cx-r, 0), min(cx+r+1, W)):
+                if (x-cx)**2 + (y-cy)**2 &lt; r*r:
+                    img[y, x] = colors[k]</code></pre>
+      <figure style="--h:460px"><img class="shot" src="img/circles.webp" alt="300 colored circles of random size on a white canvas"></figure>
+    </div>
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h4>NumPy, one mask per circle</h4><p class="big"><b>748 ms</b></p></div>
+      <div class="card green"><h4>Numba, bounding boxes</h4><p class="big"><b>8.8 ms</b>, the same picture</p></div>
+    </div>
+    <p class="src">Measured on one core of a 2.3 GHz cloud Xeon, Numba 0.68</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Painting with loops</p>
+  <h2>Vectorization is not the same as speed</h2>
+  <div class="body">
+    <figure style="--h:300px">
+      <svg viewBox="-3 -3 1706 214" role="img" aria-label="72 million against 703 thousand pixel tests">
+              <text x="152" y="55.3" font-size="38" fill="#142b28" text-anchor="end" font-weight="650">NumPy</text>
+              <rect class="a-grow" style="--d:0.15s" x="170" y="0" width="1260.0" height="84" rx="8" fill="#1d5fae"/>
+              <text x="1446" y="55.3" font-size="38" fill="#1d5fae" text-anchor="start" font-weight="750" style="--d:0.6s" class="a-fade">72,000,000</text>
+              <text x="152" y="179.3" font-size="38" fill="#142b28" text-anchor="end" font-weight="650">Numba</text>
+              <rect class="a-grow" style="--d:0.40s" x="170" y="124" width="12.3" height="84" rx="8" fill="#087d66"/>
+              <text x="198.308" y="179.3" font-size="38" fill="#087d66" text-anchor="start" font-weight="750" style="--d:0.85s" class="a-fade">703,302</text>
+            </svg>
+      <figcaption>Pixel tests for the 300 circles of the previous slide, counted</figcaption>
+    </figure>
+    <div class="callout">Vectorized code often does <em>more</em> work than a loop. It just does it in C. With Numba, a clever loop that skips work wins.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber q">Q</span> Draw 2000 semi-transparent circles</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr">
+      <div class="stack">
+        <p class="big">Inside a circle, mix the old pixel with the color:</p>
+        <p>\[ (1-\alpha)\cdot \text{old} + \alpha\cdot\text{color}, \quad \alpha = 0.3 \]</p>
+        <div class="card amber"><h4>Hint</h4><p>Use a float canvas, <code>np.ones((400, 600, 3))</code>, and convert to <code>uint8</code> at the end to show it.</p></div>
+        <p class="src">Reference solution: 07-numba/q_circles.py</p>
+      </div>
+      <figure style="--h:600px"><img class="shot" src="img/q-circles.webp" alt="Two thousand overlapping translucent circles in muted colors"><figcaption>When it works, you will see this</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The Mandelbrot set</p>
+  <h2>Follow one point</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:900px 1fr">
+      <figure><canvas data-demo="orbit" width="900" height="720" style="width:900px"></canvas></figure>
+      <div class="stack">
+        <p>\[ z \leftarrow z^2 + c, \quad z_0 = 0 \]</p>
+        <p>Count the steps until \(|z| > 2\): the point <em>escapes</em>.</p>
+        <div class="card green"><p>Points that never escape belong to the <b>Mandelbrot set</b>.</p></div>
+        <p class="muted small">Move the mouse over the picture to choose \(c\), the orange point. The dashed circle has radius 2.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The Mandelbrot set</p>
+  <h2>Every pixel needs its own number of steps</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="mandel" width="1660" height="720"></canvas></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The Mandelbrot set</p>
+  <h2>The kind of loop NumPy is bad at</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <h4 class="blue">NumPy: all pixels, step by step</h4>
+        <pre class="s"><code class="language-python" style="font-size:27px">for i in range(max_iter):
+    z[alive] = z[alive]**2 + c[alive]
+    escaped = alive &amp; (np.abs(z) &gt; 2)
+    count[escaped] = i
+    alive &amp;= ~escaped</code></pre>
+        <p class="small">Masks keep track of who is still alive, and rebuilding them costs time at every step.</p>
+      </div>
+      <div class="stack">
+        <h4>Numba: one pixel at a time</h4>
+        <pre class="s"><code class="language-python" style="font-size:27px">z = 0j
+n = 0
+while (n &lt; max_iter and
+       z.real*z.real + z.imag*z.imag &lt;= 4.0):
+    z = z * z + c
+    n += 1
+count[row, col] = n</code></pre>
+        <p class="small">The <code>while</code> loop stops the moment the point escapes.</p>
+      </div>
+    </div>
+    <div class="cols mid" style="--n:2">
+      <div class="card blue"><p class="big"><b>291 ms</b></p></div>
+      <div class="card green"><p class="big"><b>34 ms</b></p></div>
+    </div>
+    <p class="src">600 × 480 pixels, at most 200 steps. Measured on one core of a 2.3 GHz cloud Xeon, Numba 0.68</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The Mandelbrot set</p>
+  <h2>Fast enough to zoom in</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:940px 1fr">
+      <figure style="--h:720px"><img src="img/mandel-zoom.webp" alt="Spirals at the edge of the Mandelbrot set in dark violet, pink and yellow" style="border-radius:14px"></figure>
+      <div class="stack">
+        <div class="num">4000</div>
+        <p>steps at most, instead of 200</p>
+        <div class="num blue">69 ms</div>
+        <p>for 600 × 460 pixels</p>
+        <p class="small muted">The window is \(6 \times 10^{-9}\) wide, around \(c \approx -0.74877 + 0.12364i\).</p>
+        <p class="src">Measured on one core of a 2.3 GHz cloud Xeon, Numba 0.68</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber q">Q</span> Draw a Julia set</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.35fr">
+      <div class="stack">
+        <p class="big">The same iteration \(z \leftarrow z^2 + c\), with the roles swapped:</p>
+        <ul>
+          <li>\(c\) is a <b>fixed constant</b>: try \(c = -0.8 + 0.156i\)</li>
+          <li>the starting point \(z\) is the <b>pixel</b></li>
+        </ul>
+        <p>Write <code>julia_numba</code> and draw it on \([-1.6, 1.6] \times [-1, 1]\).</p>
+        <p class="src">Reference solution: 07-numba/q_julia.py</p>
+      </div>
+      <figure style="--h:620px"><img src="img/q-julia.webp" alt="A Julia set: glowing orange spirals on black" style="border-radius:14px"><figcaption>When it works, you will see this</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber q">Q</span> The Collatz champion</h2>
+  <div class="body">
+    <figure style="--h:190px">
+      <svg viewBox="-3 -3 1596 166" role="img" aria-label="Collatz steps from 6 down to 1">
+              <g class="a-pop" style="--d:0.0s"><rect x="10" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="70" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">6</text></g>
+              <g class="a-pop" style="--d:0.18s"><rect x="190" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="250" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">3</text></g>
+              <g class="a-fade" style="--d:0.18s"><path d="M136 105 L169.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="184.0,105.0 169.0,113.6 169.0,96.4" fill="#56716a"/></g>
+              <text x="160" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:0.18s" class="a-fade">÷2</text>
+              <g class="a-pop" style="--d:0.36s"><rect x="370" y="60" width="120" height="90" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+              <text x="430" y="118.3" font-size="38" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">10</text></g>
+              <g class="a-fade" style="--d:0.36s"><path d="M316 105 L349.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="364.0,105.0 349.0,113.6 349.0,96.4" fill="#56716a"/></g>
+              <text x="340" y="40" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="500" style="--d:0.36s" class="a-fade">×3+1</text>
+              <g class="a-pop" style="--d:0.54s"><rect x="550" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="610" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">5</text></g>
+              <g class="a-fade" style="--d:0.54s"><path d="M496 105 L529.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="544.0,105.0 529.0,113.6 529.0,96.4" fill="#56716a"/></g>
+              <text x="520" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:0.54s" class="a-fade">÷2</text>
+              <g class="a-pop" style="--d:0.72s"><rect x="730" y="60" width="120" height="90" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+              <text x="790" y="118.3" font-size="38" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">16</text></g>
+              <g class="a-fade" style="--d:0.72s"><path d="M676 105 L709.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="724.0,105.0 709.0,113.6 709.0,96.4" fill="#56716a"/></g>
+              <text x="700" y="40" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="500" style="--d:0.72s" class="a-fade">×3+1</text>
+              <g class="a-pop" style="--d:0.8999999999999999s"><rect x="910" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="970" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">8</text></g>
+              <g class="a-fade" style="--d:0.8999999999999999s"><path d="M856 105 L889.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="904.0,105.0 889.0,113.6 889.0,96.4" fill="#56716a"/></g>
+              <text x="880" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:0.8999999999999999s" class="a-fade">÷2</text>
+              <g class="a-pop" style="--d:1.08s"><rect x="1090" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="1150" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">4</text></g>
+              <g class="a-fade" style="--d:1.08s"><path d="M1036 105 L1069.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1084.0,105.0 1069.0,113.6 1069.0,96.4" fill="#56716a"/></g>
+              <text x="1060" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:1.08s" class="a-fade">÷2</text>
+              <g class="a-pop" style="--d:1.26s"><rect x="1270" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="1330" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">2</text></g>
+              <g class="a-fade" style="--d:1.26s"><path d="M1216 105 L1249.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1264.0,105.0 1249.0,113.6 1249.0,96.4" fill="#56716a"/></g>
+              <text x="1240" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:1.26s" class="a-fade">÷2</text>
+              <g class="a-pop" style="--d:1.44s"><rect x="1450" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="1510" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text></g>
+              <g class="a-fade" style="--d:1.44s"><path d="M1396 105 L1429.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1444.0,105.0 1429.0,113.6 1429.0,96.4" fill="#56716a"/></g>
+              <text x="1420" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:1.44s" class="a-fade">÷2</text>
+            </svg>
+      <figcaption>Starting from 6: eight steps to reach 1</figcaption>
+    </figure>
+    <div class="cols mid" style="--n:2">
+      <p class="big">Even \(n\): \(n \to n/2\). Odd \(n\): \(n \to 3n+1\). It is conjectured that you always reach 1.</p>
+      <div class="card amber"><h4>Which start below 1,000,000 takes the most steps?</h4><ul class="small"><li>First in plain Python, timed for numbers below 100,000</li><li>Then with Numba, below 1,000,000</li></ul></div>
+    </div>
+    <p class="src">Reference solution: 07-numba/q_collatz.py</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g transform="rotate(62 262 500)"><rect x="232" y="320" width="30" height="180" rx="8" fill="#bfe0d3" stroke="#142b28" stroke-width="6"/></g>
+    <g transform="rotate(50 334 500)"><rect x="304" y="320" width="30" height="180" rx="8" fill="#c6dcf3" stroke="#142b28" stroke-width="6"/></g>
+    <g transform="rotate(36 406 500)"><rect x="376" y="320" width="30" height="180" rx="8" fill="#f3dba8" stroke="#142b28" stroke-width="6"/></g>
+    <g transform="rotate(20 478 500)"><rect x="448" y="320" width="30" height="180" rx="8" fill="#f2c9cf" stroke="#142b28" stroke-width="6"/></g>
+    <g transform="rotate(0 550 500)"><rect x="520" y="320" width="30" height="180" rx="8" fill="#dccff2" stroke="#142b28" stroke-width="6"/></g>
+    <g transform="rotate(0 622 500)"><rect x="592" y="320" width="30" height="180" rx="8" fill="#bfe0d3" stroke="#142b28" stroke-width="6"/></g>
+    <circle cx="601" cy="366" r="4.5" fill="#142b28"/><circle cx="613" cy="366" r="4.5" fill="#142b28"/><path d="M601 386 a6 7 0 1 0 12 0 a6 7 0 1 0 -12 0" fill="none" stroke="#142b28" stroke-width="4"/>
+    <g transform="translate(118 494) scale(0.52)"><g>
+    <path d="M-150 0 q30 -44 90 -46 H110 q40 -4 40 -50 q0 -58 48 -58 q48 0 48 56 q0 98 -96 98 Z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M184 -152 q-4 -30 -22 -48 M212 -150 q8 -30 28 -42" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="160" cy="-204" r="11" fill="#142b28"/><circle cx="243" cy="-196" r="11" fill="#142b28"/>
+    <circle cx="184" cy="-124" r="6" fill="#142b28"/><circle cx="212" cy="-124" r="6" fill="#142b28"/>
+    <path d="M182 -108 q12 12 26 2" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-10" cy="-96" r="84" fill="#f3c98b" stroke="#142b28" stroke-width="6"/>
+    <path d="M-10 -96 a12 12 0 0 1 22 8 a26 26 0 0 1 -48 6 a42 42 0 0 1 60 -46 a56 56 0 0 1 -6 104" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round"/>
+    
+    </g></g>
+    <path d="M20 500 H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <p class="no">3</p>
+  <h1>Loops you<br>cannot vectorize</h1>
+  <p class="sub">Each step needs the one before it</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/02-Loops-You-Cannot-Vectorize.ipynb">07-numba/02-Loops-You-Cannot-Vectorize.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/02-Loops-You-Cannot-Vectorize.ipynb">Open in Colab</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Sequential loops</p>
+  <h2>NumPy wants independent elements</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Random stopping time</h4><h3>Gambler’s ruin</h3><p>Every run has a different length.</p></div>
+      <div class="card blue"><h4>Dynamic programming</h4><h3>Edit distance</h3><p>Every table entry depends on its neighbors.</p></div>
+      <div class="card violet"><h4>Markov chain Monte Carlo</h4><h3>Ising model</h3><p>Every update depends on the current state.</p></div>
+    </div>
+    <p class="big center">Too slow in Python, awkward or impossible in NumPy, with Numba <em>fast</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gambler’s ruin</p>
+  <h2>Start with $50. Stop at $100 or at $0</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="ruin" width="1560" height="570"></canvas><figcaption>20 simulated games each. The horizontal axis is the number of $1 bets, up to 9,000.</figcaption></figure>
+    <p class="center">You win each bet with probability \(p\). What is the chance of reaching the goal?</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gambler’s ruin</p>
+  <h2>A natural <code>while</code> loop</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2">
+      <pre class="s"><code class="language-python" style="font-size:27px">def ruin_games(k, N, p, n_games):
+    wins = 0
+    for g in range(n_games):
+        money = k
+        while 0 &lt; money &lt; N:
+            if np.random.random() &lt; p:
+                money += 1
+            else:
+                money -= 1
+        if money == N:
+            wins += 1
+    return wins / n_games
+
+nb_ruin_games = njit(ruin_games)</code></pre>
+      <div class="stack">
+        <table>
+          <tr><th>1,000 games</th><th class="r">Time</th></tr>
+          <tr><td>Python</td><td class="r">0.46 s</td></tr>
+          <tr class="hl"><td>Numba</td><td class="r"><b>0.017 s</b></td></tr>
+        </table>
+        <p>In 1.7 s, Numba plays <b>100,000</b> games.</p>
+        <div class="card"><p class="small">Every game lasts a different number of bets, so there is no array to vectorize over.</p></div>
+        <p class="src">k = 50, N = 100, p = 0.5. Measured on one core of a 2.3 GHz cloud Xeon, Numba 0.68</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gambler’s ruin</p>
+  <h2>Numba has its own dice</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:27px">@njit
+def nb_seed(s):
+    np.random.seed(s)
+
+nb_seed(0)
+nb_ruin_games(50, 100, 0.5, 100_000)   # 0.50026
+nb_seed(0)
+nb_ruin_games(50, 100, 0.5, 100_000)   # 0.50026</code></pre>
+      <div class="stack">
+        <p class="big"><code>np.random</code> works inside a compiled function, but Numba keeps <em>its own</em> generator state.</p>
+        <div class="card amber"><h4>To reproduce a result</h4><p>Seed it from <b>inside</b> a compiled function.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gambler’s ruin</p>
+  <h2>A 1% edge is enough for the casino</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <p>\[ P = \frac{1-(q/p)^k}{1-(q/p)^N}, \quad q = 1-p \]</p>
+        <p class="small muted">Chance of reaching $100 from $50. Fair game: \(P = k/N\).</p>
+        <table>
+          <tr><th class="r">p</th><th class="r">simulated</th><th class="r">exact</th></tr>
+          <tr><td class="r">0.50</td><td class="r">0.4999</td><td class="r">0.5000</td></tr>
+          <tr class="hl"><td class="r"><b>0.49</b></td><td class="r"><b>0.1204</b></td><td class="r"><b>0.1192</b></td></tr>
+          <tr><td class="r">0.47</td><td class="r">0.0023</td><td class="r">0.0025</td></tr>
+          <tr><td class="r">0.45</td><td class="r">0.0001</td><td class="r">0.0000</td></tr>
+        </table>
+        <p class="src">One run of 200,000 games per row</p>
+      </div>
+      <div class="stack">
+        <div class="row" style="gap:60px;justify-content:center"><div class="center"><div class="num blue">50%</div><p class="muted">fair coin</p></div><p class="big">→</p><div class="center"><div class="num rose">12%</div><p class="muted">p = 0.49</p></div></div>
+        <div class="callout">The simulation and the formula agree, so we can trust both.</div>
+        <p class="small">Checking such a formula with SymPy: <a href="../math-tools/">Checking Math with a Computer</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber q">Q</span> How long does a game last?</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <p class="big">For the fair game, the expected number of bets until the end is \(k(N-k)\).</p>
+        <p>Change the simulation so that it also returns the <b>average number of bets</b>.</p>
+      </div>
+      <div class="card amber stack">
+        <h4>Check the formula</h4>
+        <table>
+          <tr><th class="r">k</th><th class="r">N</th><th class="r">k(N − k)</th><th class="r">yours</th></tr>
+          <tr><td class="r">50</td><td class="r">100</td><td class="r">2500</td><td class="r"><b class="amber">?</b></td></tr>
+          <tr><td class="r">10</td><td class="r">100</td><td class="r">900</td><td class="r"><b class="amber">?</b></td></tr>
+        </table>
+      </div>
+    </div>
+    <p class="src">Reference solution: 07-numba/q_ruin_time.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Edit distance</p>
+  <h2>From kitten to sitting in three edits</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr">
+      <figure style="--h:470px">
+        <svg viewBox="-3 -3 1136 476" role="img" aria-label="kitten, sitten, sittin, sitting">
+                <g>
+                <rect x="0" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="41" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">k</text>
+                <rect x="92" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="133" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="184" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="225" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="276" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="317" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="368" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="409" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text>
+                <rect x="460" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="501" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text>
+                <text x="720" y="58" font-size="34" fill="#56716a" text-anchor="start" font-weight="650">start</text>
+                </g>
+                <g data-step="1">
+                <rect x="0" y="124" width="82" height="82" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+                <text x="41" y="179" font-size="40" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text>
+                <rect x="92" y="124" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="133" y="179" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="184" y="124" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="225" y="179" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="276" y="124" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="317" y="179" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="368" y="124" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="409" y="179" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text>
+                <rect x="460" y="124" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="501" y="179" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text>
+                <text x="720" y="176" font-size="34" fill="#a85a00" text-anchor="start" font-weight="650">substitute k with s</text>
+                </g>
+                <g data-step="2">
+                <rect x="0" y="242" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="41" y="297" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text>
+                <rect x="92" y="242" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="133" y="297" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="184" y="242" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="225" y="297" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="276" y="242" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="317" y="297" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="368" y="242" width="82" height="82" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+                <text x="409" y="297" font-size="40" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="460" y="242" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="501" y="297" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text>
+                <text x="720" y="294" font-size="34" fill="#a85a00" text-anchor="start" font-weight="650">substitute e with i</text>
+                </g>
+                <g data-step="3">
+                <rect x="0" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="41" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text>
+                <rect x="92" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="133" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="184" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="225" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="276" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="317" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="368" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="409" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="460" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="501" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text>
+                <rect x="552" y="360" width="82" height="82" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+                <text x="593" y="415" font-size="40" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">g</text>
+                <text x="720" y="412" font-size="34" fill="#a85a00" text-anchor="start" font-weight="650">insert g</text>
+                </g>
+              </svg>
+      </figure>
+      <div class="stack">
+        <p>The smallest number of</p>
+        <ul>
+          <li>insertions</li>
+          <li>deletions</li>
+          <li>substitutions</li>
+        </ul>
+        <p>of single characters.</p>
+        <div class="card green"><h4>Used in</h4><p>spell checkers, DNA alignment, diff tools</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Edit distance</p>
+  <h2>Fill a table, one cell at a time</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:780px 1fr">
+      <figure><canvas data-demo="edit" width="740" height="660" style="width:780px"></canvas></figure>
+      <div class="stack">
+        <p><code>D[i, j]</code>: distance between the first <code>i</code> characters of one word and the first <code>j</code> of the other.</p>
+        <p>\[ D_{i,j} = \min \begin{cases} D_{i-1,j} + 1 \\ D_{i,j-1} + 1 \\ D_{i-1,j-1} + [a_i \ne b_j] \end{cases} \]</p>
+        <div class="card amber"><p>Each cell needs its <b>left</b> neighbor in the same row, so a row cannot be computed in one NumPy operation.</p></div>
+        <p class="small">The bottom right corner is the answer: <b class="green">3</b>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Edit distance</p>
+  <h2>Two strands of “DNA”, 1000 letters each</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:27px">for i in range(1, n + 1):
+    for j in range(1, m + 1):
+        cost = 0 if a[i-1] == b[j-1] else 1
+        D[i, j] = min(D[i-1, j] + 1,
+                      D[i, j-1] + 1,
+                      D[i-1, j-1] + cost)</code></pre>
+      <figure style="--h:260px">
+        <svg viewBox="-3 -3 746 198" role="img" aria-label="Python 0.56 s, Numba 0.038 s">
+                <text x="132" y="49.2" font-size="32" fill="#142b28" text-anchor="end" font-weight="650">Python</text>
+                <rect class="a-grow" style="--d:0.15s" x="150" y="0" width="400.0" height="76" rx="8" fill="#a85a00"/>
+                <text x="566" y="49.2" font-size="32" fill="#a85a00" text-anchor="start" font-weight="750" style="--d:0.6s" class="a-fade">0.56 s</text>
+                <text x="132" y="165.2" font-size="32" fill="#142b28" text-anchor="end" font-weight="650">Numba</text>
+                <rect class="a-grow" style="--d:0.40s" x="150" y="116" width="26.8" height="76" rx="8" fill="#087d66"/>
+                <text x="192.762" y="165.2" font-size="32" fill="#087d66" text-anchor="start" font-weight="750" style="--d:0.85s" class="a-fade">0.038 s</text>
+              </svg>
+        <figcaption>One million cells. Measured on one core of a 2.3 GHz cloud Xeon, Numba 0.68</figcaption>
+      </figure>
+    </div>
+    <pre class="s out"><code style="font-size:28px">TGGCCAAAATGTGGTGGGGTCTGACTGATGTAATAGACCCCAAAAGGGCGTCCTTTCGTG ...
+TGGCCAAAATGAGCTGGGGTCTGACTGATGTAATAGACCCCGAAAGGGCGTCCTTTCGTG ...</code></pre>
+    <p>The second strand got 50 random mutations. Distance: <em>37</em>, because some mutations pick the same letter again. Numba understands Python strings, too.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber q">Q</span> Longest common subsequence</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr">
+      <div class="stack">
+        <p>The longest sequence of characters that appears in both strings, in order but not necessarily contiguous.</p>
+        <p>\[ L_{i,j} = \begin{cases} L_{i-1,j-1} + 1 & a_i = b_j \\ \max(L_{i-1,j},\, L_{i,j-1}) & \text{otherwise} \end{cases} \]</p>
+        <p>Write <code>nb_lcs(a, b)</code>, check the example, then try <code>dna1</code> and <code>dna2</code>.</p>
+      </div>
+      <figure style="--h:360px">
+        <svg viewBox="-3 -3 1006 326" role="img" aria-label="The strings ABCBDAB and BDCABA">
+                <rect x="150" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="196" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text>
+                <rect x="260" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="306" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+                <rect x="370" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="416" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">C</text>
+                <rect x="480" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="526" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+                <rect x="590" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="636" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">D</text>
+                <rect x="700" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="746" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text>
+                <rect x="810" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="856" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+                <rect x="205" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="251" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+                <rect x="315" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="361" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">D</text>
+                <rect x="425" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="471" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">C</text>
+                <rect x="535" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="581" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text>
+                <rect x="645" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="691" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+                <rect x="755" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="801" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text>
+                <text x="500" y="176" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">which letters can you connect without crossing lines?</text>
+              </svg>
+        <figcaption>Example: LCS(“ABCBDAB”, “BDCABA”) has length 4, for instance “BCBA”</figcaption>
+      </figure>
+    </div>
+    <p class="src">Reference solution: 07-numba/q_lcs.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The Ising model</p>
+  <h2>A magnet in a computer</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.7fr">
+      <div class="stack">
+        <figure style="--h:420px">
+          <svg viewBox="-3 -3 406 406" role="img" aria-label="A 3 by 3 grid of spins, the middle one is about to be tested">
+                  <circle cx="70" cy="70" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M70 100 L70.0 61.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="70.0,40.0 81.3,61.0 58.7,61.0" fill="#1d5fae"/>
+                  <circle cx="200" cy="70" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M200 100 L200.0 61.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="200.0,40.0 211.3,61.0 188.7,61.0" fill="#1d5fae"/>
+                  <circle cx="330" cy="70" r="52" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+                  <path d="M330 40 L330.0 79.0" fill="none" stroke="#b3364a" stroke-width="7"/><polygon points="330.0,100.0 318.7,79.0 341.3,79.0" fill="#b3364a"/>
+                  <circle cx="70" cy="200" r="52" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+                  <path d="M70 170 L70.0 209.0" fill="none" stroke="#b3364a" stroke-width="7"/><polygon points="70.0,230.0 58.7,209.0 81.3,209.0" fill="#b3364a"/>
+                  <circle cx="200" cy="200" r="52" fill="#fdf0f1" stroke="#a85a00" stroke-width="8"/>
+                  <path d="M200 170 L200.0 209.0" fill="none" stroke="#b3364a" stroke-width="7"/><polygon points="200.0,230.0 188.7,209.0 211.3,209.0" fill="#b3364a"/>
+                  <circle cx="330" cy="200" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M330 230 L330.0 191.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="330.0,170.0 341.3,191.0 318.7,191.0" fill="#1d5fae"/>
+                  <circle cx="70" cy="330" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M70 360 L70.0 321.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="70.0,300.0 81.3,321.0 58.7,321.0" fill="#1d5fae"/>
+                  <circle cx="200" cy="330" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M200 360 L200.0 321.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="200.0,300.0 211.3,321.0 188.7,321.0" fill="#1d5fae"/>
+                  <circle cx="330" cy="330" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M330 360 L330.0 321.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="330.0,300.0 341.3,321.0 318.7,321.0" fill="#1d5fae"/>
+                </svg>
+          <figcaption>Spins \(s_{ij} = \pm 1\), tiny magnets pointing up or down</figcaption>
+        </figure>
+      </div>
+      <ol>
+        <li data-step="1">Pick a random spin.</li>
+        <li data-step="2">Energy change of a flip: \(\Delta E = 2\, s_{ij} \sum_{\text{neighbors}} s\)</li>
+        <li data-step="3">Flip it if \(\Delta E \le 0\), otherwise with probability \(e^{-\Delta E / T}\).</li>
+        <li data-step="4">Repeat millions of times.</li>
+      </ol>
+    </div>
+    <div class="callout">Neighbors like to point the same way. Temperature \(T\) adds randomness. This is the <em>Metropolis algorithm</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The Ising model</p>
+  <h2>Three temperatures, twelve million updates each</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="ising" width="1560" height="590"></canvas><figcaption>The Metropolis loop on 200 × 200 grids, from random spins. Critical temperature: \(T_c = 2/\ln(1+\sqrt2) \approx 2.269\)</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The Ising model</p>
+  <h2>A pure sequential loop</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.45fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:27px">def ising_sweeps(s, T, n_sweeps):
+    L = s.shape[0]
+    for _ in range(n_sweeps * L * L):
+        i = np.random.randint(L)
+        j = np.random.randint(L)
+        nb = (s[(i+1) % L, j] + s[(i-1) % L, j]
+            + s[i, (j+1) % L] + s[i, (j-1) % L])
+        dE = 2 * s[i, j] * nb
+        if (dE &lt;= 0 or
+                np.random.random() &lt; np.exp(-dE / T)):
+            s[i, j] = -s[i, j]</code></pre>
+      <div class="stack">
+        <p>One sweep: 40,000 updates</p>
+        <div><div class="num amber">297 ms</div><p class="muted">Python</p></div>
+        <div><div class="num">1.9 ms</div><p class="muted">Numba, about 150 times faster</p></div>
+        <p class="src">Measured on one core of a 2.3 GHz cloud Xeon, Numba 0.68</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber q">Q</span> Watch a magnet lose its magnetism</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr">
+      <div class="stack">
+        <p>Magnetization: \( m = \left|\tfrac{1}{L^2}\sum s_{ij}\right| \)</p>
+        <ul>
+          <li>Plot \(m\) for \(T\) from 1.0 to 4.0</li>
+          <li>\(L = 64\), start with all spins up, 1000 sweeps at each \(T\)</li>
+          <li>Compare with Onsager’s exact result for \(T &lt; T_c\):</li>
+        </ul>
+        <p>\[ m(T) = \left(1 - \sinh(2/T)^{-4}\right)^{1/8} \]</p>
+        <p class="small">For \(T > T_c\), \(m = 0\).</p>
+        <p class="src">Reference solution: 07-numba/q_ising_m.py</p>
+      </div>
+      <figure style="--h:620px">
+        <svg viewBox="-3 -3 896 596" role="img" aria-label="Magnetization against temperature: simulated points follow the exact curve and drop at the critical temperature">
+                <path d="M90 500 H880" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M90 500 V40" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="90" y="540" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">1</text>
+                <text x="350" y="540" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">2</text>
+                <text x="610" y="540" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">3</text>
+                <text x="870" y="540" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">4</text>
+                <text x="74" y="508" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">0</text>
+                <text x="74" y="288" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">0.5</text>
+                <text x="74" y="68" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">1</text>
+                <path d="M420.0 500 V40" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+                <text x="433.988" y="70" font-size="24" fill="#56716a" text-anchor="start" font-weight="500">critical T ≈ 2.269</text>
+                <path d="M90.0 60.3 L98.0 60.4 L106.0 60.5 L114.0 60.6 L122.0 60.8 L130.0 61.0 L138.0 61.2 L146.0 61.4 L154.0 61.7 L162.0 62.0 L170.0 62.4 L178.0 62.8 L186.0 63.3 L194.0 63.8 L202.0 64.4 L210.0 65.0 L218.0 65.7 L226.0 66.6 L234.0 67.4 L242.0 68.4 L250.0 69.5 L258.0 70.7 L266.0 72.1 L274.0 73.5 L282.0 75.2 L290.0 77.0 L298.0 79.0 L306.0 81.2 L314.0 83.7 L322.0 86.4 L330.0 89.5 L338.0 92.9 L346.0 96.9 L354.0 101.3 L362.0 106.5 L370.0 112.5 L378.0 119.7 L386.0 128.4 L394.0 139.6 L402.0 154.7 L402.0 154.7 L403.8 158.9 L405.4 163.2 L406.9 167.6 L408.3 172.1 L409.6 176.7 L410.8 181.3 L411.8 186.0 L412.8 190.9 L413.7 195.8 L414.5 200.8 L415.2 205.9 L415.9 211.2 L416.4 216.5 L417.0 222.0 L417.4 227.5 L417.8 233.2 L418.2 239.0 L418.5 245.0 L418.7 251.1 L419.0 257.4 L419.2 263.9 L419.3 270.5 L419.5 277.3 L419.6 284.4 L419.7 291.7 L419.8 299.3 L419.8 307.2 L419.9 315.4 L419.9 323.9 L419.9 333.0 L420.0 342.5 L420.0 352.7 L420.0 363.6 L420.0 375.5 L420.0 388.7 L420.0 403.6 L420.0 421.3 L420.0 444.3 L420.0 500.0 L870.0 500.0" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/>
+                <circle class="a-pop" style="--d:0.40s" cx="90.0" cy="60.7" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.44s" cx="116.0" cy="61.1" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.48s" cx="142.0" cy="61.7" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.52s" cx="168.0" cy="63.0" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.56s" cx="194.0" cy="63.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.60s" cx="220.0" cy="65.4" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.64s" cx="246.0" cy="68.8" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.68s" cx="272.0" cy="72.7" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.72s" cx="298.0" cy="79.3" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.76s" cx="324.0" cy="89.0" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.80s" cx="350.0" cy="99.1" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.84s" cx="376.0" cy="117.2" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.88s" cx="402.0" cy="146.8" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.92s" cx="428.0" cy="432.8" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.96s" cx="454.0" cy="464.8" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.00s" cx="480.0" cy="489.0" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.04s" cx="506.0" cy="385.5" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.08s" cx="532.0" cy="485.6" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.12s" cx="558.0" cy="476.2" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.16s" cx="584.0" cy="481.3" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.20s" cx="610.0" cy="462.0" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.24s" cx="636.0" cy="478.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.28s" cx="662.0" cy="494.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.32s" cx="688.0" cy="490.3" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.36s" cx="714.0" cy="494.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.40s" cx="740.0" cy="494.6" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.44s" cx="766.0" cy="493.6" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.48s" cx="792.0" cy="495.3" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.52s" cx="818.0" cy="483.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.56s" cx="844.0" cy="483.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.60s" cx="870.0" cy="472.7" r="9" fill="#1d5fae"/>
+                <circle cx="560" cy="170" r="9" fill="#1d5fae"/>
+                <text x="584" y="179" font-size="26" fill="#1d5fae" text-anchor="start" font-weight="650">simulation, L = 64</text>
+                <path d="M544 216 H576" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="584" y="225" font-size="26" fill="#a85a00" text-anchor="start" font-weight="650">Onsager, infinite grid</text>
+                <text x="480" y="580" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">temperature T</text>
+                <text x="100" y="24" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">|m|</text>
+              </svg>
+        <figcaption>When it works, you will see this</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>A simulation is checked against an exact formula</h2>
+  <div class="body">
+    <table>
+      <tr><th>Simulation</th><th>Exact result</th></tr>
+      <tr><td>Probability of reaching the goal</td><td>\(\dfrac{1-(q/p)^k}{1-(q/p)^N}\)</td></tr>
+      <tr><td>Average length of a fair game</td><td>\(k(N-k)\)</td></tr>
+      <tr><td>Magnetization of the Ising model</td><td>Onsager’s curve</td></tr>
+    </table>
+    <div class="callout">Speed is worth nothing if the answer is wrong. Two independent ways to the same number are the best test you can have.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>Does Numba help?</h2>
+  <div class="body">
+    <table>
+      <tr><th>Code</th><th>Numba</th></tr>
+      <tr class="hl"><td>Python loops over numbers and NumPy arrays</td><td><b class="green">Yes</b>, often 10 to 100 times or more</td></tr>
+      <tr class="hl"><td>Loops with early exit, or that skip work</td><td><b class="green">Yes</b>, and often beats vectorized NumPy</td></tr>
+      <tr><td>Code that is already whole-array NumPy</td><td>Little or no gain</td></tr>
+      <tr><td>pandas, general Python objects, reading files</td><td><b class="rose">Does not compile</b>: move the numerical core into its own function</td></tr>
+    </table>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>Compile once</h4><p><code>@njit(cache=True)</code> saves the machine code to disk for the next session.</p></div>
+      <div class="card amber"><h4>Let an AI speed it up, then check</h4><p>Compare with the original: <code>np.array_equal</code>, <code>np.allclose</code>. And measure.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Next</p>
+  <h2>So far, one CPU core</h2>
+  <div class="body">
+    <p class="statement center">What about the other cores, and the GPU?</p>
+    <div class="callout center"><a href="../numba-parallel-gpu/">Numba: Parallel Loops and GPU Kernels</a></div>
+    <p class="src center">Notebooks: <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">01-Numba-Basics</a> · <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/02-Loops-You-Cannot-Vectorize.ipynb">02-Loops-You-Cannot-Vectorize</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Transformer That Is a Computer｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · A Transformer That Is a Computer">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* this deck only */
+.body>pre,.stack>pre{flex:none}
+.body>canvas{margin:0 auto}
+h2 .tag{font-size:34px;padding:2px 24px;margin-right:14px;vertical-align:.14em}
+.section .rule{margin:36px 0 28px}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>A Transformer That Is a Computer</h1>
+  <p class="sub">A small CPU and a Turing machine, built from attention and ReLU neurons</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="a-bob">
+    <path d="M320 92 V54" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="320" cy="42" r="16" fill="#a85a00" stroke="#142b28" stroke-width="5"/>
+    <rect x="214" y="92" width="212" height="134" rx="34" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <circle cx="284.3" cy="146" r="8.4" fill="#142b28"/>
+    <circle cx="355.7" cy="146" r="8.4" fill="#142b28"/>
+    <path d="M299 171.2 Q320 190.1 341 171.2" fill="none" stroke="#142b28" stroke-width="6.300000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="259.1" cy="169.1" r="10.5" fill="#f3b9c0"/>
+    <circle cx="380.9" cy="169.1" r="10.5" fill="#f3b9c0"/>
+    </g>
+    <path d="M170 300 C110 330 92 400 108 470" fill="none" stroke="#142b28" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M470 300 C530 330 548 400 532 470" fill="none" stroke="#142b28" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="160" y="240" width="320" height="252" rx="36" fill="#ffffff" stroke="#142b28" stroke-width="6"/>
+    <g class="a-pop" style="--d:0.4s"><rect x="186" y="268" width="60" height="74" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+    <text x="216" y="298.52" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text>
+    <text x="216" y="328.28" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">42</text></g>
+    <g class="a-pop" style="--d:0.6s"><rect x="256" y="268" width="60" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="286" y="298.52" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+    <text x="286" y="328.28" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">7</text></g>
+    <g class="a-pop" style="--d:0.8s"><rect x="326" y="268" width="60" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="356" y="298.52" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">C</text>
+    <text x="356" y="328.28" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text></g>
+    <g class="a-pop" style="--d:1.0s"><rect x="396" y="268" width="60" height="74" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+    <text x="426" y="298.52" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">Z</text>
+    <text x="426" y="328.28" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text></g>
+    <g class="a-pop" style="--d:1.20s"><rect x="190" y="366" width="260" height="12" rx="6" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="0"/></g>
+    <g class="a-pop" style="--d:1.32s"><rect x="190" y="384" width="260" height="12" rx="6" fill="#c6dcf3" stroke="#c6dcf3" stroke-width="0"/></g>
+    <g class="a-pop" style="--d:1.44s"><rect x="190" y="402" width="260" height="12" rx="6" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="0"/></g>
+    <g class="a-pop" style="--d:1.56s"><rect x="190" y="420" width="260" height="12" rx="6" fill="#f3dba8" stroke="#f3dba8" stroke-width="0"/></g>
+    <g class="a-pop" style="--d:1.68s"><rect x="190" y="438" width="260" height="12" rx="6" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="0"/></g>
+    <g class="a-pop" style="--d:1.80s"><rect x="190" y="456" width="260" height="12" rx="6" fill="#dccff2" stroke="#dccff2" stroke-width="0"/></g>
+    <rect x="20" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="57.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <rect x="95" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="132.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="170" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="207.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="245" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="282.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <rect x="320" y="500" width="75" height="75" rx="6" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/>
+    <text x="357.5" y="551" font-size="41" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="395" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="432.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="470" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="507.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <rect x="545" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="582.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <circle cx="108" cy="488" r="26" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <circle cx="532" cy="488" r="26" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>LLMs can write programs. Can a Transformer run them?</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 336" role="img" aria-label="Program and state go into a Transformer, the next state comes out and is fed back">
+        <rect x="0" y="20" width="330" height="100" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="80.5" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="650">program (ROM)</text>
+        <rect x="0" y="170" width="330" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="165" y="212.44" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">state: registers,</text>
+        <text x="165" y="247.16" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">flags, memory</text>
+        <path d="M336 70 L541.3 112.9" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="556.0,116.0 539.6,121.3 543.1,104.5" fill="#56716a"/>
+        <path d="M336 220 L541.3 177.1" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="556.0,174.0 543.1,185.5 539.6,168.7" fill="#56716a"/>
+        <rect x="560" y="60" width="500" height="170" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="810" y="135.28" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650">Transformer</text>
+        <text x="810" y="179.92" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650">one forward pass</text>
+        <path d="M1066 145 L1281.0 145.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1296.0,145.0 1281.0,153.6 1281.0,136.4" fill="#56716a"/>
+        <rect x="1300" y="80" width="386" height="130" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1493" y="136.9" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650">state after</text>
+        <text x="1493" y="174.1" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650">one instruction</text>
+        <path d="M1493 216 V310 H165 V292" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+        <polygon points="165,274 156,294 174,294" fill="#a85a00"/>
+        <text x="830" y="298" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">feed it back: the next instruction</text>
+      </svg>
+    </figure>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>A1 · A tiny 8-bit CPU</h4><p>Weights designed by hand, then compared with a trained model.</p><p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A1-Neural-CPU.ipynb">Notebook on GitHub</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A1-Neural-CPU.ipynb">Open in Colab</a></p></div>
+      <div class="card violet"><h4>A2 · Any small Turing machine</h4><p>The machine to run is part of the input.</p><p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A2-Transformer-Turing-Machine.ipynb">Notebook on GitHub</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A2-Transformer-Turing-Machine.ipynb">Open in Colab</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>TinyCPU</h1>
+  <p class="sub">Four registers, two flags, eight bytes of memory and 17 instructions</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A1-Neural-CPU.ipynb">A1-Neural-CPU.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M170 130 V90 M170 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M230 130 V90 M230 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M290 130 V90 M290 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M350 130 V90 M350 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M410 130 V90 M410 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M470 130 V90 M470 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 170 H90 M510 170 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 230 H90 M510 230 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 290 H90 M510 290 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 350 H90 M510 350 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 410 H90 M510 410 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 470 H90 M510 470 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="130" y="130" width="380" height="380" rx="44" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <rect x="176" y="176" width="288" height="130" rx="26" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <circle cx="282.6" cy="226" r="8.8" fill="#142b28"/>
+    <circle cx="357.4" cy="226" r="8.8" fill="#142b28"/>
+    <path d="M298 252.4 Q320 272.2 342 252.4" fill="none" stroke="#142b28" stroke-width="6.6000000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="256.2" cy="250.2" r="11.0" fill="#f3b9c0"/>
+    <circle cx="383.8" cy="250.2" r="11.0" fill="#f3b9c0"/>
+    <g class="a-pop" style="--d:0.40s"><rect x="176" y="336" width="63" height="76" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="207.5" y="385.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text></g>
+    <g class="a-pop" style="--d:0.55s"><rect x="251" y="336" width="63" height="76" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="282.5" y="385.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text></g>
+    <g class="a-pop" style="--d:0.70s"><rect x="326" y="336" width="63" height="76" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="357.5" y="385.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">C</text></g>
+    <g class="a-pop" style="--d:0.85s"><rect x="401" y="336" width="63" height="76" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="432.5" y="385.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">D</text></g>
+    <rect x="176" y="440" width="29" height="34" rx="6" fill="#fff7e6" stroke="#142b28" stroke-width="4"/>
+    <rect x="213" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="250" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="287" y="440" width="29" height="34" rx="6" fill="#fff7e6" stroke="#142b28" stroke-width="4"/>
+    <rect x="324" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="361" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="398" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="435" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">TinyCPU</p>
+  <h2>The whole machine fits on one slide</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 526" role="img" aria-label="Parts of TinyCPU">
+        <text x="0" y="30" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700">ROM, 16 instructions</text>
+        <rect x="0" y="52" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="82.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0  MVI A,0</text>
+        <rect x="0" y="104" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="134.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1  MVI B,7</text>
+        <rect x="0" y="156" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="186.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">2  MVI C,6</text>
+        <rect x="0" y="208" width="330" height="44" rx="8" fill="#6a45b0" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="238.4" font-size="24" fill="#ffffff" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">3  ADD B</text>
+        <rect x="0" y="260" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="290.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">4  DEC C</text>
+        <rect x="0" y="312" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="342.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">5  JNZ 3</text>
+        <rect x="0" y="364" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="394.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">6  ST [0],A</text>
+        <rect x="0" y="416" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="446.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">7  HALT</text>
+        <text x="165" y="496" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">… up to 15</text>
+        <rect x="480" y="190" width="190" height="120" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="575" y="241.9" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">PC</text>
+        <text x="575" y="279.1" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">0 to 15</text>
+        <path d="M474 238 L357.0 231.0" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="340.0,230.0 357.5,221.5 356.4,240.5" fill="#087d66"/>
+        <text x="790" y="30" font-size="28" fill="#1d5fae" text-anchor="start" font-weight="700">registers, 8 bits each</text>
+        <rect x="790" y="52" width="206" height="120" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="893" y="103.36" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">A</text>
+        <text x="893" y="143.04" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">0 to 255</text>
+        <rect x="1016" y="52" width="206" height="120" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1119" y="103.36" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">B</text>
+        <text x="1119" y="143.04" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">0 to 255</text>
+        <rect x="1242" y="52" width="206" height="120" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1345" y="103.36" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">C</text>
+        <text x="1345" y="143.04" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">0 to 255</text>
+        <rect x="1468" y="52" width="206" height="120" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1571" y="103.36" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">D</text>
+        <text x="1571" y="143.04" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">0 to 255</text>
+        <text x="790" y="236" font-size="28" fill="#a85a00" text-anchor="start" font-weight="700">flags</text>
+        <rect x="790" y="256" width="420" height="96" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1000" y="313.8" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">Z: the result was zero</text>
+        <rect x="1242" y="256" width="430" height="96" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1457" y="313.8" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">CF: carry or borrow</text>
+        <text x="790" y="418" font-size="28" fill="#56716a" text-anchor="start" font-weight="700">data memory, 8 bytes</text>
+        <rect x="790" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="841" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M0</text>
+        <rect x="901" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="952" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M1</text>
+        <rect x="1012" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1063" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M2</text>
+        <rect x="1123" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1174" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M3</text>
+        <rect x="1234" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1285" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M4</text>
+        <rect x="1345" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1396" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M5</text>
+        <rect x="1456" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1507" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M6</text>
+        <rect x="1567" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1618" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M7</text>
+      </svg>
+    </figure>
+    <p class="center">State: <em>15 numbers</em>, <code>[PC, A, B, C, D, Z, CF, M0 … M7]</code>. Instruction: <code>[op, x, y, n]</code>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">TinyCPU</p>
+  <h2>17 instructions, in the style of the Z80</h2>
+  <div class="body">
+    <div class="cols" style="gap:48px">
+      <table class="tight">
+        <tr><th>Instruction</th><th>Action</th></tr>
+        <tr><td><code>NOP</code></td><td>nothing</td></tr>
+        <tr><td><code>MOV x,y</code></td><td>x = y</td></tr>
+        <tr><td><code>MVI x,n</code></td><td>x = n</td></tr>
+        <tr><td><code>ADD y</code></td><td>A = A + y, sets Z, CF</td></tr>
+        <tr><td><code>SUB y</code></td><td>A = A − y, sets Z, CF</td></tr>
+        <tr><td><code>INC x</code> <code>DEC x</code></td><td>x ± 1, sets Z</td></tr>
+      </table>
+      <table class="tight">
+        <tr><th>Instruction</th><th>Action</th></tr>
+        <tr><td><code>AND y</code> <code>OR y</code> <code>XOR y</code></td><td>A = A op y, sets Z, CF = 0</td></tr>
+        <tr><td><code>LD x,[n]</code></td><td>x = M[n]</td></tr>
+        <tr><td><code>ST [n],x</code></td><td>M[n] = x</td></tr>
+        <tr><td><code>JP n</code></td><td>jump to n</td></tr>
+        <tr><td><code>JZ</code> <code>JNZ</code> <code>JC n</code></td><td>conditional jump</td></tr>
+        <tr><td><code>HALT</code></td><td>stop, the state stays</td></tr>
+      </table>
+    </div>
+    <p class="muted">x and y are registers, n is an 8-bit number.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">TinyCPU</p>
+  <h2>6 × 7, the way a small computer does it</h2>
+  <div class="body fill">
+    <canvas data-demo="tinycpu" width="1690" height="590"></canvas>
+    <p class="center">Add 7, count down, jump back. 22 instructions later, <em>M0 = 42</em>. Click to run it again.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">TinyCPU</p>
+  <h2>Every instruction has three phases</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card violet stack"><h3>Fetch</h3><p>Use the PC to find the instruction in the program.</p><p class="muted">A table lookup: exactly what attention is good at.</p></div>
+      <div class="card blue stack"><h3>Decode</h3><p>Which operation, which registers, which number?</p><p class="muted">Many small “if it is this one” questions.</p></div>
+      <div class="card amber stack"><h3>Execute</h3><p>8-bit arithmetic with carry, logic, memory, jumps.</p><p class="muted">Functions of integers that must be exact.</p></div>
+    </div>
+    <div class="callout">A reference emulator in PyTorch, <code>cpu_step(prog, s)</code>, gives the right answer for any program and state. We test against it.</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>Weights designed by hand</h1>
+  <p class="sub">No training: we choose what every neuron does</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A1-Neural-CPU.ipynb">A1-Neural-CPU.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="60" y="400" width="520" height="150" rx="26" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <circle cx="120" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <circle cx="200" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <circle cx="280" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <circle cx="360" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <circle cx="440" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <circle cx="520" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <path d="M144 475 h32" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M224 475 h32" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M304 475 h32" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M384 475 h32" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M464 475 h32" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="200" cy="190" r="92" fill="#ffffff" stroke="#142b28" stroke-width="6"/>
+    <circle cx="168" cy="186" r="30" fill="#edf4fc" stroke="#142b28" stroke-width="6"/>
+    <circle cx="232" cy="186" r="30" fill="#edf4fc" stroke="#142b28" stroke-width="6"/>
+    <path d="M198 186 h4" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="172" cy="190" r="8" fill="#142b28"/>
+    <circle cx="236" cy="190" r="8" fill="#142b28"/>
+    <path d="M180 240 Q200 254 220 240" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M106 180 C100 90 160 66 212 78 C268 72 306 110 294 180 C276 150 262 134 238 132 C200 140 150 134 106 180 Z" fill="#142b28" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M124 400 Q124 296 200 296 Q276 296 276 400" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-bob">
+    <path d="M250 330 C310 330 370 290 424 226" fill="none" stroke="#142b28" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M250 330 C310 330 370 290 424 226" fill="none" stroke="#087d66" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M436 226 L448 312 M452 220 L474 312" fill="none" stroke="#142b28" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="460" cy="330" r="24" fill="#fff7e6" stroke="#a85a00" stroke-width="7"/>
+    <circle cx="438" cy="212" r="28" fill="#ffffff" stroke="#142b28" stroke-width="6"/>
+    </g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The idea</p>
+  <h2>We name every dimension</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 426" role="img" aria-label="17 tokens, each a vector with named dimensions">
+        <text x="0" y="30" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700">16 ROM tokens, one per instruction</text>
+        <rect x="0" y="50" width="80" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="40" y="91.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="92" y="50" width="80" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="132" y="91.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="184" y="50" width="80" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="224" y="91.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="276" y="50" width="80" height="64" rx="10" fill="#6a45b0" stroke="#6a45b0" stroke-width="3"/>
+        <text x="316" y="91.8" font-size="28" fill="#ffffff" text-anchor="middle" font-weight="650">3</text>
+        <rect x="368" y="50" width="80" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="408" y="91.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">…</text>
+        <rect x="460" y="50" width="80" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="500" y="91.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">15</text>
+        <text x="800" y="30" font-size="28" fill="#1d5fae" text-anchor="start" font-weight="700">1 state token</text>
+        <rect x="800" y="50" width="200" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="900" y="91.8" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">state</text>
+        <path d="M316 120 L316.0 171.0" fill="none" stroke="#6a45b0" stroke-width="4"/><polygon points="316.0,186.0 307.4,171.0 324.6,171.0" fill="#6a45b0"/>
+        <path d="M900 120 L900.0 171.0" fill="none" stroke="#1d5fae" stroke-width="4"/><polygon points="900.0,186.0 891.4,171.0 908.6,171.0" fill="#1d5fae"/>
+        <text x="0" y="224" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700">token 3 holds</text>
+        <rect x="0" y="244" width="190" height="80" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="95" y="293.1" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">addr3 = 1</text>
+        <rect x="204" y="244" width="220" height="80" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="314" y="293.1" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">op_ADD = 1</text>
+        <rect x="438" y="244" width="120" height="80" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="498" y="293.1" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">y = B</text>
+        <rect x="572" y="244" width="110" height="80" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="627" y="293.1" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n = 0</text>
+        <text x="800" y="224" font-size="28" fill="#1d5fae" text-anchor="start" font-weight="700">the state token holds</text>
+        <rect x="800" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="869" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">PC = 3</text>
+        <rect x="948" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1017" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A = 0</text>
+        <rect x="1096" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1165" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B = 7</text>
+        <rect x="1244" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1313" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">C = 6</text>
+        <rect x="1392" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1461" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">Z = 0</text>
+        <rect x="1540" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1609" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">…</text>
+        <text x="845" y="400" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500">Scratch dimensions such as "carry" or "result" start at 0 and are filled in on the way.</text>
+      </svg>
+    </figure>
+    <div class="cols">
+      <div class="card violet"><h4>Attention</h4><p>moves information between tokens</p></div>
+      <div class="card green"><h4>MLP: Linear, ReLU, Linear</h4><p>computes, and adds its result to the vector</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Trick 1</p>
+  <h2>One neuron is an AND gate</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr;gap:60px">
+      <div class="stack">
+        <p class="big">\[ \mathrm{ReLU}(a + b - 1) = a \wedge b \]</p>
+        <figure>
+          <svg viewBox="-3 -3 746 306" role="img" aria-label="A neuron with inputs a and b and bias minus one">
+        <rect x="0" y="30" width="110" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="55" y="84" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650">a</text>
+        <rect x="0" y="190" width="110" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="55" y="244" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650">b</text>
+        <path d="M116 70 L315.6 127.8" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="330.0,132.0 313.2,136.1 318.0,119.6" fill="#56716a"/>
+        <path d="M116 230 L315.6 172.2" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="330.0,168.0 318.0,180.4 313.2,163.9" fill="#56716a"/>
+        <text x="222" y="78" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">× 1</text>
+        <text x="222" y="248" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">× 1</text>
+        <circle cx="400" cy="150" r="64" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/>
+        <text x="400" y="146" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">ReLU</text>
+        <text x="400" y="178" font-size="24" fill="#087d66" text-anchor="middle" font-weight="500">bias −1</text>
+        <path d="M470 150 L595.0 150.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="610.0,150.0 595.0,158.6 595.0,141.4" fill="#56716a"/>
+        <rect x="614" y="110" width="120" height="80" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="674" y="161.2" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="650">a ∧ b</text>
+      </svg>
+        </figure>
+      </div>
+      <table>
+        <tr><th class="r">a</th><th class="r">b</th><th class="r">a + b − 1</th><th class="r">after ReLU</th></tr>
+        <tr><td class="r">0</td><td class="r">0</td><td class="r">−1</td><td class="r"><b>0</b></td></tr><tr><td class="r">0</td><td class="r">1</td><td class="r">0</td><td class="r"><b>0</b></td></tr><tr><td class="r">1</td><td class="r">0</td><td class="r">0</td><td class="r"><b>0</b></td></tr><tr class="hl"><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r"><b>1</b></td></tr>
+      </table>
+    </div>
+    <p class="center">With three inputs: \(\mathrm{ReLU}(a + b + c - 2)\).</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Trick 2</p>
+  <h2>A gate: let a number pass, or not</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:56px">
+      <canvas data-demo="gate" width="900" height="600"></canvas>
+      <div class="stack">
+        <p class="big">\[ \mathrm{ReLU}\big(v - 255\,(1 - c)\big) = c \cdot v \]</p>
+        <p>for \(0 \le v \le 255\) and a switch \(c \in \{0, 1\}\).</p>
+        <div class="card green"><h4>Read a register</h4><p>Four gates: only the one with \(x_r = 1\) lets R[r] through.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Trick 3</p>
+  <h2>A hat: “is u equal to 5?”</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:50px">
+      <canvas data-demo="hat" width="980" height="640"></canvas>
+      <div class="stack">
+        <p>Three ReLUs with weights 1, −2, 1 add up to a hat.</p>
+        <p class="big">\[ [u = k] \]</p>
+        <div class="callout">Exactly 1 at \(u = k\), exactly 0 at <em>every other integer</em>.</div>
+        <p class="muted">Between the integers it is a slope, but a CPU never goes there.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Trick 3</p>
+  <h2>Add up hats: any function of an integer</h2>
+  <div class="body fill">
+    <canvas data-demo="lut" width="1690" height="450"></canvas>
+    <p class="center">\[ f(u) = \sum_k f(k)\,[u = k] \]</p>
+    <p class="center">Here \(f(u) = u \bmod 4\). With “is u a multiple of 5?” as a second output: <em>18 ReLU neurons</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Neurons as code</p>
+  <h2>A neuron is a line in a list</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.45fr 1fr">
+<pre class="s"><code class="language-python"># neuron = (input weights, bias, output weights)
+# weights are dicts {dimension name: weight}
+
+def and_(layer, a, b, out):          # ReLU(a + b - 1)
+    layer.append((plus(a, b), -1, out))
+
+def gate(layer, b, v, out, K=255):   # ReLU(v - K (1 - b))
+    layer.append((plus(v, {k: K * w for k, w in b.items()}),
+                  -K, out))
+
+# rx = R[x]: four gates, one per register
+for r in range(4):
+    gate(mlp2, {f"x{r}": 1}, {REGS[r]: 1}, {"rx": 1})</code></pre>
+      <div class="stack">
+        <div class="card blue"><h4>Read it aloud</h4><p>“If <code>x0</code> is 1, add the value of register <code>A</code> to <code>rx</code>.”</p></div>
+        <div class="card green"><h4>Names now, numbers later</h4><p>Each name gets an index at the end, when the lists become weight matrices.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Attention</p>
+  <h2>Fetch: attention as an exact table lookup</h2>
+  <div class="body fill">
+    <canvas data-demo="fetch" width="1690" height="620"></canvas>
+    <p class="center">Query and keys are one-hot, so \(q \cdot k\) is 1 for one token and 0 for the rest. With a scale of 1000, the others get \(e^{-1000}\), which is 0 in floating point.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The program</p>
+  <h2>Six Transformer blocks</h2>
+  <div class="body">
+    <table>
+      <tr><th>Block</th><th>Attention</th><th>MLP</th></tr>
+      <tr><td><b>1</b></td><td class="muted">none</td><td>PC to one-hot (the query), and (PC + 1) mod 16</td></tr>
+      <tr class="hl"><td><b>2</b></td><td><em>fetch</em>: copy op, x, y, n from the ROM token at address PC</td><td>read R[x] and R[y], pick the target register, decide on the jump</td></tr>
+      <tr><td><b>3</b></td><td class="muted">none</td><td>the ALU: add, subtract, ± 1, carry, zero, the bits of A and y, memory load</td></tr>
+      <tr><td><b>4</b></td><td class="muted">none</td><td>AND, OR, XOR from the bits</td></tr>
+      <tr><td><b>5</b></td><td class="muted">none</td><td>choose the result of the current instruction</td></tr>
+      <tr><td><b>6</b></td><td class="muted">none</td><td>write back: add (new − old) to PC, registers, flags, memory</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The program</p>
+  <h2>Follow one instruction: <code>ADD B</code> with A = 250, B = 10</h2>
+  <div class="body fill">
+    <figure>
+      <svg style="overflow:visible" viewBox="-3 -3 1696 496" role="img" aria-label="Values written into the state token by each block">
+        <g><rect x="0" y="60" width="236" height="420" rx="14" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="118" y="40" font-size="28" fill="#56716a" text-anchor="middle" font-weight="700">block 1</text>
+        <text x="22" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">pc_oh2 = 1</text>
+        <text x="22" y="158" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">pc_next = 3</text></g>
+        <g data-step="1"><rect x="256" y="60" width="280" height="420" rx="14" fill="#ffffff" stroke="#6a45b0" stroke-width="3"/><text x="396" y="40" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700">block 2</text>
+        <text x="278" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">op_ADD = 1</text>
+        <text x="278" y="158" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">rx = 250</text>
+        <text x="278" y="204" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">ry = 10</text>
+        <text x="278" y="250" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">dest0 = 1</text>
+        <text x="278" y="296" font-size="25" fill="#6a45b0" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">(dest0 is A)</text></g>
+        <g data-step="2"><rect x="556" y="60" width="280" height="420" rx="14" fill="#ffffff" stroke="#1d5fae" stroke-width="3"/><text x="696" y="40" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">block 3</text>
+        <text x="578" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">add = 4</text>
+        <text x="578" y="158" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">carry = 1</text>
+        <text x="578" y="204" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">sub = 240</text>
+        <text x="578" y="250" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">inc = 251</text>
+        <text x="578" y="296" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">dec = 249</text>
+        <text x="578" y="342" font-size="25" fill="#1d5fae" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">bits of A, y</text></g>
+        <g data-step="2"><rect x="856" y="60" width="250" height="420" rx="14" fill="#ffffff" stroke="#1d5fae" stroke-width="3"/><text x="981" y="40" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">block 4</text>
+        <text x="878" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">and = 10</text>
+        <text x="878" y="158" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">or = 250</text>
+        <text x="878" y="204" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">xor = 240</text></g>
+        <g data-step="3"><rect x="1126" y="60" width="250" height="420" rx="14" fill="#ffffff" stroke="#087d66" stroke-width="3"/><text x="1251" y="40" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">block 5</text>
+        <text x="1148" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">result = 4</text>
+        <text x="1148" y="158" font-size="25" fill="#087d66" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">(the ADD gate</text>
+        <text x="1148" y="204" font-size="25" fill="#087d66" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;"> is open)</text></g>
+        <g data-step="4"><rect x="1396" y="60" width="290" height="420" rx="14" fill="#ffffff" stroke="#a85a00" stroke-width="3"/><text x="1541" y="40" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">block 6</text>
+        <text x="1418" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">A  += -246</text>
+        <text x="1418" y="158" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">CF += 1</text>
+        <text x="1418" y="204" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">PC += 1</text>
+        <text x="1418" y="250" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;"></text>
+        <text x="1418" y="296" font-size="25" fill="#a85a00" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">A = 4</text>
+        <text x="1418" y="342" font-size="25" fill="#a85a00" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">CF = 1</text>
+        <text x="1418" y="388" font-size="25" fill="#a85a00" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">PC = 3</text></g>
+      </svg>
+    </figure>
+    <div class="cols">
+      <div class="card blue"><p><b>Compute everything.</b> Blocks 3 and 4 work out all operations, wanted or not.</p></div>
+      <div class="card green"><p><b>Keep one.</b> 250 + 10 = 260, which is 4 with a carry in 8 bits.</p></div>
+    </div>
+    <p class="src">Numbers read from the state token while the hand-designed model ran.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The program</p>
+  <h2>Writing means adding the difference</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:56px">
+      <figure>
+        <svg viewBox="-3 -3 906 396" role="img" aria-label="Residual connection: x plus block of x">
+        <rect x="0" y="170" width="190" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="95" y="231.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A = 250</text>
+        <path d="M196 220 H590" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M590 220 L619.0 220.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="636.0,220.0 619.0,229.5 619.0,210.5" fill="#56716a"/>
+        <path d="M260 220 V70 H330" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="330" y="20" width="260" height="100" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="460" y="81.2" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">MLP: −246</text>
+        <path d="M596 70 H670 V170" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="670,190 660,168 680,168" fill="#a85a00"/>
+        <circle cx="670" cy="220" r="30" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+        <path d="M670 204 V236 M654 220 H686" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M704 220 L743.0 220.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="760.0,220.0 743.0,229.5 743.0,210.5" fill="#56716a"/>
+        <text x="824" y="232" font-size="34" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">A = 4</text>
+        <text x="425" y="282" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">the old value travels along</text>
+        <text x="430" y="360" font-size="38" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">x = x + MLP(x)</text>
+      </svg>
+      </figure>
+      <div class="stack">
+        <p>A block can only <em>add</em> to the residual stream. To replace a value, subtract the old one and add the new one.</p>
+        <p class="muted">Registers that are not the target get + 0 and stay as they are.</p>
+      </div>
+    </div>
+<pre class="s"><code class="language-python"># R[r] += result - R[r]
+gate(mlp6, {f"dest{r}": 1}, {"result": 1}, {REGS[r]: 1})
+gate(mlp6, {f"dest{r}": 1}, {REGS[r]: 1}, {REGS[r]: -1})</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Compile</p>
+  <h2>The lists become ordinary weight matrices</h2>
+  <div class="body fill">
+    <figure><img src="img/block3-w1.png" alt="Non-zero weights of the first linear layer of block 3" style="height:260px;object-fit:fill;border:2px solid var(--line);border-radius:12px"><figcaption>First layer of block 3 (the ALU), 165 dimensions × 552 neurons. Dots mark the 583 weights that are not zero.</figcaption></figure>
+    <div class="cols center" style="--n:4;gap:26px">
+      <div class="card"><div class="num">165</div><p>dimensions</p></div>
+      <div class="card"><div class="num blue">6</div><p>blocks, the widest with 552 neurons</p></div>
+      <div class="card"><div class="num violet" style="font-size:74px;line-height:1.35">319,704</div><p>parameters</p></div>
+      <div class="card amber"><div class="num amber">4,652</div><p>are not zero</p></div>
+    </div>
+    <p class="center">Standard <code>nn.Linear</code>, <code>scaled_dot_product_attention</code> and residual connections. No LayerNorm.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Test</p>
+  <h2>Is it exact? Yes</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr;gap:56px">
+      <div class="card green center"><div class="num" style="font-size:150px">100%</div><p>of 200,000 random programs and states, one instruction each, covering every instruction</p></div>
+      <table>
+        <tr><th>Program</th><th>Result</th><th>Compared with the emulator</th></tr>
+        <tr><td>6 × 7</td><td><code>M0 = 42</code></td><td class="green">all steps match</td></tr>
+        <tr><td>Fibonacci</td><td><code>M1 = 89</code></td><td class="green">all steps match</td></tr>
+        <tr><td>1 + 2 + … + 20</td><td><code>M2 = 210</code></td><td class="green">all steps match</td></tr>
+        <tr><td>1,000 random programs</td><td>2,000 steps each</td><td class="green">none diverges</td></tr>
+      </table>
+    </div>
+    <div class="callout">Every output is rounded to an integer, and it already was one. Being exact means it can run <em>as long as we like</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber">Q</span> How fragile is a hand-designed circuit?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:60px">
+      <div class="stack">
+        <p>Add Gaussian noise with standard deviation \(\sigma\) to every weight of a <b>copy</b> of the designed CPU, and measure the single-step accuracy for</p>
+        <p class="big center">\(\sigma = 10^{-6},\ 10^{-4},\ 10^{-3},\ 10^{-2},\ 10^{-1}\)</p>
+        <p>Which parts of the design break first?</p>
+        <div class="card amber"><h4>Hint</h4><p>Think about the factor 255 in the gate, and the huge attention scale.</p></div>
+        <p class="src">Reference solution: 06-transformers/q_cpu_noise.py</p>
+      </div>
+      <figure>
+        <svg viewBox="-3 -3 566 566" role="img" aria-label="A tower of cards with a small fly landing on it">
+        <path d="M60 520 L110 410 L160 520" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M190 520 L240 410 L290 520" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M320 520 L370 410 L420 520" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M125 396 L175 286 L225 396" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M255 396 L305 286 L355 396" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M190 272 L240 162 L290 272" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M150 402 H410 M215 278 H345" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M30 526 H470" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="a-bob">
+        <ellipse cx="420" cy="96" rx="34" ry="22" fill="#142b28"/>
+        <ellipse cx="404" cy="68" rx="28" ry="15" fill="#edf4fc" stroke="#142b28" stroke-width="4" transform="rotate(24 404 68)"/>
+        <ellipse cx="440" cy="68" rx="28" ry="15" fill="#edf4fc" stroke="#142b28" stroke-width="4" transform="rotate(-24 440 68)"/>
+        <circle cx="450" cy="92" r="6" fill="#ffffff"/>
+        <path d="M372 118 C330 140 300 130 276 148" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+        </g>
+        <text x="470" y="150" font-size="44" fill="#a85a00" text-anchor="middle" font-weight="700">σ</text>
+      </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>A trained Transformer CPU</h1>
+  <p class="sub">Forget the design and learn the same CPU from examples</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A1-Neural-CPU.ipynb">A1-Neural-CPU.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="a-bob">
+    <path d="M200 118 V84" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="200" cy="74" r="13" fill="#a85a00" stroke="#142b28" stroke-width="5"/>
+    <rect x="110" y="118" width="180" height="130" rx="30" fill="#f4effc" stroke="#142b28" stroke-width="6"/>
+    <circle cx="169.4" cy="172" r="7.2" fill="#142b28"/>
+    <circle cx="230.6" cy="172" r="7.2" fill="#142b28"/>
+    <path d="M182 193.6 Q200 209.8 218 193.6" fill="none" stroke="#142b28" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="147.8" cy="191.8" r="9.0" fill="#f3b9c0"/>
+    <circle cx="252.2" cy="191.8" r="9.0" fill="#f3b9c0"/>
+    </g>
+    <rect x="130" y="262" width="140" height="150" rx="26" fill="#f4effc" stroke="#142b28" stroke-width="6"/>
+    <path d="M136 300 C90 330 90 372 118 396 M264 300 C312 308 330 290 352 262" fill="none" stroke="#142b28" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="40" y="412" width="560" height="26" rx="10" fill="#fff7e6" stroke="#142b28" stroke-width="5"/>
+    <path d="M90 440 V580 M550 440 V580" fill="none" stroke="#142b28" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="rotate(8 460 200)">
+    <rect x="350" y="110" width="220" height="170" rx="16" fill="#ffffff" stroke="#142b28" stroke-width="6"/>
+    <text x="460" y="180" font-size="40" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">250 + 10</text>
+    <text x="460" y="238" font-size="42" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">= ?</text>
+    </g>
+    <rect x="400" y="372" width="150" height="40" rx="8" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="394" y="358" width="150" height="40" rx="8" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="388" y="344" width="150" height="40" rx="8" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Training data</p>
+  <h2>An unlimited supply of exercises</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card blue stack"><h3>Random states</h3><p>Any program, any registers, any flags. More small numbers, 0 and 255, so that carries and zeros happen often.</p><p class="mono small">A=43 B=0 C=11 D=104 …</p></div>
+      <div class="card green stack"><h3>Realistic programs</h3><p>Start from all zeros, pad the ROM with <code>HALT</code>, run a random number of steps, then ask for the next one.</p><p class="mono small">A=21 B=7 C=3 D=0 …</p></div>
+    </div>
+    <figure>
+      <svg viewBox="-3 -3 1696 136" role="img" aria-label="Half and half into training">
+        <rect x="0" y="20" width="420" height="90" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="210" y="75.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650">50% random</text>
+        <rect x="440" y="20" width="420" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="650" y="75.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">50% realistic</text>
+        <path d="M870 65 L995.0 65.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1010.0,65.0 995.0,73.6 995.0,56.4" fill="#56716a"/>
+        <rect x="1014" y="20" width="320" height="90" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="1174" y="75.5" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="650">next state?</text>
+        <path d="M1340 65 L1425.0 65.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1440.0,65.0 1425.0,73.6 1425.0,56.4" fill="#56716a"/>
+        <rect x="1444" y="20" width="240" height="90" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1564" y="75.5" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650">emulator</text>
+      </svg>
+    </figure>
+    <p class="center">Random states alone miss what real programs look like. The emulator knows the answers.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Model</p>
+  <h2>A standard Transformer encoder, 31 tokens</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 376" role="img" aria-label="16 instruction tokens and 15 state tokens go through 6 encoder layers">
+        <rect x="0" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="50" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="100" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="150" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="200" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="250" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="300" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="350" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="400" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="450" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="500" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="550" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="600" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="650" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="700" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="750" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="850" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="906" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="962" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1018" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1074" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1130" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1186" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1242" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1298" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1354" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1410" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1466" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1522" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1578" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1634" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="396" y="140" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700">16 instruction tokens</text>
+        <text x="1266" y="140" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">15 state tokens</text>
+        <path d="M845 120 L845.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="845.0,172.0 836.4,157.0 853.6,157.0" fill="#56716a"/>
+        <rect x="200" y="176" width="1290" height="78" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="845" y="225.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">6 layers, 256 dimensions, 8 heads, every token sees every token</text>
+        <path d="M1266 258 L1266.0 283.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1266.0,298.0 1257.4,283.0 1274.6,283.0" fill="#56716a"/>
+        <rect x="850" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="906" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="962" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1018" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1074" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1130" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1186" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1242" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1298" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1354" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1410" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1466" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1522" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1578" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1634" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="830" y="342" font-size="28" fill="#a85a00" text-anchor="end" font-weight="700">15 new values, all at once</text>
+      </svg>
+    </figure>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Numbers in binary</h4><p>A byte is 8 bits, in and out. Carries are far easier to learn than with 256 symbols.</p></div>
+      <div class="card violet"><h4>Address embedding</h4><p>So that attention can use the PC to find the instruction.</p></div>
+      <div class="card amber"><h4>Size</h4><p>About 4.8M parameters, trained for 15,000 steps of 512 examples.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Comparison</p>
+  <h2>Very high is not 100%</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.55fr 1fr;gap:50px">
+      <canvas data-demo="pk" width="1010" height="600"></canvas>
+      <div class="stack">
+        <p>If one step is right with probability \(p\), all \(k\) steps are right with probability about \(p^k\).</p>
+        <div class="card amber"><h4>p = 99.9%</h4><p>90% of the programs survive 100 steps, 37% survive 1,000.</p></div>
+        <div class="callout rose">Computers run millions of instructions per second. One wrong bit can crash a program.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber">Q</span> Run your own program</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:60px">
+      <div class="stack">
+        <p>Write a TinyCPU program, for example</p>
+        <ul class="big"><li>\(2^7\)</li><li>the larger of two numbers</li><li>the quotient of 100 divided by 7</li></ul>
+        <p>Run it on the emulator, the designed CPU and the trained CPU with <code>compare(src, steps, name)</code>.</p>
+        <p class="src">Reference solution: 06-transformers/q_cpu_program.py</p>
+      </div>
+      <figure>
+        <svg viewBox="-3 -3 726 476" role="img" aria-label="A terminal with an empty program and three CPUs waiting">
+        <rect x="0" y="10" width="720" height="440" rx="24" fill="#ffffff" stroke="#142b28" stroke-width="6"/>
+        <rect x="0" y="10" width="720" height="60" rx="24" fill="#f6f9f8" stroke="#142b28" stroke-width="6"/>
+        <circle cx="36" cy="40" r="9" fill="#b3364a"/>
+        <circle cx="66" cy="40" r="9" fill="#a85a00"/>
+        <circle cx="96" cy="40" r="9" fill="#087d66"/>
+        <text x="34" y="130" font-size="30" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">    MVI A,...</text>
+        <text x="34" y="176" font-size="30" fill="#56716a" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">    ...</text>
+        <text x="34" y="222" font-size="30" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">    HALT</text>
+        <text x="34" y="300" font-size="28" fill="#1d5fae" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">emulator   ?</text>
+        <text x="34" y="350" font-size="28" fill="#087d66" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">designed   ?</text>
+        <text x="34" y="400" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">trained    ?</text>
+        <rect class="a-fade" x="244" y="152" width="18" height="34" fill="#087d66"/>
+      </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber">Q</span> What if the model has only 2 layers?</h2>
+  <div class="body">
+    <p>Train a 2-layer model. Which instructions are hardest to learn, and why?</p>
+    <figure>
+      <svg viewBox="-3 -3 1306 336" role="img" aria-label="127 plus 1 in binary, the carry runs through seven bits">
+        <text x="130" y="96" font-size="40" fill="#56716a" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">127</text>
+        <text x="130" y="176" font-size="40" fill="#56716a" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">+ 1</text>
+        <text x="130" y="286" font-size="40" fill="#087d66" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">128</text>
+        <rect x="200" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="255" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="330" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="385" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="460" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="515" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="590" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="645" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="720" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="775" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="850" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="905" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="980" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1035" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="1110" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1165" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="200" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="255" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="330" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="385" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="460" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="515" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="590" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="645" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="720" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="775" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="850" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="905" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="980" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1035" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="1110" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1165" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <path d="M200 216 H1220" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="200" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="255" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="330" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="385" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="460" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="515" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="590" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="645" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="720" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="775" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="850" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="905" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="980" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1035" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="1110" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1165" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <g class="a-fade" style="--d:2.2s"><path d="M385 44 C365 8 275 8 260 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="255,48 251,28 270,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:1.9s"><path d="M515 44 C495 8 405 8 390 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="385,48 381,28 400,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:1.6s"><path d="M645 44 C625 8 535 8 520 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="515,48 511,28 530,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:1.3s"><path d="M775 44 C755 8 665 8 650 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="645,48 641,28 660,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:1.0s"><path d="M905 44 C885 8 795 8 780 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="775,48 771,28 790,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:0.7s"><path d="M1035 44 C1015 8 925 8 910 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="905,48 901,28 920,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:0.4s"><path d="M1165 44 C1145 8 1055 8 1040 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="1035,48 1031,28 1050,33" fill="#a85a00"/></g>
+      </svg>
+    </figure>
+    <div class="card amber"><h4>Hint</h4><p>In 8-bit addition the carry may have to travel all the way from bit 0 to bit 7.</p></div>
+    <p class="src">Reference solution: 06-transformers/q_cpu_small_model.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Speed</p>
+  <h2>Could it run an 8-bit game console?</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1696 256" role="img" aria-label="Instructions per second">
+        <text x="420" y="64" font-size="28" fill="#142b28" text-anchor="end" font-weight="650">NES (6502 at 1.79 MHz)</text>
+        <rect x="440" y="26" width="1000" height="62" rx="10" fill="#087d66" stroke="#087d66" stroke-width="0"/>
+        <text x="1460" y="70" font-size="34" fill="#087d66" text-anchor="start" font-weight="700">511,000 / s</text>
+        <text x="420" y="174" font-size="28" fill="#142b28" text-anchor="end" font-weight="650">designed Transformer CPU</text>
+        <rect x="440" y="136" width="4" height="62" rx="2" fill="#a85a00" stroke="#a85a00" stroke-width="0"/>
+        <text x="464" y="180" font-size="34" fill="#a85a00" text-anchor="start" font-weight="700">about 1,800 / s</text>
+      </svg>
+      <figcaption>NES: 3.5 clock cycles per instruction on average. Transformer: one TinyCPU, two threads of a cloud CPU.</figcaption>
+    </figure>
+    <div class="cols" style="--n:3">
+      <div class="card"><h4>One picture frame</h4><p>1/60 of a second is about 8,500 instructions.</p></div>
+      <div class="card amber"><h4>At this speed</h4><p>Almost 5 seconds for one frame, before any graphics.</p></div>
+      <div class="card blue"><h4>In parallel</h4><p>A GPU can run thousands of these CPUs at once. A single one stays slow.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Comparison</p>
+  <h2>Designed or trained?</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>Designed by hand</th><th>Trained</th></tr>
+      <tr><td><b>Made by</b></td><td>a person who worked out every neuron</td><td>gradient descent on random examples</td></tr>
+      <tr><td><b>One step</b></td><td class="green">exact</td><td>very high, not 100%</td></tr>
+      <tr><td><b>Long programs</b></td><td class="green">not a single error</td><td>errors accumulate, \(p^k\)</td></tr>
+      <tr><td><b>Parameters</b></td><td>320K, only 4.7K not zero</td><td>4.8M, all used</td></tr>
+      <tr><td><b>Noise in the weights</b></td><td>fragile</td><td class="green">smoother</td></tr>
+      <tr><td><b>A new instruction</b></td><td>design a new circuit</td><td class="green">generate data, train again</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Scaling up</p>
+  <h2>A Z80, a 6502, a whole console?</h2>
+  <div class="body">
+    <table class="tight">
+      <tr><th></th><th>TinyCPU</th><th>Z80 / 6502</th><th>NES / Apple II</th></tr>
+      <tr><td><b>Registers</b></td><td>four 8-bit</td><td>7 to 14, some 16-bit</td><td>A, X, Y, SP, P, PC</td></tr>
+      <tr><td><b>Memory</b></td><td>8 bytes + 16 instructions</td><td>64 KB address space</td><td>RAM, cartridge, video</td></tr>
+      <tr><td><b>Instructions</b></td><td>17</td><td>about 700 / 151</td><td>also graphics, sound, timing</td></tr>
+    </table>
+    <div class="cols">
+      <div class="card green"><h4>Designed</h4><p>Possible in principle: memory as tokens, 16-bit arithmetic from bits, one circuit per instruction. The obstacle is <b>speed</b>.</p></div>
+      <div class="card violet"><h4>Trained</h4><p>Single steps are learnable. The obstacle is staying <b>exact</b> over long runs.</p></div>
+    </div>
+    <p class="muted small">World models such as GameNGen (DOOM, 2024) and Oasis (Minecraft, 2024) imitate the screen. They do not execute the game code.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>A Transformer that is a Turing machine</h1>
+  <p class="sub">The simplest computer there is, and any of them</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A2-Transformer-Turing-Machine.ipynb">A2-Transformer-Turing-Machine.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="-40" y="400" width="120" height="120" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="20" y="481.6" font-size="66" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <rect x="80" y="400" width="120" height="120" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="140" y="481.6" font-size="66" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="200" y="400" width="120" height="120" rx="6" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/>
+    <text x="260" y="481.6" font-size="66" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="320" y="400" width="120" height="120" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="380" y="481.6" font-size="66" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <rect x="440" y="400" width="120" height="120" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="500" y="481.6" font-size="66" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="560" y="400" width="120" height="120" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="620" y="481.6" font-size="66" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <g class="a-bob">
+    <rect x="190" y="170" width="220" height="170" rx="30" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <circle cx="262.6" cy="232" r="8.8" fill="#142b28"/>
+    <circle cx="337.4" cy="232" r="8.8" fill="#142b28"/>
+    <path d="M278 258.4 Q300 278.2 322 258.4" fill="none" stroke="#142b28" stroke-width="6.6000000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="236.2" cy="256.2" r="11.0" fill="#f3b9c0"/>
+    <circle cx="363.8" cy="256.2" r="11.0" fill="#f3b9c0"/>
+    <path d="M270 340 H330 L300 388 Z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M300 170 V130" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="240" y="56" width="120" height="74" rx="16" fill="#fff7e6" stroke="#142b28" stroke-width="5"/>
+    <text x="300" y="108" font-size="44" fill="#a85a00" text-anchor="middle" font-weight="750">A</text>
+    </g>
+    <path d="M60 560 H190 M60 560 l26 -18 M60 560 l26 18 M580 560 H450 M580 560 l-26 -18 M580 560 l-26 18" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Turing machines</p>
+  <h2>A tape, a head, a state, a table</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 336" role="img" aria-label="Tape with a head and a transition table">
+        <rect x="0" y="30" width="90" height="90" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="45" y="91.8" font-size="48" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <rect x="96" y="30" width="90" height="90" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="141" y="91.8" font-size="48" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <rect x="192" y="30" width="90" height="90" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="237" y="91.8" font-size="48" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="288" y="30" width="90" height="90" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="333" y="91.8" font-size="48" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="384" y="30" width="90" height="90" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="429" y="91.8" font-size="48" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="480" y="30" width="90" height="90" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="525" y="91.8" font-size="48" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="576" y="30" width="90" height="90" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="621" y="91.8" font-size="48" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <rect x="672" y="30" width="90" height="90" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="717" y="91.8" font-size="48" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <rect x="768" y="30" width="90" height="90" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="813" y="91.8" font-size="48" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <polygon points="525,128 505,154 545,154" fill="#087d66"/>
+        <rect x="470" y="152" width="110" height="84" rx="16" fill="#087d66" stroke="#087d66" stroke-width="3"/>
+        <text x="525" y="210.1" font-size="46" fill="#ffffff" text-anchor="middle" font-weight="650">A</text>
+        <text x="525" y="276" font-size="28" fill="#087d66" text-anchor="middle" font-weight="650">head, in state A</text>
+        <text x="130" y="190" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">tape, endless</text>
+        <text x="980" y="34" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700">table: what to do</text>
+        <text x="980" y="86" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">state, reads</text>
+        <text x="1210" y="86" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">writes</text>
+        <text x="1340" y="86" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">moves</text>
+        <text x="1480" y="86" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">next state</text>
+        <path d="M980 104 H1690" fill="none" stroke="#6a45b0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="980" y="154" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">A 1</text>
+        <text x="1230" y="154" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+        <text x="1360" y="154" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">L</text>
+        <text x="1520" y="154" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">A</text>
+        <text x="980" y="212" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">A 0</text>
+        <text x="1230" y="212" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <text x="1360" y="212" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">S</text>
+        <text x="1520" y="212" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">H</text>
+        <text x="980" y="270" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">A _</text>
+        <text x="1230" y="270" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <text x="1360" y="270" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">S</text>
+        <text x="1520" y="270" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">H</text>
+      </svg>
+    </figure>
+    <div class="cols" style="--n:3">
+      <div class="card"><h4>One step</h4><p>Read, look up, write, move, change state. Repeat until the halt state <b>H</b>.</p></div>
+      <div class="card"><h4>Alan Turing, 1936</h4><p>It can compute anything that any computer can: the Church–Turing thesis.</p></div>
+      <div class="card"><h4>Notation</h4><p><code>_</code> is blank. L, S, R: left, stay, right.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Turing machines</p>
+  <h2>Three rules that add 1</h2>
+  <div class="body fill">
+    <canvas data-demo="inc" width="1690" height="400"></canvas>
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4><code>A1 → 0LA</code></h4><p>1 plus carry is 0. The carry goes on to the left.</p></div>
+      <div class="card green"><h4><code>A0 → 1SH</code></h4><p>0 plus carry is 1. Done.</p></div>
+      <div class="card amber"><h4><code>A_ → 1SH</code></h4><p>Past the first digit: write a new 1. Done.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Turing machines</p>
+  <h2>The program is data</h2>
+  <div class="body">
+    <p class="statement">A universal machine reads the table of <span class="green">another machine</span> from its input, and then behaves like it.</p>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Our Transformer</h4><p>Fixed weights. The table comes in as tokens.</p></div>
+      <div class="card blue"><h4>Stored programs</h4><p>The same idea is behind every computer that loads software.</p></div>
+      <div class="card amber"><h4>Its capacity</h4><p>6 states, 3 symbols (<code>_ 0 1</code>), 32 tape cells.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Design</p>
+  <h2>51 tokens hold everything</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 306" role="img" aria-label="18 table tokens, 1 head token, 32 tape tokens">
+        <rect x="0" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="50" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="100" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="150" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="200" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="250" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="300" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="350" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="400" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="0" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="50" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="100" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="150" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="200" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="250" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="300" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="350" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="400" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="530" y="20" width="130" height="120" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="595" y="91.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="650">head</text>
+        <rect x="740" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="799" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="858" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="917" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="976" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1035" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1094" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1153" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1212" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1271" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1330" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1389" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1448" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1507" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1566" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1625" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="740" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="799" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="858" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="917" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="976" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1035" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1094" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1153" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1212" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1271" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1330" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1389" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1448" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1507" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1566" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1625" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="222" y="190" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700">18 table tokens</text>
+        <text x="595" y="190" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">1 head token</text>
+        <text x="1210" y="190" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">32 tape tokens</text>
+        <text x="222" y="240" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">6 states × 3 symbols</text>
+        <text x="1210" y="240" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">one per cell</text>
+      </svg>
+    </figure>
+    <table>
+      <tr><th>Token</th><th>What its vector contains, every entry 0 or 1</th></tr>
+      <tr><td class="violet"><b>table</b></td><td>its (state, symbol) pair, what to write, where to move, the next state</td></tr>
+      <tr><td class="green"><b>head</b></td><td>the current state and the head position, both one-hot</td></tr>
+      <tr><td class="blue"><b>tape</b></td><td>its own position and its symbol, both one-hot</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Design</p>
+  <h2>One step of the machine, three blocks</h2>
+  <div class="body fill">
+    <canvas data-demo="tmstep" width="1690" height="690"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Design</p>
+  <h2>Writing and moving, with AND gates only</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:44px">
+<pre class="s"><code class="language-python" style="font-size:25px"># tape cell i: replace the symbol if the head is here
+and3(mlp3, tpos[i], hp[i], hw[s],  {sym[s]: +1})
+and3(mlp3, tpos[i], hp[i], sym[s], {sym[s]: -1})
+
+# head token: shift the one-hot position
+and3(mlp3, is_head, stay,  hpos[i],   {hpos[i]: +1})
+and3(mlp3, is_head, right, hpos[i-1], {hpos[i]: +1})
+and3(mlp3, is_head, left,  hpos[i+1], {hpos[i]: +1})
+and_(mlp3, is_head, hpos[i],          {hpos[i]: -1})</code></pre>
+      <figure>
+        <svg viewBox="-3 -3 726 366" role="img" aria-label="A one-hot position shifted to the left">
+        <text x="0" y="34" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">old position</text>
+        <rect x="0" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="40" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="88" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="128" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="176" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="216" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="264" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="304" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="352" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="392" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="440" y="50" width="80" height="70" rx="10" fill="#087d66" stroke="#087d66" stroke-width="3"/>
+        <text x="480" y="96.9" font-size="34" fill="#ffffff" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="528" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="568" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="616" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="656" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <g class="a-fade" style="--d:0.5s"><path d="M480 128 L412.6 203.8" fill="none" stroke="#a85a00" stroke-width="6"/><polygon points="400.0,218.0 404.8,196.9 420.4,210.7" fill="#a85a00"/></g>
+        <text x="560" y="186" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">move = L</text>
+        <rect x="0" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="40" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="88" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="128" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="176" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="216" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="264" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="304" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="352" y="226" width="80" height="70" rx="10" fill="#087d66" stroke="#087d66" stroke-width="3"/>
+        <text x="392" y="272.9" font-size="34" fill="#ffffff" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="440" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="480" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="528" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="568" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="616" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="656" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <text x="0" y="340" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">new position</text>
+      </svg>
+      </figure>
+    </div>
+    <div class="callout">The MLP reads all its inputs before it adds its outputs. So “write first, then move” comes for free.</div>
+    <p class="src">Notation shortened from the notebook. At the two ends of the tape the head stays where it is.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Design</p>
+  <h2>A looped Transformer</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:56px">
+      <figure>
+        <svg viewBox="-3 -3 766 526" role="img" aria-label="Three blocks in a loop">
+        <rect x="180" y="20" width="400" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="380" y="73.2" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">1 · read</text>
+        <rect x="180" y="130" width="400" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="380" y="183.2" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="650">2 · look up</text>
+        <rect x="180" y="240" width="400" height="84" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="380" y="293.2" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="650">3 · broadcast, update</text>
+        <path d="M380 106 L380.0 113.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="380.0,128.0 371.4,113.0 388.6,113.0" fill="#56716a"/>
+        <path d="M380 216 L380.0 223.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="380.0,238.0 371.4,223.0 388.6,223.0" fill="#56716a"/>
+        <path d="M380 326 L380.0 331.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="380.0,346.0 371.4,331.0 388.6,331.0" fill="#56716a"/>
+        <rect x="180" y="350" width="400" height="84" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="380" y="403.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="650">clear scratch</text>
+        <path d="M586 392 H680 V62 H604" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="586,62 608,52 608,72" fill="#087d66"/>
+        <text transform="rotate(90 706 240)" x="706" y="240" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">next step</text>
+        <text x="380" y="494" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">one pass = one step</text>
+      </svg>
+      </figure>
+      <div class="stack">
+        <p>The depth comes from <em>repeating</em>, not from more layers.</p>
+        <table>
+          <tr><td>Dimensions</td><td class="r"><b>174</b></td><td class="muted">106 machine, 68 scratch</td></tr>
+          <tr><td>ReLU neurons</td><td class="r"><b>350</b></td><td class="muted">18 in block 1, 332 in block 3</td></tr>
+          <tr><td>Parameters</td><td class="r"><b>157,298</b></td><td class="muted">1,890 are not zero</td></tr>
+        </table>
+        <div class="card green"><h4>Exact again</h4><p>300 random machines, 50 steps each, the whole configuration checked: 15,000 steps, <b>0 mismatches</b>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Real machines</p>
+  <h2>The busy beaver: small table, long run</h2>
+  <div class="body fill">
+    <canvas data-demo="bb4" width="1690" height="600"></canvas>
+    <p class="center">The longest run of any 4-state, 2-symbol machine that halts on a blank tape: <em>107 steps, 13 ones</em> (Brady, 1983). Our Transformer reproduces it with the same weights and a new table.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Real machines</p>
+  <h2>A machine that never halts</h2>
+  <div class="body fill">
+    <canvas data-demo="counter" width="1690" height="590"></canvas>
+    <p class="center">State A adds 1, state B walks back to the right end, forever. In 400 steps it counts to 102.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber">Q</span> Write your own machine</h2>
+  <div class="body">
+    <p class="big">Unary addition: 3 + 2 = 5. Compare simulator and Transformer.</p>
+    <figure>
+      <svg viewBox="-3 -3 1306 256" role="img" aria-label="111_11 becomes 11111">
+        <rect x="0" y="20" width="84" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="42" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="92" y="20" width="84" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="134" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="184" y="20" width="84" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="226" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="276" y="20" width="84" height="84" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="318" y="78.1" font-size="46" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <rect x="368" y="20" width="84" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="410" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="460" y="20" width="84" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="502" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <text x="272" y="150" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">before</text>
+        <path d="M580 62 L681.0 62.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="700.0,62.0 681.0,72.4 681.0,51.6" fill="#087d66"/>
+        <rect x="740" y="20" width="84" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="782" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="832" y="20" width="84" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="874" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="924" y="20" width="84" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="966" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="1016" y="20" width="84" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1058" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="1108" y="20" width="84" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1150" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="1200" y="20" width="84" height="84" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="1242" y="78.1" font-size="46" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <text x="1012" y="150" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">when it halts</text>
+        <text x="272" y="220" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="700">3 and 2</text>
+        <text x="1012" y="220" font-size="34" fill="#087d66" text-anchor="middle" font-weight="700">5</text>
+      </svg>
+    </figure>
+    <div class="card amber"><h4>Hint</h4><p>Walk right over the first number, turn the blank in the middle into <code>1</code>, walk to the end, step back and erase the last <code>1</code>.</p></div>
+    <p class="src">Reference solution: 06-transformers/q_tm_program.py</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">5</p>
+  <h1>What does this say about Transformers?</h1>
+  <p class="sub">Finite machines, growing contexts, and thinking step by step</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A2-Transformer-Turing-Machine.ipynb">A2-Transformer-Turing-Machine.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="20" y="180" width="300" height="300" rx="36" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <circle cx="127.5" cy="270" r="10.0" fill="#142b28"/>
+    <circle cx="212.5" cy="270" r="10.0" fill="#142b28"/>
+    <path d="M145 300 Q170 322.5 195 300" fill="none" stroke="#142b28" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="97.5" cy="297.5" r="12.5" fill="#f3b9c0"/>
+    <circle cx="242.5" cy="297.5" r="12.5" fill="#f3b9c0"/>
+    <rect x="60" y="360" width="220" height="24" rx="10" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="60" y="400" width="220" height="24" rx="10" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <g class="a-pop" style="--d:0.4s"><rect x="332" y="290" width="58" height="76" rx="10" fill="#fff7e6" stroke="#142b28" stroke-width="5"/></g>
+    <g class="a-pop" style="--d:0.6s"><rect x="398" y="290" width="58" height="76" rx="10" fill="#fff7e6" stroke="#142b28" stroke-width="5"/></g>
+    <g class="a-pop" style="--d:0.8s"><rect x="464" y="290" width="58" height="76" rx="10" fill="#fff7e6" stroke="#142b28" stroke-width="5"/></g>
+    <text x="560" y="340" font-size="44" fill="#142b28" text-anchor="middle" font-weight="700">…</text>
+    <path d="M340 250 C370 200 430 190 488 270" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+    <text x="440" y="180" font-size="26" fill="#56716a" text-anchor="middle" font-weight="600">one more token</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Theory</p>
+  <h2>Universal, but finite</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card blue stack"><h3>A fixed number of tokens</h3><p>32 cells, 6 states, 3 symbols. That is a finite-state system, and finite-state systems are <b>not</b> Turing complete.</p></div>
+      <div class="card green stack"><h3>A context that may grow</h3><p>In a Transformer, memory is the <em>context</em>. If the model may append tokens, as an LLM does, there is no limit.</p></div>
+    </div>
+    <figure>
+      <svg viewBox="-3 -3 1696 136" role="img" aria-label="Context grows token by token">
+        <rect x="0" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="96" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="192" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="288" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="384" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="480" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="576" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="672" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <g class="a-pop" style="--d:0.3s"><rect x="768" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:0.55s"><rect x="864" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:0.8s"><rect x="960" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:1.05s"><rect x="1056" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:1.3s"><rect x="1152" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:1.55s"><rect x="1248" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:1.8s"><rect x="1344" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <path d="M1452 60 L1541.0 60.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="1560.0,60.0 1541.0,70.4 1541.0,49.6" fill="#087d66"/>
+        <text x="1630" y="72" font-size="50" fill="#087d66" text-anchor="middle" font-weight="700">…</text>
+      </svg>
+    </figure>
+    <p class="center">The proofs need two more things: positions that work for an unbounded tape, and attention that stays exact as the sequence grows.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Theory</p>
+  <h2>Three results</h2>
+  <div class="body">
+    <table>
+      <tr><th>Paper</th><th>What it shows</th></tr>
+      <tr><td><a href="https://arxiv.org/abs/1901.03429">Pérez, Marinković, Barceló</a><br><span class="muted small">2019, 2021</span></td><td>Transformers with hard attention that keep generating tokens are <b>Turing complete</b>. Each token records one step.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2310.07923">Merrill, Sabharwal</a><br><span class="muted small">2024</span></td><td>One forward pass is limited to a small complexity class. With T chain-of-thought tokens it simulates <b>T steps</b> of a Turing machine.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2301.13196">Giannou et al.</a><br><span class="muted small">2023</span></td><td>A fixed Transformer in a <b>loop</b> can run programs for a general-purpose instruction set.</td></tr>
+    </table>
+    <div class="callout">One theoretical reason why reasoning step by step helps LLMs.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Theory</p>
+  <h2>Where is the memory?</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card rose stack"><h3>RNN and LSTM</h3>
+        <figure><svg viewBox="-3 -3 706 156" role="img" aria-label="One fixed-size vector">
+        <rect x="170" y="20" width="360" height="100" rx="16" fill="#ffffff" stroke="#b3364a" stroke-width="5"/>
+        <text x="350" y="82" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0.0110110…</text>
+      </svg></figure>
+        <p>One vector of fixed size. The classic proof (Siegelmann, Sontag, 1995) stores the tape in the <b>digits</b> of real numbers, which needs infinite precision.</p></div>
+      <div class="card green stack"><h3>Transformer</h3>
+        <figure><svg viewBox="-3 -3 706 156" role="img" aria-label="Many small tokens">
+        <rect x="20" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="57" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="104" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="141" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="188" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="225" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="272" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="309" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="356" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="393" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="440" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="477" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="524" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="561" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="608" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="645" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">…</text>
+      </svg></figure>
+        <p>One token per cell, read with attention. The memory grows with the <b>context</b>, while each number stays small.</p></div>
+    </div>
+    <p class="center">With float32 an LSTM is a finite-state machine. That is a real architectural difference.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>What to take home</h2>
+  <div class="body">
+    <div class="cols" style="gap:28px">
+      <div class="card violet"><h4>Attention is a lookup</h4><p>One-hot query, one-hot keys, a large scale: a content-addressable memory.</p></div>
+      <div class="card green"><h4>ReLUs are logic</h4><p>AND, gates and hats compute any function of an integer exactly.</p></div>
+      <div class="card amber"><h4>Designed circuits are exact</h4><p>A trained model has no reason to find them, and small errors add up.</p></div>
+      <div class="card blue"><h4>So LLMs call tools</h4><p>For long exact computations: write out the steps, or let real code do it. See <a href="../llm-apps/">LLM Apps</a>.</p></div>
+    </div>
+    <p class="small">Further reading: <a href="https://arxiv.org/abs/2301.05062">Tracr</a>, which compiles programs into Transformer weights · <a href="https://en.wikipedia.org/wiki/Turing_machine">Turing machine</a> and <a href="https://en.wikipedia.org/wiki/Busy_beaver">busy beaver</a> on Wikipedia · <a href="https://bbchallenge.org">bbchallenge.org</a>, the collaborative proof that BB(5) = 47,176,870</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

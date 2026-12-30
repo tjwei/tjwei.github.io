@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polars｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · Polars">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* this deck only */
+.body>pre,.stack>pre{flex:none}
+pre.out{border-left-color:var(--blue);background:#fff}
+pre.err{border-left-color:var(--rose);background:#fff}
+h2 .tag{font-size:34px;padding:2px 24px;margin-right:14px;vertical-align:.14em}
+
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>Polars</h1>
+  <p class="sub">A DataFrame library written in Rust</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M30 580h580" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- columns of a table, bobbing like an equalizer -->
+    <g class="a-stagger"><g><rect x="338" y="540" width="54" height="28" rx="6" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><rect x="338" y="506" width="54" height="28" rx="6" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><rect x="338" y="472" width="54" height="28" rx="6" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><rect x="338" y="438" width="54" height="28" rx="6" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><rect x="338" y="404" width="54" height="28" rx="6" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><rect x="338" y="370" width="54" height="28" rx="6" fill="#fff" stroke="#142b28" stroke-width="4"/></g><g><rect x="400" y="540" width="54" height="28" rx="6" fill="#cfe0f5" stroke="#142b28" stroke-width="4"/><rect x="400" y="506" width="54" height="28" rx="6" fill="#cfe0f5" stroke="#142b28" stroke-width="4"/><rect x="400" y="472" width="54" height="28" rx="6" fill="#cfe0f5" stroke="#142b28" stroke-width="4"/><rect x="400" y="438" width="54" height="28" rx="6" fill="#cfe0f5" stroke="#142b28" stroke-width="4"/><rect x="400" y="404" width="54" height="28" rx="6" fill="#cfe0f5" stroke="#142b28" stroke-width="4"/><rect x="400" y="370" width="54" height="28" rx="6" fill="#cfe0f5" stroke="#142b28" stroke-width="4"/><rect x="400" y="336" width="54" height="28" rx="6" fill="#cfe0f5" stroke="#142b28" stroke-width="4"/><rect x="400" y="302" width="54" height="28" rx="6" fill="#cfe0f5" stroke="#142b28" stroke-width="4"/><rect x="400" y="268" width="54" height="28" rx="6" fill="#fff" stroke="#142b28" stroke-width="4"/></g><g><rect x="462" y="540" width="54" height="28" rx="6" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><rect x="462" y="506" width="54" height="28" rx="6" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><rect x="462" y="472" width="54" height="28" rx="6" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><rect x="462" y="438" width="54" height="28" rx="6" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><rect x="462" y="404" width="54" height="28" rx="6" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><rect x="462" y="370" width="54" height="28" rx="6" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><rect x="462" y="336" width="54" height="28" rx="6" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><rect x="462" y="302" width="54" height="28" rx="6" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><rect x="462" y="268" width="54" height="28" rx="6" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><rect x="462" y="234" width="54" height="28" rx="6" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><rect x="462" y="200" width="54" height="28" rx="6" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><rect x="462" y="166" width="54" height="28" rx="6" fill="#fff" stroke="#142b28" stroke-width="4"/></g><g><rect x="524" y="540" width="54" height="28" rx="6" fill="#ded0f3" stroke="#142b28" stroke-width="4"/><rect x="524" y="506" width="54" height="28" rx="6" fill="#ded0f3" stroke="#142b28" stroke-width="4"/><rect x="524" y="472" width="54" height="28" rx="6" fill="#ded0f3" stroke="#142b28" stroke-width="4"/><rect x="524" y="438" width="54" height="28" rx="6" fill="#ded0f3" stroke="#142b28" stroke-width="4"/><rect x="524" y="404" width="54" height="28" rx="6" fill="#ded0f3" stroke="#142b28" stroke-width="4"/><rect x="524" y="370" width="54" height="28" rx="6" fill="#ded0f3" stroke="#142b28" stroke-width="4"/><rect x="524" y="336" width="54" height="28" rx="6" fill="#fff" stroke="#142b28" stroke-width="4"/></g></g>
+    <!-- the cat -->
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M96 580q-14-240 90-246q104 6 90 246z" fill="#f3b04e"/><path d="M276 548q60 6 52-60" fill="none" stroke-width="22" stroke="#142b28"/><path d="M276 548q60 6 52-60" fill="none" stroke-width="11" stroke="#f3b04e"/>
+      <path d="M140 580q-4-90 46-92q50 2 46 92z" fill="#fff"/>
+      <path d="M96 262l6-86 58 40q26-8 52 0l58-40 6 86q8 100-90 104q-98-4-90-104z" fill="#f3b04e"/>
+      <path d="M186 296l-12-12h24zM186 296v14M186 310q-14 14-28 2M186 310q14 14 28 2" fill="#142b28" stroke-width="5"/><path d="M186 310q-14 14-28 2M186 310q14 14 28 2" fill="none" stroke-width="5"/>
+      <path d="M134 262q12-14 24 0M214 262q12-14 24 0" fill="none"/><path d="M92 300l-40-8M92 316l-38 8M280 300l40-8M280 316l38 8" stroke-width="4"/>
+      <path d="M88 270q-10-150 98-150t98 150" fill="none" stroke-width="13"/><rect x="66" y="236" width="38" height="76" rx="18" fill="#087d66"/><rect x="268" y="236" width="38" height="76" rx="18" fill="#087d66"/>
+    </g>
+    <g class="a-bob" fill="#6a45b0" stroke="#6a45b0" stroke-width="7" stroke-linecap="round"><ellipse cx="356" cy="118" rx="15" ry="11"/><path d="M370 116V54l34-10v58" fill="none"/><ellipse cx="390" cy="106" rx="15" ry="11"/><ellipse cx="60" cy="150" rx="14" ry="10"/><path d="M73 148V88l20 14" fill="none"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Outline</p>
+  <h2>One table of music, three ideas</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><div class="num" style="font-size:76px">1</div><h3>Expressions</h3><p class="muted">Describe a computation, then use it anywhere</p></div>
+      <div class="card blue"><div class="num blue" style="font-size:76px">2</div><h3>Questions</h3><p class="muted">Group, join, and look inside groups</p></div>
+      <div class="card amber"><div class="num amber" style="font-size:76px">3</div><h3>Lazy queries</h3><p class="muted">Let an optimizer rewrite the whole query</p></div>
+    </div>
+    <p><span class="tag">Notebook</span>&ensp;<a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/02-Polars.ipynb">02-Polars</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/02-Polars.ipynb">open in Colab</a>&ensp;<span class="muted">a CPU runtime is enough, and Polars is preinstalled there</span></p>
+    <pre class=""><code class="language-python">import polars as pl
+import pandas as pd</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Why Polars?</p>
+  <h2>The same job as pandas, a different design</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:2">
+      <div class="card amber"><h3>Written in Rust</h3><p>On top of <b>Apache Arrow</b>, a memory format that stores data column by column</p></div>
+      <div class="card green"><h3>All CPU cores</h3><p>Used by default, with nothing to configure</p></div>
+      <div class="card blue"><h3>Expressions</h3><p>Instead of an index and <code>.loc</code></p></div>
+      <div class="card violet"><h3>A lazy mode</h3><p>A query optimizer rewrites your query before running it</p></div>
+    </div>
+    <div class="callout">The last one is the idea of <a href="../torch-compile/">torch.compile</a> and <a href="../jax-quick-tour/">jax.jit</a>: look at the <em>whole computation</em> first, then decide how to run it.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The data</p>
+  <h2>A month on a music service</h2>
+  <div class="body fill">
+    <figure><svg viewBox="-3 -3 1646 396" role="img" aria-label="Two tables: plays and songs, linked by song_id">
+        <rect x="0" y="0" width="640" height="318" rx="14" fill="#ffffff" stroke="#087d66" stroke-width="3"/><path d="M0 62v-48q0-14 14-14h612q14 0 14 14v48z" fill="#087d66"/><text x="24" y="42" font-size="30" fill="#ffffff" text-anchor="start" font-weight="750">plays: 5,000,000 rows</text><text x="24" y="102" font-size="27" fill="#142b28" text-anchor="start" font-weight="650" style="font-family:var(--mono);white-space:pre;">user_id</text><text x="616" y="102" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">one of 100,000 users</text><text x="24" y="150" font-size="27" fill="#142b28" text-anchor="start" font-weight="650" style="font-family:var(--mono);white-space:pre;">song_id</text><text x="616" y="150" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">which song</text><text x="24" y="198" font-size="27" fill="#142b28" text-anchor="start" font-weight="650" style="font-family:var(--mono);white-space:pre;">ts</text><text x="616" y="198" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">date and time</text><text x="24" y="246" font-size="27" fill="#142b28" text-anchor="start" font-weight="650" style="font-family:var(--mono);white-space:pre;">device</text><text x="616" y="246" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">ios, android, web</text><text x="24" y="294" font-size="27" fill="#142b28" text-anchor="start" font-weight="650" style="font-family:var(--mono);white-space:pre;">seconds</text><text x="616" y="294" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">how long it was played</text>
+        <rect x="1000" y="40" width="640" height="270" rx="14" fill="#ffffff" stroke="#1d5fae" stroke-width="3"/><path d="M1000 102v-48q0-14 14-14h612q14 0 14 14v48z" fill="#1d5fae"/><text x="1024" y="82" font-size="30" fill="#ffffff" text-anchor="start" font-weight="750">songs: 50,000 rows</text><text x="1024" y="142" font-size="27" fill="#142b28" text-anchor="start" font-weight="650" style="font-family:var(--mono);white-space:pre;">song_id</text><text x="1616" y="142" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">which song</text><text x="1024" y="190" font-size="27" fill="#142b28" text-anchor="start" font-weight="650" style="font-family:var(--mono);white-space:pre;">artist_id</text><text x="1616" y="190" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">one of 5,000 artists</text><text x="1024" y="238" font-size="27" fill="#142b28" text-anchor="start" font-weight="650" style="font-family:var(--mono);white-space:pre;">genre</text><text x="1616" y="238" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">6 genres</text><text x="1024" y="286" font-size="27" fill="#142b28" text-anchor="start" font-weight="650" style="font-family:var(--mono);white-space:pre;">length</text><text x="1616" y="286" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">in seconds</text>
+        <path d="M640 143C800 143 840 135 984 135" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="815" y="112" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">song_id</text>
+      </svg></figure>
+    <div class="cols"><div class="card rose"><h4>A skip</h4><p>A play shorter than <b>30 seconds</b></p></div><div class="card"><h4>Fake but realistic</h4><p>Generated by the notebook, with a few patterns hidden in it</p></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The data</p>
+  <h2>A few hits, and a long tail</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.45fr 1fr">
+      <figure><svg viewBox="-3 -3 966 551" role="img" aria-label="Plays per song against rank, both on log scales">
+        <path d="M110 470.0H930" stroke="#dbe8e2" stroke-width="2"/><text x="98" y="478" font-size="22" fill="#56716a" text-anchor="end" font-weight="500">1</text><path d="M110 391.5H930" stroke="#dbe8e2" stroke-width="2"/><text x="98" y="399.492" font-size="22" fill="#56716a" text-anchor="end" font-weight="500">10</text><path d="M110 313.0H930" stroke="#dbe8e2" stroke-width="2"/><text x="98" y="320.983" font-size="22" fill="#56716a" text-anchor="end" font-weight="500">100</text><path d="M110 234.5H930" stroke="#dbe8e2" stroke-width="2"/><text x="98" y="242.475" font-size="22" fill="#56716a" text-anchor="end" font-weight="500">1,000</text><path d="M110 156.0H930" stroke="#dbe8e2" stroke-width="2"/><text x="98" y="163.966" font-size="22" fill="#56716a" text-anchor="end" font-weight="500">10,000</text><path d="M110 77.5H930" stroke="#dbe8e2" stroke-width="2"/><text x="98" y="85.458" font-size="22" fill="#56716a" text-anchor="end" font-weight="500">100,000</text><text x="110" y="502" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">1</text><text x="284.506" y="502" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">10</text><text x="459.013" y="502" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">100</text><text x="633.519" y="502" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">1,000</text><text x="808.025" y="502" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">10,000</text>
+        <path d="M110.0 46.3 L162.5 67.7 L193.3 80.2 L215.1 89.1 L232.0 95.8 L257.5 105.8 L276.5 113.6 L298.3 122.5 L320.1 131.0 L340.7 140.1 L362.5 148.7 L383.7 157.0 L404.9 165.2 L425.2 173.9 L446.7 182.2 L467.6 191.2 L488.2 199.5 L509.6 207.9 L530.5 216.7 L551.5 225.3 L572.5 233.6 L593.5 242.2 L614.6 250.8 L635.6 259.1 L656.7 267.7 L677.7 276.0 L698.7 284.6 L719.8 293.1 L740.8 301.5 L761.8 309.7 L782.8 318.5 L803.8 327.2 L824.9 335.3 L845.9 344.2 L866.9 351.8 L887.9 360.2 L909.0 369.6 L930.0 432.5" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/>
+        <circle cx="110.0" cy="46.3" r="7" fill="#a85a00"/><circle cx="162.5" cy="67.7" r="7" fill="#a85a00"/><circle cx="193.3" cy="80.2" r="7" fill="#a85a00"/><circle cx="215.1" cy="89.1" r="7" fill="#a85a00"/><circle cx="232.0" cy="95.8" r="7" fill="#a85a00"/>
+        <text x="520" y="540" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">rank of the song</text>
+        <text x="134" y="50.3015" font-size="26" fill="#a85a00" text-anchor="start" font-weight="700">249,377 plays for song 0</text>
+      </svg><figcaption>Plays per song, counted in the generated log; both axes are logarithmic</figcaption></figure>
+      <div class="stack"><div><div class="num">16%</div><p>of all plays go to the top 10 songs</p></div><div><div class="num blue">782</div><p>songs, out of 50,000, make up half of all plays</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The data</p>
+  <h2>Named columns, and no index</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr">
+      <pre class=""><code class="language-python">plays = pl.read_parquet("plays.parquet")
+songs = pl.read_parquet("songs.parquet")
+plays.head()</code></pre>
+      <p>5 million rows, 41 MB as a Parquet file, read in <b>0.05 s</b> on 4 cores of a cloud CPU (Xeon, 2.3 GHz)</p>
+    </div>
+    <table class="tight">
+      <tr><th class="r">user_id<br><span class="small muted">i64</span></th><th class="r">song_id<br><span class="small muted">i64</span></th><th>ts<br><span class="small muted">datetime[ms]</span></th><th>device<br><span class="small muted">str</span></th><th class="r">seconds<br><span class="small muted">i64</span></th></tr>
+      <tr><td class="r">71384</td><td class="r">9463</td><td>2026-11-01 00:00:00</td><td>android</td><td class="r">214</td></tr>
+      <tr><td class="r">76516</td><td class="r">0</td><td>2026-11-01 00:00:00</td><td>web</td><td class="r">78</td></tr>
+      <tr><td class="r">86571</td><td class="r">19948</td><td>2026-11-01 00:00:01</td><td>ios</td><td class="r">125</td></tr>
+      <tr><td class="r">92904</td><td class="r">1</td><td>2026-11-01 00:00:01</td><td>ios</td><td class="r">31</td></tr>
+      <tr><td class="r">32297</td><td class="r">14</td><td>2026-11-01 00:00:01</td><td>ios</td><td class="r">72</td></tr>
+    </table>
+    <div class="callout">A Polars DataFrame is just a <em>set of named columns</em>: there is no index.</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>Expressions</h1>
+  <p class="sub">A description of a computation on columns</p>
+  <p class="small" style="margin-top:34px"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/02-Polars.ipynb">09-rust-polars/02-Polars.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- one recipe card, several kitchens -->
+    <path d="M30 580h580" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="a-bob"><rect x="180" y="70" width="290" height="190" rx="18" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M204 150h242M204 184h200M204 218h150" stroke="#c9b27c" stroke-width="6" stroke-linecap="round"/><text x="325" y="126" font-size="30" font-weight="750" fill="#a85a00" text-anchor="middle">recipe</text></g>
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M92 420h130v110q0 50-65 50t-65-50z" fill="#bfe0d3"/><path d="M78 420h158M92 456H62M222 456h30" fill="none"/>
+    <path d="M272 440h110l-14 140h-82z" fill="#cfe0f5"/><path d="M262 440h130" fill="none"/>
+    <path d="M430 470h150q0 110-75 110t-75-110z" fill="#ded0f3"/><path d="M416 470h178" fill="none"/></g>
+    <g fill="none" stroke="#56716a" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"><path d="M240 278Q170 320 158 396"/><path d="M325 278V416"/><path d="M410 278Q490 330 504 446"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Expressions</p>
+  <h2>An expression does nothing by itself</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr">
+      <div class="stack"><pre class=""><code class="language-python">is_skip = pl.col("seconds") &lt; 30
+print(is_skip)</code></pre>
+      <pre class="s out"><code>[(col("seconds")) &lt; (dyn int: 30)]</code></pre>
+      <p class="big">No data was touched. It is only a <em>description</em>: “take the column <code>seconds</code>, compare it with 30”.</p></div>
+      <figure><svg viewBox="-3 -3 806 486" role="img" aria-label="The expression as a small tree">
+        <rect x="290" y="20" width="220" height="96" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="400" y="80.6" font-size="36" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">is_skip</text>
+        <path d="M400 122 L400.0 161.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="400.0,176.0 391.4,161.0 408.6,161.0" fill="#56716a"/>
+        <rect x="330" y="182" width="140" height="100" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="400" y="250.2" font-size="52" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">&lt;</text>
+        <path d="M350 288 L253.0 344.5" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="240.0,352.0 248.6,337.0 257.3,351.9" fill="#56716a"/>
+        <path d="M450 288 L547.0 344.5" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="560.0,352.0 542.7,351.9 551.4,337.0" fill="#56716a"/>
+        <rect x="70" y="358" width="320" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="230" y="419.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">col("seconds")</text>
+        <rect x="470" y="358" width="180" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="560" y="422" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">30</text>
+      </svg></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Expressions</p>
+  <h2>One expression, four contexts</h2>
+  <div class="body fill">
+    <canvas data-demo="contexts" width="1690" height="640" style="align-self:center"></canvas>
+    <p class="center"><code>is_skip = pl.col("seconds") &lt; 30</code>, on the first ten plays of the log</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Expressions</p>
+  <h2>The context decides the shape of the result</h2>
+  <div class="body">
+<table class="">
+      <tr><th>Context</th><th>What it does</th><th>pandas</th></tr>
+      <tr><td><code>select(...)</code></td><td>compute new columns, keep only those</td><td><code>df[[...]]</code>, <code>df.assign</code></td></tr>
+      <tr><td><code>with_columns(...)</code></td><td>add or replace columns, keep the rest</td><td><code>df.assign</code></td></tr>
+      <tr><td><code>filter(...)</code></td><td>keep rows where the expression is true</td><td><code>df[mask]</code>, <code>df.query</code></td></tr>
+      <tr><td><code>group_by(...).agg(...)</code></td><td>one row per group</td><td><code>df.groupby(...).agg(...)</code></td></tr>
+    </table>
+    <p>Every Polars query is a chain of these, with expressions inside.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Expressions</p>
+  <h2>select: four questions in one call</h2>
+  <div class="body">
+    <pre class=""><code class="language-python">plays.select(
+    pl.col("user_id").n_unique().alias("users"),
+    pl.col("song_id").n_unique().alias("songs"),
+    (pl.col("seconds").sum() / 3600).alias("total_hours"),
+    (pl.col("seconds") &lt; 30).mean().alias("skip_rate"),
+)</code></pre>
+    <div class="cols a-stagger" style="--n:4">
+      <div class="card green"><div class="num" style="font-size:66px">99,142</div><p>users</p></div>
+      <div class="card blue"><div class="num blue" style="font-size:66px">50,000</div><p>songs</p></div>
+      <div class="card amber"><div class="num amber" style="font-size:66px">182,924</div><p>hours of listening</p></div>
+      <div class="card rose"><div class="num rose" style="font-size:66px">27.0%</div><p>of plays are skips</p></div>
+    </div>
+    <p>The mean of a true/false column is the share of trues.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Expressions</p>
+  <h2>with_columns adds, filter keeps</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <pre class=""><code class="language-python" style="font-size:28px">plays.with_columns(
+    pl.col("ts").dt.hour().alias("hour"),
+    pl.when(pl.col("seconds") &lt; 30)
+      .then(pl.lit("skip"))
+      .otherwise(pl.lit("listen"))
+      .alias("kind"),
+).filter(pl.col("device") == "web").head()</code></pre>
+      <div class="stack"><table class="tight">
+      <tr><th class="r">user_id</th><th>device</th><th class="r">seconds</th><th class="r">hour</th><th>kind</th></tr>
+      <tr><td class="r">76516</td><td>web</td><td class="r">78</td><td class="r"><b class="blue">0</b></td><td><b class="green">listen</b></td></tr>
+      <tr><td class="r">68787</td><td>web</td><td class="r">8</td><td class="r"><b class="blue">0</b></td><td><b class="rose">skip</b></td></tr>
+      <tr><td class="r">77661</td><td>web</td><td class="r">144</td><td class="r"><b class="blue">0</b></td><td><b class="green">listen</b></td></tr>
+      <tr><td class="r">93178</td><td>web</td><td class="r">29</td><td class="r"><b class="blue">0</b></td><td><b class="rose">skip</b></td></tr>
+      <tr><td class="r">64215</td><td>web</td><td class="r">100</td><td class="r"><b class="blue">0</b></td><td><b class="green">listen</b></td></tr>
+    </table><p class="src">Columns song_id and ts left out here</p></div>
+    </div>
+    <div class="callout"><code>pl.when().then().otherwise()</code> is an <em>if-else for a whole column</em>. <code>pl.lit("skip")</code> is the text “skip”; a plain string would mean a column name.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Expressions</p>
+  <h2>group_by: split the rows, then summarize</h2>
+  <div class="body fill">
+    <canvas data-demo="groups" width="1690" height="620" style="align-self:center"></canvas>
+    <p class="center"><code>group_by("device").agg(pl.len(), pl.col("seconds").mean())</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Expressions</p>
+  <h2>Name an expression, use it again</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr">
+      <div class="stack"><pre class=""><code class="language-python">is_skip = pl.col("seconds") &lt; 30
+hour = pl.col("ts").dt.hour()
+
+(plays.group_by(hour.alias("hour"))
+      .agg(pl.len().alias("plays"),
+           is_skip.mean().alias("skip_rate"))
+      .sort("hour")
+      .head(5))</code></pre>
+      <p>They are plain Python variables, so you can put them in a module and share them between queries.</p></div>
+      <table class="">
+      <tr><th class="r">hour</th><th class="r">plays</th><th class="r">skip_rate</th></tr>
+      <tr><td class="r">0</td><td class="r">276,384</td><td class="r">0.2700</td></tr>
+      <tr><td class="r">1</td><td class="r">248,940</td><td class="r">0.2695</td></tr>
+      <tr><td class="r">2</td><td class="r">221,974</td><td class="r">0.2704</td></tr>
+      <tr><td class="r">3</td><td class="r">195,368</td><td class="r">0.2691</td></tr>
+      <tr><td class="r">4</td><td class="r">168,444</td><td class="r">0.2704</td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>Questions about the data</h1>
+  <p class="sub">Who listens, when, and what do they skip?</p>
+  <p class="small" style="margin-top:34px"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/02-Polars.ipynb">09-rust-polars/02-Polars.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- a magnifying glass over a record -->
+    <path d="M30 580h580" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="280" cy="330" r="220" fill="#2b423e"/><g fill="none" stroke="#56716a" stroke-width="3"><circle cx="280" cy="330" r="190"/><circle cx="280" cy="330" r="160"/><circle cx="280" cy="330" r="130"/></g><circle cx="280" cy="330" r="82" fill="#f3b04e"/><circle cx="280" cy="330" r="12" fill="#fff"/></g>
+    <path d="M250 296q30-14 60 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+    <g class="a-bob"><g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M476 476l92 92" stroke-width="34"/><path d="M476 476l92 92" stroke-width="20" stroke="#a85a00"/><circle cx="410" cy="410" r="98" fill="#edf4fc"/></g>
+      <g fill="#1d5fae"><rect x="352" y="420" width="24" height="42" rx="4"/><rect x="384" y="386" width="24" height="76" rx="4" fill="#087d66"/><rect x="416" y="356" width="24" height="106" rx="4" fill="#a85a00"/><rect x="448" y="402" width="24" height="60" rx="4" fill="#6a45b0"/></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Questions</p>
+  <h2>How many plays does a user make?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <pre class=""><code class="language-python" style="font-size:28px">per_user = (plays.group_by("user_id")
+                 .agg(pl.len().alias("plays"))
+                 .sort("plays", descending=True))
+per_user["plays"].describe()</code></pre>
+      <table class="">
+      <tr><th class="r">25%</th><th class="r">median</th><th class="r">mean</th><th class="r">75%</th><th class="r">max</th></tr>
+      <tr><td class="r">11</td><td class="r">25</td><td class="r">50.4</td><td class="r">55</td><td class="r">4,088</td></tr>
+    </table>
+    </div>
+    <figure><svg viewBox="-3 -3 1306 306" role="img" aria-label="One user in ten makes 47 percent of the plays">
+        <g class="a-pop" style="--d:0.00s"><path d="M46 210q0-86 44-86t44 86z" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><circle cx="90" cy="86" r="34" fill="#fff" stroke="#a85a00" stroke-width="5"/></g>
+        <g class="a-pop" style="--d:0.08s"><path d="M166 210q0-86 44-86t44 86z" fill="#fff" stroke="#56716a" stroke-width="5"/><circle cx="210" cy="86" r="34" fill="#fff" stroke="#56716a" stroke-width="5"/></g>
+        <g class="a-pop" style="--d:0.16s"><path d="M286 210q0-86 44-86t44 86z" fill="#fff" stroke="#56716a" stroke-width="5"/><circle cx="330" cy="86" r="34" fill="#fff" stroke="#56716a" stroke-width="5"/></g>
+        <g class="a-pop" style="--d:0.24s"><path d="M406 210q0-86 44-86t44 86z" fill="#fff" stroke="#56716a" stroke-width="5"/><circle cx="450" cy="86" r="34" fill="#fff" stroke="#56716a" stroke-width="5"/></g>
+        <g class="a-pop" style="--d:0.32s"><path d="M526 210q0-86 44-86t44 86z" fill="#fff" stroke="#56716a" stroke-width="5"/><circle cx="570" cy="86" r="34" fill="#fff" stroke="#56716a" stroke-width="5"/></g>
+        <g class="a-pop" style="--d:0.40s"><path d="M646 210q0-86 44-86t44 86z" fill="#fff" stroke="#56716a" stroke-width="5"/><circle cx="690" cy="86" r="34" fill="#fff" stroke="#56716a" stroke-width="5"/></g>
+        <g class="a-pop" style="--d:0.48s"><path d="M766 210q0-86 44-86t44 86z" fill="#fff" stroke="#56716a" stroke-width="5"/><circle cx="810" cy="86" r="34" fill="#fff" stroke="#56716a" stroke-width="5"/></g>
+        <g class="a-pop" style="--d:0.56s"><path d="M886 210q0-86 44-86t44 86z" fill="#fff" stroke="#56716a" stroke-width="5"/><circle cx="930" cy="86" r="34" fill="#fff" stroke="#56716a" stroke-width="5"/></g>
+        <g class="a-pop" style="--d:0.64s"><path d="M1006 210q0-86 44-86t44 86z" fill="#fff" stroke="#56716a" stroke-width="5"/><circle cx="1050" cy="86" r="34" fill="#fff" stroke="#56716a" stroke-width="5"/></g>
+        <g class="a-pop" style="--d:0.72s"><path d="M1126 210q0-86 44-86t44 86z" fill="#fff" stroke="#56716a" stroke-width="5"/><circle cx="1170" cy="86" r="34" fill="#fff" stroke="#56716a" stroke-width="5"/></g>
+        <path d="M40 236H146" fill="none" stroke="#a85a00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M166 236H1230" fill="none" stroke="#56716a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="93" y="286" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="750">47% of plays</text>
+        <text x="698" y="286" font-size="30" fill="#56716a" text-anchor="middle" font-weight="650">the other nine: 53%</text>
+      </svg></figure>
+    <div class="callout amber">In Polars 2, <code>group_by</code> has <em class="amber">no guaranteed order</em>. Sort when order matters.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Questions</p>
+  <h2>When do people listen?</h2>
+  <div class="body fill">
+    <canvas data-demo="hours" width="1690" height="560" style="align-self:center"></canvas>
+    <pre class=""><code class="language-python">by_hour = plays.group_by(hour.alias("hour")).agg(pl.len().alias("plays")).sort("hour")</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Questions</p>
+  <h2>join: look up each song</h2>
+  <div class="body fill">
+    <canvas data-demo="join" width="1690" height="560" style="align-self:center"></canvas>
+    <pre class=""><code class="language-python">plays.join(songs, on="song_id")</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Questions</p>
+  <h2>The ten most played songs</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr">
+      <div class="stack"><pre class=""><code class="language-python" style="font-size:28px">(plays.group_by("song_id")
+      .agg(pl.len().alias("plays"),
+           is_skip.mean()
+             .alias("skip_rate"))
+      .join(songs, on="song_id")
+      .sort("plays", descending=True)
+      .head(10))</code></pre>
+      <p>Group first: 50,000 rows go into the join instead of 5 million.</p></div>
+      <table class="tight">
+      <tr><th class="r">song_id</th><th class="r">plays</th><th class="r">skip_rate</th><th class="r">artist_id</th><th>genre</th><th class="r">length</th></tr>
+      <tr><td class="r">0</td><td class="r">249,377</td><td class="r">0.227</td><td class="r">4253</td><td>rock</td><td class="r">276</td></tr>
+      <tr><td class="r">1</td><td class="r">133,242</td><td class="r">0.189</td><td class="r">3184</td><td>jazz</td><td class="r">319</td></tr>
+      <tr><td class="r">2</td><td class="r">92,403</td><td class="r">0.308</td><td class="r">2555</td><td>hip-hop</td><td class="r">220</td></tr>
+      <tr><td class="r">3</td><td class="r">71,050</td><td class="r">0.329</td><td class="r">1348</td><td>pop</td><td class="r">153</td></tr>
+      <tr><td class="r">4</td><td class="r">58,419</td><td class="r">0.279</td><td class="r">1539</td><td>electronic</td><td class="r">137</td></tr>
+      <tr><td class="r">5</td><td class="r">49,677</td><td class="r">0.277</td><td class="r">204</td><td>electronic</td><td class="r">142</td></tr>
+      <tr><td class="r">6</td><td class="r">43,551</td><td class="r">0.229</td><td class="r">376</td><td>rock</td><td class="r">203</td></tr>
+      <tr><td class="r">7</td><td class="r">38,165</td><td class="r">0.226</td><td class="r">82</td><td>rock</td><td class="r">350</td></tr>
+      <tr><td class="r">8</td><td class="r">34,596</td><td class="r">0.325</td><td class="r">876</td><td>pop</td><td class="r">218</td></tr>
+      <tr><td class="r">9</td><td class="r">31,605</td><td class="r">0.310</td><td class="r">4066</td><td>hip-hop</td><td class="r">341</td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Questions</p>
+  <h2>Which genre gets skipped most?</h2>
+  <div class="body">
+    <div class="cols" style="align-items:start">
+      <div class="stack"><h4>Polars</h4><pre class=""><code class="language-python" style="font-size:26px">def skip_rate_polars():
+    return (
+        plays.join(songs, on="song_id")
+        .group_by("genre")
+        .agg(
+            is_skip.mean().alias("skip_rate"),
+            pl.len().alias("plays"))
+        .sort("genre"))</code></pre></div>
+      <div class="stack"><h4>pandas</h4><pre class=""><code class="language-python" style="font-size:26px">def skip_rate_pandas():
+    df = plays_pd.merge(songs_pd, on="song_id")
+    df["skip"] = df["seconds"] &lt; 30
+    return (
+        df.groupby("genre")
+        .agg(skip_rate=("skip", "mean"),
+             plays=("skip", "size"))
+        .sort_index())</code></pre></div>
+    </div>
+    <p class="big">Both join 5 million plays with 50,000 songs, then group. Which one is faster?</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Questions</p>
+  <h2>Same answer, about three times faster</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr">
+      <figure><svg viewBox="-3 -3 866 426" role="img" aria-label="Skip rate per genre">
+        <text x="170" y="52" font-size="28" fill="#142b28" text-anchor="end" font-weight="650">classical</text><g class="a-grow" style="--d:0.0s"><rect x="190" y="20" width="209.2" height="44" rx="7" fill="#087d66"/></g><text x="413.22" y="52" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">12.7%</text><text x="170" y="118" font-size="28" fill="#142b28" text-anchor="end" font-weight="650">jazz</text><g class="a-grow" style="--d:0.1s"><rect x="190" y="86" width="308.7" height="44" rx="7" fill="#087d66"/></g><text x="512.715" y="118" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">18.7%</text><text x="170" y="184" font-size="28" fill="#142b28" text-anchor="end" font-weight="650">rock</text><g class="a-grow" style="--d:0.2s"><rect x="190" y="152" width="375.0" height="44" rx="7" fill="#56716a"/></g><text x="579.045" y="184" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">22.7%</text><text x="170" y="250" font-size="28" fill="#142b28" text-anchor="end" font-weight="650">electronic</text><g class="a-grow" style="--d:0.3s"><rect x="190" y="218" width="458.0" height="44" rx="7" fill="#56716a"/></g><text x="662.04" y="250" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">27.8%</text><text x="170" y="316" font-size="28" fill="#142b28" text-anchor="end" font-weight="650">hip-hop</text><g class="a-grow" style="--d:0.4s"><rect x="190" y="284" width="508.7" height="44" rx="7" fill="#b3364a"/></g><text x="712.695" y="316" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">30.8%</text><text x="170" y="382" font-size="28" fill="#142b28" text-anchor="end" font-weight="650">pop</text><g class="a-grow" style="--d:0.5s"><rect x="190" y="350" width="540.0" height="44" rx="7" fill="#b3364a"/></g><text x="744.045" y="382" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">32.7%</text>
+      </svg><figcaption>Skip rate per genre; both libraries agree</figcaption></figure>
+      <figure><svg viewBox="-3 -3 706 306" role="img" aria-label="Time: Polars 0.19 s, pandas 0.61 s">
+        <text x="150" y="82" font-size="30" fill="#087d66" text-anchor="end" font-weight="750">Polars</text>
+        <g class="a-grow"><rect x="170" y="40" width="117.7" height="66" rx="8" fill="#087d66"/></g>
+        <text x="304" y="84" font-size="32" fill="#087d66" text-anchor="start" font-weight="750">0.19 s</text>
+        <text x="150" y="202" font-size="30" fill="#1d5fae" text-anchor="end" font-weight="750">pandas</text>
+        <g class="a-grow" style="--d:.3s"><rect x="170" y="160" width="382" height="66" rx="8" fill="#1d5fae"/></g>
+        <text x="568" y="204" font-size="32" fill="#1d5fae" text-anchor="start" font-weight="750">0.61 s</text>
+      </svg><figcaption>4 cores of a cloud CPU (Xeon, 2.3 GHz), Polars 2.2, pandas 3.0; best run</figcaption></figure>
+    </div>
+    <div class="callout">A pattern hidden in the data: <em>classical and jazz</em> listeners skip far less often than pop and hip-hop listeners.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Window functions</p>
+  <h2>.over(): look at the group, keep the rows</h2>
+  <div class="body fill">
+    <canvas data-demo="over" width="1690" height="640" style="align-self:center"></canvas>
+    <p class="center"><code>expr.over("col")</code> computes within each group, like pandas’ <code>groupby().transform()</code>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Window functions</p>
+  <h2>Each play’s share of its user’s time</h2>
+  <div class="body fill">
+    <pre class=""><code class="language-python">plays.with_columns(
+    (pl.col("seconds") / pl.col("seconds").sum().over("user_id"))
+        .alias("share_of_user_time"),
+    pl.len().over("user_id").alias("user_plays"),
+).head()</code></pre>
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr">
+      <table class="">
+      <tr><th class="r">user_id</th><th class="r">seconds</th><th class="r">share_of_user_time</th><th class="r">user_plays</th></tr>
+      <tr><td class="r">71384</td><td class="r">214</td><td class="r">0.0325</td><td class="r">44</td></tr>
+      <tr><td class="r">76516</td><td class="r">78</td><td class="r">0.0019</td><td class="r">289</td></tr>
+      <tr><td class="r">86571</td><td class="r">125</td><td class="r">0.0435</td><td class="r">24</td></tr>
+      <tr><td class="r">92904</td><td class="r">31</td><td class="r">0.0082</td><td class="r">30</td></tr>
+      <tr><td class="r">32297</td><td class="r">72</td><td class="r">0.0049</td><td class="r">121</td></tr>
+    </table>
+      <p class="big">User 86571 made 24 plays. This one, 125 seconds long, is <b>4.4%</b> of all their listening in the month.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber">Q</span>The top 3 of every genre</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr">
+      <div class="stack"><p class="big">For each genre, find the <b>3 most played songs</b>.</p>
+      <p>Columns: <code>genre</code>, <code>song_id</code>, <code>artist_id</code>, <code>plays</code>, sorted by genre and then by plays.</p></div>
+      <figure><svg viewBox="-3 -3 866 326" role="img" aria-label="A podium for each genre">
+        <g transform="translate(0 0)"><g class="a-rise" style="--d:0.3s"><rect x="0" y="190" width="84" height="110" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="42" y="244" font-size="40" fill="#087d66" text-anchor="middle" font-weight="780">2</text></g><g class="a-rise" style="--d:0.45s"><rect x="88" y="120" width="84" height="180" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="130" y="174" font-size="40" fill="#087d66" text-anchor="middle" font-weight="780">1</text></g><g class="a-rise" style="--d:0.15s"><rect x="176" y="225" width="84" height="75" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="218" y="279" font-size="40" fill="#087d66" text-anchor="middle" font-weight="780">3</text></g><text x="130" y="70" font-size="30" fill="#087d66" text-anchor="middle" font-weight="750">classical</text></g>
+        <g transform="translate(295 0)"><g class="a-rise" style="--d:0.44999999999999996s"><rect x="0" y="190" width="84" height="110" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="42" y="244" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="780">2</text></g><g class="a-rise" style="--d:0.6s"><rect x="88" y="120" width="84" height="180" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="130" y="174" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="780">1</text></g><g class="a-rise" style="--d:0.3s"><rect x="176" y="225" width="84" height="75" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="218" y="279" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="780">3</text></g><text x="130" y="70" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="750">pop</text></g>
+        <g transform="translate(590 0)"><g class="a-rise" style="--d:0.6s"><rect x="0" y="190" width="84" height="110" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="42" y="244" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="780">2</text></g><g class="a-rise" style="--d:0.75s"><rect x="88" y="120" width="84" height="180" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="130" y="174" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="780">1</text></g><g class="a-rise" style="--d:0.44999999999999996s"><rect x="176" y="225" width="84" height="75" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="218" y="279" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="780">3</text></g><text x="130" y="70" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="750">rock</text></g>
+        <path d="M0 302H860" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+      </svg></figure>
+    </div>
+    <div class="card amber"><h4>Hint</h4><p>Count plays per song, join with <code>songs</code>, then keep the rows where</p>
+    <p style="margin-top:14px"><code>pl.col("plays").rank("ordinal", descending=True).over("genre") &lt;= 3</code></p></div>
+    <p class="src">Reference solution: 09-rust-polars/q_polars_top3.py</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Lazy queries</h1>
+  <p class="sub">Say what you want, and let the optimizer decide how</p>
+  <p class="small" style="margin-top:34px"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/02-Polars.ipynb">09-rust-polars/02-Polars.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- a lazy cat in a hammock with a plan -->
+    <path d="M30 580h580" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M90 580V200M550 580V200" stroke-width="16"/><path d="M90 236Q320 560 550 236" fill="#cfe0f5"/><path d="M90 236Q320 420 550 236" fill="#fff"/></g>
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M214 372q20-80 110-74t140 34q-40 78-140 82t-110-42z" fill="#f3b04e"/><path d="M196 262l4-60 40 28q18-6 38 0l40-28 4 60q6 74-64 76q-68-2-62-76z" fill="#f3b04e"/>
+      <path d="M220 264q12 12 24 0M272 264q12 12 24 0M258 286l-8-8h16zM248 296q10 8 20 0" fill="none" stroke-width="5"/><path d="M460 336q50-20 44-80" fill="none" stroke-width="20"/><path d="M460 336q50-20 44-80" fill="none" stroke="#f3b04e" stroke-width="9"/></g>
+    <g class="a-bob" fill="#56716a" font-weight="780"><text x="330" y="190" font-size="40">z</text><text x="362" y="150" font-size="52">z</text><text x="404" y="100" font-size="66">z</text></g>
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="250" y="470" width="150" height="100" rx="12" fill="#fff" stroke-width="5"/><path d="M276 500h40M344 500h30M316 500l28 40M276 540h98" fill="none" stroke="#6a45b0"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Lazy mode</p>
+  <h2>scan reads nothing, collect runs it all</h2>
+  <div class="body fill">
+    <pre class=""><code class="language-python">query = (pl.scan_parquet("plays.parquet")
+           .join(pl.scan_parquet("songs.parquet"), on="song_id")
+           .filter(pl.col("device") == "web")
+           .group_by("genre")
+           .agg(pl.col("seconds").mean().alias("avg_seconds"))
+           .sort("genre"))</code></pre>
+    <figure><svg viewBox="-3 -3 1646 196" role="img" aria-label="Each call adds a step; collect runs the plan">
+        <g class="a-pop" style="--d:0.0s"><rect x="0" y="40" width="150" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="75" y="97.45" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">scan</text></g>
+        <g class="a-pop" style="--d:0.15s"><rect x="200" y="40" width="150" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="275" y="97.45" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">join</text></g>
+        <g class="a-pop" style="--d:0.3s"><rect x="400" y="40" width="170" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="485" y="97.45" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">filter</text></g>
+        <g class="a-pop" style="--d:0.44999999999999996s"><rect x="620" y="40" width="210" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="725" y="97.45" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">group_by</text></g>
+        <g class="a-pop" style="--d:0.6s"><rect x="880" y="40" width="150" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="955" y="97.45" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">sort</text></g>
+        <path d="M153 88 L180.0 88.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="195.0,88.0 180.0,96.6 180.0,79.4" fill="#56716a"/>
+        <path d="M353 88 L380.0 88.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="395.0,88.0 380.0,96.6 380.0,79.4" fill="#56716a"/>
+        <path d="M573 88 L600.0 88.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="615.0,88.0 600.0,96.6 600.0,79.4" fill="#56716a"/>
+        <path d="M833 88 L860.0 88.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="875.0,88.0 860.0,96.6 860.0,79.4" fill="#56716a"/>
+        <path d="M1034 88 L1235.0 88.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="1254.0,88.0 1235.0,98.4 1235.0,77.6" fill="#087d66"/>
+        <text x="1144" y="66" font-size="28" fill="#087d66" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">.collect()</text>
+        <g class="a-pop" style="--d:1s"><rect x="1262" y="30" width="378" height="116" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1451" y="100.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650">result</text></g>
+        <text x="515" y="180" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">a LazyFrame: only a query plan</text>
+      </svg></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Lazy mode</p>
+  <h2>The optimizer moves the work down</h2>
+  <div class="body fill">
+    <canvas data-demo="pushdown" width="1690" height="640" style="align-self:center"></canvas>
+    <p class="center">You write the query in a convenient order. The optimizer picks an <em>efficient</em> one.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Lazy mode</p>
+  <h2>explain() shows the plan after optimization</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <pre class="s out"><code>SORT BY [col("genre")]
+  AGGREGATE[maintain_order: false]
+    [col("seconds").mean()...] BY [col("genre")]
+    simple π 2/2 ["genre", "seconds"]
+      INNER JOIN:
+      LEFT PLAN ON: [col("song_id")]
+          Parquet SCAN [plays.parquet]
+          PROJECT 3/5 COLUMNS
+          SELECTION: col("device") == "web"
+      RIGHT PLAN ON: [col("song_id")]
+        Parquet SCAN [songs.parquet]
+        PROJECT 2/4 COLUMNS
+      END INNER JOIN</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>Projection pushdown</h4><p>Each scan reads only the columns the query needs: 3 of 5, and 2 of 4.</p></div>
+        <div class="card amber"><h4>Predicate pushdown</h4><p>The filter moved <em>into the scan</em>: 85% of the rows are dropped while reading, before the join.</p></div>
+        <p class="small">Read it from the bottom up. Shortened output of Polars 2.2.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Lazy mode</p>
+  <h2>What the optimizer buys</h2>
+  <div class="body">
+    <figure><svg viewBox="-3 -3 1646 336" role="img" aria-label="Eager 263 ms, lazy without optimizations 113 ms, lazy 31 ms">
+        <text x="520" y="56" font-size="28" fill="#56716a" text-anchor="end" font-weight="700">read_parquet, eager</text><g class="a-grow" style="--d:0s"><rect x="545" y="10" width="894.2" height="64" rx="8" fill="#56716a"/></g><text x="1455.2" y="55" font-size="32" fill="#56716a" text-anchor="start" font-weight="750">263 ms</text>
+        <text x="520" y="161" font-size="28" fill="#1d5fae" text-anchor="end" font-weight="700">lazy, optimizer switched off</text><g class="a-grow" style="--d:0.2s"><rect x="545" y="115" width="384.2" height="64" rx="8" fill="#1d5fae"/></g><text x="945.2" y="160" font-size="32" fill="#1d5fae" text-anchor="start" font-weight="750">113 ms</text>
+        <text x="520" y="266" font-size="28" fill="#087d66" text-anchor="end" font-weight="700">lazy, as written</text><g class="a-grow" style="--d:0.4s"><rect x="545" y="220" width="105.4" height="64" rx="8" fill="#087d66"/></g><text x="666.4" y="265" font-size="32" fill="#087d66" text-anchor="start" font-weight="750">31 ms</text>
+      </svg><figcaption>Average listening time per genre on the web; 4 cores of a cloud CPU (Xeon, 2.3 GHz), Polars 2.2; best of five runs</figcaption></figure>
+    <div class="cols"><div class="card green"><h4>Same six numbers</h4><p>All three versions give the same averages.</p></div><div class="card blue"><h4>Eager is still handy</h4><p>For looking around in a notebook, one step at a time.</p></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Lazy mode</p>
+  <h2>Streaming: larger than memory</h2>
+  <div class="body fill">
+    <canvas data-demo="stream" width="1690" height="500" style="align-self:center"></canvas>
+    <p class="center">The data goes through in <b>batches</b>, and only the running totals stay in memory (schematic).</p>
+    <p class="center small muted">The default for <code>collect()</code> in Polars 2; <code>collect(engine="streaming")</code> in Polars 1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Other tools</p>
+  <h2>Prefer SQL? Polars runs it</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr">
+      <pre class=""><code class="language-python">pl.sql("""
+    SELECT device, COUNT(*) AS plays,
+           AVG(seconds) AS avg_seconds
+    FROM plays
+    WHERE seconds &gt;= 30
+    GROUP BY device
+    ORDER BY device
+""").collect()</code></pre>
+      <table class="">
+      <tr><th>device</th><th class="r">plays</th><th class="r">avg_seconds</th></tr>
+      <tr><td>android</td><td class="r">1,476,251</td><td class="r">174.83</td></tr>
+      <tr><td>ios</td><td class="r">1,657,988</td><td class="r">174.78</td></tr>
+      <tr><td>web</td><td class="r">516,253</td><td class="r">175.10</td></tr>
+    </table>
+    </div>
+    <div class="callout"><code>plays</code> in the <code>FROM</code> line is the <em>DataFrame in your Python variable</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Other tools</p>
+  <h2>Easy to hand over</h2>
+  <div class="body">
+    <figure><svg viewBox="-3 -3 1646 336" role="img" aria-label="Polars converts to and from pandas and NumPy">
+        <rect x="620" y="100" width="400" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="820" y="180.4" font-size="44" fill="#087d66" text-anchor="middle" font-weight="650">Polars</text>
+        <rect x="0" y="20" width="380" height="110" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="190" y="88.3" font-size="38" fill="#1d5fae" text-anchor="middle" font-weight="650">pandas</text>
+        <rect x="1260" y="20" width="380" height="110" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1450" y="88.3" font-size="38" fill="#a85a00" text-anchor="middle" font-weight="650">NumPy</text>
+        <rect x="1260" y="200" width="380" height="110" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="1450" y="268.3" font-size="38" fill="#6a45b0" text-anchor="middle" font-weight="650">Numba</text>
+        <path d="M612 140 L404.3 76.9" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="388.0,72.0 407.0,67.8 401.5,86.0" fill="#087d66"/>
+        <path d="M388 110 L595.8 174.9" fill="none" stroke="#1d5fae" stroke-width="5"/><polygon points="612.0,180.0 592.9,184.0 598.6,165.9" fill="#1d5fae"/>
+        <text x="420" y="40" font-size="28" fill="#087d66" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">.to_pandas()</text>
+        <text x="290" y="215" font-size="28" fill="#1d5fae" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">pl.from_pandas(df)</text>
+        <path d="M1028 140 L1235.7 80.7" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="1252.0,76.0 1238.3,89.8 1233.0,71.5" fill="#087d66"/>
+        <text x="985" y="58" font-size="28" fill="#087d66" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">.to_numpy()</text>
+        <path d="M1450 136 L1450.0 177.0" fill="none" stroke="#a85a00" stroke-width="5"/><polygon points="1450.0,194.0 1440.5,177.0 1459.5,177.0" fill="#a85a00"/>
+      </svg></figure>
+    <div class="cols"><div class="card green"><h4>Arrow in the middle</h4><p>Polars and pandas both speak Arrow, so conversion is cheap.</p></div><div class="card violet"><h4>Loops go to Numba</h4><p>A column becomes a NumPy array, which is what a <a href="../numba-loops/">Numba function</a> wants.</p></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Other tools</p>
+  <h2>Counting listening sessions is a loop</h2>
+  <div class="body fill">
+    <canvas data-demo="sessions" width="1690" height="250" style="align-self:center"></canvas>
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:27px">@njit
+def count_sessions(user, t, gap):
+    n = 1
+    for i in range(1, len(user)):
+        if (user[i] != user[i - 1]
+            or t[i] - t[i - 1] &gt; gap):
+            n += 1
+    return n</code></pre>
+      <div class="stack"><p>Sort by user and time, then hand the two columns over with <code>.to_numpy()</code>.</p>
+      <p><span class="num" style="font-size:62px">4,332,933</span><br>sessions, 1.15 plays each on average</p>
+      <p class="small muted">Numba needs 6 ms for 5 million rows, on the same cloud CPU</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber">Q</span>Translate pandas to Polars</h2>
+  <div class="body fill">
+    <p class="big">For each device, the average length of non-skipped plays that started between <b>18:00 and 23:59</b>.</p>
+    <pre class=""><code class="language-python" style="font-size:28px">df = plays_pd[(plays_pd["seconds"] &gt;= 30) &amp; (plays_pd["ts"].dt.hour &gt;= 18)]
+answer_pd = df.groupby("device")["seconds"].mean().sort_index()</code></pre>
+    <figure><svg viewBox="-3 -3 1306 126" role="img" aria-label="Evening plays on a day line">
+        <rect x="0" y="20" width="1300" height="44" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <g class="a-grow" style="--d:.3s"><rect x="975" y="20" width="325" height="44" rx="10" fill="#6a45b0"/></g>
+        <text x="14" y="104" font-size="26" fill="#56716a" text-anchor="middle" font-weight="650">0:00</text>
+        <text x="325" y="104" font-size="26" fill="#56716a" text-anchor="middle" font-weight="650">6:00</text>
+        <text x="650" y="104" font-size="26" fill="#56716a" text-anchor="middle" font-weight="650">12:00</text>
+        <text x="975" y="104" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">18:00</text>
+        <text x="1285" y="104" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">24:00</text>
+      </svg></figure>
+    <div class="card amber"><h4>Task</h4><p>Rewrite it with Polars expressions, and check that you get the same numbers.</p></div>
+    <p class="src">Reference solution: 09-rust-polars/q_polars_rewrite.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>pandas or Polars?</h2>
+  <div class="body">
+<table class="">
+      <tr><th></th><th>pandas</th><th>Polars</th></tr>
+      <tr><td><b>Written in</b></td><td>Python + C (NumPy), Arrow optional</td><td>Rust, Arrow native</td></tr>
+      <tr><td><b>Cores used</b></td><td>mostly one</td><td>all</td></tr>
+      <tr><td><b>Style</b></td><td>index, <code>.loc</code>, many ways to do one thing</td><td>expressions in contexts</td></tr>
+      <tr><td><b>Optimization</b></td><td>runs each line as written</td><td>lazy mode: the whole query is rewritten</td></tr>
+      <tr><td><b>Ecosystem</b></td><td>huge, every library accepts pandas</td><td>growing, <code>.to_pandas()</code> when needed</td></tr>
+    </table>
+    <div class="callout">Both are fine. Use the one your project or team uses, and switch to Polars when the data gets <em>big</em> or the pandas code gets <em>slow</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>What to take home</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Expressions</h4><p>A description of a computation. The context decides what happens with it.</p></div>
+      <div class="card blue"><h4>group_by and over</h4><p>One row per group, or every row with a look at its group.</p></div>
+      <div class="card amber"><h4>scan and collect</h4><p>Write the whole query first. The optimizer reads less and joins less.</p></div>
+    </div>
+    <p class="big">Next: <a href="../math-tools/">Checking Math with a Computer</a>.</p>
+    <p><b>Learn more:</b> <a href="https://docs.pola.rs">the Polars user guide</a> · <a href="https://arrow.apache.org">Apache Arrow</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

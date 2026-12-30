@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust and Python Extensions｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · Rust and Python Extensions">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* this deck only */
+.body>pre,.stack>pre{flex:none}
+pre.out{border-left-color:var(--blue);background:#fff}
+pre.err{border-left-color:var(--rose);background:#fff}
+h2 .tag{font-size:34px;padding:2px 24px;margin-right:14px;vertical-align:.14em}
+@media screen and (prefers-reduced-motion:no-preference){.slide.on:not(.all) .spin{animation:turn 9s linear infinite}.slide.on:not(.all) .back{animation-direction:reverse}}
+.slide .body p.note{color:var(--body)}.note{border-left:9px solid var(--green);padding-left:24px}.note.blue{border-color:var(--blue)}.note.amber{border-color:var(--amber)}.note.violet{border-color:var(--violet)}
+@keyframes turn{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>Rust and Python Extensions</h1>
+  <p class="sub">A taste of the language, and a Python module with a Rust engine inside</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- the machine: Python outside, Rust inside -->
+    <rect x="90" y="250" width="460" height="300" rx="34" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <rect x="140" y="300" width="250" height="200" rx="22" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <g transform="translate(222 414)"><g class="spin"><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(0)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(45)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(90)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(135)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(180)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(225)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(270)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(315)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><circle r="42" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><circle r="15.1" fill="#fff" stroke="#a85a00" stroke-width="5"/></g></g>
+    <g transform="translate(318 436)"><g class="spin back"><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(0)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(45)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(90)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(135)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(180)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(225)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(270)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(315)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><circle r="32" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><circle r="11.5" fill="#fff" stroke="#a85a00" stroke-width="5"/></g></g>
+    <text x="265" y="336" font-size="24" font-weight="700" fill="#a85a00" text-anchor="middle">Rust inside</text>
+    <circle cx="442" cy="330" r="16" fill="#087d66"/><circle cx="490" cy="330" r="16" fill="#f3c64e"/>
+    <path d="M424 388h88M424 422h88M424 456h60" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <path d="M150 550v34M490 550v34" stroke="#142b28" stroke-width="16" stroke-linecap="round"/>
+    <path d="M60 592h520" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <!-- the snake on top holds the handle -->
+    <g class="a-bob" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M150 224q90-44 180 0t170-10q50-28 34-78" fill="none" stroke="#142b28" stroke-width="58"/>
+      <path d="M150 224q90-44 180 0t170-10q50-28 34-78" fill="none" stroke="#7fc7a9" stroke-width="46"/>
+      <path d="M210 206l14 22M300 200l12 24M400 216l10 22" stroke="#087d66" stroke-width="7"/>
+      <ellipse cx="520" cy="104" rx="66" ry="50" fill="#7fc7a9" stroke="#142b28" stroke-width="6"/>
+      <circle cx="500" cy="92" r="13" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="546" cy="92" r="13" fill="#fff" stroke="#142b28" stroke-width="4"/>
+      <circle cx="503" cy="94" r="5.5" fill="#142b28"/><circle cx="549" cy="94" r="5.5" fill="#142b28"/>
+      <path d="M502 122q20 16 42 0" fill="none" stroke="#142b28" stroke-width="5"/>
+      <path d="M474 62h94l-10-34h-74z" fill="#a85a00" stroke="#142b28" stroke-width="6"/><path d="M456 64h130" stroke="#142b28" stroke-width="10"/>
+    </g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Outline</p>
+  <h2>Three stops, one notebook</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><div class="num" style="font-size:76px">1</div><h3>The language</h3><p class="muted">Compile, run, and read a little Rust</p></div>
+      <div class="card blue"><div class="num blue" style="font-size:76px">2</div><h3>Ownership</h3><p class="muted">The idea that makes Rust different</p></div>
+      <div class="card amber"><div class="num amber" style="font-size:76px">3</div><h3>A Python module</h3><p class="muted">Rust functions that you <code>import</code></p></div>
+    </div>
+    <div class="callout">A demonstration, not a Rust course. You do <em>not</em> have to remember the syntax.</div>
+    <p><span class="tag">Notebook</span>&ensp;<a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/01-Rust-and-Python-Extensions.ipynb">01-Rust-and-Python-Extensions</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/01-Rust-and-Python-Extensions.ipynb">open in Colab</a>&ensp;<span class="muted">a CPU runtime is enough</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Why Rust?</p>
+  <h2>Fast, safe, and easy to build</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green stack"><svg viewBox="0 0 160 130" style="height:130px" aria-hidden="true"><path d="M20 110a62 62 0 0 1 120 0" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linecap="round"/><path d="M80 104l34-44" stroke="#b3364a" stroke-width="8" stroke-linecap="round"/><circle cx="80" cy="104" r="10" fill="#142b28"/><path d="M34 74l10 7M80 50v12M126 74l-10 7" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></svg>
+        <h3>As fast as C and C++</h3><p>Compiled ahead of time. No interpreter, no garbage collector.</p></div>
+      <div class="card blue stack"><svg viewBox="0 0 160 130" style="height:130px" aria-hidden="true"><path d="M80 12l54 18v36q0 36-54 56q-54-20-54-56V30z" fill="#fff" stroke="#1d5fae" stroke-width="6" stroke-linejoin="round"/><path d="M56 66l18 20 32-38" fill="none" stroke="#1d5fae" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Memory safe</h3><p>The compiler checks who owns each piece of data. Use after free and data races do not compile.</p></div>
+      <div class="card amber stack"><svg viewBox="0 0 160 130" style="height:130px" aria-hidden="true"><rect x="22" y="50" width="116" height="66" rx="10" fill="#fff" stroke="#a85a00" stroke-width="6"/><path d="M56 50V32q0-10 10-10h28q10 0 10 10v18M22 80h116" fill="none" stroke="#a85a00" stroke-width="6"/><rect x="70" y="70" width="20" height="20" rx="4" fill="#a85a00"/></svg>
+        <h3>Great tooling</h3><p><code>cargo</code> builds, tests, and downloads libraries (“crates”) in one command.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Why Rust?</p>
+  <h2>You already use a lot of Rust</h2>
+  <div class="body fill">
+    <figure style="--h:560px">
+      <svg viewBox="-3 -3 1646 546" role="img" aria-label="Six tools with a Python outside and a Rust core">
+        <rect x="0" y="0" width="1640" height="540" rx="40" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="4"/>
+        <text x="50" y="62" font-size="34" fill="#087d66" text-anchor="start" font-weight="750">Python on the outside</text>
+        <g class="a-pop" style="--d:.2s"><rect x="560" y="150" width="520" height="240" rx="36" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><text x="820" y="258" font-size="46" fill="#a85a00" text-anchor="middle" font-weight="780">Rust inside</text><text x="820" y="312" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="500">the part that does the work</text></g>
+        <g class="a-pop" style="--d:0.50s"><rect x="70" y="120" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="235" y="156.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">Polars</text>
+        <text x="235" y="186.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">data frames</text></g>
+        <g class="a-pop" style="--d:0.62s"><rect x="70" y="250" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="235" y="286.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">uv</text>
+        <text x="235" y="316.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">installs packages</text></g>
+        <g class="a-pop" style="--d:0.74s"><rect x="70" y="380" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="235" y="416.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">ruff</text>
+        <text x="235" y="446.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">lints and formats code</text></g>
+        <g class="a-pop" style="--d:0.86s"><rect x="1240" y="120" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="1405" y="156.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">pydantic-core</text>
+        <text x="1405" y="186.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">checks data</text></g>
+        <g class="a-pop" style="--d:0.98s"><rect x="1240" y="250" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="1405" y="286.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">🤗 tokenizers</text>
+        <text x="1405" y="316.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">text to token IDs</text></g>
+        <g class="a-pop" style="--d:1.10s"><rect x="1240" y="380" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="1405" y="416.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">🤗 safetensors</text>
+        <text x="1405" y="446.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">stores model weights</text></g>
+        <path d="M400 163 L537.7 205.6" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="552.0,210.0 535.1,213.8 540.2,197.4" fill="#087d66"/>
+        <path d="M400 293 L537.2 272.2" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="552.0,270.0 538.5,280.7 535.9,263.7" fill="#087d66"/>
+        <path d="M400 423 L539.2 337.8" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="552.0,330.0 543.7,345.2 534.7,330.5" fill="#087d66"/>
+        <path d="M1240 163 L1102.3 205.6" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="1088.0,210.0 1099.8,197.4 1104.9,213.8" fill="#087d66"/>
+        <path d="M1240 293 L1102.8 272.2" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="1088.0,270.0 1104.1,263.7 1101.5,280.7" fill="#087d66"/>
+        <path d="M1240 423 L1100.8 337.8" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="1088.0,330.0 1105.3,330.5 1096.3,345.2" fill="#087d66"/>
+      </svg>
+    </figure>
+    <p class="center"><a href="../polars/">Polars</a> gets its own lecture next. The 🤗 libraries were in <a href="../transformers-basics/">Transformers</a>.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>A taste of the language</h1>
+  <p class="sub">Compile it, run it, read it</p>
+  <p class="small" style="margin-top:34px"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/01-Rust-and-Python-Extensions.ipynb">09-rust-polars/01-Rust-and-Python-Extensions.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- a compiler oven: source goes in, a binary comes out -->
+    <path d="M40 540h560" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="180" y="190" width="290" height="350" rx="30" fill="#fff7e6"/><path d="M270 190v-60h110v60" fill="#f3dba8"/>
+      <rect x="215" y="330" width="220" height="150" rx="20" fill="#fff"/>
+      <path d="M272 462q-26-44 14-84q4 22 18 26q-4-36 30-62q-2 36 26 58q20 34-8 62z" fill="#f3b04e" class="a-bob"/>
+      <path d="M288 274q38 24 74 0" fill="none"/>
+      <path d="M40 420h100l24 24v96H40z" fill="#fff"/><path d="M64 460h60M64 488h76M64 516h44" stroke="#6a45b0"/>
+      <rect x="500" y="440" width="100" height="100" rx="14" fill="#087d66"/>
+    </g>
+    <circle cx="292" cy="244" r="9" fill="#142b28"/><circle cx="358" cy="244" r="9" fill="#142b28"/>
+    <path d="M558 456l-28 38h22l-10 32 32-42h-22z" fill="#fff"/>
+    <text x="102" y="404" font-size="28" font-weight="700" fill="#6a45b0" text-anchor="middle">hello.rs</text><text x="550" y="424" font-size="28" font-weight="700" fill="#087d66" text-anchor="middle">hello</text>
+    <g class="a-bob" fill="none" stroke="#c9d8d2" stroke-width="10" stroke-linecap="round"><path d="M304 106q-16-20 0-40t0-40"/><path d="M348 106q-16-20 0-40t0-40"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The language</p>
+  <h2>Install once, get two commands</h2>
+  <div class="body">
+    <pre class="s"><code class="language-bash" style="font-size:28px">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal</code></pre>
+    <div class="cols">
+      <div class="card green stack"><h3><code>rustc</code></h3><p class="big">The compiler</p></div>
+      <div class="card amber stack"><h3><code>cargo</code></h3><p class="big">The build tool and package manager, like <code>pip</code> and <code>make</code> together</p></div>
+    </div>
+    <p class="muted">On Colab this takes about a minute. On your own computer, follow <a href="https://www.rust-lang.org/tools/install">rust-lang.org</a> once.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The language</p>
+  <h2>Hello, Rust</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack"><pre class=""><code class="language-rust">fn main() {
+    println!("Hello from Rust!");
+}</code></pre>
+      <pre class=""><code class="language-bash">rustc hello.rs -o hello &amp;&amp; ./hello</code></pre>
+      <pre class="out"><code>Hello from Rust!</code></pre></div>
+      <figure><svg viewBox="-3 -3 786 566" role="img" aria-label="Python needs the interpreter at run time, Rust compiles ahead of time">
+        <text x="0" y="30" font-size="30" fill="#1d5fae" text-anchor="start" font-weight="750">Python</text>
+        <rect x="0" y="60" width="200" height="90" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="100" y="114.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">hello.py</text>
+        <path d="M206 105 L275.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="290.0,105.0 275.0,113.6 275.0,96.4" fill="#56716a"/>
+        <rect x="296" y="60" width="240" height="90" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="416" y="97.98" font-size="26" fill="#142b28" text-anchor="middle" font-weight="650">interpreter</text>
+        <text x="416" y="130.22" font-size="26" fill="#142b28" text-anchor="middle" font-weight="650">every time</text>
+        <path d="M542 105 L605.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="620.0,105.0 605.0,113.6 605.0,96.4" fill="#56716a"/>
+        <rect x="626" y="60" width="150" height="90" rx="14" fill="#ffffff" stroke="#142b28" stroke-width="3"/>
+        <text x="701" y="114.1" font-size="26" fill="#142b28" text-anchor="middle" font-weight="650">result</text>
+        <path d="M0 230H776" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="0" y="290" font-size="30" fill="#a85a00" text-anchor="start" font-weight="750">Rust</text>
+        <rect x="0" y="320" width="200" height="90" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="100" y="374.1" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="650">hello.rs</text>
+        <path d="M206 365 L275.0 365.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="290.0,365.0 275.0,373.6 275.0,356.4" fill="#56716a"/>
+        <rect x="296" y="320" width="240" height="90" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="416" y="357.98" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="650">rustc</text>
+        <text x="416" y="390.22" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="650">once</text>
+        <path d="M416 416 L416.0 447.0" fill="none" stroke="#a85a00" stroke-width="4"/><polygon points="416.0,462.0 407.4,447.0 424.6,447.0" fill="#a85a00"/>
+        <rect x="296" y="468" width="240" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="416" y="505.98" font-size="26" fill="#087d66" text-anchor="middle" font-weight="650">hello</text>
+        <text x="416" y="538.22" font-size="26" fill="#087d66" text-anchor="middle" font-weight="650">machine code</text>
+        <path d="M542 513 L605.0 513.0" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="620.0,513.0 605.0,521.6 605.0,504.4" fill="#087d66"/>
+        <rect x="626" y="468" width="150" height="90" rx="14" fill="#ffffff" stroke="#142b28" stroke-width="3"/>
+        <text x="701" y="522.1" font-size="26" fill="#142b28" text-anchor="middle" font-weight="650">result</text>
+      </svg></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The language</p>
+  <h2>A function: types at the door</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <pre class=""><code class="language-rust">fn collatz_steps(mut n: u64) -&gt; u32 {
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 }
+            else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}</code></pre>
+      <div class="stack">
+        <p class="note green"><code>n: u64</code> and <code>-&gt; u32</code><br>The argument and the result have types</p>
+        <p class="note amber"><code>mut</code><br>This variable may change</p>
+        <p class="note blue"><code>if</code> is an expression<br>It has a value, right of the <code>=</code></p>
+        <p class="note violet"><code>steps</code>, no semicolon<br>The last expression is returned</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The language</p>
+  <h2>What it counts: the Collatz walk</h2>
+  <div class="body fill">
+    <canvas data-demo="collatz" width="1690" height="560" style="align-self:center"></canvas>
+    <p class="center">Even: halve it. Odd: triple it and add one. Every start tried so far ends at <b>1</b>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The language</p>
+  <h2>Read it next to Python</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:50%">Rust</th><th>Python</th></tr>
+      <tr><td><code>let x = 5;</code></td><td>no counterpart: <code>x</code> can never change again</td></tr>
+      <tr><td><code>let mut total = 0;</code></td><td><code>total = 0</code></td></tr>
+      <tr><td><code>for i in 1..=10 { total += i; }</code></td><td><code>for i in range(1, 11): total += i</code></td></tr>
+      <tr><td><code>(1..=10).map(|i| i * i).collect()</code></td><td><code>[i * i for i in range(1, 11)]</code></td></tr>
+      <tr><td><code>squares.iter().filter(|&amp;&amp;s| s % 2 == 0).sum()</code></td><td><code>sum(s for s in squares if s % 2 == 0)</code></td></tr>
+    </table>
+    <pre class="s out"><code>x = 5, 1 + ... + 10 = 55
+[1, 4, 9, 16, 25, 36, 49, 64, 81, 100] -&gt; sum of the even squares = 220</code></pre>
+    <p><b>Immutable unless declared <code>mut</code></b>, and types are usually inferred.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The language</p>
+  <h2>No surprises: a value that may be missing says so</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <div class="stack"><pre class=""><code class="language-rust" style="font-size:28px">let empty: Vec&lt;i64&gt; = Vec::new();
+match empty.iter().max() {
+    Some(m) =&gt; println!("max = {m}"),
+    None =&gt; println!("an empty vector has no max"),
+}</code></pre>
+      <pre class="out"><code>an empty vector has no max</code></pre></div>
+      <figure><svg viewBox="-3 -3 646 356" role="img" aria-label="An Option is a box with a value or an empty box">
+        <text x="320" y="40" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">Option: open the box first</text>
+        <g class="a-pop" style="--d:.2s"><g><path d="M60 130h220v150h-220z" fill="#eaf6f1" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/><path d="M60 130l36-46h148l36 46" fill="#fff" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/><text x="170" y="222" font-size="46" fill="#087d66" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">100</text><text x="170" y="334" font-size="32" fill="#087d66" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">Some(m)</text></g></g>
+        <g class="a-pop" style="--d:.5s"><g><path d="M360 130h220v150h-220z" fill="#fdf0f1" stroke="#b3364a" stroke-width="5" stroke-linejoin="round"/><path d="M360 130l36-46h148l36 46" fill="#fff" stroke="#b3364a" stroke-width="5" stroke-linejoin="round"/><text x="470" y="222" font-size="46" fill="#b3364a" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;"></text><text x="470" y="334" font-size="32" fill="#b3364a" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">None</text></g></g>
+      </svg></figure>
+    </div>
+    <div class="callout">The type is <code>Option</code>, and you must handle <em>both</em> cases. Forget one and it does not compile.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The language</p>
+  <h2>A million Collatz walks</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr">
+      <div class="stack">
+      <pre class=""><code class="language-rust">let (mut best_n, mut best) = (1, 0);
+for n in 1..1_000_000 {
+    let s = collatz_steps(n);
+    if s &gt; best {
+        best = s;
+        best_n = n;
+    }
+}</code></pre>
+      <pre class=""><code class="language-bash">rustc -O basics.rs -o basics &amp;&amp; ./basics</code></pre></div>
+      <div class="stack"><div><div class="num">0.15 s</div><p class="muted">for the whole program, starting it included</p></div>
+      <p class="big">The longest chain below 1,000,000 starts at <b>837,799</b> and takes <b>524</b> steps.</p>
+      <p><code>-O</code> turns on optimization, like a “release” build.</p></div>
+    </div>
+    <p class="src">Rust 1.100, one core of a cloud CPU (Xeon, 2.3 GHz). The same search is a quiz in <a href="../numba-loops/">Numba: Fast Loops</a>.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>Ownership</h1>
+  <p class="sub">Every value has exactly one owner</p>
+  <p class="small" style="margin-top:34px"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/01-Rust-and-Python-Extensions.ipynb">09-rust-polars/01-Rust-and-Python-Extensions.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- one balloon, one string, two people -->
+    <path d="M50 570h540" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M130 540q-4-130 46-138q50 8 46 138z" fill="#f3dba8"/><path d="M158 540v30M194 540v30M212 440l72-22" fill="none"/><circle cx="176" cy="350" r="50" fill="#fff"/>
+      <path d="M418 540q-4-130 46-138q50 8 46 138z" fill="#bfe0d3"/><path d="M446 540v30M482 540v30M428 440l-64-52" fill="none"/><circle cx="464" cy="350" r="50" fill="#fff"/>
+      <path d="M160 374q16-14 32 0M446 368q18 18 36 0" fill="none"/>
+    </g>
+    <g fill="#142b28"><circle cx="160" cy="344" r="6"/><circle cx="192" cy="344" r="6"/><circle cx="448" cy="344" r="6"/><circle cx="480" cy="344" r="6"/></g>
+    <g class="a-bob"><path d="M364 388q-34-40-6-100t-8-80" fill="none" stroke="#142b28" stroke-width="4"/><path d="M350 212l-16 20h32z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/><ellipse cx="350" cy="122" rx="86" ry="98" fill="#f2a9b3" stroke="#142b28" stroke-width="6"/><text x="350" y="134" font-size="34" font-weight="750" text-anchor="middle" fill="#142b28">words</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ownership</p>
+  <h2>Passing a value moves it</h2>
+  <div class="body fill">
+    <canvas data-demo="move" width="1690" height="520" style="align-self:center"></canvas>
+    <p class="center">Calling <code>total_length(words)</code> hands the vector over. When the function ends, its owner is gone, and so is the vector.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ownership</p>
+  <h2>This program has a bug. Can you see it?</h2>
+  <div class="body">
+    <pre class=""><code class="language-rust" style="font-size:30px">fn total_length(words: Vec&lt;String&gt;) -&gt; usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+fn main() {
+    let words = vec![String::from("polars"), String::from("uv"), String::from("ruff")];
+    let n = total_length(words);
+    println!("{n} {:?}", words);
+}</code></pre>
+    <div class="callout amber" data-step="1"><code>words</code> moved into the function on line 7, so line 8 has <em class="amber">nothing left to print</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ownership</p>
+  <h2>The compiler explains it, and suggests a fix</h2>
+  <div class="body fill">
+    <pre class="s err"><code>error[E0382]: borrow of moved value: `words`
+ --&gt; ownership.rs:8:26
+  |
+6 |     let words = vec![String::from("polars"), ...];
+  |         ----- move occurs because `words` has type `Vec&lt;String&gt;`, ...
+7 |     let n = total_length(words);
+  |                          ----- value moved here
+8 |     println!("{n} {:?}", words);
+  |                          ^^^^^ value borrowed here after move
+note: consider changing this parameter type in function `total_length`
+      to borrow instead if owning the value isn't necessary</code></pre>
+    <p class="src">Message from rustc 1.100, shortened</p>
+    <div class="cols" style="--n:3;gap:26px">
+      <div class="card green"><h4>What</h4><p>used after a move</p></div>
+      <div class="card blue"><h4>Where</h4><p>lines 6, 7 and 8</p></div>
+      <div class="card amber"><h4>What to try</h4><p>borrow instead of taking</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ownership</p>
+  <h2>Lend a reference instead</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr">
+      <div class="stack"><pre class=""><code class="language-rust" style="font-size:28px">// borrow: look, don't take
+fn total_length(words: &amp;[String]) -&gt; usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+fn main() {
+    let words = vec![/* ... */];
+    let n = total_length(&amp;words);
+    println!("{n} {:?}", words);
+}</code></pre>
+      <pre class="out"><code>12 ["polars", "uv", "ruff"]</code></pre></div>
+      <canvas data-demo="borrow" width="800" height="560"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ownership</p>
+  <h2>Many readers, or one writer</h2>
+  <div class="body fill">
+    <canvas data-demo="readers" width="1690" height="560" style="align-self:center"></canvas>
+    <p class="center"><code>&amp;h</code> lends for reading, <code>&amp;mut h</code> lends for writing. The compiler checks this rule, so it costs nothing at run time.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ownership</p>
+  <h2>The histogram race does not compile</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr">
+      <pre class="s"><code class="language-rust">let mut h = vec![0; 4];
+thread::scope(|s| {
+    s.spawn(|| for &amp;k in &amp;x[..2] {
+        h[k] += 1;
+    });
+    s.spawn(|| for &amp;k in &amp;x[2..] {
+        h[k] += 1;
+    });
+});</code></pre>
+      <pre class="s err"><code>error[E0499]: cannot borrow `h` as mutable
+              more than once at a time
+
+  s.spawn(|| ... h[k] += 1 ...
+          -- first mutable borrow
+  s.spawn(|| ... h[k] += 1 ...
+          ^^ second mutable borrow</code></pre>
+    </div>
+    <div class="cols">
+      <div class="card rose"><h4>Numba with <code>prange</code></h4><p>Compiles, runs, and returns a silently wrong answer (<a href="../numba-parallel-gpu/">race conditions</a>)</p></div>
+      <div class="card green"><h4>Rust</h4><p>Two writers at once: refused before the program ever runs</p></div>
+    </div>
+    <p class="src">A two-thread version of the histogram, compiled with rustc 1.100; message shortened</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ownership</p>
+  <h2>A strict compiler is good company</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr">
+      <figure><svg viewBox="-3 -3 706 526" role="img" aria-label="A robot hands a page of code to a strict inspector with a stamp">
+        <path d="M20 490h660" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+        <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="70" y="300" width="150" height="150" rx="24" fill="#edf4fc"/><rect x="60" y="150" width="170" height="130" rx="30" fill="#fff"/><path d="M145 150v-36M100 450v40M190 450v40M220 350l74-30" fill="none"/><circle cx="145" cy="104" r="12" fill="#1d5fae"/><path d="M116 240q29 18 58 0" fill="none"/></g><circle cx="116" cy="206" r="9" fill="#142b28"/><circle cx="174" cy="206" r="9" fill="#142b28"/>
+        <text x="145" y="390" font-size="44" fill="#1d5fae" text-anchor="middle" font-weight="780">AI</text>
+        <g class="a-bob"><rect x="286" y="222" width="130" height="160" rx="10" fill="#fff" stroke="#142b28" stroke-width="5"/><path d="M308 258h70M308 286h86M308 314h56" stroke="#6a45b0" stroke-width="8" stroke-linecap="round"/><path d="M352 336l40 34M392 336l-40 34" stroke="#b3364a" stroke-width="10" stroke-linecap="round"/></g>
+        <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M486 450q-6-150 74-150q80 0 74 150z" fill="#f3dba8"/><circle cx="560" cy="210" r="66" fill="#fff"/><path d="M490 176q70-54 140 0l-8-52H498z" fill="#a85a00"/><path d="M534 246h52M524 194l24 8M596 194l-24 8M530 450v40M590 450v40M498 356l-66-26" fill="none"/></g><circle cx="538" cy="214" r="7" fill="#142b28"/><circle cx="582" cy="214" r="7" fill="#142b28"/>
+      </svg>
+        <figcaption>“Not like this. See line 8.”</figcaption></figure>
+      <div class="stack"><p class="big">When an AI writes the code, many of its mistakes are caught <em>before the program ever runs</em>.</p>
+      <p>The error names the line and the rule. Give the message back to the AI, or fix it yourself.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>A Python module written in Rust</h1>
+  <p class="sub">Rust functions that you import like any other package</p>
+  <p class="small" style="margin-top:34px"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/01-Rust-and-Python-Extensions.ipynb">09-rust-polars/01-Rust-and-Python-Extensions.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- a bridge between two banks -->
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M20 380h150v200H20z" fill="#eaf6f1"/><path d="M470 380h150v200H470z" fill="#fff7e6"/>
+      <path d="M150 380q170-190 340 0" fill="none" stroke-width="10"/><path d="M130 380h380" stroke-width="12"/>
+      <path d="M220 380v-62M280 380v-92M360 380v-92M420 380v-62" fill="none"/>
+    </g>
+    <path d="M182 520q30-20 60 0t60 0 60 0 60 0 40 0M182 560q30-20 60 0t60 0 60 0 60 0 40 0" fill="none" stroke="#9cc4ea" stroke-width="8" stroke-linecap="round"/>
+    <text x="95" y="490" font-size="34" font-weight="780" fill="#087d66" text-anchor="middle">Python</text><text x="545" y="490" font-size="34" font-weight="780" fill="#a85a00" text-anchor="middle">Rust</text>
+    <g class="a-bob"><rect x="262" y="196" width="116" height="66" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><text x="320" y="240" font-size="30" font-weight="700" fill="#1d5fae" text-anchor="middle" style="font-family:var(--mono)">27</text></g>
+    <text x="320" y="446" font-size="30" font-weight="750" fill="#142b28" text-anchor="middle">PyO3</text>
+    <g stroke="#142b28" stroke-width="5"><path d="M60 380v-70h70v70" fill="#fff"/><path d="M50 312l45-40 45 40z" fill="#7fc7a9" stroke-linejoin="round"/><path d="M510 380v-70h70v70" fill="#fff"/><path d="M500 312l45-40 45 40z" fill="#f3dba8" stroke-linejoin="round"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python module</p>
+  <h2>From lib.rs to import</h2>
+  <div class="body fill">
+    <canvas data-demo="pipeline" width="1690" height="440" style="align-self:center"></canvas>
+    <div class="cols">
+      <div class="card green"><h4><a href="https://pyo3.rs">PyO3</a></h4><p>Rust bindings for Python: turns Python objects into Rust types and back</p></div>
+      <div class="card amber"><h4><a href="https://www.maturin.rs">maturin</a></h4><p>Builds a Rust crate into a Python wheel</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python module</p>
+  <h2>A maturin project has three files</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:.62fr 1fr 1fr;gap:28px;align-items:start">
+      <pre class="s"><code>fastcollatz/
+├─ Cargo.toml
+├─ pyproject.toml
+└─ src/
+   └─ lib.rs</code></pre>
+      <div class="stack"><h4>Cargo.toml: for Rust</h4><pre class="s"><code class="language-ini">[package]
+name = "fastcollatz"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "fastcollatz"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = "0.30"
+numpy = "0.30"</code></pre></div>
+      <div class="stack"><h4>pyproject.toml: for Python</h4><pre class="s"><code class="language-ini">[build-system]
+requires = ["maturin&gt;=1.0,&lt;2.0"]
+build-backend = "maturin"
+
+[project]
+name = "fastcollatz"
+version = "0.1.0"</code></pre>
+      <p class="small"><code>[lib] name</code> is what you <code>import</code>. <code>cdylib</code> means a shared library that Python can load.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python module</p>
+  <h2>lib.rs: mark what Python may call</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr">
+      <pre class="s"><code class="language-rust">#[pyo3::pymodule]
+mod fastcollatz {
+    use numpy::PyReadonlyArray1;
+    use pyo3::prelude::*;
+
+    /// Number of Collatz steps from n down to 1.
+    #[pyfunction]
+    fn collatz_steps(mut n: u64) -&gt; u32 { /* as before */ }
+
+    /// Sum of squares of a 1-D float64 NumPy array.
+    #[pyfunction]
+    fn sum_sq(x: PyReadonlyArray1&lt;f64&gt;) -&gt; f64 {
+        x.as_array().iter().map(|v| v * v).sum()
+    }
+}</code></pre>
+      <div class="stack">
+        <p class="note green"><code>#[pymodule]</code><br>The module you import</p>
+        <p class="note blue"><code>#[pyfunction]</code><br>Visible from Python, ordinary Rust inside</p>
+        <p class="note amber"><code>PyReadonlyArray1&lt;f64&gt;</code><br>Reads the NumPy array <b>without copying</b></p>
+        <p class="note violet"><code>///</code><br>Becomes the text of <code>help()</code></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python module</p>
+  <h2>Build it, install it, call it</h2>
+  <div class="body">
+    <pre class=""><code class="language-bash" style="font-size:29px">cd fastcollatz &amp;&amp; maturin build --release
+pip install --force-reinstall fastcollatz/target/wheels/fastcollatz-*.whl</code></pre>
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <pre class="s"><code class="language-python">import numpy as np
+import fastcollatz
+
+help(fastcollatz.longest_collatz)
+fastcollatz.collatz_steps(27)         # 111
+fastcollatz.sum_sq(np.arange(4.0))    # 14.0</code></pre>
+      <div class="stack"><p><b>The first build is slow</b>, one to two minutes: it downloads and compiles PyO3. Later builds take seconds.</p>
+      <p class="muted">Python cannot reload a compiled module. After a change, restart the session or build under a new name.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python module</p>
+  <h2>Types are checked at the border</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <figure><svg viewBox="-3 -3 916 476" role="img" aria-label="Three bad arguments are stopped before the Rust function">
+        <rect x="340" y="0" width="330" height="460" rx="26" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/>
+        <text x="505" y="56" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">collatz_steps</text>
+        <text x="505" y="98" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="500">wants a u64</text>
+        <g stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M430 440q-4-120 75-120t75 120z" fill="#f3dba8"/><circle cx="505" cy="250" r="56" fill="#fff"/><path d="M444 222q61-44 122 0l-8-46H452z" fill="#1d5fae"/><path d="M486 280h38" fill="none"/></g><circle cx="486" cy="252" r="6" fill="#142b28"/><circle cx="524" cy="252" r="6" fill="#142b28"/>
+        <g class="a-pop" style="--d:0.3s"><rect x="0" y="60" width="210" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="105" y="111.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">-5</text><path d="M216 100 L315.0 100.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="330.0,100.0 315.0,108.6 315.0,91.4" fill="#56716a"/><text x="700" y="112" font-size="30" fill="#b3364a" text-anchor="start" font-weight="650">negative</text></g>
+        <g class="a-pop" style="--d:0.6s"><rect x="0" y="195" width="210" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="105" y="246.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">2.5</text><path d="M216 235 L315.0 235.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="330.0,235.0 315.0,243.6 315.0,226.4" fill="#56716a"/><text x="700" y="247" font-size="30" fill="#b3364a" text-anchor="start" font-weight="650">not an integer</text></g>
+        <g class="a-pop" style="--d:0.9s"><rect x="0" y="330" width="210" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="105" y="381.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">"27"</text><path d="M216 370 L315.0 370.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="330.0,370.0 315.0,378.6 315.0,361.4" fill="#56716a"/><text x="700" y="382" font-size="30" fill="#b3364a" text-anchor="start" font-weight="650">a string</text></g>
+      </svg></figure>
+      <div class="stack"><pre class="s"><code class="language-python">for bad in [-5, 2.5, "27"]:
+    try:
+        fastcollatz.collatz_steps(bad)
+    except Exception as e:
+        print(type(e).__name__, e)</code></pre>
+      <p class="big">PyO3 raises an ordinary <em>Python exception</em>. The Rust code never sees a wrong type.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python module</p>
+  <h2>Python, Numba and Rust side by side</h2>
+  <div class="body">
+    <figure><svg viewBox="-3 -3 1646 436" role="img" aria-label="Time to find the longest Collatz chain below 100,000">
+        <text x="0" y="34" font-size="30" fill="#142b28" text-anchor="start" font-weight="700">Longest chain below 100,000</text>
+        <text x="190" y="114" font-size="32" fill="#1d5fae" text-anchor="end" font-weight="700">Python</text><g class="a-grow" style="--d:0.1s"><rect x="215" y="70" width="1180.0" height="62" rx="8" fill="#1d5fae"/></g><text x="1413" y="113" font-size="32" fill="#1d5fae" text-anchor="start" font-weight="750">0.95 s</text>
+        <text x="190" y="204" font-size="32" fill="#087d66" text-anchor="end" font-weight="700">Numba</text><g class="a-grow" style="--d:0.5s"><rect x="215" y="160" width="15.2" height="62" rx="8" fill="#087d66"/></g><text x="248.216" y="203" font-size="32" fill="#087d66" text-anchor="start" font-weight="750">0.012 s</text>
+        <text x="190" y="294" font-size="32" fill="#a85a00" text-anchor="end" font-weight="700">Rust</text><g class="a-grow" style="--d:0.7s"><rect x="215" y="250" width="15.0" height="62" rx="8" fill="#a85a00"/></g><text x="247.967" y="293" font-size="32" fill="#a85a00" text-anchor="start" font-weight="750">0.012 s</text>
+        <text x="215" y="390" font-size="30" fill="#142b28" text-anchor="start" font-weight="700">Below 1,000,000:</text>
+        <text x="500" y="390" font-size="30" fill="#087d66" text-anchor="start" font-weight="700">Numba 0.14 s</text>
+        <text x="740" y="390" font-size="30" fill="#a85a00" text-anchor="start" font-weight="700">Rust 0.15 s</text>
+      </svg>
+      <figcaption>One core of a cloud CPU (Xeon, 2.3 GHz). Numba after compiling, Rust as a compiled program with <code>-O</code>.</figcaption></figure>
+    <div class="callout">Same league: Numba and Rust both end up as <em>LLVM machine code</em>, here about 80 times faster than Python.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python module</p>
+  <h2>Numba or Rust?</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>Numba</th><th>Rust + PyO3</th></tr>
+      <tr><td><b>Compiles</b></td><td>inside the notebook, at run time</td><td>in a separate build step</td></tr>
+      <tr><td><b>The user needs</b></td><td>Numba</td><td>only the wheel: no compiler, no Numba</td></tr>
+      <tr><td><b>Language</b></td><td>a subset of Python</td><td>Rust</td></tr>
+      <tr class="hl"><td><b>Great for</b></td><td>experiments</td><td>libraries and tools that you share</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber">Q</span>Build <code>fastedit</code></h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr">
+      <div class="stack"><p>A second extension module, with the edit distance from <a href="../numba-loops/">Numba: Fast Loops</a>:</p>
+      <pre class=""><code class="language-rust">edit_distance(a: &amp;str, b: &amp;str) -&gt; usize</code></pre>
+      <p>Check it on two words:</p>
+      <pre class="s"><code class="language-python">edit_distance("kitten", "sitting") == 3</code></pre></div>
+      <figure><svg viewBox="-3 -3 766 336" role="img" aria-label="kitten becomes sitting with three edits">
+        <rect x="20" y="10" width="78" height="88" rx="12" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="59" y="68.7" font-size="42" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">k</text>
+        <rect x="120" y="10" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="159" y="68.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+        <rect x="220" y="10" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="259" y="68.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+        <rect x="320" y="10" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="359" y="68.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+        <rect x="420" y="10" width="78" height="88" rx="12" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="459" y="68.7" font-size="42" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text>
+        <rect x="520" y="10" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="559" y="68.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text>
+        <g class="a-pop" style="--d:0.2s"><rect x="20" y="220" width="78" height="88" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="59" y="278.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text></g>
+        <g class="a-pop" style="--d:0.30000000000000004s"><rect x="120" y="220" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="159" y="278.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text></g>
+        <g class="a-pop" style="--d:0.4s"><rect x="220" y="220" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="259" y="278.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text></g>
+        <g class="a-pop" style="--d:0.5s"><rect x="320" y="220" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="359" y="278.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text></g>
+        <g class="a-pop" style="--d:0.6000000000000001s"><rect x="420" y="220" width="78" height="88" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="459" y="278.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text></g>
+        <g class="a-pop" style="--d:0.7s"><rect x="520" y="220" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="559" y="278.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text></g>
+        <g class="a-pop" style="--d:0.8s"><rect x="620" y="220" width="78" height="88" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="659" y="278.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">g</text></g>
+        <path d="M59 106V212" fill="none" stroke="#087d66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M159 106V212" fill="none" stroke="#dbe8e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M259 106V212" fill="none" stroke="#dbe8e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M359 106V212" fill="none" stroke="#dbe8e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M459 106V212" fill="none" stroke="#087d66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M559 106V212" fill="none" stroke="#dbe8e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="660" y="150" font-size="34" fill="#087d66" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">+ g</text>
+      </svg><figcaption>Three edits: two substitutions and one insertion</figcaption></figure>
+    </div>
+    <div class="card amber"><h4>Hint</h4><p><code>a.chars().collect::&lt;Vec&lt;char&gt;&gt;()</code> gives characters that you can index. The table can be a <code>Vec&lt;Vec&lt;usize&gt;&gt;</code>, or two rows that you swap.</p></div>
+    <p class="src">Reference solution: 09-rust-polars/q_rust_edit.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>What to take home</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Rust</h4><p>Speed like C, memory safety checked by the compiler, excellent tooling.</p></div>
+      <div class="card blue"><h4>Ownership</h4><p>One owner. Many readers or one writer. Mistakes become compile errors.</p></div>
+      <div class="card amber"><h4>PyO3 + maturin</h4><p>Rust functions become a normal Python package.</p></div>
+    </div>
+    <div class="callout">You probably won’t write a lot of Rust in data science, but you will <em>use</em> a lot of it. Next: <a href="../polars/">Polars</a>.</div>
+    <p><b>Learn more:</b> <a href="https://doc.rust-lang.org/book/">The Rust Book</a> · <a href="https://doc.rust-lang.org/rust-by-example/">Rust by Example</a> · <a href="https://pyo3.rs">the PyO3 guide</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numba: Parallel Loops and GPU Kernels｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · Numba: Parallel Loops and GPU Kernels">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* this deck only */
+.body>pre,.stack>pre{flex:none}
+pre.out{border-left-color:var(--blue);background:var(--blue-bg)}
+.tag.q{font-size:34px;padding:2px 24px;margin-right:10px;vertical-align:.18em}
+.card h3 code,.card h4 code{background:none;padding:0;color:inherit}
+.shot{border:2px solid var(--line);border-radius:14px}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="430" y="56" width="194" height="390" rx="12" fill="#fff" stroke="#142b28" stroke-width="6"/><path class="a-draw" pathLength="1" style="--d:0.30s" d="M462 96 H602" stroke="#1d5fae" stroke-width="36" stroke-linecap="round"/><path class="a-draw" pathLength="1" style="--d:0.35s" d="M462 158 H602" stroke="#087d66" stroke-width="36" stroke-linecap="round"/><path class="a-draw" pathLength="1" style="--d:0.40s" d="M462 220 H602" stroke="#f0a020" stroke-width="36" stroke-linecap="round"/><path class="a-draw" pathLength="1" style="--d:0.45s" d="M462 282 H602" stroke="#b3364a" stroke-width="36" stroke-linecap="round"/><path class="a-draw" pathLength="1" style="--d:0.50s" d="M462 344 H602" stroke="#6a45b0" stroke-width="36" stroke-linecap="round"/><path class="a-draw" pathLength="1" style="--d:0.55s" d="M462 406 H602" stroke="#1d5fae" stroke-width="36" stroke-linecap="round"/>
+    <path d="M470 446 L450 540 M584 446 L604 540" stroke="#142b28" stroke-width="8" stroke-linecap="round"/>
+    <path d="M84 430 q-34 54 -6 104 M166 436 q18 56 -2 100" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round"/><path d="M84 430 q-34 54 -6 104 M166 436 q18 56 -2 100" fill="none" stroke="#dccff2" stroke-width="19" stroke-linecap="round"/>
+    <path d="M214 300 C 304 280, 330 122, 392 100" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round"/><path d="M214 300 C 304 280, 330 122, 392 100" fill="none" stroke="#dccff2" stroke-width="19" stroke-linecap="round"/><path d="M388 102 L424 96" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><path d="M420 84 q28 0 36 12 q-10 12 -34 12 Z" fill="#1d5fae" stroke="#142b28" stroke-width="4"/><path d="M224 322 C 314 308, 326 184, 392 162" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round"/><path d="M224 322 C 314 308, 326 184, 392 162" fill="none" stroke="#dccff2" stroke-width="19" stroke-linecap="round"/><path d="M388 164 L424 158" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><path d="M420 146 q28 0 36 12 q-10 12 -34 12 Z" fill="#087d66" stroke="#142b28" stroke-width="4"/><path d="M214 344 C 304 336, 322 246, 392 224" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round"/><path d="M214 344 C 304 336, 322 246, 392 224" fill="none" stroke="#dccff2" stroke-width="19" stroke-linecap="round"/><path d="M388 226 L424 220" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><path d="M420 208 q28 0 36 12 q-10 12 -34 12 Z" fill="#f0a020" stroke="#142b28" stroke-width="4"/><path d="M224 366 C 314 364, 318 308, 392 286" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round"/><path d="M224 366 C 314 364, 318 308, 392 286" fill="none" stroke="#dccff2" stroke-width="19" stroke-linecap="round"/><path d="M388 288 L424 282" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><path d="M420 270 q28 0 36 12 q-10 12 -34 12 Z" fill="#b3364a" stroke="#142b28" stroke-width="4"/><path d="M214 388 C 304 392, 314 370, 392 348" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round"/><path d="M214 388 C 304 392, 314 370, 392 348" fill="none" stroke="#dccff2" stroke-width="19" stroke-linecap="round"/><path d="M388 350 L424 344" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><path d="M420 332 q28 0 36 12 q-10 12 -34 12 Z" fill="#6a45b0" stroke="#142b28" stroke-width="4"/><path d="M224 410 C 314 420, 310 432, 392 410" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round"/><path d="M224 410 C 314 420, 310 432, 392 410" fill="none" stroke="#dccff2" stroke-width="19" stroke-linecap="round"/><path d="M388 412 L424 406" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><path d="M420 394 q28 0 36 12 q-10 12 -34 12 Z" fill="#1d5fae" stroke="#142b28" stroke-width="4"/>
+    <path d="M30 290 C 10 150 90 90 144 90 C 210 90 270 150 246 300 C 250 370 230 440 140 446 C 50 446 26 370 30 290 Z" fill="#dccff2" stroke="#142b28" stroke-width="6"/>
+    <circle cx="112" cy="250" r="11" fill="#142b28"/><circle cx="178" cy="250" r="11" fill="#142b28"/><path d="M124 290 q22 24 46 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <path d="M70 118 q60 -52 146 -6 l10 -22 q-10 -48 -70 -50 q-74 -2 -92 44 Z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><circle cx="150" cy="36" r="9" fill="#142b28"/>
+    <path d="M20 544 H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>Numba:<br>Parallel Loops<br>and GPU Kernels</h1>
+  <p class="sub">Many hands on the same picture</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Outline</p>
+  <h2>Three ways to use more hardware</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green stack">
+        <h4>Part 1</h4>
+        <h3><code>prange</code></h3>
+        <p>Split a loop among the CPU cores.</p>
+      </div>
+      <div class="card violet stack">
+        <h4>Part 2</h4>
+        <h3><code>@vectorize</code></h3>
+        <p>Write a scalar function, get a NumPy ufunc.</p>
+      </div>
+      <div class="card amber stack">
+        <h4>Part 3</h4>
+        <h3><code>@cuda.jit</code></h3>
+        <p>Write your own GPU kernel.</p>
+      </div>
+    </div>
+    <div class="callout"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/03-Parallel-ufuncs-and-GPU.ipynb">03-Parallel-ufuncs-and-GPU.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/03-Parallel-ufuncs-and-GPU.ipynb">Open in Colab</a>, with a T4 GPU runtime. Only part 3 needs the GPU.</div>
+    <p class="row"><span>So far every function ran on one CPU core: <a href="../numba-loops/">Numba: Fast Loops</a>.</span><span><span class="tag amber">Q</span> marks an exercise.</span></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M20 150 H620" stroke="#dbe8e2" stroke-width="6" stroke-linecap="round"/><path class="a-fade" style="--d:0.3s" d="M30 96 h46 M16 122 h40" stroke="#bfe0d3" stroke-width="8" stroke-linecap="round"/><g transform="translate(310 148) scale(0.52)"><g class="a-bob" style="--d:0.0s">
+    <path d="M-150 0 q30 -44 90 -46 H110 q40 -4 40 -50 q0 -58 48 -58 q48 0 48 56 q0 98 -96 98 Z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M184 -152 q-4 -30 -22 -48 M212 -150 q8 -30 28 -42" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="160" cy="-204" r="11" fill="#142b28"/><circle cx="243" cy="-196" r="11" fill="#142b28"/>
+    <circle cx="184" cy="-124" r="6" fill="#142b28"/><circle cx="212" cy="-124" r="6" fill="#142b28"/>
+    <path d="M182 -108 q12 12 26 2" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-10" cy="-96" r="84" fill="#f3dba8" stroke="#142b28" stroke-width="6"/>
+    <path d="M-10 -96 a12 12 0 0 1 22 8 a26 26 0 0 1 -48 6 a42 42 0 0 1 60 -46 a56 56 0 0 1 -6 104" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round"/>
+    
+    </g></g><path d="M20 300 H620" stroke="#dbe8e2" stroke-width="6" stroke-linecap="round"/><path class="a-fade" style="--d:0.44999999999999996s" d="M60 246 h46 M46 272 h40" stroke="#bfe0d3" stroke-width="8" stroke-linecap="round"/><g transform="translate(400 298) scale(0.52)"><g class="a-bob" style="--d:0.3s">
+    <path d="M-150 0 q30 -44 90 -46 H110 q40 -4 40 -50 q0 -58 48 -58 q48 0 48 56 q0 98 -96 98 Z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M184 -152 q-4 -30 -22 -48 M212 -150 q8 -30 28 -42" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="160" cy="-204" r="11" fill="#142b28"/><circle cx="243" cy="-196" r="11" fill="#142b28"/>
+    <circle cx="184" cy="-124" r="6" fill="#142b28"/><circle cx="212" cy="-124" r="6" fill="#142b28"/>
+    <path d="M182 -108 q12 12 26 2" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-10" cy="-96" r="84" fill="#c6dcf3" stroke="#142b28" stroke-width="6"/>
+    <path d="M-10 -96 a12 12 0 0 1 22 8 a26 26 0 0 1 -48 6 a42 42 0 0 1 60 -46 a56 56 0 0 1 -6 104" fill="none" stroke="#1d5fae" stroke-width="9" stroke-linecap="round"/>
+    
+    </g></g><path d="M20 450 H620" stroke="#dbe8e2" stroke-width="6" stroke-linecap="round"/><path class="a-fade" style="--d:0.6s" d="M90 396 h46 M76 422 h40" stroke="#bfe0d3" stroke-width="8" stroke-linecap="round"/><g transform="translate(250 448) scale(0.52)"><g class="a-bob" style="--d:0.6s">
+    <path d="M-150 0 q30 -44 90 -46 H110 q40 -4 40 -50 q0 -58 48 -58 q48 0 48 56 q0 98 -96 98 Z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M184 -152 q-4 -30 -22 -48 M212 -150 q8 -30 28 -42" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="160" cy="-204" r="11" fill="#142b28"/><circle cx="243" cy="-196" r="11" fill="#142b28"/>
+    <circle cx="184" cy="-124" r="6" fill="#142b28"/><circle cx="212" cy="-124" r="6" fill="#142b28"/>
+    <path d="M182 -108 q12 12 26 2" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-10" cy="-96" r="84" fill="#f2c9cf" stroke="#142b28" stroke-width="6"/>
+    <path d="M-10 -96 a12 12 0 0 1 22 8 a26 26 0 0 1 -48 6 a42 42 0 0 1 60 -46 a56 56 0 0 1 -6 104" fill="none" stroke="#b3364a" stroke-width="9" stroke-linecap="round"/>
+    
+    </g></g><path d="M20 600 H620" stroke="#dbe8e2" stroke-width="6" stroke-linecap="round"/><path class="a-fade" style="--d:0.75s" d="M120 546 h46 M106 572 h40" stroke="#bfe0d3" stroke-width="8" stroke-linecap="round"/><g transform="translate(350 598) scale(0.52)"><g class="a-bob" style="--d:0.8999999999999999s">
+    <path d="M-150 0 q30 -44 90 -46 H110 q40 -4 40 -50 q0 -58 48 -58 q48 0 48 56 q0 98 -96 98 Z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M184 -152 q-4 -30 -22 -48 M212 -150 q8 -30 28 -42" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="160" cy="-204" r="11" fill="#142b28"/><circle cx="243" cy="-196" r="11" fill="#142b28"/>
+    <circle cx="184" cy="-124" r="6" fill="#142b28"/><circle cx="212" cy="-124" r="6" fill="#142b28"/>
+    <path d="M182 -108 q12 12 26 2" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-10" cy="-96" r="84" fill="#dccff2" stroke="#142b28" stroke-width="6"/>
+    <path d="M-10 -96 a12 12 0 0 1 22 8 a26 26 0 0 1 -48 6 a42 42 0 0 1 60 -46 a56 56 0 0 1 -6 104" fill="none" stroke="#6a45b0" stroke-width="9" stroke-linecap="round"/>
+    
+    </g></g>
+  </svg>
+  <p class="no">1</p>
+  <h1>Several<br>CPU cores</h1>
+  <p class="sub"><code>parallel=True</code> and <code>prange</code></p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/03-Parallel-ufuncs-and-GPU.ipynb">07-numba/03-Parallel-ufuncs-and-GPU.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/03-Parallel-ufuncs-and-GPU.ipynb">Open in Colab</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">prange</p>
+  <h2>One word changes</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.45fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:26px">@njit(parallel=True)
+def mandel_parallel(..., W, H, max_iter):
+    count = np.empty((H, W), dtype=np.int32)
+    for row in prange(H):       # was range(H)
+        for col in range(W):
+            c = ...
+            z = 0j
+            n = 0
+            while (n &lt; max_iter and
+                   z.real*z.real + z.imag*z.imag &lt;= 4.0):
+                z = z * z + c
+                n += 1
+            count[row, col] = n
+    return count</code></pre>
+      <div class="stack">
+        <p>Numba splits the turns of the <code>prange</code> loop among the CPU threads.</p>
+        <div class="card green"><p>The rows of the Mandelbrot picture are <b>independent</b>, so any thread may do any row.</p></div>
+        <p class="small muted">Only the outer loop is shared out. Each thread runs the inner loops by itself.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">prange</p>
+  <h2>Equal rows are not equal work</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="prange" width="1600" height="728"></canvas></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">prange</p>
+  <h2>The clock on a laptop with 20 threads</h2>
+  <div class="body">
+    <figure style="--h:310px">
+      <svg viewBox="-3 -3 1706 226" role="img" aria-label="313 ms on one thread, 65.6 ms with prange">
+              <text x="192" y="57.6" font-size="36" fill="#142b28" text-anchor="end" font-weight="650">one thread</text>
+              <rect class="a-grow" style="--d:0.15s" x="210" y="0" width="1300.0" height="90" rx="8" fill="#a85a00"/>
+              <text x="1526" y="57.6" font-size="36" fill="#a85a00" text-anchor="start" font-weight="750" style="--d:0.6s" class="a-fade">313 ms</text>
+              <text x="192" y="187.6" font-size="36" fill="#142b28" text-anchor="end" font-weight="650">prange</text>
+              <rect class="a-grow" style="--d:0.40s" x="210" y="130" width="272.5" height="90" rx="8" fill="#087d66"/>
+              <text x="498.46" y="187.6" font-size="36" fill="#087d66" text-anchor="start" font-weight="750" style="--d:0.85s" class="a-fade">65.6 ms</text>
+            </svg>
+      <figcaption>1200 × 960 pixels, at most 500 steps, same result. Notebook output: laptop, 20 CPU threads, RTX 3070 Ti Laptop GPU</figcaption>
+    </figure>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>About 5 times faster</h4><p>The gain stays below 20: threads share the cores, and the middle rows cost the most.</p></div>
+      <div class="card amber"><h4>On Colab</h4><p>There are only 2 CPU cores, so expect at most a factor of 2.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Race conditions</p>
+  <h2>What if the iterations are not independent?</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:28px">@njit(parallel=True)
+def hist_wrong(x, nbins):
+    h = np.zeros(nbins, dtype=np.int64)
+    for i in prange(len(x)):
+        h[x[i]] += 1
+    return h</code></pre>
+      <div class="stack">
+        <p>Count how often each digit appears among ten million random digits.</p>
+        <p class="big">Every iteration adds 1 to a <em>shared</em> bin.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Race conditions</p>
+  <h2>Four out of five updates are gone</h2>
+  <div class="body fill">
+    <figure style="--h:430px">
+      <svg viewBox="-3 -3 1696 421" role="img" aria-label="Ten bins: about one million each in the correct histogram, about 0.2 million each with prange">
+              <path d="M0 360 H1690" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect class="a-rise" style="--d:0.00s" x="20" y="30.3" width="66" height="329.7" rx="6" fill="#bfe0d3"/>
+              <rect class="a-rise" style="--d:0.50s" x="92" y="291.9" width="66" height="68.1" rx="6" fill="#b3364a"/>
+              <text x="89" y="402" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">0</text>
+              <rect class="a-rise" style="--d:0.05s" x="186" y="30.4" width="66" height="329.6" rx="6" fill="#bfe0d3"/>
+              <rect class="a-rise" style="--d:0.55s" x="258" y="292.7" width="66" height="67.3" rx="6" fill="#b3364a"/>
+              <text x="255" y="402" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">1</text>
+              <rect class="a-rise" style="--d:0.10s" x="352" y="29.5" width="66" height="330.5" rx="6" fill="#bfe0d3"/>
+              <rect class="a-rise" style="--d:0.60s" x="424" y="291.8" width="66" height="68.2" rx="6" fill="#b3364a"/>
+              <text x="421" y="402" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">2</text>
+              <rect class="a-rise" style="--d:0.15s" x="518" y="30.1" width="66" height="329.9" rx="6" fill="#bfe0d3"/>
+              <rect class="a-rise" style="--d:0.65s" x="590" y="292.1" width="66" height="67.9" rx="6" fill="#b3364a"/>
+              <text x="587" y="402" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">3</text>
+              <rect class="a-rise" style="--d:0.20s" x="684" y="29.8" width="66" height="330.2" rx="6" fill="#bfe0d3"/>
+              <rect class="a-rise" style="--d:0.70s" x="756" y="291.2" width="66" height="68.8" rx="6" fill="#b3364a"/>
+              <text x="753" y="402" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">4</text>
+              <rect class="a-rise" style="--d:0.25s" x="850" y="30.2" width="66" height="329.8" rx="6" fill="#bfe0d3"/>
+              <rect class="a-rise" style="--d:0.75s" x="922" y="291.5" width="66" height="68.5" rx="6" fill="#b3364a"/>
+              <text x="919" y="402" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">5</text>
+              <rect class="a-rise" style="--d:0.30s" x="1016" y="29.7" width="66" height="330.3" rx="6" fill="#bfe0d3"/>
+              <rect class="a-rise" style="--d:0.80s" x="1088" y="291.5" width="66" height="68.5" rx="6" fill="#b3364a"/>
+              <text x="1085" y="402" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">6</text>
+              <rect class="a-rise" style="--d:0.35s" x="1182" y="30.3" width="66" height="329.7" rx="6" fill="#bfe0d3"/>
+              <rect class="a-rise" style="--d:0.85s" x="1254" y="291.6" width="66" height="68.4" rx="6" fill="#b3364a"/>
+              <text x="1251" y="402" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">7</text>
+              <rect class="a-rise" style="--d:0.40s" x="1348" y="30.0" width="66" height="330.0" rx="6" fill="#bfe0d3"/>
+              <rect class="a-rise" style="--d:0.90s" x="1420" y="291.3" width="66" height="68.7" rx="6" fill="#b3364a"/>
+              <text x="1417" y="402" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">8</text>
+              <rect class="a-rise" style="--d:0.45s" x="1514" y="29.7" width="66" height="330.3" rx="6" fill="#bfe0d3"/>
+              <rect class="a-rise" style="--d:0.95s" x="1586" y="291.4" width="66" height="68.6" rx="6" fill="#b3364a"/>
+              <text x="1583" y="402" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">9</text>
+            </svg>
+    </figure>
+    <p class="row" style="justify-content:center"><span><b class="green">Correct</b>: about 1,000,000 per bin</span><span><b class="rose">With <code>prange</code></b>: about 207,000 per bin</span></p>
+    <div class="callout">Another run counted 2,699,169 digits in total instead of 10,000,000. The wrong answer <em>changes from run to run</em>, and there is no error message.</div>
+    <p class="src">Notebook output: laptop, 20 CPU threads, RTX 3070 Ti Laptop GPU</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Race conditions</p>
+  <h2>How an update gets lost</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="race" width="1560" height="540"></canvas></figure>
+    <p class="big center"><code>h[k] += 1</code> is three steps: read, add, write.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Race conditions</p>
+  <h2>Safe: a sum into one number</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2">
+      <pre class="s"><code class="language-python" style="font-size:28px">@njit(parallel=True)
+def total(x):
+    s = 0
+    for i in prange(len(x)):
+        s += x[i]
+    return s
+
+total(x) == x.sum()     # True</code></pre>
+      <figure style="--h:500px">
+        <svg viewBox="-3 -3 766 476" role="img" aria-label="Each thread has a partial sum, and the partial sums are added at the end">
+                <g class="a-pop" style="--d:0.0s"><rect x="0" y="20" width="170" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="85" y="69.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">x part 0</text></g>
+                <g class="a-fade" style="--d:0.4s"><path d="M85 104 L85.0 141.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="85.0,156.0 76.4,141.0 93.6,141.0" fill="#56716a"/></g>
+                <g class="a-pop" style="--d:0.6s"><rect x="0" y="164" width="170" height="80" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="85" y="215.9" font-size="34" fill="#087d66" text-anchor="middle" font-weight="650">s₀</text></g>
+                <g class="a-fade" style="--d:1.0s"><path d="M85 250 L315.9 334.8" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="330.0,340.0 313.0,342.9 318.9,326.8" fill="#087d66"/></g>
+                <g class="a-pop" style="--d:0.12s"><rect x="195" y="20" width="170" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="280" y="69.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">x part 1</text></g>
+                <g class="a-fade" style="--d:0.5s"><path d="M280 104 L280.0 141.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="280.0,156.0 271.4,141.0 288.6,141.0" fill="#56716a"/></g>
+                <g class="a-pop" style="--d:0.72s"><rect x="195" y="164" width="170" height="80" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="280" y="215.9" font-size="34" fill="#087d66" text-anchor="middle" font-weight="650">s₁</text></g>
+                <g class="a-fade" style="--d:1.1s"><path d="M280 250 L352.8 329.0" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="363.0,340.0 346.5,334.8 359.2,323.1" fill="#087d66"/></g>
+                <g class="a-pop" style="--d:0.24s"><rect x="390" y="20" width="170" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="475" y="69.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">x part 2</text></g>
+                <g class="a-fade" style="--d:0.6000000000000001s"><path d="M475 104 L475.0 141.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="475.0,156.0 466.4,141.0 483.6,141.0" fill="#56716a"/></g>
+                <g class="a-pop" style="--d:0.84s"><rect x="390" y="164" width="170" height="80" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="475" y="215.9" font-size="34" fill="#087d66" text-anchor="middle" font-weight="650">s₂</text></g>
+                <g class="a-fade" style="--d:1.2s"><path d="M475 250 L405.9 328.7" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="396.0,340.0 399.4,323.1 412.4,334.4" fill="#087d66"/></g>
+                <g class="a-pop" style="--d:0.36s"><rect x="585" y="20" width="170" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="670" y="69.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">x part 3</text></g>
+                <g class="a-fade" style="--d:0.7000000000000001s"><path d="M670 104 L670.0 141.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="670.0,156.0 661.4,141.0 678.6,141.0" fill="#56716a"/></g>
+                <g class="a-pop" style="--d:0.96s"><rect x="585" y="164" width="170" height="80" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="670" y="215.9" font-size="34" fill="#087d66" text-anchor="middle" font-weight="650">s₃</text></g>
+                <g class="a-fade" style="--d:1.3s"><path d="M670 250 L443.1 334.8" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="429.0,340.0 440.0,326.7 446.1,342.8" fill="#087d66"/></g>
+                <g class="a-pop" style="--d:1.5s"><rect x="270" y="348" width="220" height="90" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+                <text x="380" y="407" font-size="40" fill="#a85a00" text-anchor="middle" font-weight="650">s</text></g>
+              </svg>
+        <figcaption>One partial sum per thread, added up at the end</figcaption>
+      </figure>
+    </div>
+    <div class="callout">Numba recognizes a <em>scalar reduction</em> such as <code>s += x[i]</code> and does this for you.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Race conditions</p>
+  <h2>Safe: a histogram for every thread</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:27px">@njit(parallel=True)
+def hist_right(x, nbins):
+    nt = numba.get_num_threads()
+    parts = np.zeros((nt, nbins), np.int64)
+    chunk = (len(x) + nt - 1) // nt
+    for t in prange(nt):
+        lo = t * chunk
+        hi = min(lo + chunk, len(x))
+        for i in range(lo, hi):
+            parts[t, x[i]] += 1
+    return parts.sum(axis=0)</code></pre>
+      <figure style="--h:540px">
+        <svg viewBox="-3 -3 706 526" role="img" aria-label="Rows of parts belong to different threads. Summing the rows gives the histogram.">
+                <text x="100" y="58" font-size="26" fill="#087d66" text-anchor="end" font-weight="500">thread 0</text>
+                <g class="a-pop" style="--d:0.0s"><rect x="120" y="14" width="84" height="70" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.04s"><rect x="214" y="14" width="84" height="70" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.08s"><rect x="308" y="14" width="84" height="70" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.12s"><rect x="402" y="14" width="84" height="70" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.16s"><rect x="496" y="14" width="84" height="70" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.2s"><rect x="590" y="14" width="84" height="70" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+                <text x="100" y="142" font-size="26" fill="#1d5fae" text-anchor="end" font-weight="500">thread 1</text>
+                <g class="a-pop" style="--d:0.15s"><rect x="120" y="98" width="84" height="70" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.19s"><rect x="214" y="98" width="84" height="70" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.22999999999999998s"><rect x="308" y="98" width="84" height="70" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.27s"><rect x="402" y="98" width="84" height="70" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.31s"><rect x="496" y="98" width="84" height="70" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.35s"><rect x="590" y="98" width="84" height="70" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+                <text x="100" y="226" font-size="26" fill="#a85a00" text-anchor="end" font-weight="500">thread 2</text>
+                <g class="a-pop" style="--d:0.3s"><rect x="120" y="182" width="84" height="70" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.33999999999999997s"><rect x="214" y="182" width="84" height="70" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.38s"><rect x="308" y="182" width="84" height="70" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.42s"><rect x="402" y="182" width="84" height="70" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.45999999999999996s"><rect x="496" y="182" width="84" height="70" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.5s"><rect x="590" y="182" width="84" height="70" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+                <text x="100" y="310" font-size="26" fill="#6a45b0" text-anchor="end" font-weight="500">thread 3</text>
+                <g class="a-pop" style="--d:0.44999999999999996s"><rect x="120" y="266" width="84" height="70" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.48999999999999994s"><rect x="214" y="266" width="84" height="70" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.5299999999999999s"><rect x="308" y="266" width="84" height="70" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.57s"><rect x="402" y="266" width="84" height="70" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.61s"><rect x="496" y="266" width="84" height="70" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:0.6499999999999999s"><rect x="590" y="266" width="84" height="70" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/></g>
+                <g class="a-fade" style="--d:1s"><path d="M396 354 L396.0 397.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="396.0,412.0 387.4,397.0 404.6,397.0" fill="#56716a"/></g>
+                <g class="a-pop" style="--d:1.1s"><rect x="120" y="420" width="84" height="70" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:1.1500000000000001s"><rect x="214" y="420" width="84" height="70" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:1.2000000000000002s"><rect x="308" y="420" width="84" height="70" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:1.25s"><rect x="402" y="420" width="84" height="70" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:1.3s"><rect x="496" y="420" width="84" height="70" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/></g>
+                <g class="a-pop" style="--d:1.35s"><rect x="590" y="420" width="84" height="70" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/></g>
+                <text x="100" y="464" font-size="28" fill="#b3364a" text-anchor="end" font-weight="700">sum</text>
+              </svg>
+        <figcaption><code>parts</code>: one row per thread. No two threads touch the same number.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Game of Life</p>
+  <h2>Count the eight neighbors</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h3>Alive</h3><p class="big">2 or 3 live neighbors: <b>stays alive</b></p></div>
+      <div class="card blue"><h3>Dead</h3><p class="big">exactly 3 live neighbors: <b>is born</b></p></div>
+      <div class="card"><h3>Everything else</h3><p class="big">dead in the next generation</p></div>
+    </div>
+    <figure style="--h:330px">
+      <svg viewBox="-3 -3 1506 316" role="img" aria-label="Three examples: a live cell with two neighbors survives, a dead cell with three neighbors is born, a live cell with four neighbors dies">
+              <rect x="0" y="4" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="76" y="4" width="70" height="70" rx="8" fill="#087d66" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="152" y="4" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="0" y="80" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="76" y="80" width="70" height="70" rx="8" fill="#087d66" stroke="#a85a00" stroke-width="6"/>
+              <rect x="152" y="80" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="0" y="156" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="76" y="156" width="70" height="70" rx="8" fill="#087d66" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="152" y="156" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <path d="M242 116 L281.0 116.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="296.0,116.0 281.0,124.6 281.0,107.4" fill="#56716a"/>
+              <rect class="a-pop" style="--d:0.4s" x="310" y="81" width="70" height="70" rx="8" fill="#087d66" stroke="#a85a00" stroke-width="6"/>
+              <text x="190" y="282" font-size="28" fill="#142b28" text-anchor="middle" font-weight="500">2 neighbors: survives</text>
+              <rect x="530" y="4" width="70" height="70" rx="8" fill="#087d66" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="606" y="4" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="682" y="4" width="70" height="70" rx="8" fill="#087d66" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="530" y="80" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="606" y="80" width="70" height="70" rx="8" fill="#fff" stroke="#a85a00" stroke-width="6"/>
+              <rect x="682" y="80" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="530" y="156" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="606" y="156" width="70" height="70" rx="8" fill="#087d66" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="682" y="156" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <path d="M772 116 L811.0 116.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="826.0,116.0 811.0,124.6 811.0,107.4" fill="#56716a"/>
+              <rect class="a-pop" style="--d:0.7s" x="840" y="81" width="70" height="70" rx="8" fill="#087d66" stroke="#a85a00" stroke-width="6"/>
+              <text x="720" y="282" font-size="28" fill="#142b28" text-anchor="middle" font-weight="500">3 neighbors: born</text>
+              <rect x="1060" y="4" width="70" height="70" rx="8" fill="#087d66" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="1136" y="4" width="70" height="70" rx="8" fill="#087d66" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="1212" y="4" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="1060" y="80" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="1136" y="80" width="70" height="70" rx="8" fill="#087d66" stroke="#a85a00" stroke-width="6"/>
+              <rect x="1212" y="80" width="70" height="70" rx="8" fill="#087d66" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="1060" y="156" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="1136" y="156" width="70" height="70" rx="8" fill="#087d66" stroke="#bcd0c7" stroke-width="3"/>
+              <rect x="1212" y="156" width="70" height="70" rx="8" fill="#fff" stroke="#bcd0c7" stroke-width="3"/>
+              <path d="M1302 116 L1341.0 116.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1356.0,116.0 1341.0,124.6 1341.0,107.4" fill="#56716a"/>
+              <rect class="a-pop" style="--d:1.0s" x="1370" y="81" width="70" height="70" rx="8" fill="#fff" stroke="#a85a00" stroke-width="6"/>
+              <text x="1250" y="282" font-size="28" fill="#142b28" text-anchor="middle" font-weight="500">4 neighbors: dies</text>
+            </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Game of Life</p>
+  <h2>150 generations</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:880px 1fr">
+      <figure><canvas data-demo="life" width="880" height="720" style="width:880px"></canvas></figure>
+      <div class="stack">
+        <p class="big">A random start, 30% of the cells alive, on 120 × 160 cells that wrap around at the edges.</p>
+        <div class="card green"><p>All cells of one generation: <b>in parallel</b></p></div>
+        <div class="card amber"><p>The generations: <b>one after another</b></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Game of Life</p>
+  <h2>New grid from the old grid</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:26px">@njit(parallel=True)
+def life_step(grid):
+    H, W = grid.shape
+    new = np.empty_like(grid)
+    for i in prange(H):
+        for j in range(W):
+            n = 0
+            for di in (-1, 0, 1):
+                for dj in (-1, 0, 1):
+                    if di != 0 or dj != 0:
+                        n += grid[(i+di) % H, (j+dj) % W]
+            born = grid[i, j] == 0 and n == 3
+            stay = grid[i, j] == 1 and (n == 2 or n == 3)
+            new[i, j] = 1 if born or stay else 0
+    return new</code></pre>
+      <div class="stack">
+        <p>Every thread reads <code>grid</code> and writes its own rows of <code>new</code>. No race.</p>
+        <table class="tight">
+          <tr><th>2000 × 2000 cells</th><th class="r">One step</th></tr>
+          <tr><td>NumPy, <code>np.roll</code></td><td class="r">44 ms</td></tr>
+          <tr class="hl"><td>Numba, <code>prange</code></td><td class="r"><b>11.9 ms</b></td></tr>
+        </table>
+        <p class="small">NumPy is a good competitor here, because this rule <em>can</em> be vectorized.</p>
+        <p class="src">Notebook output: laptop, 20 CPU threads, RTX 3070 Ti Laptop GPU</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber q">Q</span> HighLife and its replicator</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 700px">
+      <div class="stack">
+        <p>HighLife changes one rule: a dead cell is born with <b>3 or 6</b> live neighbors.</p>
+        <p>Write <code>highlife_step</code> and run it for 200 generations from this pattern in the middle of a 128 × 128 grid:</p>
+        <pre class="s"><code class="language-python" style="font-size:27px">[[0, 0, 1, 1, 1],
+ [0, 1, 0, 0, 1],
+ [1, 0, 0, 0, 1],
+ [1, 0, 0, 1, 0],
+ [1, 1, 1, 0, 0]]</code></pre>
+        <p class="src">Reference solution: 07-numba/q_highlife.py</p>
+      </div>
+      <figure><canvas data-demo="highlife" width="680" height="740" style="width:640px"></canvas><figcaption>When it works, you will see this</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="a-bob"><rect x="230" y="40" width="180" height="120" rx="20" fill="#dccff2" stroke="#142b28" stroke-width="6"/><text x="320" y="114" font-size="42" fill="#6a45b0" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">f(c)</text><rect x="296" y="160" width="48" height="70" fill="#fff" stroke="#142b28" stroke-width="6"/><rect x="250" y="230" width="140" height="44" rx="10" fill="#6a45b0" stroke="#142b28" stroke-width="6"/></g>
+    <path d="M150 500 V100 H226 M490 500 V100 H414" fill="none" stroke="#142b28" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="20" y="390" width="600" height="44" rx="22" fill="#eef3f1" stroke="#142b28" stroke-width="6"/><circle cx="70" cy="412" r="9" fill="#142b28"/><circle cx="170" cy="412" r="9" fill="#142b28"/><circle cx="270" cy="412" r="9" fill="#142b28"/><circle cx="370" cy="412" r="9" fill="#142b28"/><circle cx="470" cy="412" r="9" fill="#142b28"/><circle cx="570" cy="412" r="9" fill="#142b28"/>
+    <rect class="a-pop" style="--d:0.00s" x="34" y="310" width="80" height="80" rx="10" fill="#b3364a" stroke="#142b28" stroke-width="6"/><rect class="a-pop" style="--d:0.15s" x="156" y="310" width="80" height="80" rx="10" fill="#f0a020" stroke="#142b28" stroke-width="6"/><rect class="a-pop" style="--d:0.30s" x="278" y="310" width="80" height="80" rx="10" fill="#1d5fae" stroke="#142b28" stroke-width="6"/><rect class="a-pop" style="--d:0.45s" x="400" y="310" width="80" height="80" rx="10" fill="#fff" stroke="#142b28" stroke-width="6"/><rect class="a-pop" style="--d:0.60s" x="522" y="310" width="80" height="80" rx="10" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <path d="M20 500 H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <p class="no">2</p>
+  <h1>Your own<br>ufunc</h1>
+  <p class="sub">Write for one element, use it on whole arrays</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/03-Parallel-ufuncs-and-GPU.ipynb">07-numba/03-Parallel-ufuncs-and-GPU.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/03-Parallel-ufuncs-and-GPU.ipynb">Open in Colab</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">@vectorize</p>
+  <h2>Write the function for one element</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:27px">@vectorize(["int32(complex128, int32)"],
+           target="parallel")
+def escape_time(c, max_iter):
+    z = 0j
+    n = 0
+    while (n &lt; max_iter and
+           z.real*z.real + z.imag*z.imag &lt;= 4.0):
+        z = z * z + c
+        n += 1
+    return n</code></pre>
+      <div class="stack">
+        <p>There is no loop over the pixels in this code.</p>
+        <div class="card violet"><h4>The signature</h4><p>returns <code>int32</code>, takes a complex number and an integer</p></div>
+        <div class="card green"><h4><code>target="parallel"</code></h4><p>uses all CPU cores as well</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">@vectorize</p>
+  <h2>A real NumPy ufunc, with broadcasting</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr">
+      <div class="stack">
+        <pre class="s"><code class="language-python" style="font-size:27px">xs = np.linspace(-2.2, 0.8, 600)
+ys = np.linspace(-1.2, 1.2, 480)
+c = xs[None, :] + 1j * ys[:, None]
+m = escape_time(c, 200)</code></pre>
+        <pre class="s out"><code style="font-size:27px">type(escape_time)   &lt;class 'numpy.ufunc'&gt;
+m.shape, m.dtype    (480, 600) int32</code></pre>
+        <p>The scalar <code>200</code> is broadcast to every pixel, exactly as with <code>np.add</code> or <code>np.sin</code>.</p>
+      </div>
+      <div class="stack">
+        <figure style="--h:360px">
+          <svg viewBox="-3 -3 566 516" role="img" aria-label="xs is a row, ys is a column, c is the whole 480 by 600 array">
+                  <rect x="0" y="150" width="96" height="300" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <text x="48" y="310" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">ys</text>
+                  <rect x="150" y="20" width="400" height="80" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                  <text x="350" y="72" font-size="34" fill="#087d66" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">xs</text>
+                  <rect x="150" y="150" width="400" height="300" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                  <text x="350" y="296" font-size="44" fill="#6a45b0" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">c</text>
+                  <text x="350" y="346" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">(480, 600)</text>
+                  <text x="350" y="490" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">every pair (row, column)</text>
+                </svg>
+        </figure>
+        <figure style="--h:300px"><img src="img/ufunc.webp" alt="The Mandelbrot set drawn from the ufunc output" style="border-radius:14px"></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="100" y="70" width="440" height="430" rx="26" fill="#eaf6f1" stroke="#142b28" stroke-width="7"/>
+    <path d="M150 40 V70 M150 500 V530 M70 120 H100 M540 120 H570" stroke="#142b28" stroke-width="10" stroke-linecap="round"/>
+    <path d="M218 40 V70 M218 500 V530 M70 186 H100 M540 186 H570" stroke="#142b28" stroke-width="10" stroke-linecap="round"/>
+    <path d="M286 40 V70 M286 500 V530 M70 252 H100 M540 252 H570" stroke="#142b28" stroke-width="10" stroke-linecap="round"/>
+    <path d="M354 40 V70 M354 500 V530 M70 318 H100 M540 318 H570" stroke="#142b28" stroke-width="10" stroke-linecap="round"/>
+    <path d="M422 40 V70 M422 500 V530 M70 384 H100 M540 384 H570" stroke="#142b28" stroke-width="10" stroke-linecap="round"/>
+    <path d="M490 40 V70 M490 500 V530 M70 450 H100 M540 450 H570" stroke="#142b28" stroke-width="10" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:0.00s"><path d="M155 148 v16 M169 148 v16 M146 136 l-10 8 M178 136 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="144" y="116" width="36" height="36" rx="12" fill="#c6dcf3" stroke="#142b28" stroke-width="4"/><path d="M157 142 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="156" cy="134" r="3" fill="#142b28"/><circle cx="168" cy="134" r="3" fill="#142b28"/><path d="M146 120 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.24s"><path d="M235 148 v16 M249 148 v16 M226 136 l-10 8 M258 136 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="224" y="116" width="36" height="36" rx="12" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><path d="M237 142 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="236" cy="134" r="3" fill="#142b28"/><circle cx="248" cy="134" r="3" fill="#142b28"/><path d="M226 120 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.48s"><path d="M315 148 v16 M329 148 v16 M306 136 l-10 8 M338 136 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="304" y="116" width="36" height="36" rx="12" fill="#f2c9cf" stroke="#142b28" stroke-width="4"/><path d="M317 142 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="316" cy="134" r="3" fill="#142b28"/><circle cx="328" cy="134" r="3" fill="#142b28"/><path d="M306 120 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.12s"><path d="M395 148 v16 M409 148 v16 M386 136 l-10 8 M418 136 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="384" y="116" width="36" height="36" rx="12" fill="#dccff2" stroke="#142b28" stroke-width="4"/><path d="M397 142 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="396" cy="134" r="3" fill="#142b28"/><circle cx="408" cy="134" r="3" fill="#142b28"/><path d="M386 120 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.36s"><path d="M475 148 v16 M489 148 v16 M466 136 l-10 8 M498 136 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="464" y="116" width="36" height="36" rx="12" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><path d="M477 142 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="476" cy="134" r="3" fill="#142b28"/><circle cx="488" cy="134" r="3" fill="#142b28"/><path d="M466 120 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.36s"><path d="M155 226 v16 M169 226 v16 M146 214 l-10 8 M178 214 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="144" y="194" width="36" height="36" rx="12" fill="#f2c9cf" stroke="#142b28" stroke-width="4"/><path d="M157 220 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="156" cy="212" r="3" fill="#142b28"/><circle cx="168" cy="212" r="3" fill="#142b28"/><path d="M146 198 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.00s"><path d="M235 226 v16 M249 226 v16 M226 214 l-10 8 M258 214 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="224" y="194" width="36" height="36" rx="12" fill="#dccff2" stroke="#142b28" stroke-width="4"/><path d="M237 220 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="236" cy="212" r="3" fill="#142b28"/><circle cx="248" cy="212" r="3" fill="#142b28"/><path d="M226 198 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.24s"><path d="M315 226 v16 M329 226 v16 M306 214 l-10 8 M338 214 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="304" y="194" width="36" height="36" rx="12" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><path d="M317 220 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="316" cy="212" r="3" fill="#142b28"/><circle cx="328" cy="212" r="3" fill="#142b28"/><path d="M306 198 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.48s"><path d="M395 226 v16 M409 226 v16 M386 214 l-10 8 M418 214 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="384" y="194" width="36" height="36" rx="12" fill="#c6dcf3" stroke="#142b28" stroke-width="4"/><path d="M397 220 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="396" cy="212" r="3" fill="#142b28"/><circle cx="408" cy="212" r="3" fill="#142b28"/><path d="M386 198 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.12s"><path d="M475 226 v16 M489 226 v16 M466 214 l-10 8 M498 214 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="464" y="194" width="36" height="36" rx="12" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><path d="M477 220 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="476" cy="212" r="3" fill="#142b28"/><circle cx="488" cy="212" r="3" fill="#142b28"/><path d="M466 198 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.12s"><path d="M155 304 v16 M169 304 v16 M146 292 l-10 8 M178 292 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="144" y="272" width="36" height="36" rx="12" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><path d="M157 298 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="156" cy="290" r="3" fill="#142b28"/><circle cx="168" cy="290" r="3" fill="#142b28"/><path d="M146 276 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.36s"><path d="M235 304 v16 M249 304 v16 M226 292 l-10 8 M258 292 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="224" y="272" width="36" height="36" rx="12" fill="#c6dcf3" stroke="#142b28" stroke-width="4"/><path d="M237 298 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="236" cy="290" r="3" fill="#142b28"/><circle cx="248" cy="290" r="3" fill="#142b28"/><path d="M226 276 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.00s"><path d="M315 304 v16 M329 304 v16 M306 292 l-10 8 M338 292 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="304" y="272" width="36" height="36" rx="12" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><path d="M317 298 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="316" cy="290" r="3" fill="#142b28"/><circle cx="328" cy="290" r="3" fill="#142b28"/><path d="M306 276 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.24s"><path d="M395 304 v16 M409 304 v16 M386 292 l-10 8 M418 292 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="384" y="272" width="36" height="36" rx="12" fill="#f2c9cf" stroke="#142b28" stroke-width="4"/><path d="M397 298 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="396" cy="290" r="3" fill="#142b28"/><circle cx="408" cy="290" r="3" fill="#142b28"/><path d="M386 276 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.48s"><path d="M475 304 v16 M489 304 v16 M466 292 l-10 8 M498 292 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="464" y="272" width="36" height="36" rx="12" fill="#dccff2" stroke="#142b28" stroke-width="4"/><path d="M477 298 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="476" cy="290" r="3" fill="#142b28"/><circle cx="488" cy="290" r="3" fill="#142b28"/><path d="M466 276 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.48s"><path d="M155 382 v16 M169 382 v16 M146 370 l-10 8 M178 370 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="144" y="350" width="36" height="36" rx="12" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><path d="M157 376 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="156" cy="368" r="3" fill="#142b28"/><circle cx="168" cy="368" r="3" fill="#142b28"/><path d="M146 354 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.12s"><path d="M235 382 v16 M249 382 v16 M226 370 l-10 8 M258 370 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="224" y="350" width="36" height="36" rx="12" fill="#f2c9cf" stroke="#142b28" stroke-width="4"/><path d="M237 376 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="236" cy="368" r="3" fill="#142b28"/><circle cx="248" cy="368" r="3" fill="#142b28"/><path d="M226 354 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.36s"><path d="M315 382 v16 M329 382 v16 M306 370 l-10 8 M338 370 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="304" y="350" width="36" height="36" rx="12" fill="#dccff2" stroke="#142b28" stroke-width="4"/><path d="M317 376 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="316" cy="368" r="3" fill="#142b28"/><circle cx="328" cy="368" r="3" fill="#142b28"/><path d="M306 354 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.00s"><path d="M395 382 v16 M409 382 v16 M386 370 l-10 8 M418 370 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="384" y="350" width="36" height="36" rx="12" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><path d="M397 376 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="396" cy="368" r="3" fill="#142b28"/><circle cx="408" cy="368" r="3" fill="#142b28"/><path d="M386 354 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.24s"><path d="M475 382 v16 M489 382 v16 M466 370 l-10 8 M498 370 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="464" y="350" width="36" height="36" rx="12" fill="#c6dcf3" stroke="#142b28" stroke-width="4"/><path d="M477 376 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="476" cy="368" r="3" fill="#142b28"/><circle cx="488" cy="368" r="3" fill="#142b28"/><path d="M466 354 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.24s"><path d="M155 460 v16 M169 460 v16 M146 448 l-10 8 M178 448 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="144" y="428" width="36" height="36" rx="12" fill="#dccff2" stroke="#142b28" stroke-width="4"/><path d="M157 454 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="156" cy="446" r="3" fill="#142b28"/><circle cx="168" cy="446" r="3" fill="#142b28"/><path d="M146 432 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.48s"><path d="M235 460 v16 M249 460 v16 M226 448 l-10 8 M258 448 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="224" y="428" width="36" height="36" rx="12" fill="#bfe0d3" stroke="#142b28" stroke-width="4"/><path d="M237 454 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="236" cy="446" r="3" fill="#142b28"/><circle cx="248" cy="446" r="3" fill="#142b28"/><path d="M226 432 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.12s"><path d="M315 460 v16 M329 460 v16 M306 448 l-10 8 M338 448 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="304" y="428" width="36" height="36" rx="12" fill="#c6dcf3" stroke="#142b28" stroke-width="4"/><path d="M317 454 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="316" cy="446" r="3" fill="#142b28"/><circle cx="328" cy="446" r="3" fill="#142b28"/><path d="M306 432 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.36s"><path d="M395 460 v16 M409 460 v16 M386 448 l-10 8 M418 448 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="384" y="428" width="36" height="36" rx="12" fill="#f3dba8" stroke="#142b28" stroke-width="4"/><path d="M397 454 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="396" cy="446" r="3" fill="#142b28"/><circle cx="408" cy="446" r="3" fill="#142b28"/><path d="M386 432 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.00s"><path d="M475 460 v16 M489 460 v16 M466 448 l-10 8 M498 448 l10 -10" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><rect x="464" y="428" width="36" height="36" rx="12" fill="#f2c9cf" stroke="#142b28" stroke-width="4"/><path d="M477 454 q5 5 10 0" fill="none" stroke="#142b28" stroke-width="3" stroke-linecap="round"/><circle cx="476" cy="446" r="3" fill="#142b28"/><circle cx="488" cy="446" r="3" fill="#142b28"/><path d="M466 432 q16 -26 32 0 Z" fill="#f0a020" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/></g>
+  </svg>
+  <p class="no">3</p>
+  <h1>Your own<br>GPU kernel</h1>
+  <p class="sub">In PyTorch you call ready-made kernels. Here you write one, in Python.</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/03-Parallel-ufuncs-and-GPU.ipynb">07-numba/03-Parallel-ufuncs-and-GPU.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/03-Parallel-ufuncs-and-GPU.ipynb">Open in Colab</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The CUDA model</p>
+  <h2>Every thread computes one pixel</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="grid" width="1560" height="690"></canvas><figcaption>The notebook’s 1200 × 960 picture, with illustrated order and speed of the blocks</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The CUDA model</p>
+  <h2>The kernel is the code of one thread</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:25px">@cuda.jit
+def mandel_kernel(count, xmin, xmax,
+                  ymin, ymax, max_iter):
+    row, col = cuda.grid(2)
+    H, W = count.shape
+    if row &lt; H and col &lt; W:
+        c = complex(
+            xmin + (xmax - xmin) * col / (W - 1),
+            ymin + (ymax - ymin) * row / (H - 1))
+        z = 0j
+        n = 0
+        while ...:          # same loop as before
+            z = z * z + c
+            n += 1
+        count[row, col] = n</code></pre>
+      <div class="stack">
+        <div class="card violet"><h4><code>cuda.grid(2)</code></h4><p>“Which pixel am I?”</p></div>
+        <div class="card amber"><h4><code>if row &lt; H and col &lt; W</code></h4><p>The grid may be a bit larger than the picture. Threads outside do nothing.</p></div>
+        <p>No loop over pixels, and nothing is returned: the result goes into <code>count</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The CUDA model</p>
+  <h2>Launch: how many blocks, how many threads</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:27px">def mandel_gpu(xmin, xmax, ymin, ymax, W, H, max_iter):
+    count = cuda.device_array((H, W), dtype=np.int32)
+    threads = (16, 16)
+    blocks = (math.ceil(H / 16), math.ceil(W / 16))
+    mandel_kernel[blocks, threads](
+        count, xmin, xmax, ymin, ymax, max_iter)
+    return count.copy_to_host()</code></pre>
+      <div class="stack">
+        <p><code>device_array</code> is memory on the GPU.</p>
+        <p>The kernel is started with <code>kernel[blocks, threads](...)</code>.</p>
+      </div>
+    </div>
+    <figure style="--h:400px">
+      <svg viewBox="-3 -3 1066 396" role="img" aria-label="The CPU launches the kernel, the GPU fills count, copy_to_host brings the result back">
+              <rect x="0" y="40" width="400" height="330" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+              <text x="200" y="86" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="750">CPU</text>
+              <rect x="660" y="40" width="400" height="330" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="860" y="86" font-size="32" fill="#087d66" text-anchor="middle" font-weight="750">GPU</text>
+              <rect x="60" y="220" width="280" height="90" rx="14" fill="#ffffff" stroke="#ffffff" stroke-width="3"/>
+              <text x="200" y="276" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="500">result</text>
+              <rect x="720" y="220" width="280" height="90" rx="14" fill="#ffffff" stroke="#ffffff" stroke-width="3"/>
+              <text x="860" y="276" font-size="32" fill="#087d66" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">count</text>
+              <text x="860" y="140" font-size="28" fill="#087d66" text-anchor="middle" font-weight="500">75 × 60 blocks</text>
+              <text x="860" y="176" font-size="28" fill="#087d66" text-anchor="middle" font-weight="500">of 16 × 16 threads</text>
+              <g class="a-fade" style="--d:0.3s"><path d="M410 140 L631.0 140.0" fill="none" stroke="#a85a00" stroke-width="6"/><polygon points="650.0,140.0 631.0,150.4 631.0,129.6" fill="#a85a00"/></g>
+              <text x="530" y="118" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="500">launch</text>
+              <g class="a-fade" style="--d:0.9s"><path d="M710 265 L371.0 265.0" fill="none" stroke="#6a45b0" stroke-width="6"/><polygon points="352.0,265.0 371.0,254.6 371.0,275.4" fill="#6a45b0"/></g>
+              <text x="530" y="244" font-size="27" fill="#6a45b0" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">copy_to_host</text>
+            </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The CUDA model</p>
+  <h2>The same picture, three ways</h2>
+  <div class="body fill">
+    <figure style="--h:400px">
+      <svg viewBox="-3 -3 1706 308" role="img" aria-label="313 ms, 65 ms and 12.7 ms">
+              <text x="342" y="51.6" font-size="36" fill="#142b28" text-anchor="end" font-weight="650">one CPU thread</text>
+              <rect class="a-grow" style="--d:0.15s" x="360" y="0" width="1150.0" height="78" rx="8" fill="#a85a00"/>
+              <text x="1526" y="51.6" font-size="36" fill="#a85a00" text-anchor="start" font-weight="750" style="--d:0.6s" class="a-fade">313 ms</text>
+              <text x="342" y="163.6" font-size="36" fill="#142b28" text-anchor="end" font-weight="650">prange, 20 threads</text>
+              <rect class="a-grow" style="--d:0.40s" x="360" y="112" width="238.8" height="78" rx="8" fill="#1d5fae"/>
+              <text x="614.818" y="163.6" font-size="36" fill="#1d5fae" text-anchor="start" font-weight="750" style="--d:0.85s" class="a-fade">65 ms</text>
+              <text x="342" y="275.6" font-size="36" fill="#142b28" text-anchor="end" font-weight="650">GPU kernel</text>
+              <rect class="a-grow" style="--d:0.65s" x="360" y="224" width="46.7" height="78" rx="8" fill="#087d66"/>
+              <text x="422.661" y="275.6" font-size="36" fill="#087d66" text-anchor="start" font-weight="750" style="--d:1.1s" class="a-fade">12.7 ms</text>
+            </svg>
+      <figcaption>1200 × 960 pixels, at most 500 steps. Notebook output: laptop, 20 CPU threads, RTX 3070 Ti Laptop GPU</figcaption>
+    </figure>
+    <div class="callout">The 12.7 ms include copying the result back to the CPU. For small jobs the launch and the copy dominate. The GPU wins when there is <em>a lot of computation per byte moved</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The CUDA model</p>
+  <h2>23 of 1,152,000 pixels differ</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <h4 class="blue">CPU: two roundings</h4>
+        <figure style="--h:180px">
+          <svg viewBox="-3 -3 706 176" role="img" aria-label="a times b is rounded, then plus c is rounded again">
+                  <rect x="0" y="40" width="130" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <text x="65" y="90.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650">a × b</text>
+                  <path d="M134 80 L171.0 80.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="186.0,80.0 171.0,88.6 171.0,71.4" fill="#56716a"/>
+                  <rect x="190" y="40" width="130" height="80" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+                  <text x="255" y="89.8" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">round</text>
+                  <path d="M324 80 L361.0 80.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="376.0,80.0 361.0,88.6 361.0,71.4" fill="#56716a"/>
+                  <rect x="380" y="40" width="110" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <text x="435" y="90.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650">+ c</text>
+                  <path d="M494 80 L531.0 80.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="546.0,80.0 531.0,88.6 531.0,71.4" fill="#56716a"/>
+                  <rect x="550" y="40" width="130" height="80" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+                  <text x="615" y="89.8" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">round</text>
+                </svg>
+        </figure>
+        <h4>GPU: fused multiply-add</h4>
+        <figure style="--h:180px">
+          <svg viewBox="-3 -3 706 176" role="img" aria-label="a times b plus c is computed exactly and rounded once">
+                  <rect x="0" y="40" width="320" height="80" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                  <text x="160" y="90.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">a × b + c</text>
+                  <path d="M324 80 L531.0 80.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="546.0,80.0 531.0,88.6 531.0,71.4" fill="#56716a"/>
+                  <rect x="550" y="40" width="130" height="80" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+                  <text x="615" y="89.8" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">round</text>
+                </svg>
+        </figure>
+      </div>
+      <div class="stack">
+        <p class="big">Near the boundary of the set, the last bit of \(z\) can change the number of steps.</p>
+        <div class="callout">Different hardware, different last bits. Compare floating-point results <em>with a tolerance</em>.</div>
+        <p class="src">Notebook output: laptop, 20 CPU threads, RTX 3070 Ti Laptop GPU</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The CUDA model</p>
+  <h2>Getting <code>numba-cuda</code> to run on Colab</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <p>GPU support lives in its own package. If <code>cuda.is_available()</code> is <code>False</code> on a T4 runtime:</p>
+        <pre class=""><code class="language-bash" style="font-size:28px">!pip install numba-cuda[cu12]
+# then Runtime → Restart session</code></pre>
+      </div>
+      <div class="stack">
+        <p>NumPy 2.5 removed <code>np.row_stack</code>, and some <code>numba-cuda</code> versions still look for it:</p>
+        <pre class=""><code class="language-python" style="font-size:28px">import numpy as np
+if not hasattr(np, "row_stack"):
+    np.row_stack = np.vstack
+
+from numba import cuda</code></pre>
+      </div>
+    </div>
+    <div class="callout amber">Tested in December 2026 with Numba 0.68, numba-cuda 0.30 and NumPy 2.3.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The CUDA model</p>
+  <h2>Deep zoom, 4000 steps per pixel</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:960px 1fr">
+      <figure style="--h:730px"><img src="img/zoom.webp" alt="Pink and yellow spirals deep inside the edge of the Mandelbrot set" style="border-radius:14px"></figure>
+      <div class="stack">
+        <pre class="s"><code class="language-python" style="font-size:27px">mandel_gpu(
+    -0.7487667139,
+    -0.7487667078,
+    0.1236408449,
+    0.1236408496,
+    1200, 920, 4000)</code></pre>
+        <p>The window is \(6 \times 10^{-9}\) wide. On a screen 1.2 m wide, the whole set at this scale would be about 500,000 km across, more than the distance to the Moon.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber q">Q</span> A Julia set on the GPU</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.45fr">
+      <div class="stack">
+        <p>Write a CUDA kernel for the Julia set.</p>
+        <ul>
+          <li>\(c = -0.8 + 0.156i\) is fixed</li>
+          <li>the pixel is the starting \(z\)</li>
+          <li>1600 × 1000 pixels</li>
+          <li>region \([-1.6, 1.6] \times [-1, 1]\)</li>
+        </ul>
+        <div class="card amber"><h4>Hint</h4><p>Start from <code>mandel_kernel</code>. How many 16 × 16 blocks cover the picture?</p></div>
+        <p class="src">Reference solution: 07-numba/q_cuda_julia.py</p>
+      </div>
+      <figure style="--h:640px"><img src="img/q-julia.webp" alt="A Julia set with glowing orange spirals on black" style="border-radius:14px"><figcaption>When it works, you will see this</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>Who writes the loop?</h2>
+  <div class="body fill">
+    <table class="tight" style="font-size:28px">
+      <tr><th>Tool</th><th>You write</th><th>Compiled by</th><th>Runs on</th></tr>
+      <tr><td><b>NumPy</b></td><td>whole-array operations</td><td>already compiled C</td><td>CPU</td></tr>
+      <tr class="hl"><td><b>Numba <code>@njit</code></b></td><td>Python loops over numbers and arrays</td><td>LLVM, at the first call</td><td>CPU, all cores with <code>prange</code></td></tr>
+      <tr class="hl"><td><b>Numba <code>@cuda.jit</code></b></td><td>the code of one GPU thread</td><td>NVVM, NVIDIA’s LLVM</td><td>GPU</td></tr>
+      <tr><td><b>PyTorch eager</b></td><td>tensor operations</td><td>already compiled CUDA kernels</td><td>CPU, GPU</td></tr>
+      <tr><td><b><a href="../torch-compile/"><code>torch.compile</code></a></b></td><td>tensor operations</td><td>traced into a graph, Inductor</td><td>CPU, GPU</td></tr>
+      <tr><td><b><a href="../jax-quick-tour/">JAX <code>jit</code></a></b></td><td>array operations</td><td>traced into a graph, XLA</td><td>CPU, GPU, TPU</td></tr>
+      <tr><td><b>Rust, C</b></td><td>everything</td><td>ahead of time</td><td>CPU</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Next</p>
+  <h2>It looks like @njit, and works very differently</h2>
+  <div class="body">
+    <p class="statement center">JAX traces your function into a graph.</p>
+    <div class="callout center"><a href="../jax-quick-tour/">JAX in One Lecture</a></div>
+    <p class="src center">Notebook of this deck: <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/03-Parallel-ufuncs-and-GPU.ipynb">03-Parallel-ufuncs-and-GPU</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

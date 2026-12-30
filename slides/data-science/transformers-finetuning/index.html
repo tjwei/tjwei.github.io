@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fine-Tuning: Trainer and LoRA｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · Fine-Tuning: Trainer and LoRA">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>.body>pre,.stack>pre{flex:none}</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>Fine-Tuning: Trainer and LoRA</h1>
+  <p class="sub">Teach a pretrained model a new job: judge Chinese reviews, and read Chinese numerals</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g transform="rotate(-9 96 122)"><g class="a-pop" style="--d:0.2s"><rect x="40" y="52" width="112" height="140" rx="16" fill="#c6dcf3" stroke="#142b28" stroke-width="6"/><text x="96" y="144" font-size="60" fill="#142b28" text-anchor="middle" font-weight="700">三</text></g></g>
+    <g transform="rotate(5 244 92)"><g class="a-pop" style="--d:0.5s"><rect x="188" y="22" width="112" height="140" rx="16" fill="#bfe0d3" stroke="#142b28" stroke-width="6"/><text x="244" y="114" font-size="60" fill="#142b28" text-anchor="middle" font-weight="700">3</text></g></g>
+    <g transform="rotate(-5 400 98)"><g class="a-pop" style="--d:0.8s"><rect x="344" y="28" width="112" height="140" rx="16" fill="#f3dba8" stroke="#142b28" stroke-width="6"/><text x="400" y="120" font-size="60" fill="#142b28" text-anchor="middle" font-weight="700">百</text></g></g>
+    <g transform="rotate(9 556 134)"><g class="a-pop" style="--d:1.1s"><rect x="500" y="64" width="112" height="140" rx="16" fill="#f2c9cf" stroke="#142b28" stroke-width="6"/><text x="556" y="156" font-size="60" fill="#142b28" text-anchor="middle" font-weight="700">九</text></g></g>
+    <path d="M320 238v-34" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="320" cy="196" r="12" fill="#f3dba8" stroke="#142b28" stroke-width="5"/><rect x="216" y="238" width="208" height="152" rx="42" fill="#fff" stroke="#142b28" stroke-width="6"/><g fill="#142b28"><ellipse cx="280.8" cy="304" rx="8.82" ry="11.76"/><ellipse cx="359.2" cy="304" rx="8.82" ry="11.76"/></g><g fill="#f2c9cf"><circle cx="257.28" cy="327.52" r="9.8"/><circle cx="382.72" cy="327.52" r="9.8"/></g><path d="M300.4 325.56q19.6 19.6 39.2 0" fill="none" stroke="#142b28" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M204 290h12v46h-12a14 14 0 0 1-14-14v-18a14 14 0 0 1 14-14zM436 290h-12v46h12a14 14 0 0 0 14-14v-18a14 14 0 0 0-14-14z" fill="#bfe0d3" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M236 520v-86q0-44 44-44h80q44 0 44 44v86z" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M396 430q70-14 92-78" fill="none" stroke="#142b28" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M396 430q70-14 92-78" fill="none" stroke="#dccff2" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><g class="a-bob"><path d="M476 356L528 262l16 10-54 92-20 12z" fill="#f3dba8" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <rect x="70" y="512" width="500" height="34" rx="12" fill="#f3dba8" stroke="#142b28" stroke-width="6"/>
+    <path d="M110 546v66M530 546v66" fill="none" stroke="#142b28" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="200" y="452" width="176" height="60" rx="8" fill="#fff" stroke="#142b28" stroke-width="6"/><path d="M288 452v60M218 474h50M218 492h38M308 474h50M308 492h30" fill="none" stroke="#8fb3a7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M30 614H610" fill="none" stroke="#cfe0d9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Outline</p>
+  <h2>Two notebooks, two ways to teach</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:290px"></th><th>Part 1: an encoder</th><th>Part 2: an LLM</th></tr>
+      <tr><td><b>Model</b></td><td>mmBERT-small (2025)</td><td>Qwen3-0.6B (2025)</td></tr>
+      <tr><td><b>Task</b></td><td>Is this Chinese review positive or negative?</td><td>三千零五十二 → 3052</td></tr>
+      <tr><td><b>What we train</b></td><td>every weight, plus a new classification head</td><td>only a small LoRA correction</td></tr>
+      <tr><td><b>Tool</b></td><td><code>Trainer</code> from transformers</td><td><code>SFTTrainer</code> from TRL, with PEFT</td></tr>
+      <tr><td><b>Data</b></td><td>9,600 labelled reviews</td><td>4,000 examples written by a program</td></tr>
+    </table>
+    <div class="callout" style="font-size:34px"><b>03-Finetune-Text-Classification</b>: <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/03-Finetune-Text-Classification.ipynb">GitHub</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/03-Finetune-Text-Classification.ipynb">Colab</a> &emsp; <b>05-LoRA-SFT</b>: <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/05-LoRA-SFT.ipynb">GitHub</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/05-LoRA-SFT.ipynb">Colab</a><br>Both fit on a Colab T4 GPU.</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 1</p>
+  <h1>Fine-tuning an encoder</h1>
+  <p class="sub">Chinese sentiment classification with mmBERT and Trainer</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/03-Finetune-Text-Classification.ipynb">03-Finetune-Text-Classification.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/03-Finetune-Text-Classification.ipynb">Open in Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="70" y="60" width="330" height="440" rx="24" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <path d="M110 130h240" fill="none" stroke="#8fb3a7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M110 170h200" fill="none" stroke="#8fb3a7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M110 210h250" fill="none" stroke="#8fb3a7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M110 330h220" fill="none" stroke="#8fb3a7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M110 370h250" fill="none" stroke="#8fb3a7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M110 410h150" fill="none" stroke="#8fb3a7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <g><circle cx="360" cy="250" r="0" fill="#fff" stroke="#142b28" stroke-width="0"/></g>
+    <path d="M118 268l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="#f3dba8" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M168 268l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="#f3dba8" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M218 268l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="#f3dba8" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M268 268l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="#fff" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M318 268l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="#fff" stroke="#142b28" stroke-width="4" stroke-linejoin="round"/>
+    <g class="a-bob"><circle cx="446" cy="250" r="104" fill="#eaf6f1cc" stroke="#142b28" stroke-width="6"/><path d="M520 324L598 410" fill="none" stroke="#142b28" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><g fill="#142b28"><ellipse cx="404.0" cy="240" rx="9.450000000000001" ry="12.600000000000001"/><ellipse cx="488.0" cy="240" rx="9.450000000000001" ry="12.600000000000001"/></g><g fill="#f2c9cf"><circle cx="378.8" cy="265.2" r="10.5"/><circle cx="513.2" cy="265.2" r="10.5"/></g><path d="M425.0 263.1q21.0 21.0 42.0 0" fill="none" stroke="#142b28" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.4s"><rect x="60" y="520" width="190" height="76" rx="38" fill="#bfe0d3" stroke="#142b28" stroke-width="6"/><text x="155" y="569" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">positive</text></g>
+    <g class="a-pop" style="--d:0.7s"><rect x="280" y="520" width="200" height="76" rx="38" fill="#f2c9cf" stroke="#142b28" stroke-width="6"/><text x="380" y="569" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">negative</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset</p>
+  <h2>ChnSentiCorp: hotels, books and electronics</h2>
+  <div class="body fill">
+    <table style="font-size:33px">
+      <tr><th>text</th><th style="width:240px">label</th></tr>
+      <tr><td><span style="color:var(--ink)">很好的地理位置，一蹋糊涂的服务，萧条的酒店。</span><br><span class="muted" style="font-size:26px">A very good location, terrible service, a desolate hotel.</span></td><td><span class="tag rose">0 negative</span></td></tr><tr><td><span style="color:var(--ink)">非常不错，服务很好，位于市中心区，交通方便，不过价格也高！</span><br><span class="muted" style="font-size:26px">Very nice, good service, downtown and easy to reach, but the price is high too!</span></td><td><span class="tag ">1 positive</span></td></tr><tr><td><span style="color:var(--ink)">轻便，方便携带，性能也不错，能满足平时的工作需要，对出差人员来说非常不错</span><br><span class="muted" style="font-size:26px">Light, easy to carry, decent performance, enough for daily work, great for business trips.</span></td><td><span class="tag ">1 positive</span></td></tr><tr><td><span style="color:var(--ink)">房间太小。其他的都一般。。。。。。。。。</span><br><span class="muted" style="font-size:26px">The room is too small. Everything else is so-so.........</span></td><td><span class="tag rose">0 negative</span></td></tr>
+    </table>
+    <div class="row" style="gap:70px;flex-wrap:nowrap">
+      <div><span class="num" style="font-size:64px">9,600</span> <span class="muted">training</span></div>
+      <div><span class="num blue" style="font-size:64px">1,200</span> <span class="muted">validation</span></div>
+      <div><span class="num amber" style="font-size:64px">1,200</span> <span class="muted">test</span></div>
+      <p style="font-size:31px">The reviews are in simplified Chinese. Our own test sentences later are in traditional Chinese.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset</p>
+  <h2>Look at the data before you train</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr;gap:50px">
+      <pre class="s"><code class="language-python">from datasets import load_dataset
+
+ds = load_dataset("lansinuote/ChnSentiCorp")
+ds = ds.filter(lambda x: x["text"] is not None)
+
+df = ds["train"].to_pandas()
+print(df.label.value_counts())
+df.text.str.len().describe()</code></pre>
+      <div class="stack">
+        <div class="card green" style="padding:20px 30px;font-size:33px"><h4>Are the labels balanced?</h4><p>If not, accuracy can fool you.</p></div>
+        <div class="card blue" style="padding:20px 30px;font-size:33px"><h4>How long are the texts?</h4><p>It decides memory, speed and where to cut.</p></div>
+        <div class="card amber" style="padding:20px 30px;font-size:33px"><h4>Do you agree with the labels?</h4><p>Read twenty rows. The model will learn them.</p></div>
+      </div>
+    </div>
+    <p><code>datasets</code> stores data in Apache Arrow files and does not load everything into memory, so it also handles very large datasets.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Model</p>
+  <h2>Two families of Transformers</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1.12fr 1fr;gap:56px;align-items:center">
+      <canvas data-demo="attn" width="930" height="600"></canvas>
+      <div class="stack">
+        <div class="card green"><h4>Encoder: BERT, mmBERT</h4><p>Every token sees the whole sentence. Good at <em>understanding</em>: classification, retrieval.</p></div>
+        <div class="card blue"><h4>Causal LM: GPT, Qwen3</h4><p>A token sees only the past, because its job is to predict the future. Good at <em>writing</em>.</p></div>
+        <p>For classification, an encoder is much smaller and faster than an LLM.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Model</p>
+  <h2>mmBERT: one encoder for more than 1,800 languages</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1646 216" role="img" aria-label="Parameters of mmBERT-small: embedding table and layers">
+        <g class="a-grow"><rect x="0" y="50" width="1148" height="90" rx="12" fill="#a85a00"/></g><text x="573.756" y="106" font-size="32" fill="#fff" text-anchor="middle" font-weight="700">embedding table: 256,000 tokens × 384 = 98M</text>
+        <g class="a-grow" style="--d:0.4s"><rect x="1154" y="50" width="486" height="90" rx="12" fill="#087d66"/></g><text x="1393.76" y="106" font-size="32" fill="#fff" text-anchor="middle" font-weight="700">22 layers: 42M</text>
+        <text x="820" y="190" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">Counted from the sizes in the model’s config.json</text>
+      </svg>
+    </figure>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Architecture</h4><p>ModernBERT: the BERT idea of 2018, rebuilt with rotary positions and faster attention.</p></div>
+      <div class="card blue"><h4>Long input</h4><p>Up to 8,192 tokens. The classic BERT stops at 512.</p></div>
+      <div class="card amber"><h4>The price of languages</h4><p>A vocabulary for the whole world takes 70% of the parameters.</p></div>
+    </div>
+    <pre class="s"><code class="language-python">model_id = "jhu-clsp/mmBERT-small"
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+tokenizer("這家飯店的服務很好")      # The service at this hotel is very good.</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Preprocessing</p>
+  <h2>Tokenize the whole dataset with map</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1646 256" role="img" aria-label="map applies the tokenizer to batches of rows">
+        <rect x="0" y="30" width="360" height="170" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="180" y="106.36" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">text, label</text>
+        <text x="180" y="146.04" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">9,600 rows</text>
+        <path d="M376 115 L485.0 115.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="500.0,115.0 485.0,123.6 485.0,106.4" fill="#56716a"/>
+        <rect x="512" y="60" width="300" height="110" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="662" y="125.5" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">tokenize(batch)</text>
+        <text x="662" y="216" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">batches of 1,000 rows</text>
+        <path d="M828 115 L937.0 115.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="952.0,115.0 937.0,123.6 937.0,106.4" fill="#56716a"/>
+        <rect x="966" y="30" width="674" height="170" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1303" y="106.36" font-size="32" fill="#087d66" text-anchor="middle" font-weight="650">input_ids, attention_mask, label</text>
+        <text x="1303" y="146.04" font-size="32" fill="#087d66" text-anchor="middle" font-weight="650">9,600 rows, saved on disk</text>
+      </svg>
+    </figure>
+    <pre class=""><code class="language-python">def tokenize(batch):
+    return tokenizer(batch["text"], truncation=True, max_length=256)
+
+ds_tok = ds.map(tokenize, batched=True, remove_columns=["text"])</code></pre>
+    <div class="cols" style="--n:2">
+      <div class="card"><p><code>truncation=True</code> cuts every review after 256 tokens. The rest is lost, so check how many reviews are longer.</p></div>
+      <div class="card"><p>There is <b>no padding yet</b>. The rows keep their own lengths, and padding waits until we know the batch.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Preprocessing</p>
+  <h2>Dynamic padding: only as long as the batch needs</h2>
+  <div class="body fill">
+    <canvas data-demo="padding" width="1690" height="570" style="width:1660px"></canvas>
+    <p>With <code>processing_class=tokenizer</code>, the Trainer uses <code>DataCollatorWithPadding</code>: each batch is padded to its own longest row.</p>
+    <p class="src">Twelve reviews with simulated lengths, cut at 256 tokens.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Model</p>
+  <h2>A pretrained body and a brand-new head</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1646 406" role="img" aria-label="A pretrained body with a new random head on top">
+        <rect x="0" y="150" width="250" height="110" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="125" y="216.2" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">token IDs</text>
+        <path d="M262 205 L315.0 205.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="330.0,205.0 315.0,213.6 315.0,196.4" fill="#56716a"/>
+        <rect x="344" y="60" width="50" height="290" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <rect x="406" y="60" width="50" height="290" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <rect x="468" y="60" width="50" height="290" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <rect x="530" y="60" width="50" height="290" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <rect x="592" y="60" width="50" height="290" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <rect x="654" y="60" width="50" height="290" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <rect x="716" y="60" width="50" height="290" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <rect x="778" y="60" width="50" height="290" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <rect x="840" y="60" width="50" height="290" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <text x="618" y="34" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">pretrained mmBERT</text>
+        <text x="618" y="392" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">weights from the Hub</text>
+        <path d="M910 205 L965.0 205.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="980.0,205.0 965.0,213.6 965.0,196.4" fill="#56716a"/>
+        <g class="a-pop" style="--d:0.6s"><rect x="994" y="110" width="250" height="190" rx="18" fill="#fdf0f1" stroke="#b3364a" stroke-width="5" stroke-dasharray="14 10"/><text x="1119" y="196" font-size="34" fill="#b3364a" text-anchor="middle" font-weight="700">new head</text><text x="1119" y="238" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">384 → 2</text></g>
+        <text x="1119" y="392" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="600">random numbers</text>
+        <path d="M1256 205 L1311.0 205.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1326.0,205.0 1311.0,213.6 1311.0,196.4" fill="#56716a"/>
+        <g class="a-pop" style="--d:1s"><rect x="1340" y="110" width="300" height="80" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1490" y="161.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="650">positive ?</text></g>
+        <g class="a-pop" style="--d:1.2s"><rect x="1340" y="220" width="300" height="80" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="1490" y="271.2" font-size="32" fill="#b3364a" text-anchor="middle" font-weight="650">negative ?</text></g>
+      </svg>
+    </figure>
+    <pre class="s"><code class="language-python">id2label = {0: "negative", 1: "positive"}
+label2id = {v: k for k, v in id2label.items()}
+model = AutoModelForSequenceClassification.from_pretrained(
+    model_id, num_labels=2, id2label=id2label, label2id=label2id)</code></pre>
+    <p>The warning that some weights are <em>newly initialized</em> is expected: that is the head. Until we train it, its predictions are guesses, however good the body is.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Trainer</p>
+  <h2>Trainer runs the loop you wrote by hand</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr;gap:56px">
+      <pre class=""><code class="language-python">trainer = Trainer(
+    model=model,
+    args=args,
+    train_dataset=ds_tok["train"],
+    eval_dataset=ds_tok["validation"],
+    processing_class=tokenizer,
+    compute_metrics=compute_metrics,
+)
+trainer.train()
+trainer.evaluate(ds_tok["test"])</code></pre>
+      <table class="tight">
+        <tr><th>In our own loop</th><th>In Trainer</th></tr>
+        <tr><td>DataLoader, shuffle, collate</td><td><code>processing_class</code></td></tr>
+        <tr><td>optimizer (AdamW)</td><td><code>learning_rate</code>, <code>weight_decay</code></td></tr>
+        <tr><td>learning rate schedule</td><td><code>warmup_steps</code></td></tr>
+        <tr><td>autocast and GradScaler</td><td><code>fp16=True</code></td></tr>
+        <tr><td>validation after every epoch</td><td><code>eval_strategy="epoch"</code></td></tr>
+        <tr><td>accuracy</td><td><code>compute_metrics</code></td></tr>
+        <tr><td>checkpoints</td><td><code>save_strategy</code></td></tr>
+      </table>
+    </div>
+    <p>Compare with <a href="../pytorch-training-2026/">A Modern Training Loop</a>: nothing here is new, it is only packed into one class. The test set is used <em>once</em>, at the end.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Trainer</p>
+  <h2>The settings, and one learning rate curve</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:.94fr 1fr;gap:46px">
+      <pre class="s"><code class="language-python">def compute_metrics(eval_pred):
+    logits, labels = eval_pred
+    return {"accuracy":
+            (logits.argmax(-1) == labels).mean()}
+
+args = TrainingArguments(
+    output_dir="chnsenticorp-mmbert",
+    per_device_train_batch_size=32,
+    learning_rate=5e-5,
+    num_train_epochs=2,
+    warmup_steps=0.1,      # 10% of all steps
+    weight_decay=0.01,
+    fp16=torch.cuda.is_available(),
+    eval_strategy="epoch", save_strategy="no")</code></pre>
+      <div class="stack">
+        <canvas data-demo="schedule" data-kind="linear" width="840" height="430"></canvas>
+        <p>9,600 reviews in batches of 32 make 300 steps per epoch, 600 in total.</p>
+        <p class="muted">The start is slow because the random head sends large, noisy gradients into a body that is already good.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Use It</p>
+  <h2>Save, load, share</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1646 256" role="img" aria-label="Train, save to a folder, then load anywhere">
+        <rect x="0" y="60" width="300" height="120" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="150" y="131.9" font-size="34" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">trainer</text>
+        <path d="M312 120 L455.0 120.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="470.0,120.0 455.0,128.6 455.0,111.4" fill="#56716a"/>
+        <text x="390" y="92" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">save_model</text>
+        <path d="M490 50h110l24 28h190q14 0 14 14v106q0 14-14 14H490q-14 0-14-14V64q0-14 14-14z" fill="#fff7e6" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="652" y="136" font-size="27" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">my-sentiment-model/</text>
+        <text x="652" y="176" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">config, weights, tokenizer</text>
+        <path d="M842 120 L986.0 65.3" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1000.0,60.0 989.0,73.4 982.9,57.3" fill="#56716a"/>
+        <path d="M842 140 L985.9 191.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1000.0,196.0 983.0,199.1 988.7,182.9" fill="#56716a"/>
+        <text x="908" y="58" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">load</text>
+        <text x="900" y="206" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">upload</text>
+        <rect x="1010" y="10" width="630" height="90" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1325" y="64.45" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">pipeline("text-classification", ...)</text>
+        <rect x="1010" y="152" width="630" height="90" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="1325" y="206.45" font-size="27" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">trainer.push_to_hub()</text>
+      </svg>
+    </figure>
+    <pre class="s"><code class="language-python">trainer.save_model("my-sentiment-model")
+clf = pipeline("text-classification", model="my-sentiment-model", device=device)
+clf(["這家飯店的服務很好，早餐也很豐盛", "房間又小又髒，隔音很差", "價格便宜，但是位置有點偏僻"])</code></pre>
+    <table class="tight" style="font-size:29px">
+      <tr><td>這家飯店的服務很好，早餐也很豐盛</td><td class="muted">The service at this hotel is very good, and breakfast is plentiful.</td></tr>
+      <tr><td>房間又小又髒，隔音很差</td><td class="muted">The room is small and dirty, with poor soundproofing.</td></tr>
+      <tr class="hl"><td>價格便宜，但是位置有點偏僻</td><td class="muted">It’s cheap, but the location is a bit remote.</td></tr>
+    </table>
+    <p>What label would <em>you</em> give the last one? The model must choose one of two.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Error Analysis</p>
+  <h2><span class="tag amber">Q</span> Which reviews does the model get wrong?</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:56px">
+      <div class="stack">
+        <p class="big">Find examples in the test set that the model gets wrong. What kinds of reviews are harder?</p>
+        <ul>
+          <li>Both good and bad points in one review?</li>
+          <li>Irony, comparisons, very short texts?</li>
+          <li>Labels that you would not sign yourself?</li>
+        </ul>
+        <div class="callout amber" style="font-size:35px"><b>Hint:</b> <code>trainer.predict(ds_tok["test"])</code> returns <code>predictions</code> and <code>label_ids</code>.</div>
+        <p class="muted">Reference solution: <code>q_errors.py</code></p>
+      </div>
+      <figure style="--h:500px">
+        <svg viewBox="-3 -3 566 476" role="img" aria-label="A detective robot with a magnifying glass">
+        <g transform="translate(-60 70) scale(.92)"><path d="M300 148v-34" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="300" cy="106" r="12" fill="#f3dba8" stroke="#142b28" stroke-width="5"/><rect x="196" y="148" width="208" height="152" rx="42" fill="#fff" stroke="#142b28" stroke-width="6"/><g fill="#142b28"><ellipse cx="260.8" cy="214" rx="8.82" ry="11.76"/><ellipse cx="339.2" cy="214" rx="8.82" ry="11.76"/></g><g fill="#f2c9cf"><circle cx="237.28" cy="237.52" r="9.8"/><circle cx="362.72" cy="237.52" r="9.8"/></g><path d="M284.32 241.44h31.36" fill="none" stroke="#142b28" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M184 200h12v46h-12a14 14 0 0 1-14-14v-18a14 14 0 0 1 14-14zM416 200h-12v46h12a14 14 0 0 0 14-14v-18a14 14 0 0 0-14-14z" fill="#bfe0d3" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M216 430v-86q0-44 44-44h80q44 0 44 44v86z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 156q10-66 118-66t118 66z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 158h300" fill="none" stroke="#142b28" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g class="a-bob"><circle cx="440" cy="250" r="66" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/><path d="M400 304l-54 66" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><text x="440" y="276" font-size="72" fill="#b3364a" text-anchor="middle" font-weight="750">?</text></g>
+      </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Model Choice</p>
+  <h2><span class="tag amber">Q</span> Is the newest model the best one here?</h2>
+  <div class="body">
+    <table class="tight">
+      <tr><th></th><th>bert-base-chinese</th><th>mmBERT-small</th><th>mmBERT-base</th></tr>
+      <tr><td><b>Year</b></td><td>2018</td><td>2025</td><td>2025</td></tr>
+      <tr><td><b>Languages</b></td><td>Chinese</td><td>more than 1,800</td><td>more than 1,800</td></tr>
+      <tr><td><b>Layers × hidden size</b></td><td>12 × 768</td><td>22 × 384</td><td>larger than small</td></tr>
+      <tr><td><b>Longest input</b></td><td>512 tokens</td><td>8,192 tokens</td><td>8,192 tokens</td></tr>
+      <tr><td><b>Accuracy, training time</b></td><td class="amber">your run</td><td class="amber">your run</td><td class="amber">your run</td></tr>
+    </table>
+    <p>Fine-tune <code>google-bert/bert-base-chinese</code> and <code>jhu-clsp/mmBERT-base</code> on the same data. Compare accuracy <b>and</b> training time.</p>
+    <p><b>Hint:</b> put the notebook’s steps into one function that takes <code>model_id</code>. Each model needs its own tokenizer, so tokenize again.</p>
+    <p class="muted">Reference solution: <code>q_other_model.py</code></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 2</p>
+  <h1>Fine-tuning an LLM with LoRA</h1>
+  <p class="sub">Freeze the big matrices and train a small correction</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/05-LoRA-SFT.ipynb">05-LoRA-SFT.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/05-LoRA-SFT.ipynb">Open in Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M110 150L170 90H530L470 150Z" fill="#e3effb" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M470 150L530 90V430L470 490Z" fill="#b7d2ee" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="110" y="150" width="360" height="340" rx="18" fill="#c6dcf3" stroke="#142b28" stroke-width="6"/>
+    <path d="M140 190v90M160 180v50M430 430v36" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="290" y="252" font-size="84" fill="#1d5fae" text-anchor="middle" font-weight="780">W</text>
+    <g fill="#142b28"><ellipse cx="248.0" cy="310" rx="9.450000000000001" ry="12.600000000000001"/><ellipse cx="332.0" cy="310" rx="9.450000000000001" ry="12.600000000000001"/></g><g fill="#f2c9cf"><circle cx="222.8" cy="335.2" r="10.5"/><circle cx="357.2" cy="335.2" r="10.5"/></g><path d="M269.0 333.1q21.0 21.0 42.0 0" fill="none" stroke="#142b28" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M98 402h384v56H98z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 402v56M206 402v56M262 402v56M318 402v56M374 402v56M430 402v56" fill="none" stroke="#b3364a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-bob"><path d="M390 440l52 0 14 146-76 0z" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="418" y="528" font-size="36" fill="#b3364a" text-anchor="middle" font-weight="750">BA</text><path d="M388 586v18M404 586v18M420 586v18M436 586v18M450 586v18" fill="none" stroke="#b3364a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <path d="M60 104v32M46 112l28 16M74 112l-28 16" fill="none" stroke="#8fb4dd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M580 174v32M566 182l28 16M594 182l-28 16" fill="none" stroke="#8fb4dd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 314v32M26 322l28 16M54 322l-28 16" fill="none" stroke="#8fb4dd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M590 364v32M576 372l28 16M604 372l-28 16" fill="none" stroke="#8fb4dd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M320 28v32M306 36l28 16M334 36l-28 16" fill="none" stroke="#8fb4dd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 612H610" fill="none" stroke="#cfe0d9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Why LoRA?</p>
+  <h2>Training needs about four times the model</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr;gap:56px">
+      <figure style="--h:600px">
+        <svg viewBox="-3 -3 1006 546" role="img" aria-label="Memory for full fine-tuning compared with LoRA">
+        <path d="M0 442H1000" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="a-rise" style="--d:0.0s"><rect x="60" y="339" width="380" height="98" rx="10" fill="#087d66" opacity=".85"/><text x="250" y="398" font-size="27" fill="#fff" text-anchor="middle" font-weight="700">weights  28 GB</text></g>
+        <g class="a-rise" style="--d:0.25s"><rect x="60" y="235" width="380" height="98" rx="10" fill="#a85a00" opacity=".85"/><text x="250" y="294" font-size="27" fill="#fff" text-anchor="middle" font-weight="700">gradients  28 GB</text></g>
+        <g class="a-rise" style="--d:0.5s"><rect x="60" y="131" width="380" height="98" rx="10" fill="#1d5fae" opacity=".85"/><text x="250" y="190" font-size="27" fill="#fff" text-anchor="middle" font-weight="700">Adam, 1st moment  28 GB</text></g>
+        <g class="a-rise" style="--d:0.75s"><rect x="60" y="27" width="380" height="98" rx="10" fill="#6a45b0" opacity=".85"/><text x="250" y="86" font-size="27" fill="#fff" text-anchor="middle" font-weight="700">Adam, 2nd moment  28 GB</text></g>
+        <text x="250" y="486" font-size="34" fill="#b3364a" text-anchor="middle" font-weight="750">112 GB</text>
+        <text x="250" y="524" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">full fine-tuning, fp32</text>
+        <g class="a-rise" style="--d:0.0s"><rect x="560" y="391" width="380" height="46" rx="10" fill="#087d66" opacity=".85"/><text x="750" y="424" font-size="27" fill="#fff" text-anchor="middle" font-weight="700">frozen weights  14 GB</text></g>
+        <g class="a-rise" style="--d:0.25s"><rect x="560" y="381" width="380" height="5" rx="10" fill="#b3364a" opacity=".85"/></g>
+        <text x="750" y="486" font-size="34" fill="#087d66" text-anchor="middle" font-weight="750">14 GB + a little</text>
+        <text x="750" y="524" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">LoRA, frozen part in fp16</text>
+        <path d="M900 330 L871.7 359.7" fill="none" stroke="#b3364a" stroke-width="5"/><polygon points="860.0,372.0 864.8,353.1 878.6,366.2" fill="#b3364a"/>
+        <text x="900" y="316" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">adapter</text>
+      </svg>
+        <figcaption>Arithmetic for a model with 7 billion parameters, activations not included</figcaption>
+      </figure>
+      <div class="stack">
+        <p class="big">Each trained number needs a gradient and two running averages of the optimizer.</p>
+        <p><b>LoRA</b> (Low-Rank Adaptation) freezes the original weights. No gradients and no optimizer state for them.</p>
+        <p>The trainable part is usually less than 1% of a large model, so fine-tuning fits even on a T4.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LoRA</p>
+  <h2>A big frozen matrix plus two thin ones</h2>
+  <div class="body fill">
+    <p class="center" style="font-size:44px">\( W' = W + \dfrac{\alpha}{r}\,BA, \qquad B\in\mathbb{R}^{d\times r},\; A\in\mathbb{R}^{r\times k},\; r \ll d \)</p>
+    <figure>
+      <svg viewBox="-3 -3 1646 436" role="img" aria-label="W prime equals W plus alpha over r times B times A">
+        <rect x="0" y="60" width="480" height="300" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/>
+        <text x="240" y="200" font-size="72" fill="#1d5fae" text-anchor="middle" font-weight="780">W</text>
+        <text x="240" y="250" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="600">frozen</text>
+        <text x="240" y="398" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="600">1,024 × 3,072 = 3,145,728 numbers</text>
+        <text x="560" y="226" font-size="70" fill="#142b28" text-anchor="middle" font-weight="600">+</text>
+        <text x="660" y="190" font-size="52" fill="#142b28" text-anchor="middle" font-weight="600">α</text>
+        <path d="M628 212h64" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="660" y="264" font-size="52" fill="#142b28" text-anchor="middle" font-weight="600">r</text>
+        <g class="a-pop" style="--d:0.4s"><rect x="760" y="60" width="44" height="300" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="5"/><text x="782" y="224" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="780">B</text></g>
+        <text x="782" y="398" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="600">1,024 × 16</text>
+        <g class="a-pop" style="--d:0.7s"><rect x="870" y="188" width="480" height="44" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="5"/><text x="1110" y="224" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="780">A</text></g>
+        <text x="1110" y="274" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="600">16 × 3,072</text>
+        <text x="1190" y="398" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">together 65,536 numbers, 2.1% of W</text>
+        <text x="1110" y="40" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="600">trained</text>
+        <text x="240" y="40" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="600">pretrained</text>
+      </svg>
+      <figcaption>One MLP matrix of Qwen3-0.6B with rank r = 16</figcaption>
+    </figure>
+    <p>\(BA\) has the full size of \(W\), but only rank \(r\). At the start \(B = 0\), so training begins exactly at the pretrained model.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LoRA</p>
+  <h2>What can a low-rank matrix express?</h2>
+  <div class="body fill">
+    <canvas data-demo="rank" width="1690" height="560"></canvas>
+    <p>Each rank adds one pattern of “column times row”. A few of them already catch the main shape. LoRA bets that the change needed for a new task is this simple.</p>
+    <p class="src">A 48 × 48 picture stands for the change we want in W. The best approximation of each rank comes from its SVD, computed in your browser.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LoRA</p>
+  <h2>LoraConfig: four decisions</h2>
+  <div class="body">
+    <pre class=""><code class="language-python">from peft import LoraConfig
+peft_config = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05,
+                         target_modules="all-linear", task_type="CAUSAL_LM")</code></pre>
+    <table>
+      <tr><th style="width:560px">Setting</th><th>Meaning</th></tr>
+      <tr><td><code>r=16</code></td><td>rank: how many patterns each correction can use</td></tr>
+      <tr><td><code>lora_alpha=32</code></td><td>strength: \(BA\) is multiplied by \(\alpha/r = 2\)</td></tr>
+      <tr><td><code>lora_dropout=0.05</code></td><td>drops 5% of the inputs of the LoRA branch during training</td></tr>
+      <tr><td><code>target_modules="all-linear"</code></td><td>which layers get a B and an A: here q, k, v, o and the MLP</td></tr>
+    </table>
+    <p>The output layer is left out of <code>"all-linear"</code>. Each of the 28 layers has 7 linear matrices, so the model gets 196 pairs of B and A.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The Task</p>
+  <h2>Teach Qwen3 to read Chinese numerals</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:.95fr 1fr;gap:60px">
+      <table class="tight" style="font-size:36px">
+        <tr><th>num2zh(n)</th><th class="r">n</th></tr>
+        <tr><td style="color:var(--ink)">七</td><td class="r mono">7</td></tr><tr><td style="color:var(--ink)">十五</td><td class="r mono">15</td></tr><tr><td style="color:var(--ink)">一百零五</td><td class="r mono">105</td></tr><tr><td style="color:var(--ink)">三千零五十二</td><td class="r mono">3052</td></tr><tr><td style="color:var(--ink)">一萬零五十</td><td class="r mono">10050</td></tr><tr><td style="color:var(--ink)">二千萬</td><td class="r mono">20000000</td></tr><tr><td style="color:var(--ink)">一千零一十萬零一百</td><td class="r mono">10100100</td></tr>
+      </table>
+      <div class="stack">
+        <div class="card green"><h4>Digits</h4><p style="font-size:38px;color:var(--ink)">一二三四五六七八九 <span class="muted" style="font-size:30px">1 to 9, 零 is 0</span></p></div>
+        <div class="card blue"><h4>Units</h4><p style="font-size:38px;color:var(--ink)">十 <span class="muted" style="font-size:30px">10</span> 百 <span class="muted" style="font-size:30px">100</span> 千 <span class="muted" style="font-size:30px">1,000</span> 萬 <span class="muted" style="font-size:30px">10⁴</span> 億 <span class="muted" style="font-size:30px">10⁸</span></p></div>
+        <p>It looks easy, but small models often get it wrong. It is also a perfect exercise: a program can write as much data as we want, and an answer is either right or wrong.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The Task</p>
+  <h2>How you read it: digit, unit, section</h2>
+  <div class="body fill">
+    <div data-demo="numeral" style="height:600px"></div>
+    <p>A number is read as pairs of digit and unit. 萬 closes a section: everything before it counts ten thousand times.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The Task</p>
+  <h2>Groups of four, and one 零 for each gap</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1646 466" role="img" aria-label="Grouping of 10100100 by four digits, with units and the zeros that are written">
+        <g><rect x="60" y="70" width="78" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="99" y="127" font-size="42" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text></g>
+        <g><rect x="146" y="70" width="78" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="185" y="127" font-size="42" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text></g>
+        <g><rect x="232" y="70" width="78" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="271" y="127" font-size="42" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text></g>
+        <g><rect x="318" y="70" width="78" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="357" y="127" font-size="42" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text></g>
+        <g><rect x="430" y="70" width="78" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="469" y="127" font-size="42" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text></g>
+        <g><rect x="516" y="70" width="78" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="555" y="127" font-size="42" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text></g>
+        <g><rect x="602" y="70" width="78" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="641" y="127" font-size="42" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text></g>
+        <g><rect x="688" y="70" width="78" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="727" y="127" font-size="42" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text></g>
+        <text x="232" y="46" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">1010 × 萬</text>
+        <text x="602" y="46" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">0100</text>
+        <text x="99" y="196" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">千</text>
+        <text x="185" y="196" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">百</text>
+        <text x="271" y="196" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">十</text>
+        <text x="469" y="196" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">千</text>
+        <text x="555" y="196" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">百</text>
+        <text x="641" y="196" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">十</text>
+        <text x="60" y="300" font-size="52" fill="#1d5fae" text-anchor="start" font-weight="700">一千零一十萬</text>
+        <text x="430" y="300" font-size="52" fill="#087d66" text-anchor="start" font-weight="700">零一百</text>
+        <text x="60" y="360" font-size="26" fill="#56716a" text-anchor="start" font-weight="500">one 零 for the gap in 1010</text>
+        <text x="430" y="360" font-size="26" fill="#56716a" text-anchor="start" font-weight="500">零 because 0100 starts with 0</text>
+        <path d="M850 20V440" fill="none" stroke="#dbe8e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="900" y="46" font-size="30" fill="#a85a00" text-anchor="start" font-weight="700">English groups by three</text>
+        <g><rect x="900" y="70" width="78" height="84" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="939" y="127" font-size="42" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text></g>
+        <g><rect x="986" y="70" width="78" height="84" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="1025" y="127" font-size="42" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text></g>
+        <g><rect x="1090" y="70" width="78" height="84" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="1129" y="127" font-size="42" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text></g>
+        <g><rect x="1176" y="70" width="78" height="84" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="1215" y="127" font-size="42" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text></g>
+        <g><rect x="1262" y="70" width="78" height="84" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="1301" y="127" font-size="42" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text></g>
+        <g><rect x="1366" y="70" width="78" height="84" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="1405" y="127" font-size="42" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text></g>
+        <g><rect x="1452" y="70" width="78" height="84" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="1491" y="127" font-size="42" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text></g>
+        <g><rect x="1538" y="70" width="78" height="84" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="1577" y="127" font-size="42" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text></g>
+        <text x="900" y="300" font-size="44" fill="#a85a00" text-anchor="start" font-weight="650">10 million,</text>
+        <text x="900" y="354" font-size="44" fill="#a85a00" text-anchor="start" font-weight="650">100 thousand, 100</text>
+        <text x="60" y="440" font-size="30" fill="#142b28" text-anchor="start" font-weight="600">Zeros at the end are not written: 20000000 → 二千萬</text>
+      </svg>
+    </figure>
+    <p>This is why the task needs some care. The model must place the digits by unit, fill the skipped places with zeros, and regroup from fours. Copying character by character is not enough.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Data</p>
+  <h2>Let a program write the examples</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr;gap:50px">
+      <pre class="s"><code class="language-python">PROMPT = ("Convert the following Chinese numeral to "
+          "Arabic digits. Output only the number: {}")
+def make_example(n, to_zh=num2zh):
+    return {"prompt": [{"role": "user",
+                "content": PROMPT.format(to_zh(n))}],
+            "completion": [{"role": "assistant",
+                "content": str(n)}],
+            "answer": n}
+
+rng = random.Random(42)
+test_numbers = [random_number(rng)
+                for _ in range(200)]
+train_numbers = [n for n in
+    (random_number(rng) for _ in range(6000))
+    if n not in set(test_numbers)][:4000]</code></pre>
+      <div class="stack">
+        <figure style="--h:430px">
+          <svg viewBox="-3 -3 866 476" role="img" aria-label="Number of digits in the 4,000 training numbers">
+        <path d="M0 400H860" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="64" y="384" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="700">0</text><text x="64" y="440" font-size="30" fill="#142b28" text-anchor="middle" font-weight="600">1</text>
+        <g class="a-rise" style="--d:0.08s"><rect x="124" y="176" width="88" height="222" rx="8" fill="#087d66"/></g><text x="168" y="162.115" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">463</text><text x="168" y="440" font-size="30" fill="#142b28" text-anchor="middle" font-weight="600">2</text>
+        <g class="a-rise" style="--d:0.16s"><rect x="228" y="103" width="88" height="295" rx="8" fill="#087d66"/></g><text x="272" y="89.2716" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">615</text><text x="272" y="440" font-size="30" fill="#142b28" text-anchor="middle" font-weight="600">3</text>
+        <g class="a-rise" style="--d:0.24s"><rect x="332" y="107" width="88" height="291" rx="8" fill="#087d66"/></g><text x="376" y="92.6262" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">608</text><text x="376" y="440" font-size="30" fill="#142b28" text-anchor="middle" font-weight="600">4</text>
+        <g class="a-rise" style="--d:0.32s"><rect x="436" y="125" width="88" height="273" rx="8" fill="#087d66"/></g><text x="480" y="110.837" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">570</text><text x="480" y="440" font-size="30" fill="#142b28" text-anchor="middle" font-weight="600">5</text>
+        <g class="a-rise" style="--d:0.4s"><rect x="540" y="120" width="88" height="278" rx="8" fill="#087d66"/></g><text x="584" y="105.565" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">581</text><text x="584" y="440" font-size="30" fill="#142b28" text-anchor="middle" font-weight="600">6</text>
+        <g class="a-rise" style="--d:0.48s"><rect x="644" y="98" width="88" height="300" rx="8" fill="#087d66"/></g><text x="688" y="84" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">626</text><text x="688" y="440" font-size="30" fill="#142b28" text-anchor="middle" font-weight="600">7</text>
+        <g class="a-rise" style="--d:0.56s"><rect x="748" y="141" width="88" height="257" rx="8" fill="#087d66"/></g><text x="792" y="126.652" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">537</text><text x="792" y="440" font-size="30" fill="#142b28" text-anchor="middle" font-weight="600">8</text>
+        <text x="430" y="34" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">number of digits in the 4,000 training numbers</text>
+      </svg>
+        </figure>
+        <p style="font-size:32px">Numbers of the test set are removed from the training set. All ten one-digit numbers landed in the test set, so the model never sees one in training.</p>
+      </div>
+    </div>
+    <p class="src">Counted by running the notebook’s cell with zh_numbers.py.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Data</p>
+  <h2>Measure first: exact match on 200 numbers</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:44px">
+      <pre class="s"><code class="language-python">tokenizer.padding_side = "left"
+for i in range(0, len(ds), batch_size):
+    batch = ds[i:i + batch_size]
+    texts = [tokenizer.apply_chat_template(p,
+                 tokenize=False, add_generation_prompt=True,
+                 enable_thinking=False)
+             for p in batch["prompt"]]
+    inputs = tokenizer(texts, padding=True,
+                       return_tensors="pt").to(model.device)
+    out = model.generate(**inputs, max_new_tokens=20,
+                         do_sample=False)
+    for o, ans in zip(out, batch["answer"]):
+        new = o[inputs.input_ids.shape[1]:]
+        pred = tokenizer.decode(new,
+                                skip_special_tokens=True)
+        pred = pred.strip().replace(",", "")
+        correct += pred == str(ans)</code></pre>
+      <div class="stack">
+        <figure>
+          <svg viewBox="-3 -3 846 236" role="img" aria-label="Left padding lines up the ends of the prompts">
+          <rect x="0" y="0" width="62" height="58" rx="14" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+          <text x="31" y="38.1" font-size="26" fill="#56716a" text-anchor="middle" font-weight="650">·</text>
+          <rect x="70" y="0" width="62" height="58" rx="14" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+          <text x="101" y="38.1" font-size="26" fill="#56716a" text-anchor="middle" font-weight="650">·</text>
+          <rect x="140" y="0" width="62" height="58" rx="14" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+          <text x="171" y="38.1" font-size="26" fill="#56716a" text-anchor="middle" font-weight="650">·</text>
+          <rect x="210" y="0" width="62" height="58" rx="14" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+          <text x="241" y="38.1" font-size="26" fill="#56716a" text-anchor="middle" font-weight="650">·</text>
+          <rect x="280" y="0" width="62" height="58" rx="14" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+          <text x="311" y="38.1" font-size="26" fill="#56716a" text-anchor="middle" font-weight="650">·</text>
+          <rect x="350" y="0" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="420" y="0" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="490" y="0" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="560" y="0" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="630" y="0" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="700" y="0" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="770" y="0" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="0" y="74" width="62" height="58" rx="14" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+          <text x="31" y="112.1" font-size="26" fill="#56716a" text-anchor="middle" font-weight="650">·</text>
+          <rect x="70" y="74" width="62" height="58" rx="14" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+          <text x="101" y="112.1" font-size="26" fill="#56716a" text-anchor="middle" font-weight="650">·</text>
+          <rect x="140" y="74" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="210" y="74" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="280" y="74" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="350" y="74" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="420" y="74" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="490" y="74" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="560" y="74" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="630" y="74" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="700" y="74" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="770" y="74" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="0" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="70" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="140" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="210" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="280" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="350" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="420" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="490" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="560" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="630" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="700" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <rect x="770" y="148" width="62" height="58" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <path d="M842 -2V212" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+          <figcaption>Left padding: all answers start at the same column</figcaption>
+        </figure>
+        <ul style="font-size:33px">
+          <li><b>Greedy</b>, so the score is the same on every run</li>
+          <li><b>Exact match</b>: 3,052 counts as 3052, but “about 3000” does not</li>
+          <li>Run it <b>before</b> training. Otherwise you cannot say what training did.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Training</p>
+  <h2>What the model reads, and what it is graded on</h2>
+  <div class="body fill">
+    <div data-demo="mask" style="height:470px"></div>
+    <p>In prompt-completion format, <code>SFTTrainer</code> sets the label of every prompt token to <b class="rose">-100</b>, the value that cross entropy ignores. Only the answer is graded. The question is still <em>read</em>: the answer depends on it.</p>
+    <p class="src">Text from Qwen3’s own chat template, one box per piece. The template adds the empty think block and the end marker, and both are part of the answer to learn.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Training</p>
+  <h2>SFTTrainer on a T4</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr;gap:44px">
+      <pre class="s"><code class="language-python">args = SFTConfig(
+    output_dir="qwen3-zh-number-lora",
+    per_device_train_batch_size=16,
+    num_train_epochs=1,
+    learning_rate=2e-4,
+    lr_scheduler_type="cosine",
+    warmup_steps=0.05,      # 5% of all steps
+    max_length=128,
+    fp16=True, bf16=False)
+
+trainer = SFTTrainer(
+    model=model, args=args,
+    train_dataset=train_ds.remove_columns("answer"),
+    processing_class=tokenizer,
+    peft_config=peft_config)
+trainer.train()</code></pre>
+      <div class="stack">
+        <canvas data-demo="schedule" data-kind="cosine" width="840" height="390"></canvas>
+        <p style="font-size:33px">4,000 examples in batches of 16 make 250 steps.</p>
+        <div class="card amber" style="padding:22px 30px;font-size:32px"><p>SFTConfig turns on bf16 by default, and the T4 does not support it. Say <code>bf16=False</code>. The LoRA weights are trained in fp32, with a GradScaler, for stable numbers.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Training</p>
+  <h2>Evaluate again, with the same function</h2>
+  <div class="body">
+    <pre class=""><code class="language-python">print("accuracy:", evaluate(trainer.model, test_ds, show=10))</code></pre>
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><h4>Compare</h4><p>Same 200 numbers, same prompt, same decoding. Only the adapter is new, so the difference belongs to the training.</p></div>
+      <div class="card blue"><h4>Read the mistakes</h4><p>Are they lost zeros? A wrong 萬 section? One digit too many? The kind of error tells you which data to add.</p></div>
+      <div class="card amber"><h4>Look at new lengths</h4><p>The test set has one-digit numbers that training never had. Does the model still read 七 and 零?</p></div>
+    </div>
+    <p>Write down your guess before you run the cell: how many of the 200 will be correct now?</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LoRA</p>
+  <h2><span class="tag amber">Q</span> How much did we really train?</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:60px">
+      <div class="stack">
+        <p><b>What fraction of the parameters does LoRA train?</b></p>
+        <ul>
+          <li>Count the parameters of <code>trainer.model</code> with <code>requires_grad=True</code> yourself.</li>
+          <li>List the names and shapes of the first few. Can you see \(r\) in the shapes?</li>
+          <li>Compare with <code>trainer.model.print_trainable_parameters()</code>.</li>
+        </ul>
+        <div class="callout amber" style="font-size:35px"><b>Hint:</b> <code>model.named_parameters()</code> and <code>p.numel()</code>. A pair for a \(d \times k\) matrix has \(r(d+k)\) numbers.</div>
+        <p class="muted">Reference solution: <code>q_lora_params.py</code></p>
+      </div>
+      <figure style="--h:560px">
+        <svg viewBox="-3 -3 626 526" role="img" aria-label="An iceberg with a small part above the water">
+        <path d="M190 200L300 60 372 130 430 200Z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 212H560L470 420 330 500 170 440Z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M0 208q26-18 52 0t52 0t52 0t52 0t52 0t52 0t52 0t52 0t52 0t52 0t52 0t48 0" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="310" y="164" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="700">trained</text>
+        <text x="312" y="340" font-size="48" fill="#1d5fae" text-anchor="middle" font-weight="750">frozen</text>
+        <text x="560" y="110" font-size="62" fill="#b3364a" text-anchor="middle" font-weight="780">? %</text>
+      </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Save</p>
+  <h2>Keep the adapter, or merge it</h2>
+  <div class="body fill">
+    <figure style="flex:none">
+      <svg viewBox="-3 -3 1646 336" role="img" aria-label="Adapter alone or merged into the weights">
+        <rect x="0" y="100" width="230" height="130" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="115" y="183.9" font-size="54" fill="#1d5fae" text-anchor="middle" font-weight="650">W</text>
+        <text x="280" y="184" font-size="52" fill="#142b28" text-anchor="middle" font-weight="600">+</text>
+        <rect x="330" y="100" width="150" height="130" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="405" y="179" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="650">B, A</text>
+        <text x="405" y="280" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="600">adapter on its own</text>
+        <text x="405" y="314" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">a few to tens of MB</text>
+        <text x="115" y="280" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="600">base model, 1.2 GB</text>
+        <path d="M520 165 L799.0 165.0" fill="none" stroke="#087d66" stroke-width="7"/><polygon points="820.0,165.0 799.0,176.3 799.0,153.7" fill="#087d66"/>
+        <text x="668" y="140" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">merge_and_unload()</text>
+        <text x="668" y="206" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">W + (α/r) BA</text>
+        <g class="a-pop" style="--d:0.5s"><rect x="850" y="86" width="300" height="158" rx="18" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/><text x="1000" y="186" font-size="60" fill="#6a45b0" text-anchor="middle" font-weight="750">W′</text></g>
+        <text x="1000" y="280" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="600">an ordinary model</text>
+        <text x="1000" y="314" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">no PEFT needed to run it</text>
+        <path d="M1170 165 L1255.0 165.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1270.0,165.0 1255.0,173.6 1255.0,156.4" fill="#56716a"/>
+        <rect x="1284" y="100" width="356" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1462" y="156.9" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">from_pretrained,</text>
+        <text x="1462" y="194.1" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">pipeline, vLLM, ...</text>
+      </svg>
+    </figure>
+    <pre class="s"><code class="language-python">trainer.save_model("qwen3-zh-number-lora")                # only the adapter
+merged = trainer.model.merge_and_unload()
+merged.save_pretrained("qwen3-zh-number-merged")
+tokenizer.save_pretrained("qwen3-zh-number-merged")</code></pre>
+    <div class="cols" style="--n:2">
+      <div class="card green" style="padding:20px 32px;font-size:32px"><h4>One base, many adapters</h4><p>Small files are easy to share and to swap.</p></div>
+      <div class="card amber" style="padding:20px 32px;font-size:32px"><h4>Did it forget anything?</h4><p>Ask the merged model to explain Python, too.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Formal Numerals</p>
+  <h2><span class="tag amber">Q</span> Can it also read a check?</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1646 446" role="img" aria-label="A hand-drawn practice check with the amount in formal numerals">
+        <rect x="0" y="10" width="1640" height="420" rx="22" fill="#f7fbf9" stroke="#087d66" stroke-width="5"/>
+        <path d="M20 30H1620V410H20Z" fill="none" stroke="#b9d3ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="60" y="84" font-size="38" fill="#087d66" text-anchor="start" font-weight="750">Practice Bank</text>
+        <text x="1580" y="80" font-size="26" fill="#56716a" text-anchor="end" font-weight="500" style="font-family:var(--mono);white-space:pre;">No. 000 000</text>
+        <text x="60" y="166" font-size="28" fill="#56716a" text-anchor="start" font-weight="500">Pay to</text>
+        <text x="190" y="168" font-size="36" fill="#142b28" text-anchor="start" font-weight="600">A Good Student</text>
+        <path d="M180 182H900" fill="none" stroke="#9bb5ac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="60" y="266" font-size="28" fill="#56716a" text-anchor="start" font-weight="500">Amount</text>
+        <g class="a-pop" style="--d:0.0s"><rect x="190" y="212" width="108" height="90" rx="10" fill="#fff" stroke="#a85a00" stroke-width="4"/><text x="244" y="278" font-size="58" fill="#142b28" text-anchor="middle" font-weight="700">參</text></g>
+        <g class="a-pop" style="--d:0.1s"><rect x="312" y="212" width="108" height="90" rx="10" fill="#fff" stroke="#a85a00" stroke-width="4"/><text x="366" y="278" font-size="58" fill="#142b28" text-anchor="middle" font-weight="700">仟</text></g>
+        <g class="a-pop" style="--d:0.2s"><rect x="434" y="212" width="108" height="90" rx="10" fill="#fff" stroke="#a85a00" stroke-width="4"/><text x="488" y="278" font-size="58" fill="#142b28" text-anchor="middle" font-weight="700">零</text></g>
+        <g class="a-pop" style="--d:0.30000000000000004s"><rect x="556" y="212" width="108" height="90" rx="10" fill="#fff" stroke="#a85a00" stroke-width="4"/><text x="610" y="278" font-size="58" fill="#142b28" text-anchor="middle" font-weight="700">伍</text></g>
+        <g class="a-pop" style="--d:0.4s"><rect x="678" y="212" width="108" height="90" rx="10" fill="#fff" stroke="#a85a00" stroke-width="4"/><text x="732" y="278" font-size="58" fill="#142b28" text-anchor="middle" font-weight="700">拾</text></g>
+        <g class="a-pop" style="--d:0.5s"><rect x="800" y="212" width="108" height="90" rx="10" fill="#fff" stroke="#a85a00" stroke-width="4"/><text x="854" y="278" font-size="58" fill="#142b28" text-anchor="middle" font-weight="700">貳</text></g>
+        <text x="944" y="274" font-size="38" fill="#56716a" text-anchor="start" font-weight="500">元整</text>
+        <rect x="1180" y="206" width="400" height="100" rx="14" fill="#fff" stroke="#087d66" stroke-width="4"/>
+        <text x="1380" y="274" font-size="56" fill="#087d66" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">3,052</text>
+        <text x="60" y="376" font-size="30" fill="#56716a" text-anchor="start" font-weight="500">One more stroke turns 一 into 二 or 十. 壹 is hard to alter.</text>
+      </svg>
+    </figure>
+    <p class="center" style="font-size:40px;color:var(--ink);letter-spacing:.06em">一壹 二貳 三參 四肆 五伍 六陸 七柒 八捌 九玖 十拾 百佰 千仟</p>
+    <ol>
+      <li>Build a test set with <code>num2zh_upper</code>. What is the accuracy of the current model on formal numerals?</li>
+      <li>Add formal numerals to the training data and train a new LoRA. Can it convert both forms?</li>
+    </ol>
+    <p style="font-size:32px"><b>Hint:</b> <code>make_example(n, num2zh_upper)</code>, and the original model again. &emsp;<span class="muted">Reference solution: <code>q_upper.py</code></span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recap</p>
+  <h2>Which one would you choose?</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:430px">Situation</th><th>Try first</th></tr>
+      <tr><td>Fixed labels, many texts, speed matters</td><td><b>Fine-tune an encoder</b>: small, fast, all weights trainable</td></tr>
+      <tr><td>Free text as output, a special format or skill</td><td><b>LoRA on an LLM</b>: small adapter, modest GPU</td></tr>
+      <tr><td>No training data yet</td><td>zero-shot or a prompt, as in <a href="../transformers-basics/">the previous unit</a></td></tr>
+      <tr><td>The answer is in your documents</td><td>retrieval, in <a href="../llm-apps/">LLM Apps</a></td></tr>
+    </table>
+    <div class="callout" style="font-size:36px">In all cases: look at the data, measure before you train, keep the test set apart, and read the mistakes.</div>
+    <p class="src">Notebooks: <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/03-Finetune-Text-Classification.ipynb">03-Finetune-Text-Classification</a>, <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/05-LoRA-SFT.ipynb">05-LoRA-SFT</a>. LoRA: Hu et al., LoRA: Low-Rank Adaptation of Large Language Models, 2021. Libraries: <a href="https://huggingface.co/docs/transformers">transformers</a>, <a href="https://huggingface.co/docs/peft">PEFT</a>, <a href="https://huggingface.co/docs/trl">TRL</a>. Data: <a href="https://huggingface.co/datasets/lansinuote/ChnSentiCorp">ChnSentiCorp</a>.</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

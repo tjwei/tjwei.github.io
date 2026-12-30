@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checking Math with a Computer｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · Checking Math with a Computer">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* this deck only */
+.body>pre,.stack>pre{flex:none}
+pre.out{border-left-color:var(--blue);background:var(--blue-bg)}
+h2 .tag{font-size:34px;padding:2px 24px;margin-right:14px;vertical-align:.14em}
+td{vertical-align:middle}
+.src code{font-size:1em}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>Checking Math with a Computer</h1>
+  <p class="sub">SymPy, mpmath, SciPy, Z3,<br>and a little statistics</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="330" cy="596" rx="260" ry="16" fill="#dff2ea" stroke="none"/>
+      <path d="M60 430h250l60 60v100H60z" fill="#fff"/>
+      <path d="M310 430v60h60" fill="#edf4fc"/>
+      <path d="M210 210q-14-70 26-104q34 26 84 26t84-26q40 34 26 104v150q0 110-110 110t-110-110z" fill="#bfe0d3"/>
+      <path d="M250 330q0-50 70-50t70 50v40q0 74-70 74t-70-74z" fill="#eaf6f1"/>
+      <circle cx="274" cy="214" r="50" fill="#fff"/><circle cx="366" cy="214" r="50" fill="#fff"/>
+      <path d="M306 250l14 26l14-26z" fill="#f3dba8"/>
+      <path d="M282 330q38 20 76 0M282 366q38 20 76 0" stroke="#087d66"/>
+      <path d="M430 300q60 20 62 74" fill="none"/>
+      <path d="M290 470v22M350 470v22" stroke="#a85a00"/>
+      <g class="a-bob"><circle cx="500" cy="452" r="66" fill="#edf4fc"/><path d="M462 506l-30 46" stroke-width="16"/></g>
+    </g>
+    <circle cx="280" cy="220" r="18" fill="#142b28"/><circle cx="372" cy="220" r="18" fill="#142b28"/><circle cx="286" cy="213" r="6" fill="#fff"/><circle cx="378" cy="213" r="6" fill="#fff"/>
+    <text x="178" y="528" font-size="36" font-weight="700" text-anchor="middle" fill="#142b28" style="font-family:var(--mono)">lhs − rhs</text>
+    <text x="150" y="572" font-size="36" font-weight="700" text-anchor="middle" fill="#b3364a" style="font-family:var(--mono)">= ?</text>
+    <g class="a-bob"><text x="500" y="474" font-size="66" font-weight="700" text-anchor="middle" fill="#087d66" style="font-family:var(--mono)">0</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Outline</p>
+  <h2>Open the notebooks</h2>
+  <div class="body">
+    <div class="cols a-stagger">
+      <div class="card green stack"><h3>1. SymPy</h3>
+        <ul><li>Exact symbolic computation</li><li>Checking claims, and what a check proves</li><li>Asking an AI for a verification script</li></ul>
+        <p class="small">Notebook <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/01-SymPy.ipynb">01-SymPy</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/01-SymPy.ipynb">open in Colab</a></p></div>
+      <div class="card blue stack"><h3>2. More tools</h3>
+        <ul><li>mpmath: as many digits as you want</li><li>SciPy: fast numerics</li><li>Z3: all integers at once</li><li>Statistics, checked by simulation</li></ul>
+        <p class="small">Notebook <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/02-More-Math-and-Stats-Tools.ipynb">02-More-Math-and-Stats-Tools</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/02-More-Math-and-Stats-Tools.ipynb">open in Colab</a></p></div>
+    </div>
+    <p>A CPU runtime is enough. <span class="tag amber">Q</span> marks an exercise.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>Don’t trust it. Don’t redo it. Check it</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr;gap:60px;">
+      <div class="stack"><figure>
+      <svg viewBox="-3 -3 626 456" role="img" aria-label="A cheerful robot hands over a page that ends with the word obviously">
+        <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none">
+        <rect x="60" y="150" width="200" height="170" rx="36" fill="#edf4fc"/><path d="M160 150v-44"/><circle cx="160" cy="92" r="14" fill="#f3dba8"/>
+        <path d="M100 330h120q18 0 18 18v92H82v-92q0-18 18-18z" fill="#c6dcf3"/><path d="M238 370q70 10 100-30"/>
+        <g class="a-bob"><path d="M330 170h250v220H330z" fill="#fff"/><path d="M360 220h180M360 260h140M360 300h180" stroke="#c6dcf3"/></g></g>
+        <circle cx="128" cy="226" r="9" fill="#142b28"/><circle cx="192" cy="226" r="9" fill="#142b28"/><path d="M134 262q26 22 52 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+        <g class="a-bob"><text x="455" y="360" font-size="34" fill="#b3364a" text-anchor="middle" font-weight="700">“obviously”</text></g>
+      </svg>
+    </figure></div>
+      <div class="stack">
+<p class="big">A formula in a paper, a derivation in your project, an answer from an AI.</p>
+<div class="callout">Ask a <em>tool</em> to check it. Checking is often much easier than deriving.</div>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>The workflow</h2>
+  <div class="body">
+<figure>
+      <svg viewBox="-3 -3 1666 456" role="img" aria-label="Workflow: state the claim, check it symbolically, check it numerically, know what the check proves">
+        <rect x="0" y="40" width="370" height="300" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <circle cx="56" cy="96" r="32" fill="#087d66"/><text x="56" y="107" font-size="32" fill="#ffffff" text-anchor="middle" font-weight="750">1</text><text x="106" y="108" font-size="38" fill="#087d66" text-anchor="start" font-weight="750">State it</text>
+        <text x="36" y="184" font-size="30" fill="#142b28" text-anchor="start" font-weight="500">precisely, with</text>
+        <text x="36" y="226" font-size="30" fill="#142b28" text-anchor="start" font-weight="500">all assumptions</text>
+        <g data-step="1"><path d="M376 190 L405.0 190.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="422.0,190.0 405.0,199.5 405.0,180.5" fill="#56716a"/>
+        <rect x="430" y="40" width="370" height="300" rx="24" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <circle cx="486" cy="96" r="32" fill="#1d5fae"/><text x="486" y="107" font-size="32" fill="#ffffff" text-anchor="middle" font-weight="750">2</text><text x="536" y="108" font-size="38" fill="#1d5fae" text-anchor="start" font-weight="750">Symbols</text>
+        <text x="466" y="184" font-size="30" fill="#142b28" text-anchor="start" font-weight="500">SymPy: is</text>
+        <text x="466" y="226" font-size="30" fill="#142b28" text-anchor="start" font-weight="500">lhs − rhs = 0?</text></g>
+        <g data-step="2"><path d="M806 190 L835.0 190.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="852.0,190.0 835.0,199.5 835.0,180.5" fill="#56716a"/>
+        <rect x="860" y="40" width="370" height="300" rx="24" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <circle cx="916" cy="96" r="32" fill="#a85a00"/><text x="916" y="107" font-size="32" fill="#ffffff" text-anchor="middle" font-weight="750">3</text><text x="966" y="108" font-size="38" fill="#a85a00" text-anchor="start" font-weight="750">Numbers</text>
+        <text x="896" y="184" font-size="30" fill="#142b28" text-anchor="start" font-weight="500">high precision,</text>
+        <text x="896" y="226" font-size="30" fill="#142b28" text-anchor="start" font-weight="500">random points,</text>
+        <text x="896" y="268" font-size="30" fill="#142b28" text-anchor="start" font-weight="500">simulation</text></g>
+        <g data-step="3"><path d="M1236 190 L1265.0 190.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1282.0,190.0 1265.0,199.5 1265.0,180.5" fill="#56716a"/>
+        <rect x="1290" y="40" width="370" height="300" rx="24" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <circle cx="1346" cy="96" r="32" fill="#6a45b0"/><text x="1346" y="107" font-size="32" fill="#ffffff" text-anchor="middle" font-weight="750">4</text><text x="1396" y="108" font-size="38" fill="#6a45b0" text-anchor="start" font-weight="750">Read it</text>
+        <text x="1326" y="184" font-size="30" fill="#142b28" text-anchor="start" font-weight="500">what does a</text>
+        <text x="1326" y="226" font-size="30" fill="#142b28" text-anchor="start" font-weight="500">passed check</text>
+        <text x="1326" y="268" font-size="30" fill="#142b28" text-anchor="start" font-weight="500">prove?</text></g>
+        <g data-step="2"><path d="M615 352v44h430v-44" fill="none" stroke="#a85a00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/><text x="830" y="438" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">SymPy cannot decide? Go on with numbers</text></g>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>SymPy: exact mathematics</h1>
+  <p class="sub">A computer algebra system: it computes with symbols, not with rounded numbers</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/01-SymPy.ipynb">10-math-tools/01-SymPy.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/01-SymPy.ipynb">Open in Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="320" cy="586" rx="250" ry="16" fill="#eaf6f1" stroke="none"/>
+      <rect x="60" y="100" width="520" height="350" rx="20" fill="#eaf6f1"/>
+      <path d="M50 450h540" stroke="#a85a00" stroke-width="18"/>
+      <path d="M150 460l-40 126M490 460l40 126" stroke="#a85a00" stroke-width="12"/>
+      <g class="a-bob"><path d="M420 330l100-90q24 4 30 32l-100 90q-26-4-30-32z" fill="#fff"/><path d="M420 330q-10 26-24 40q24-4 54-8" fill="#fff"/></g>
+    </g>
+    <text x="150" y="220" font-size="110" font-weight="500" text-anchor="middle" fill="#087d66" style="">∫</text>
+    <text x="260" y="210" font-size="46" font-weight="700" text-anchor="middle" fill="#142b28" style="">x·eˣ dx</text>
+    <text x="200" y="310" font-size="42" font-weight="700" text-anchor="middle" fill="#1d5fae" style="">√8 = 2√2</text>
+    <text x="200" y="390" font-size="42" font-weight="700" text-anchor="middle" fill="#6a45b0" style="">⅓ + ⅙ = ½</text>
+    <g class="a-bob"><circle cx="466" cy="296" r="5" fill="#142b28"/><circle cx="492" cy="272" r="5" fill="#142b28"/><path d="M482 300q12 0 18-12" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SymPy</p>
+  <h2>Symbols, and numbers without rounding</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr;">
+      <div class="stack"><pre class="s"><code class="language-python">import sympy as sp
+x, y = sp.symbols("x y")
+expr = (x + y) ** 3
+
+sp.expand(expr)
+sp.factor(x**3 - x)
+sp.simplify(sp.sin(x)**2 + sp.cos(x)**2)
+
+sp.Rational(1, 3) + sp.Rational(1, 6)
+sp.sqrt(8)
+expr.subs({x: 1, y: 2})
+sp.pi.evalf(50)</code></pre></div>
+      <div class="stack"><table>
+          <tr><th>Call</th><th>Result</th></tr>
+          <tr><td><code>expand</code></td><td>\(x^3 + 3x^2y + 3xy^2 + y^3\)</td></tr>
+          <tr><td><code>factor</code></td><td>\(x(x-1)(x+1)\)</td></tr>
+          <tr><td><code>simplify</code></td><td>\(1\)</td></tr>
+          <tr><td><code>Rational</code></td><td>\(\tfrac12\)</td></tr>
+          <tr><td><code>sqrt(8)</code></td><td>\(2\sqrt2\)</td></tr>
+          <tr><td><code>subs</code></td><td>\(27\)</td></tr>
+          <tr><td><code>evalf(50)</code></td><td class="mono" style="font-size:25px">3.1415926535897932384626433<br>832795028841971693993751</td></tr>
+        </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SymPy</p>
+  <h2>Ten times one tenth</h2>
+  <div class="body fill">
+<figure>
+      <canvas data-demo="tenths" width="1660" height="480" role="img" aria-label="Adding 0.1 ten times in floating point and exactly"></canvas>
+      <figcaption>Left column: the additions done by your browser in float64. Right column: the same sums as fractions.</figcaption>
+    </figure>
+    <p class="center big">Floating point is fast and <b>almost</b> right. <code>sp.Rational(1, 10)</code> is right.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SymPy</p>
+  <h2>Calculus</h2>
+  <div class="body">
+    <table>
+      <tr><th>Question</th><th>SymPy</th><th>Answer</th></tr>
+      <tr><td>\(\frac{d}{dx}\, x^2\sin x\)</td><td><code>sp.diff(sp.sin(x) * x**2, x)</code></td><td>\(x^2\cos x + 2x\sin x\)</td></tr>
+      <tr><td>\(\int x e^x\,dx\)</td><td><code>sp.integrate(x * sp.exp(x), x)</code></td><td>\((x-1)\,e^x\)</td></tr>
+      <tr><td>\(\int_{-\infty}^{\infty} e^{-x^2}dx\)</td><td><code>sp.integrate(sp.exp(-x**2), (x, -sp.oo, sp.oo))</code></td><td>\(\sqrt\pi\)</td></tr>
+      <tr><td>\(\lim_{x\to0}\frac{\sin x}{x}\)</td><td><code>sp.limit(sp.sin(x) / x, x, 0)</code></td><td>\(1\)</td></tr>
+    </table>
+    <p class="muted">The infinity symbol is <code>sp.oo</code>, two letters o. An indefinite integral comes without the constant.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SymPy</p>
+  <h2>A series, one term at a time</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:50px;">
+      <div class="stack"><figure>
+      <canvas data-demo="taylor" width="940" height="620" role="img" aria-label="Taylor polynomials approach the exponential function"></canvas>
+      <figcaption>Partial sums of the series of \(e^x\), computed from the formula</figcaption>
+    </figure></div>
+      <div class="stack">
+<pre class="s"><code class="language-python">sp.series(sp.exp(x), x, 0, 6)</code></pre>
+<p>\[1 + x + \frac{x^2}{2} + \frac{x^3}{6} + \frac{x^4}{24} + \frac{x^5}{120} + O(x^6)\]</p>
+<div class="callout">Each new term follows the curve a little <em>further</em>.</div>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SymPy</p>
+  <h2>Sums: find the closed form</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:.9fr 1fr;gap:50px;">
+      <div class="stack"><figure>
+      <canvas data-demo="pyramid" width="820" height="600" role="img" aria-label="A pyramid of square layers of cubes"></canvas>
+      <figcaption>Layers of 1, 4, 9, … cubes, counted while they are stacked</figcaption>
+    </figure></div>
+      <div class="stack">
+<pre class="s"><code class="language-python">i, n, k = sp.symbols("i n k", integer=True,
+                     nonnegative=True)
+sp.factor(sp.summation(i**2, (i, 0, n - 1)))</code></pre>
+<p>\[\sum_{i=0}^{n-1} i^2 = \frac{n(n-1)(2n-1)}{6}\]</p>
+<p class="muted">The formula from the overflow exercise in <a href="../numba-loops/">Numba: Fast Loops</a>.</p>
+<pre class="s"><code class="language-python">sp.summation(1 / k**2, (k, 1, sp.oo))   # pi**2/6</code></pre>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber">Q</span> The sum of the cubes</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr;gap:60px;">
+      <div class="stack">
+<p class="big">Find a closed form of</p>
+<p>\[1^3 + 2^3 + \cdots + n^3\]</p>
+<p>with SymPy, and check that it equals \(\left(\frac{n(n+1)}{2}\right)^2\).</p>
+<div class="card amber"><h4>Hint</h4><p><code>sp.summation</code>, then look at the difference of the two sides.</p></div>
+<p class="src">Reference solution: 10-math-tools/q_sum_cubes.py</p>
+</div>
+      <div class="stack"><figure>
+      <svg viewBox="-3 -3 866 476" role="img" aria-label="Four cubes with sides 1, 2, 3 and 4">
+        <path d="M10 360h52v-52h-52z" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <path d="M10 308l21.84 -15.7h52l-21.84 15.7zM62 360l21.84 -15.7v-52l-21.84 15.7z" fill="#eaf6f1" stroke="#087d66" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M110 360h104v-104h-104z" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/>
+        <path d="M110 256l43.68 -31.4h104l-43.68 31.4zM214 360l43.68 -31.4v-104l-43.68 31.4z" fill="#edf4fc" stroke="#1d5fae" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M162 360v-104l43.68 -31.4M110 308h104l43.68 -31.4M131.8 240.3h104v104" fill="none" stroke="#1d5fae" stroke-width="2.5"/>
+        <path d="M286 360h156v-156h-156z" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/>
+        <path d="M286 204l65.52 -47.2h156l-65.52 47.2zM442 360l65.52 -47.2v-156l-65.52 47.2z" fill="#fff7e6" stroke="#a85a00" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M338 360v-156l65.52 -47.2M286 308h156l65.52 -47.2M307.8 188.3h156v156" fill="none" stroke="#a85a00" stroke-width="2.5"/>
+        <path d="M390 360v-156l65.52 -47.2M286 256h156l65.52 -47.2M329.7 172.6h156v156" fill="none" stroke="#a85a00" stroke-width="2.5"/>
+        <path d="M540 360h208v-208h-208z" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/>
+        <path d="M540 152l87.36 -62.9h208l-87.36 62.9zM748 360l87.36 -62.9v-208l-87.36 62.9z" fill="#f4effc" stroke="#6a45b0" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M592 360v-208l87.36 -62.9M540 308h208l87.36 -62.9M561.8 136.3h208v208" fill="none" stroke="#6a45b0" stroke-width="2.5"/>
+        <path d="M644 360v-208l87.36 -62.9M540 256h208l87.36 -62.9M583.7 120.6h208v208" fill="none" stroke="#6a45b0" stroke-width="2.5"/>
+        <path d="M696 360v-208l87.36 -62.9M540 204h208l87.36 -62.9M605.5 104.8h208v208" fill="none" stroke="#6a45b0" stroke-width="2.5"/>
+        <text x="36" y="420" font-size="34" fill="#087d66" text-anchor="middle" font-weight="700">1</text>
+        <text x="162" y="420" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="700">8</text>
+        <text x="364" y="420" font-size="34" fill="#a85a00" text-anchor="middle" font-weight="700">27</text>
+        <text x="644" y="420" font-size="34" fill="#6a45b0" text-anchor="middle" font-weight="700">64</text>
+      </svg>
+    </figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SymPy</p>
+  <h2>Solving equations</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:.85fr 1fr;gap:50px;">
+      <div class="stack"><figure>
+      <svg viewBox="-3 -3 806 566" role="img" aria-label="The curve x cubed minus 2x minus 5 crosses zero once, at 2.0946">
+        <path d="M60 330H780" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M418 20V545" fill="none" stroke="#dbe8e2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="158" y="366" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">-2</text>
+        <text x="288" y="366" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">-1</text>
+        <text x="548" y="366" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">1</text>
+        <polyline class="a-draw" pathLength="1" points="93.0,533.1 99.5,522.5 106.0,512.3 112.5,502.6 119.0,493.4 125.5,484.6 132.0,476.2 138.5,468.3 145.0,460.8 151.5,453.7 158.0,447.0 164.5,440.7 171.0,434.8 177.5,429.2 184.0,424.0 190.5,419.2 197.0,414.7 203.5,410.5 210.0,406.6 216.5,403.1 223.0,399.9 229.5,396.9 236.0,394.3 242.5,391.9 249.0,389.8 255.5,387.9 262.0,386.3 268.5,384.9 275.0,383.7 281.5,382.7 288.0,382.0 294.5,381.4 301.0,381.1 307.5,380.9 314.0,380.9 320.5,381.0 327.0,381.3 333.5,381.7 340.0,382.2 346.5,382.9 353.0,383.6 359.5,384.5 366.0,385.4 372.5,386.5 379.0,387.6 385.5,388.7 392.0,389.9 398.5,391.1 405.0,392.4 411.5,393.7 418.0,395.0 424.5,396.3 431.0,397.6 437.5,398.9 444.0,400.1 450.5,401.3 457.0,402.4 463.5,403.5 470.0,404.6 476.5,405.5 483.0,406.4 489.5,407.1 496.0,407.8 502.5,408.3 509.0,408.7 515.5,409.0 522.0,409.1 528.5,409.1 535.0,408.9 541.5,408.6 548.0,408.0 554.5,407.3 561.0,406.3 567.5,405.1 574.0,403.7 580.5,402.1 587.0,400.2 593.5,398.1 600.0,395.7 606.5,393.1 613.0,390.1 619.5,386.9 626.0,383.4 632.5,379.5 639.0,375.3 645.5,370.8 652.0,366.0 658.5,360.8 665.0,355.2 671.5,349.3 678.0,343.0 684.5,336.3 691.0,329.2 697.5,321.7 704.0,313.8 710.5,305.4 717.0,296.6 723.5,287.4 730.0,277.7 736.5,267.5 743.0,256.9 749.5,245.7 756.0,234.1 762.5,222.0 769.0,209.3 775.5,196.1 782.0,182.4 788.5,168.2 795.0,153.3 801.5,138.0 808.0,122.0" fill="none" stroke="#1d5fae" stroke-width="6" stroke-linejoin="round"/>
+        <circle class="a-pop" style="--d:.8s" cx="690.3" cy="330" r="13" fill="#b3364a"/>
+        <text x="668.292" y="304" font-size="30" fill="#b3364a" text-anchor="end" font-weight="700">2.0946</text>
+        <text x="619.5" y="60" font-size="30" fill="#1d5fae" text-anchor="end" font-weight="700">x³ − 2x − 5</text>
+      </svg>
+    </figure></div>
+      <div class="stack">
+<pre class="s"><code class="language-python">sp.solve(x**2 - 5*x + 6, x)            # [2, 3]
+sp.solve([x + y - 10, x - y - 2],
+         [x, y])                       # {x: 6, y: 4}</code></pre>
+<h4>Newton’s example, exactly (Cardano) or numerically</h4>
+<p>\[\frac{2}{3\sqrt[3]{\frac{\sqrt{1929}}{18}+\frac52}} + \sqrt[3]{\frac{\sqrt{1929}}{18}+\frac52}\]</p>
+<pre class="s"><code class="language-python">sp.nsolve(x**3 - 2*x - 5, x, 2)  # 2.09455148154233</code></pre>
+<p class="muted small">The same root as with Newton’s method in <a href="../jax-quick-tour/">JAX in One Lecture</a>.</p>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SymPy</p>
+  <h2>Matrices, with numbers or with letters</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:.8fr 1fr;gap:60px;">
+      <div class="stack"><figure>
+      <canvas data-demo="eigen" width="760" height="620" role="img" aria-label="A circle is stretched by a matrix; two directions do not turn"></canvas>
+      <figcaption>The matrix acting on the unit circle</figcaption>
+    </figure></div>
+      <div class="stack">
+<pre class="s"><code class="language-python">M = sp.Matrix([[2, 1], [1, 2]])
+M.det(), M.inv(), M.eigenvals()</code></pre>
+<p>\[\det = 3,\quad M^{-1}=\begin{pmatrix}\tfrac23&-\tfrac13\\-\tfrac13&\tfrac23\end{pmatrix},\quad \lambda = 3,\,1\]</p>
+<pre class="s"><code class="language-python">a, b = sp.symbols("a b")
+sp.Matrix([[a, b], [b, a]]).eigenvals()</code></pre>
+<div class="callout">Eigenvalues \(a+b\) and \(a-b\): one answer for <em>all</em> such matrices.</div>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SymPy</p>
+  <h2>Recurrences: Fibonacci without the loop</h2>
+  <div class="body">
+    <pre class=""><code class="language-python">f = sp.Function("f")
+sp.rsolve(f(n + 2) - f(n + 1) - f(n), f(n), {f(0): 0, f(1): 1})</code></pre>
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:60px;">
+      <div class="stack"><p>\[f(n) = \frac{\sqrt5}{5}\left(\frac12+\frac{\sqrt5}{2}\right)^{n} - \frac{\sqrt5}{5}\left(\frac12-\frac{\sqrt5}{2}\right)^{n}\]</p></div>
+      <div class="stack"><figure>
+      <svg viewBox="-3 -3 896 166" role="img" aria-label="Fibonacci numbers 0 1 1 2 3 5 8 13">
+        <g class="a-pop" style="--d:0.0s"><rect x="0" y="20" width="96" height="86" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="48" y="76.3" font-size="38" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text></g>
+        <text x="48" y="142" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">n=0</text>
+        <g class="a-pop" style="--d:0.12s"><rect x="112" y="20" width="96" height="86" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="160" y="76.3" font-size="38" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text></g>
+        <text x="160" y="142" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">n=1</text>
+        <g class="a-pop" style="--d:0.24s"><rect x="224" y="20" width="96" height="86" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="272" y="76.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text></g>
+        <text x="272" y="142" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">n=2</text>
+        <g class="a-pop" style="--d:0.36s"><rect x="336" y="20" width="96" height="86" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="384" y="76.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">2</text></g>
+        <text x="384" y="142" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">n=3</text>
+        <g class="a-pop" style="--d:0.48s"><rect x="448" y="20" width="96" height="86" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="496" y="76.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">3</text></g>
+        <text x="496" y="142" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">n=4</text>
+        <g class="a-pop" style="--d:0.6s"><rect x="560" y="20" width="96" height="86" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="608" y="76.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">5</text></g>
+        <text x="608" y="142" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">n=5</text>
+        <g class="a-pop" style="--d:0.72s"><rect x="672" y="20" width="96" height="86" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="720" y="76.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">8</text></g>
+        <text x="720" y="142" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">n=6</text>
+        <g class="a-pop" style="--d:0.84s"><rect x="784" y="20" width="96" height="86" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="832" y="76.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">13</text></g>
+        <text x="832" y="142" font-size="22" fill="#56716a" text-anchor="middle" font-weight="500">n=7</text>
+      </svg>
+    </figure></div>
+    </div>
+    <div class="callout">Binet’s formula: full of \(\sqrt5\), and an <em>integer</em> for every \(n\).</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SymPy</p>
+  <h2>Differential equations: logistic growth</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr;gap:50px;">
+      <div class="stack">
+<p>\[y' = y\,(1-y), \qquad y(0) = \tfrac{1}{10}\]</p>
+<pre class="s"><code class="language-python">t = sp.symbols("t")
+yf = sp.Function("y")
+sp.dsolve(yf(t).diff(t) - yf(t)*(1 - yf(t)),
+          ics={yf(0): sp.Rational(1, 10)})</code></pre>
+<p>\[y(t) = \frac{1}{1 + 9e^{-t}}\]</p>
+</div>
+      <div class="stack"><figure>
+      <svg viewBox="-3 -3 806 486" role="img" aria-label="Logistic growth from 0.1 to 1">
+        <path d="M70 420H774M70 420V30" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M70 60H774" fill="none" stroke="#dbe8e2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+        <text x="54" y="69" font-size="26" fill="#56716a" text-anchor="end" font-weight="500">1</text>
+        <text x="54" y="390" font-size="26" fill="#b3364a" text-anchor="end" font-weight="700">0.1</text>
+        <text x="70" y="458" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">0</text>
+        <text x="246" y="458" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">2</text>
+        <text x="422" y="458" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">4</text>
+        <text x="598" y="458" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">6</text>
+        <text x="774" y="458" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">8</text>
+        <text x="422" y="486" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">t</text>
+        <polyline class="a-draw" style="--t:1.4s" pathLength="1" points="70.0,384.0 78.8,380.6 87.6,377.0 96.4,373.0 105.2,368.8 114.0,364.3 122.8,359.4 131.6,354.2 140.4,348.6 149.2,342.7 158.0,336.5 166.8,329.9 175.6,323.0 184.4,315.7 193.2,308.2 202.0,300.3 210.8,292.2 219.6,283.9 228.4,275.3 237.2,266.6 246.0,257.7 254.8,248.7 263.6,239.8 272.4,230.8 281.2,221.8 290.0,213.0 298.8,204.2 307.6,195.7 316.4,187.3 325.2,179.2 334.0,171.4 342.8,163.9 351.6,156.6 360.4,149.7 369.2,143.2 378.0,136.9 386.8,131.1 395.6,125.5 404.4,120.3 413.2,115.5 422.0,110.9 430.8,106.7 439.6,102.8 448.4,99.2 457.2,95.8 466.0,92.7 474.8,89.9 483.6,87.2 492.4,84.8 501.2,82.6 510.0,80.6 518.8,78.7 527.6,77.0 536.4,75.5 545.2,74.1 554.0,72.8 562.8,71.6 571.6,70.5 580.4,69.5 589.2,68.7 598.0,67.9 606.8,67.1 615.6,66.5 624.4,65.9 633.2,65.3 642.0,64.8 650.8,64.4 659.6,63.9 668.4,63.6 677.2,63.2 686.0,62.9 694.8,62.7 703.6,62.4 712.4,62.2 721.2,62.0 730.0,61.8 738.8,61.6 747.6,61.5 756.4,61.3 765.2,61.2 774.0,61.1" fill="none" stroke="#087d66" stroke-width="7"/>
+        <circle cx="70" cy="384.0" r="11" fill="#b3364a"/>
+      </svg>
+      <figcaption>The solution, drawn from the formula</figcaption>
+    </figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>Checking claims</h1>
+  <p class="sub">Four claims, four different endings</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/01-SymPy.ipynb">10-math-tools/01-SymPy.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/01-SymPy.ipynb">Open in Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="320" cy="586" rx="250" ry="16" fill="#eaf6f1" stroke="none"/>
+      <path d="M90 400h400l60 60v110H90z" fill="#fff"/>
+      <path d="M490 400v60h60" fill="#edf4fc"/>
+      <g class="a-bob"><path d="M250 250h140v40q0 20 40 30v40H210v-40q40-10 40-30z" fill="#bfe0d3"/><circle cx="320" cy="180" r="84" fill="#eaf6f1"/><rect x="196" y="360" width="248" height="24" rx="8" fill="#087d66"/></g>
+      <circle cx="450" cy="520" r="0"/>
+      <path d="M404 516l22 24l46-52" stroke="#087d66" stroke-width="14"/>
+    </g>
+    <g class="a-bob"><circle cx="290.1" cy="176" r="8.05" fill="#142b28"/><circle cx="349.9" cy="176" r="8.05" fill="#142b28"/><path d="M299.3 199q20.7 20.7 41.4 0" fill="none" stroke="#142b28" stroke-width="5.75" stroke-linecap="round"/><circle cx="264.8" cy="196.7" r="10.35" fill="#f2c9cf"/><circle cx="375.2" cy="196.7" r="10.35" fill="#f2c9cf"/></g>
+    <text x="230" y="482" font-size="30" font-weight="700" text-anchor="middle" fill="#56716a" style="font-family:var(--mono)">simplify(</text>
+    <text x="240" y="530" font-size="30" font-weight="700" text-anchor="middle" fill="#56716a" style="font-family:var(--mono)">lhs − rhs)</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Claim 1</p>
+  <h2>An identity: subtract and simplify</h2>
+  <div class="body">
+    <p>\[\frac{d}{dx}\,x^x = x^x(\ln x + 1)\]</p>
+    <pre class=""><code class="language-python">claim = x**x * (sp.log(x) + 1)
+sp.simplify(sp.diff(x**x, x) - claim)     # 0</code></pre>
+    <div class="callout">To check <b>lhs = rhs</b>, simplify <b>lhs − rhs</b>. If SymPy returns <em>0</em>, the claim holds.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Claim 2</p>
+  <h2>Gambler’s ruin: a formula to verify, not derive</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1046 272" role="img" aria-label="A random walk between 0 and N">
+        <path d="M40 150H1000" fill="none" stroke="#dbe8e2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="40" cy="150" r="26" fill="#ffffff" stroke="#b3364a" stroke-width="5"/>
+        <circle cx="136" cy="150" r="14" fill="#ffffff" stroke="#56716a" stroke-width="5"/>
+        <circle cx="232" cy="150" r="14" fill="#ffffff" stroke="#56716a" stroke-width="5"/>
+        <circle cx="328" cy="150" r="14" fill="#ffffff" stroke="#56716a" stroke-width="5"/>
+        <circle cx="424" cy="150" r="14" fill="#ffffff" stroke="#56716a" stroke-width="5"/>
+        <circle cx="520" cy="150" r="26" fill="#ffffff" stroke="#1d5fae" stroke-width="5"/>
+        <circle cx="616" cy="150" r="14" fill="#ffffff" stroke="#56716a" stroke-width="5"/>
+        <circle cx="712" cy="150" r="14" fill="#ffffff" stroke="#56716a" stroke-width="5"/>
+        <circle cx="808" cy="150" r="14" fill="#ffffff" stroke="#56716a" stroke-width="5"/>
+        <circle cx="904" cy="150" r="14" fill="#ffffff" stroke="#56716a" stroke-width="5"/>
+        <circle cx="1000" cy="150" r="26" fill="#ffffff" stroke="#087d66" stroke-width="5"/>
+        <text x="40" y="214" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="700">0</text>
+        <text x="1000" y="214" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">N</text>
+        <text x="520" y="214" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">k</text>
+        <text x="40" y="252" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">ruined</text>
+        <text x="1000" y="252" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">goal</text>
+        <path d="M530 118q44-60 86 4" fill="none" stroke="#087d66" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M600 92 L610.3 112.6" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="617.0,126.0 602.6,116.4 618.0,108.7" fill="#087d66"/>
+        <text x="610" y="66" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">win: p</text>
+        <path d="M510 118q-44-60-86 4" fill="none" stroke="#b3364a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M440 92 L429.7 112.6" fill="none" stroke="#b3364a" stroke-width="4"/><polygon points="423.0,126.0 422.0,108.7 437.4,116.4" fill="#b3364a"/>
+        <text x="430" y="66" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">lose: q = 1 − p</text>
+      </svg>
+    </figure>
+    <p>\[P(k) = \frac{1-r^k}{1-r^N}, \qquad r = \frac{q}{p}\]</p>
+    <div class="cols">
+      <div class="card blue"><h4>One bet later</h4><p>\(P(k) = p\,P(k+1) + q\,P(k-1)\)</p></div>
+      <div class="card green"><h4>The two ends</h4><p>\(P(0) = 0, \quad P(N) = 1\)</p></div>
+    </div>
+    <p class="src">The simulation of this game is in <a href="../numba-loops/">Numba: Fast Loops</a>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Claim 2</p>
+  <h2>Not 0! Is the formula wrong?</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">P = (1 - (q / p) ** k) / (1 - (q / p) ** N)
+diff = p * P.subs(k, k + 1) + q * P.subs(k, k - 1) - P
+sp.simplify(diff)</code></pre>
+    <p>\[\frac{p^{N-k+1}\left(-p(1-p)^{k-1} - (1-p)^k + (1-p)^{k-1}\right)}{-p^N + (1-p)^N}\]</p>
+    <div class="cols" data-step="1">
+      <div class="card rose"><h4>No</h4><p><code>simplify</code> is a heuristic. Failing to reach 0 proves <b>nothing</b>.</p></div>
+      <div class="card amber"><h4><code>diff.equals(0)</code> returns <code>None</code></h4><p>SymPy’s way of saying “I don’t know”.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Claim 2</p>
+  <h2>Two ways to go on</h2>
+  <div class="body fill">
+    <div class="cols " style="gap:60px;">
+      <div class="stack">
+<h3>1. Numbers</h3>
+<pre class="s"><code class="language-python">f_num = sp.lambdify((p, N, k), diff)
+rng = np.random.default_rng(0)
+[f_num(rng.uniform(0.1, 0.9), 20,
+       rng.integers(1, 20))
+ for _ in range(5)]</code></pre>
+<pre class="s out"><code>0.0, -8.1e-28, 7.9e-31,
+1.1e-16, 0.0</code></pre>
+<p>Zero, up to rounding: <em>evidence</em>.</p>
+</div>
+      <div class="stack">
+<h3>2. A better variable</h3>
+<p>\(r = q/p\), so \(p = \frac{1}{1+r}\) and \(q = \frac{r}{1+r}\)</p>
+<pre class="s"><code class="language-python">P_r = (1 - r**k) / (1 - r**N)
+sp.simplify((P_r.subs(k, k + 1)
+             + r * P_r.subs(k, k - 1))
+            / (1 + r) - P_r)   # 0
+P_r.subs(k, 0), P_r.subs(k, N) # 0, 1</code></pre>
+<p>Now SymPy gets 0: a symbolic <em>proof</em>.</p>
+</div>
+    </div>
+    <p class="src">Five random points with N = 20, values rounded to two digits</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Claim 2</p>
+  <h2>The fair game: how long does it last?</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:50px;">
+      <div class="stack">
+<p class="big">Claim: starting with \(k\) dollars, the game takes \(E(k) = k(N-k)\) bets on average.</p>
+<p>\[E(k) = 1 + \tfrac12 E(k+1) + \tfrac12 E(k-1)\]</p>
+<pre class="s"><code class="language-python">E = k * (N - k)
+sp.expand(1 + (E.subs(k, k + 1)
+               + E.subs(k, k - 1)) / 2 - E)   # 0
+E.subs(k, 0), E.subs(k, N)                    # 0, 0</code></pre>
+</div>
+      <div class="stack"><figure>
+      <svg viewBox="-3 -3 786 466" role="img" aria-label="Expected number of bets k(N-k) for N = 100">
+        <path d="M80.0 400H720.0" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline class="a-draw" pathLength="1" points="80.0,400.0 86.4,387.1 92.8,374.5 99.2,362.2 105.6,350.1 112.0,338.2 118.4,326.7 124.80000000000001,315.4 131.2,304.3 137.6,293.5 144.0,283.0 150.4,272.7 156.8,262.7 163.2,253.0 169.60000000000002,243.5 176.0,234.2 182.4,225.3 188.8,216.6 195.2,208.1 201.60000000000002,199.9 208.0,192.0 214.4,184.3 220.8,176.9 227.20000000000002,169.8 233.60000000000002,162.9 240.0,156.2 246.4,149.9 252.8,143.8 259.20000000000005,137.9 265.6,132.3 272.0,127.0 278.4,121.9 284.8,117.1 291.20000000000005,112.6 297.6,108.3 304.0,104.2 310.4,100.5 316.8,97.0 323.20000000000005,93.7 329.6,90.7 336.0,88.0 342.40000000000003,85.5 348.8,83.3 355.2,81.4 361.6,79.7 368.0,78.2 374.40000000000003,77.1 380.8,76.2 387.20000000000005,75.5 393.6,75.1 400.0,75.0 406.40000000000003,75.1 412.8,75.5 419.20000000000005,76.2 425.6,77.1 432.0,78.2 438.40000000000003,79.7 444.8,81.4 451.20000000000005,83.3 457.6,85.5 464.0,88.0 470.40000000000003,90.7 476.8,93.7 483.20000000000005,97.0 489.6,100.5 496.0,104.2 502.40000000000003,108.3 508.8,112.6 515.2,117.1 521.6,121.9 528.0,127.0 534.4000000000001,132.3 540.8,137.9 547.2,143.8 553.6,149.9 560.0,156.2 566.4000000000001,162.9 572.8,169.8 579.2,176.9 585.6,184.3 592.0,192.0 598.4,199.9 604.8000000000001,208.1 611.2,216.6 617.6,225.3 624.0,234.2 630.4,243.5 636.8000000000001,253.0 643.2,262.7 649.6,272.7 656.0,283.0 662.4,293.5 668.8000000000001,304.3 675.2,315.4 681.6,326.7 688.0,338.2 694.4000000000001,350.1 700.8000000000001,362.2 707.2,374.5 713.6,387.1 720.0,400.0" fill="none" stroke="#6a45b0" stroke-width="7"/>
+        <path d="M400.0 75.0V400" fill="none" stroke="#dbe8e2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+        <circle cx="400.0" cy="75.0" r="11" fill="#6a45b0"/>
+        <text x="400" y="51" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700">2500 bets</text>
+        <text x="80" y="438" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">0</text>
+        <text x="400" y="438" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">50</text>
+        <text x="720" y="438" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">100</text>
+      </svg>
+      <figcaption>\(N = 100\), number of bets against \(k\)</figcaption>
+    </figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Claim 3</p>
+  <h2>When SymPy gives up</h2>
+  <div class="body fill">
+    <p>\[\int_0^\infty \frac{x^3}{e^x-1}\,dx = \frac{\pi^4}{15} \qquad \text{(Planck’s radiation law)}\]</p>
+    <div class="cols">
+      <div class="stack"><pre class="s"><code class="language-python">sp.integrate(x**3 / (sp.exp(x) - 1), (x, 0, sp.oo))</code></pre><p>SymPy hands the integral back <b>unevaluated</b>.</p></div>
+      <div class="stack"><pre class="s"><code class="language-python">import mpmath as mp
+mp.mp.dps = 30      # 30 significant digits
+mp.quad(lambda t: t**3 / (mp.exp(t) - 1),
+        [0, mp.inf])</code></pre></div>
+    </div>
+    <table class="tight"><tr><td>integral</td><td class="mono"><em>6.49393940226682914909602217925</em></td></tr><tr><td>\(\pi^4/15\)</td><td class="mono"><em>6.49393940226682914909602217925</em></td></tr></table>
+    <div class="callout">30 matching digits: very strong <em>evidence</em>, still not a proof.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Claim 4</p>
+  <h2>“\(n^2+n+41\) is prime for every \(n \ge 0\)”</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:50px;">
+      <div class="stack"><figure>
+      <canvas data-demo="primes" width="860" height="640" role="img" aria-label="Values of n squared plus n plus 41 tested for primality"></canvas>
+      <figcaption>Every value is tested for divisors as it appears</figcaption>
+    </figure></div>
+      <div class="stack">
+<p class="big">Nobody can compute <b>all</b> \(n\). One counterexample is enough.</p>
+<pre class="s"><code class="language-python">for m in range(100):
+    if not sp.isprime(m**2 + m + 41):
+        print(m, m**2 + m + 41,
+              sp.factorint(m**2 + m + 41))
+        break</code></pre>
+<pre class="s out"><code>40 1681 {41: 2}</code></pre>
+<p data-step="1">Forty primes in a row, then \(1681 = 41^2\).</p>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Checking claims</p>
+  <h2>What did the check prove?</h2>
+  <div class="body">
+    <table>
+      <tr><th>What you saw</th><th>What you know</th></tr>
+      <tr class="hl"><td><code>simplify(lhs - rhs)</code> gives 0</td><td><b class="green">proved</b>, under the assumptions of the symbols</td></tr>
+      <tr><td>it does not give 0</td><td><b>nothing</b>: try other variables, or numbers</td></tr>
+      <tr><td>30 digits agree, or many random points</td><td><b class="amber">strong evidence</b></td></tr>
+      <tr><td>the numbers clearly differ</td><td><b class="rose">false</b>, or your code checks something else</td></tr>
+      <tr><td>one counterexample</td><td><b class="rose">false</b>, and that is a proof</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Checking claims</p>
+  <h2>Assumptions matter: is \(\sqrt{x^2} = x\)?</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:.8fr 1fr;gap:50px;">
+      <div class="stack"><figure>
+      <svg viewBox="-3 -3 726 436" role="img" aria-label="The square root of x squared is x on the right and minus x on the left">
+        <path d="M30 340H700M360 20V400" fill="none" stroke="#dbe8e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M360 340L60 60" fill="none" stroke="#b3364a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/>
+        <path d="M360 340L660 60" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/>
+        <text x="120" y="190" font-size="38" fill="#b3364a" text-anchor="middle" font-weight="700">−x</text>
+        <text x="610" y="190" font-size="38" fill="#087d66" text-anchor="middle" font-weight="700">x</text>
+        <text x="200" y="396" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">x &lt; 0</text>
+        <text x="520" y="396" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">x &gt; 0</text>
+      </svg>
+    </figure></div>
+      <div class="stack">
+<pre class="s"><code class="language-python">x = sp.symbols("x")
+sp.sqrt(x**2)              # sqrt(x**2)
+
+xp = sp.symbols("x_p", positive=True)
+sp.sqrt(xp**2)             # x_p</code></pre>
+<p>SymPy does not assume what you did not say.</p>
+<div class="callout amber">Many wrong answers of an AI are right under a <em class="amber">hidden assumption</em>: positive, real, integer, \(n \ge 1\), smooth.</div>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">From symbols to numbers</p>
+  <h2><code>lambdify</code>: a formula becomes a fast function</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 156" role="img" aria-label="SymPy expression to NumPy function">
+        <rect x="0" y="20" width="420" height="110" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="210" y="67.44" font-size="28" fill="#087d66" text-anchor="middle" font-weight="650">sin(x) · x²</text>
+        <text x="210" y="102.16" font-size="28" fill="#087d66" text-anchor="middle" font-weight="650">SymPy expression</text>
+        <path d="M430 75 L593.0 75.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="610.0,75.0 593.0,84.5 593.0,65.5" fill="#56716a"/>
+        <text x="520" y="56" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;">sp.lambdify</text>
+        <rect x="620" y="20" width="420" height="110" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="830" y="67.44" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">NumPy or JAX</text>
+        <text x="830" y="102.16" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">function</text>
+        <path d="M1050 75 L1213.0 75.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1230.0,75.0 1213.0,84.5 1213.0,65.5" fill="#56716a"/>
+        <text x="1140" y="56" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">arrays in</text>
+        <rect x="1240" y="20" width="420" height="110" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1450" y="85.5" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650">fast numbers</text>
+      </svg>
+    </figure>
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:50px;">
+      <div class="stack"><pre class="s"><code class="language-python">expr = sp.sin(x) * x**2
+df_np = sp.lambdify(x, sp.diff(expr, x), "numpy")
+xs = np.linspace(0, 3, 5)
+df_np(xs)
+jax.vmap(jax.grad(
+    lambda t: jax.numpy.sin(t) * t**2))(xs)</code></pre></div>
+      <div class="stack"><table class="tight"><tr><th class="r">x</th><th class="r">SymPy, then NumPy</th><th class="r">jax.grad</th></tr><tr><td class="r">0</td><td class="r">0</td><td class="r">0</td></tr><tr><td class="r">0.75</td><td class="r">1.43403313</td><td class="r">1.4340332</td></tr><tr><td class="r">1.5</td><td class="r">3.15164366</td><td class="r">3.1516438</td></tr><tr><td class="r">2.25</td><td class="r">0.32120042</td><td class="r">0.32120037</td></tr><tr><td class="r">3</td><td class="r">−8.06321242</td><td class="r">−8.063212</td></tr></table></div>
+    </div>
+    <p>Two independent derivatives, the same numbers. JAX uses float32, so it agrees to about 7 digits.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber">Q</span> Three claims from an AI</h2>
+  <div class="body">
+    <p class="big">Check each one with SymPy, and numerically when SymPy can’t decide. Which ones are true?</p>
+    <div class="cols" style="grid-template-columns:1.35fr 1.1fr .8fr">
+      <div class="card blue"><h4>Claim 1</h4><p>\[\int_0^1 \frac{x^4(1-x)^4}{1+x^2}\,dx = \frac{22}{7} - \pi\]</p><p>so \(\frac{22}{7} > \pi\)</p></div>
+      <div class="card amber"><h4>Claim 2</h4><p>\[\arctan x + \arctan\frac1x = \frac{\pi}{2}\]</p><p>for every \(x \ne 0\), “because its derivative is 0”</p></div>
+      <div class="card violet"><h4>Claim 3</h4><p>\[\sum_{n=1}^{\infty}\frac{1}{n^3} = \frac{\pi^3}{32}\]</p></div>
+    </div>
+    <p class="src">Reference solution: 10-math-tools/q_check_claims.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Working with an AI</p>
+  <h2>The AI writes the check. You run it</h2>
+  <div class="body">
+    <div class="callout blue" style="font-size:32px">I want to check this claim: … <b class="blue">(state it precisely, with all assumptions)</b>.<br>Write a SymPy script that checks it symbolically. If SymPy cannot decide, add a numerical check with mpmath at 30 digits, at several random points.<br>Print clearly whether the claim holds, and print a counterexample if it fails.</div>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Run it yourself</h4><p>not in the AI’s imagination</p></div>
+      <div class="card green"><h4>Read the claim</h4><p>Does the code check what you meant?</p></div>
+      <div class="card green"><h4>Read the assumptions</h4><p>Are they yours?</p></div>
+    </div>
+    <p>An AI is good at <b>writing</b> SymPy code, and SymPy is good at <b>checking</b>.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>More tools</h1>
+  <p class="sub">Digits, fast numerics, and all integers at once</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/02-More-Math-and-Stats-Tools.ipynb">10-math-tools/02-More-Math-and-Stats-Tools.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/02-More-Math-and-Stats-Tools.ipynb">Open in Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="320" cy="586" rx="250" ry="16" fill="#eaf6f1" stroke="none"/>
+      <path d="M180 330V160q0-30 24-30h12q24 0 24 30v170" fill="#edf4fc"/><path d="M180 200h26M180 240h26M180 280h26" stroke="#1d5fae" stroke-width="5"/>
+      <path d="M330 340V200l-44-54q34-60 88 0l-44 54" fill="#fff7e6"/>
+      <path d="M448 340l20-200" stroke-width="16"/><path d="M424 128q50-60 96 10l-46 20q-20-26-50-30z" fill="#fdf0f1"/>
+      <path d="M240 330q0-40 80-40t80 40" stroke-width="12"/>
+      <path d="M90 330h460v230q0 20-20 20H110q-20 0-20-20z" fill="#bfe0d3"/>
+      <path d="M90 416h460"/>
+      <rect x="282" y="394" width="76" height="48" rx="10" fill="#f3dba8"/>
+    </g>
+    <circle cx="288.8" cy="494" r="8.4" fill="#142b28"/><circle cx="351.2" cy="494" r="8.4" fill="#142b28"/><path d="M298.4 518q21.6 21.6 43.2 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/><circle cx="262.4" cy="515.6" r="10.8" fill="#f2c9cf"/><circle cx="377.6" cy="515.6" r="10.8" fill="#f2c9cf"/>
+    <text x="176" y="376" font-size="28" font-weight="700" text-anchor="middle" fill="#1d5fae" style="font-family:var(--mono)">mpmath</text>
+    <text x="320" y="376" font-size="28" font-weight="700" text-anchor="middle" fill="#a85a00" style="font-family:var(--mono)">SciPy</text>
+    <text x="468" y="376" font-size="28" font-weight="700" text-anchor="middle" fill="#b3364a" style="font-family:var(--mono)">Z3</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">mpmath</p>
+  <h2>Is this number an integer?</h2>
+  <div class="body fill">
+<figure>
+      <canvas data-demo="almost" width="1660" height="400" role="img" aria-label="Digits of e to the pi root 163 appear one by one"></canvas>
+      <figcaption>\(e^{\pi\sqrt{163}}\) with 17 digits (float64) and with 50 digits (mpmath)</figcaption>
+    </figure>
+    <div class="cols " style="">
+      <div class="stack"><pre class="s"><code class="language-python">np.exp(np.pi * np.sqrt(163))</code></pre></div>
+      <div class="stack"><pre class="s"><code class="language-python">mp.mp.dps = 50
+mp.exp(mp.pi * mp.sqrt(163))</code></pre></div>
+    </div>
+    <p class="center big">Twelve 9s after the point. Float64 has about 16 digits, so it cannot see them.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">mpmath</p>
+  <h2>What is this number?</h2>
+  <div class="body">
+    <p class="big">A simulation or an integral gives you a number. Is it something known?</p>
+    <pre class=""><code class="language-python">mp.identify(1.6449340668482264, ["pi**2"])     # ((1/6)*pi**2)
+mp.identify(0.6931471805599453, ["log(2)"])    # (1*log(2))
+mp.nsum(lambda n: 1 / n**2, [1, mp.inf])       # 1.64493406684823</code></pre>
+    <div class="cols">
+      <div class="card green"><h4>A guess</h4><p><code>identify</code> looks for a closed form with the constants you name.</p></div>
+      <div class="card amber"><h4>To be checked</h4><p>It only matches digits. Ask for more digits, or go back to SymPy.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">SciPy</p>
+  <h2>The everyday tool: fast, in float64</h2>
+  <div class="body">
+    <table>
+      <tr><th>Question</th><th>Call</th><th>Result</th></tr>
+      <tr><td>Planck’s integral</td><td><code>integrate.quad(lambda x: x**3 / np.expm1(x), 0, 200)</code></td><td class="mono">6.493939402266821<br><span class="muted">error ≤ 4e-8</span></td></tr>
+      <tr><td>Newton’s cubic</td><td><code>optimize.brentq(lambda x: x**3 - 2*x - 5, 2, 3)</code></td><td class="mono">2.094551481542327</td></tr>
+      <tr><td>Rosenbrock valley</td><td><code>optimize.minimize(rosenbrock, x0=[-1, 2])</code></td><td class="mono">[0.999996, 0.999991]<br><span class="muted">144 evaluations</span></td></tr>
+    </table>
+    <div class="callout">\(\pi^4/15 = 6.493939402266828\): SciPy agrees to 14 decimals, much better than its own cautious error estimate.</div>
+    <p class="muted"><code>np.expm1(x)</code> is \(e^x-1\) without losing digits near 0. The tail beyond 200 is negligible.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Z3</p>
+  <h2>A solver for statements about integers and bits</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1666 336" role="img" aria-label="Z3 takes variables and constraints and answers sat with a model or unsat">
+        <rect x="0" y="80" width="400" height="170" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="200" y="155.82" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650">variables</text>
+        <text x="200" y="197.98" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650">+ constraints</text>
+        <path d="M412 165 L541.0 165.0" fill="none" stroke="#56716a" stroke-width="6"/><polygon points="560.0,165.0 541.0,175.4 541.0,154.6" fill="#56716a"/>
+        <rect x="572" y="60" width="330" height="210" rx="30" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="737" y="187.4" font-size="64" fill="#6a45b0" text-anchor="middle" font-weight="650">Z3</text>
+        <path d="M914 120 L1051.9 75.8" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="1070.0,70.0 1055.1,85.7 1048.7,65.9" fill="#087d66"/>
+        <path d="M914 210 L1052.0 256.0" fill="none" stroke="#b3364a" stroke-width="6"/><polygon points="1070.0,262.0 1048.7,265.9 1055.3,246.1" fill="#b3364a"/>
+        <rect x="1084" y="10" width="576" height="120" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1372" y="81.9" font-size="34" fill="#087d66" text-anchor="middle" font-weight="650">sat: here is a model</text>
+        <rect x="1084" y="200" width="576" height="120" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="1372" y="271.9" font-size="34" fill="#b3364a" text-anchor="middle" font-weight="650">unsat: none exists</text>
+        <text x="1372" y="168" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500">or</text>
+      </svg>
+    </figure>
+    <div class="callout">Search for a <em>counterexample</em>. If the answer is <b>unsat</b>, there is none: that is a <em>proof</em>.</div>
+    <p>Two 32-bit numbers have \(2^{64}\) combinations. Z3 does not try them; it <b>reasons</b> about all of them at once.</p>
+    <p class="src"><a href="https://github.com/Z3Prover/z3">github.com/Z3Prover/z3</a>, an SMT solver · <code>pip install z3-solver</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Z3</p>
+  <h2>A classic bug: the average of two integers</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:60px;">
+      <div class="stack"><figure>
+      <canvas data-demo="ring" width="820" height="650" role="img" aria-label="A number ring from 0 to 2 to the 32 where the sum wraps around"></canvas>
+      <figcaption>3,000,000,000 + 2,000,000,000 as unsigned 32-bit integers, computed with real 32-bit arithmetic</figcaption>
+    </figure></div>
+      <div class="stack">
+<pre class="l"><code class="language-python">(a + b) / 2</code></pre>
+<p>The sum passes \(2^{32}\) and starts again from 0.</p>
+<table class="tight"><tr><td>wrapped sum</td><td class="r mono">705,032,704</td></tr><tr><td>“average”</td><td class="r mono rose">352,516,352</td></tr><tr><td>true average</td><td class="r mono green">2,500,000,000</td></tr></table>
+<div class="callout rose">For random pairs, about <b>half</b> of the averages are wrong.</div>
+<p class="src">Share measured on 10 million random pairs with NumPy <code>uint32</code></p>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Z3</p>
+  <h2>Ask for a counterexample</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">a, b = z3.BitVecs("a b", 32)          # 32-bit integers
+naive = z3.UDiv(a + b, 2)             # a + b wraps around
+exact = z3.Extract(31, 0, z3.UDiv(z3.ZeroExt(1, a) + z3.ZeroExt(1, b), 2))
+
+s = z3.Solver()
+s.add(naive != exact)                 # is there a counterexample?
+s.check()                             # sat
+s.model()                             # values of a and b that break it</code></pre>
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4><code>BitVecs</code></h4><p>integers with exactly 32 bits, overflow included</p></div>
+      <div class="card violet"><h4><code>ZeroExt</code></h4><p>one extra bit: the sum of the exact version fits in 33 bits</p></div>
+      <div class="card green"><h4><code>model()</code></h4><p>a concrete pair to put into your unit test</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Z3</p>
+  <h2>A known fix, for all pairs</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:50px;">
+      <div class="stack"><figure>
+      <svg viewBox="-3 -3 986 532" role="img" aria-label="The bit trick for 214 and 154, average 184">
+        <text x="250" y="44" font-size="30" fill="#1d5fae" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">a</text>
+        <rect x="280" y="0" width="60" height="62" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="310" y="42" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="350" y="0" width="60" height="62" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="380" y="42" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="420" y="0" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="450" y="42" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="490" y="0" width="60" height="62" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="520" y="42" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="560" y="0" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="590" y="42" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="630" y="0" width="60" height="62" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="660" y="42" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="700" y="0" width="60" height="62" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="730" y="42" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="770" y="0" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="800" y="42" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text><text x="960" y="44" font-size="34" fill="#1d5fae" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">214</text>
+        <text x="250" y="126" font-size="30" fill="#1d5fae" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">b</text>
+        <rect x="280" y="82" width="60" height="62" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="310" y="124" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="350" y="82" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="380" y="124" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="420" y="82" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="450" y="124" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="490" y="82" width="60" height="62" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="520" y="124" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="560" y="82" width="60" height="62" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="590" y="124" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="630" y="82" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="660" y="124" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="700" y="82" width="60" height="62" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="730" y="124" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="770" y="82" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="800" y="124" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text><text x="960" y="126" font-size="34" fill="#1d5fae" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">154</text>
+        <g data-step="1"><text x="250" y="228" font-size="30" fill="#087d66" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">a &amp; b</text>
+        <rect x="280" y="184" width="60" height="62" rx="8" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="310" y="226" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="350" y="184" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="380" y="226" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="420" y="184" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="450" y="226" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="490" y="184" width="60" height="62" rx="8" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="520" y="226" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="560" y="184" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="590" y="226" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="630" y="184" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="660" y="226" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="700" y="184" width="60" height="62" rx="8" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="730" y="226" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="770" y="184" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="800" y="226" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text><text x="960" y="228" font-size="34" fill="#087d66" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">146</text></g>
+        <g data-step="1"><text x="250" y="310" font-size="30" fill="#a85a00" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">a ^ b</text>
+        <rect x="280" y="266" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="310" y="308" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="350" y="266" width="60" height="62" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="380" y="308" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="420" y="266" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="450" y="308" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="490" y="266" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="520" y="308" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="560" y="266" width="60" height="62" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="590" y="308" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="630" y="266" width="60" height="62" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="660" y="308" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="700" y="266" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="730" y="308" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="770" y="266" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="800" y="308" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text><text x="960" y="310" font-size="34" fill="#a85a00" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">76</text></g>
+        <g data-step="2"><text x="250" y="392" font-size="30" fill="#a85a00" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">(a ^ b) &gt;&gt; 1</text>
+        <rect x="280" y="348" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="310" y="390" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="350" y="348" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="380" y="390" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="420" y="348" width="60" height="62" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="450" y="390" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="490" y="348" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="520" y="390" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="560" y="348" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="590" y="390" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="630" y="348" width="60" height="62" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="660" y="390" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="700" y="348" width="60" height="62" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="730" y="390" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="770" y="348" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="800" y="390" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text><text x="960" y="392" font-size="34" fill="#a85a00" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">38</text></g>
+        <g data-step="3"><text x="250" y="494" font-size="30" fill="#6a45b0" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">sum</text>
+        <rect x="280" y="450" width="60" height="62" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/><text x="310" y="492" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="350" y="450" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="380" y="492" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="420" y="450" width="60" height="62" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/><text x="450" y="492" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="490" y="450" width="60" height="62" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/><text x="520" y="492" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="560" y="450" width="60" height="62" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/><text x="590" y="492" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="630" y="450" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="660" y="492" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="700" y="450" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="730" y="492" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="770" y="450" width="60" height="62" rx="8" fill="#fff" stroke="#dbe8e2" stroke-width="3"/><text x="800" y="492" font-size="30" fill="#56716a" text-anchor="middle" font-weight="400" style="font-family:var(--mono);white-space:pre;">0</text><text x="960" y="494" font-size="34" fill="#6a45b0" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">184</text></g>
+      </svg>
+      <figcaption>214 and 154 in 8 bits: the average is 184</figcaption>
+    </figure></div>
+      <div class="stack">
+<pre class="l"><code class="language-python">(a &amp; b) + ((a ^ b) &gt;&gt; 1)</code></pre>
+<p>Bits that both have count fully. Bits that only one has count half. No carry out of the top.</p>
+<pre class="s"><code class="language-python">s = z3.Solver()
+s.add((a &amp; b) + z3.LShR(a ^ b, 1) != exact)
+s.check()      # unsat</code></pre>
+<div class="callout">No counterexample exists: <em>proved</em> for all \(2^{64}\) pairs.</div>
+<p class="src"><code>LShR</code>: shift right, filling with zeros. We also ran 10 million random pairs with NumPy: no difference.</p>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Z3</p>
+  <h2>It solves puzzles, too</h2>
+  <div class="body fill">
+    <figure style=--h:300px>
+      <svg style="overflow:visible" viewBox="-3 -3 1236 366" role="img" aria-label="SEND + MORE = MONEY, and its solution 9567 + 1085 = 10652">
+        <rect x="164" y="0" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="209" y="65.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">S</text>
+        <rect x="268" y="0" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="313" y="65.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">E</text>
+        <rect x="372" y="0" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="417" y="65.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">N</text>
+        <rect x="476" y="0" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="521" y="65.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">D</text>
+        <rect x="164" y="116" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="209" y="181.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">M</text>
+        <rect x="268" y="116" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="313" y="181.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">O</text>
+        <rect x="372" y="116" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="417" y="181.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">R</text>
+        <rect x="476" y="116" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="521" y="181.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">E</text>
+        <rect x="60" y="258" width="90" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="105" y="323.5" font-size="50" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">M</text>
+        <rect x="164" y="258" width="90" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="209" y="323.5" font-size="50" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">O</text>
+        <rect x="268" y="258" width="90" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="313" y="323.5" font-size="50" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">N</text>
+        <rect x="372" y="258" width="90" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="417" y="323.5" font-size="50" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">E</text>
+        <rect x="476" y="258" width="90" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="521" y="323.5" font-size="50" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">Y</text>
+        <path d="M50 235H580" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="106.8" y="182" font-size="60" fill="#142b28" text-anchor="middle" font-weight="700">+</text>
+        <g data-step="1"><rect x="804" y="0" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="849" y="65.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">9</text>
+        <rect x="908" y="0" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="953" y="65.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">5</text>
+        <rect x="1012" y="0" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1057" y="65.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">6</text>
+        <rect x="1116" y="0" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1161" y="65.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">7</text>
+        <rect x="804" y="116" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="849" y="181.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="908" y="116" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="953" y="181.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="1012" y="116" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1057" y="181.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">8</text>
+        <rect x="1116" y="116" width="90" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1161" y="181.5" font-size="50" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">5</text>
+        <rect x="700" y="258" width="90" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="745" y="323.5" font-size="50" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="804" y="258" width="90" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="849" y="323.5" font-size="50" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="908" y="258" width="90" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="953" y="323.5" font-size="50" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">6</text>
+        <rect x="1012" y="258" width="90" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1057" y="323.5" font-size="50" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">5</text>
+        <rect x="1116" y="258" width="90" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1161" y="323.5" font-size="50" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">2</text>
+        <path d="M690 235H1220" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="746.8" y="182" font-size="60" fill="#142b28" text-anchor="middle" font-weight="700">+</text></g>
+      </svg>
+      <figcaption>Every letter is a different digit. The one solution, confirmed by trying all assignments.</figcaption>
+    </figure>
+    <pre class="s"><code class="language-python">letters = z3.Ints("S E N D M O R Y")
+s.add(*[z3.And(0 &lt;= v, v &lt;= 9) for v in letters], z3.Distinct(letters), S != 0, M != 0)
+s.add(1000*S + 100*E + 10*N + D + 1000*M + 100*O + 10*R + E
+      == 10000*M + 1000*O + 100*N + 10*E + Y)</code></pre>
+    <p>You write down the <b>rules</b>. There is no search loop in your code.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber">Q</span> Two claims about bits</h2>
+  <div class="body">
+    <p class="big">Use Z3 on 32-bit unsigned integers <code>x</code>. If a claim is false, print the counterexample.</p>
+    <div class="cols">
+      <div class="card blue stack"><h4>Claim 1</h4><p><code>x &amp; (x - 1) == 0</code> exactly when <code>x</code> is a power of two.</p><p class="small muted">Hint: <code>z3.Or([x == (1 &lt;&lt; i) for i in range(32)])</code></p></div>
+      <div class="card violet stack"><h4>Claim 2</h4><p><code>x * 0xAAAAAAAB == 1</code> in 32-bit arithmetic exactly when <code>x == 3</code>.</p><p class="small muted">Multiplying by <code>0xAAAAAAAB</code> is how compilers divide by 3.</p></div>
+    </div>
+    <p class="src">Reference solution: 10-math-tools/q_z3_bits.py</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>Statistics</h1>
+  <p class="sub">Is it real, or could it be luck?</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/02-More-Math-and-Stats-Tools.ipynb">10-math-tools/02-More-Math-and-Stats-Tools.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/02-More-Math-and-Stats-Tools.ipynb">Open in Colab</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="320" cy="586" rx="250" ry="16" fill="#eaf6f1" stroke="none"/>
+      <path d="M210 340q0-150 110-150t110 150v170q0 60-110 60t-110-60z" fill="#dccff2"/>
+      <path d="M252 214q-10-60 20-74q24 14 30 50M388 214q10-60-20-74q-24 14-30 50" fill="#dccff2"/>
+      <path d="M214 380q-70 20-84-40M426 380q70 20 84-40"/>
+      <g class="a-bob"><rect x="70" y="210" width="86" height="120" rx="12" fill="#edf4fc" transform="rotate(-12 113 270)"/><rect x="484" y="210" width="86" height="120" rx="12" fill="#fff7e6" transform="rotate(12 527 270)"/></g>
+      <path d="M140 130q180-110 360 0" stroke="#6a45b0" stroke-dasharray="4 18"/><path d="M500 130l-8-32M500 130l-34-2" stroke="#6a45b0"/>
+      <path d="M250 470q70 26 140 0" stroke="#6a45b0" stroke-width="5"/>
+    </g>
+    <circle cx="286.2" cy="300" r="9.1" fill="#142b28"/><circle cx="353.8" cy="300" r="9.1" fill="#142b28"/><path d="M296.6 326q23.4 23.4 46.8 0" fill="none" stroke="#142b28" stroke-width="6.5" stroke-linecap="round"/><circle cx="257.6" cy="323.4" r="11.7" fill="#f2c9cf"/><circle cx="382.4" cy="323.4" r="11.7" fill="#f2c9cf"/>
+    <g class="a-bob"><text x="113" y="290" font-size="56" font-weight="700" text-anchor="middle" fill="#1d5fae" style="" transform="rotate(-12 113 290)">A</text><text x="527" y="290" font-size="56" font-weight="700" text-anchor="middle" fill="#a85a00" style="" transform="rotate(12 527 290)">B</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Statistics</p>
+  <h2>An A/B test: is B really better?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:.85fr 1fr;gap:60px;">
+      <div class="stack"><figure>
+      <svg viewBox="-3 -3 766 426" role="img" aria-label="120 clicks for A and 150 clicks for B, of 1000 visitors each">
+        <rect x="60" y="20" width="280" height="330" rx="14" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <rect class="a-rise" x="60" y="134" width="280" height="216" rx="8" fill="#1d5fae"/>
+        <text x="200" y="118" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700">120 clicks</text>
+        <text x="200" y="398" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">version A</text>
+        <rect x="460" y="20" width="280" height="330" rx="14" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <rect class="a-rise" x="460" y="80" width="280" height="270" rx="8" fill="#a85a00"/>
+        <text x="600" y="64" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="700">150 clicks</text>
+        <text x="600" y="398" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">version B</text>
+      </svg>
+      <figcaption>1000 visitors each. Bar heights are proportional to the clicks.</figcaption>
+    </figure></div>
+      <div class="stack">
+<pre class="s"><code class="language-python">z, p_z = proportions_ztest([120, 150],
+                           [1000, 1000])
+stats.chi2_contingency([[120, 880],
+                        [150, 850]])</code></pre>
+<table><tr><th>Test</th><th class="r">p-value</th><th>at 5%</th></tr><tr><td>two-proportion z-test</td><td class="r">0.0496</td><td><b class="green">significant</b></td></tr><tr><td>chi-square, with Yates</td><td class="r">0.0577</td><td><b class="rose">not significant</b></td></tr></table>
+<p class="big" data-step="1">Both are <em>approximations</em>.</p>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Statistics</p>
+  <h2>A third way without a formula: shuffle the labels</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:50px;">
+      <div class="stack"><figure>
+      <canvas data-demo="perm" width="1000" height="620" role="img" aria-label="Histogram of the difference between shuffled groups"></canvas>
+      <figcaption>10,000 new shuffles in your browser at every click. Colored: at least as far from 0 as the real difference of 3 points.</figcaption>
+    </figure></div>
+      <div class="stack">
+<p>If A and B were the same, the labels would be <b>arbitrary</b>. Shuffle them and look at the difference again.</p>
+<pre class="s"><code class="language-python">np.random.shuffle(data)
+d = data[len(x):].mean() \
+    - data[:len(x)].mean()
+if abs(d) &gt;= observed:
+    count += 1</code></pre>
+<div class="callout">200,000 shuffles: <b>p = 0.0572</b></div>
+<p class="src">The notebook’s Numba loop, run on a cloud CPU with seed 0. The exact value over all splits is 0.0576 (<code>scipy.stats.hypergeom</code>).</p>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Statistics</p>
+  <h2>The honest conclusion</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1666 296" role="img" aria-label="Three p-values close to 0.05">
+        <path d="M60 160H1560" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="60" y="150" width="456" height="20" fill="#eaf6f1"/>
+        <path d="M516 60V230" fill="none" stroke="#b3364a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+        <text x="516" y="266" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="700">0.05</text>
+        <circle cx="474" cy="160" r="15" fill="#1d5fae" class="a-pop"/>
+        <text x="454.4" y="130" font-size="30" fill="#1d5fae" text-anchor="end" font-weight="700">z-test 0.0496</text>
+        <circle cx="1265" cy="160" r="15" fill="#087d66" class="a-pop"/>
+        <text x="1264.8" y="130" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">shuffling 0.0572</text>
+        <circle cx="1317" cy="160" r="15" fill="#a85a00" class="a-pop"/>
+        <text x="1316.8" y="224" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700">chi-square 0.0577</text>
+      </svg>
+    </figure>
+    <p class="big">Weak evidence that B is better, <em>not quite significant</em> at 5%.</p>
+    <div class="callout">A p-value close to 0.05? Check <b>which test</b> was used, and whether another reasonable test changes the conclusion.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Statistics</p>
+  <h2>Regression with standard errors</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:50px;">
+      <div class="stack">
+<pre class="s"><code class="language-python">X = rng.normal(size=(200, 2))
+y = 2 + 3*X[:, 0] + 0*X[:, 1] \
+    + rng.normal(size=200)
+result = sm.OLS(y, sm.add_constant(X)).fit()
+result.summary(xname=["const", "x1", "x2"])</code></pre>
+<table class="tight"><tr><th></th><th class="r">coef</th><th class="r">std err</th><th class="r">P&gt;|t|</th><th class="r">[0.025, 0.975]</th></tr><tr><td><code>const</code></td><td class="r">1.997</td><td class="r">0.071</td><td class="r">0.000</td><td class="r">1.857, 2.137</td></tr><tr class="hl"><td><code>x1</code></td><td class="r">2.950</td><td class="r">0.072</td><td class="r">0.000</td><td class="r">2.807, 3.092</td></tr><tr><td><code>x2</code></td><td class="r">0.120</td><td class="r">0.070</td><td class="r">0.091</td><td class="r">−0.019, 0.258</td></tr></table>
+<p>scikit-learn gives the coefficients. <code>statsmodels</code> also tells you how far to trust them.</p>
+</div>
+      <div class="stack">
+<figure>
+      <svg viewBox="-3 -3 966 386" role="img" aria-label="95% confidence intervals of the three coefficients">
+        <path d="M180 10V330" fill="none" stroke="#b3364a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+        <text x="180" y="366" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">0</text>
+        <text x="410" y="366" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">1</text>
+        <text x="640" y="366" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">2</text>
+        <text x="870" y="366" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">3</text>
+        <text x="90" y="70" font-size="30" fill="#56716a" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">const</text>
+        <path d="M607 60H672" stroke="#56716a" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="639" cy="60" r="13" fill="#fff" stroke="#56716a" stroke-width="6"/>
+        <path d="M640 26v18" stroke="#142b28" stroke-width="5"/>
+        <text x="90" y="170" font-size="30" fill="#087d66" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">x1</text>
+        <path d="M826 160H891" stroke="#087d66" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="858" cy="160" r="13" fill="#fff" stroke="#087d66" stroke-width="6"/>
+        <path d="M870 126v18" stroke="#142b28" stroke-width="5"/>
+        <text x="90" y="270" font-size="30" fill="#a85a00" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">x2</text>
+        <path d="M176 260H239" stroke="#a85a00" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="207" cy="260" r="13" fill="#fff" stroke="#a85a00" stroke-width="6"/>
+        <path d="M180 226v18" stroke="#142b28" stroke-width="5"/>
+      </svg>
+      <figcaption>95% intervals. The black ticks mark the true values 2, 3 and 0.</figcaption>
+    </figure>
+<p>The interval of <code>x2</code> contains 0. Its estimate is not exactly 0: with noisy data it <b>never</b> is.</p>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Statistics</p>
+  <h2>At least 60 heads in 100 fair flips?</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1626 436" role="img" aria-label="Binomial distribution of 100 coin flips with the tail from 60 up">
+        <rect class="a-rise" x="40" y="379.9" width="32" height="0.6" fill="#bfe0d3"/>
+        <rect class="a-rise" x="78" y="379.8" width="32" height="0.6" fill="#bfe0d3"/>
+        <rect class="a-rise" x="116" y="379.5" width="32" height="0.6" fill="#bfe0d3"/>
+        <rect class="a-rise" x="154" y="378.9" width="32" height="1.1" fill="#bfe0d3"/>
+        <rect class="a-rise" x="192" y="377.9" width="32" height="2.1" fill="#bfe0d3"/>
+        <rect class="a-rise" x="230" y="376.0" width="32" height="4.0" fill="#bfe0d3"/>
+        <rect class="a-rise" x="268" y="372.8" width="32" height="7.2" fill="#bfe0d3"/>
+        <rect class="a-rise" x="306" y="367.6" width="32" height="12.4" fill="#bfe0d3"/>
+        <rect class="a-rise" x="344" y="359.4" width="32" height="20.6" fill="#bfe0d3"/>
+        <rect class="a-rise" x="382" y="347.3" width="32" height="32.7" fill="#bfe0d3"/>
+        <rect class="a-rise" x="420" y="330.1" width="32" height="49.9" fill="#bfe0d3"/>
+        <rect class="a-rise" x="458" y="307.0" width="32" height="73.0" fill="#bfe0d3"/>
+        <rect class="a-rise" x="496" y="277.5" width="32" height="102.5" fill="#bfe0d3"/>
+        <rect class="a-rise" x="534" y="241.7" width="32" height="138.3" fill="#bfe0d3"/>
+        <rect class="a-rise" x="572" y="200.8" width="32" height="179.2" fill="#bfe0d3"/>
+        <rect class="a-rise" x="610" y="157.0" width="32" height="223.0" fill="#bfe0d3"/>
+        <rect class="a-rise" x="648" y="113.4" width="32" height="266.6" fill="#bfe0d3"/>
+        <rect class="a-rise" x="686" y="73.7" width="32" height="306.3" fill="#bfe0d3"/>
+        <rect class="a-rise" x="724" y="41.8" width="32" height="338.2" fill="#bfe0d3"/>
+        <rect class="a-rise" x="762" y="21.1" width="32" height="358.9" fill="#bfe0d3"/>
+        <rect class="a-rise" x="800" y="13.9" width="32" height="366.1" fill="#bfe0d3"/>
+        <rect class="a-rise" x="838" y="21.1" width="32" height="358.9" fill="#bfe0d3"/>
+        <rect class="a-rise" x="876" y="41.8" width="32" height="338.2" fill="#bfe0d3"/>
+        <rect class="a-rise" x="914" y="73.7" width="32" height="306.3" fill="#bfe0d3"/>
+        <rect class="a-rise" x="952" y="113.4" width="32" height="266.6" fill="#bfe0d3"/>
+        <rect class="a-rise" x="990" y="157.0" width="32" height="223.0" fill="#bfe0d3"/>
+        <rect class="a-rise" x="1028" y="200.8" width="32" height="179.2" fill="#bfe0d3"/>
+        <rect class="a-rise" x="1066" y="241.7" width="32" height="138.3" fill="#bfe0d3"/>
+        <rect class="a-rise" x="1104" y="277.5" width="32" height="102.5" fill="#bfe0d3"/>
+        <rect class="a-rise" x="1142" y="307.0" width="32" height="73.0" fill="#bfe0d3"/>
+        <rect class="a-rise" x="1180" y="330.1" width="32" height="49.9" fill="#b3364a"/>
+        <rect class="a-rise" x="1218" y="347.3" width="32" height="32.7" fill="#b3364a"/>
+        <rect class="a-rise" x="1256" y="359.4" width="32" height="20.6" fill="#b3364a"/>
+        <rect class="a-rise" x="1294" y="367.6" width="32" height="12.4" fill="#b3364a"/>
+        <rect class="a-rise" x="1332" y="372.8" width="32" height="7.2" fill="#b3364a"/>
+        <rect class="a-rise" x="1370" y="376.0" width="32" height="4.0" fill="#b3364a"/>
+        <rect class="a-rise" x="1408" y="377.9" width="32" height="2.1" fill="#b3364a"/>
+        <rect class="a-rise" x="1446" y="378.9" width="32" height="1.1" fill="#b3364a"/>
+        <rect class="a-rise" x="1484" y="379.5" width="32" height="0.6" fill="#b3364a"/>
+        <rect class="a-rise" x="1522" y="379.8" width="32" height="0.6" fill="#b3364a"/>
+        <rect class="a-rise" x="1560" y="379.9" width="32" height="0.6" fill="#b3364a"/>
+        <path d="M30 380H1598" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="56" y="418" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">30</text>
+        <text x="436" y="418" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">40</text>
+        <text x="816" y="418" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">50</text>
+        <text x="1196" y="418" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="700">60</text>
+        <text x="1576" y="418" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">70</text>
+        <text x="1380" y="270" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="700">60 or more</text>
+        <text x="1380" y="308" font-size="34" fill="#b3364a" text-anchor="middle" font-weight="750">2.8%</text>
+      </svg>
+      <figcaption>Number of heads in 100 fair flips, exact probabilities</figcaption>
+    </figure>
+    <div class="cols " style="">
+      <div class="stack"><pre class="s"><code class="language-python">stats.binom.sf(59, 100, 0.5)  # exact</code></pre><p class="big center mono">0.02844</p></div>
+      <div class="stack"><pre class="s"><code class="language-python">1 - stats.norm.cdf(59.5, loc=50, scale=5)  # normal</code></pre><p class="big center mono">0.02872</p></div>
+    </div>
+    <p class="center"><code>sf(59)</code> is \(P(X > 59)\), so it includes 60.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber">Q</span> Does a 95% interval keep its promise?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr;gap:50px;">
+      <div class="stack">
+<p>A textbook claim: \(\bar x \pm t_{0.975,\,n-1}\frac{s}{\sqrt n}\) contains the true mean 95% of the time.</p>
+<ul><li>Draw 100,000 samples of size \(n\) and count the hits.</li><li>\(n = 5, 10, 30, 100\)</li><li>Samples from a normal distribution, then from an exponential distribution (true mean 1)</li></ul>
+<p class="big">When does the claim hold?</p>
+<p class="src">Reference solution: 10-math-tools/q_coverage.py</p>
+</div>
+      <div class="stack"><figure>
+      <canvas data-demo="cover" width="900" height="660" role="img" aria-label="Fifty confidence intervals around the true mean, two of them miss"></canvas>
+      <figcaption>What one interval per sample looks like: 50 normal samples of size 10, true mean 0</figcaption>
+    </figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Which tool?</p>
+  <h2>Which tool for which question?</h2>
+  <div class="body">
+    <table>
+      <tr><th>Question</th><th>Tool</th></tr>
+      <tr><td>Is this formula, identity, derivative or integral right?</td><td><b>SymPy</b>, then mpmath or SciPy for numbers</td></tr>
+      <tr><td>What is this number?</td><td><code>mpmath.identify</code>, the <a href="https://wayback.cecm.sfu.ca/projects/ISC/">Inverse Symbolic Calculator</a></td></tr>
+      <tr><td>Is this integer sequence known?</td><td><a href="https://oeis.org">OEIS</a>, the encyclopedia of integer sequences</td></tr>
+      <tr><td>Is it true for <b>all</b> integers or bit patterns in a range?</td><td><b>Z3</b>, which also finds counterexamples</td></tr>
+      <tr><td>Is this probability or statistical claim right?</td><td><code>scipy.stats</code>, <code>statsmodels</code>, and a <b>simulation</b></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Which tool?</p>
+  <h2>And when you need more</h2>
+  <div class="body">
+    <table>
+      <tr><th>Question</th><th>Tool</th></tr>
+      <tr><td>Optimization with constraints</td><td><code>scipy.optimize</code>, <a href="https://www.cvxpy.org">CVXPY</a></td></tr>
+      <tr><td>Graphs and networks</td><td><a href="https://networkx.org">NetworkX</a></td></tr>
+      <tr><td>Bayesian statistics</td><td><a href="https://www.pymc.io">PyMC</a>, <a href="https://num.pyro.ai">NumPyro</a> (built on JAX)</td></tr>
+      <tr><td>Serious computer algebra, number theory</td><td><a href="https://www.sagemath.org">SageMath</a>, <a href="https://pari.math.u-bordeaux.fr">PARI/GP</a>, Wolfram|Alpha</td></tr>
+      <tr class="hl"><td>A proof that is checked step by step</td><td><b>Lean</b></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>Two independent checks are better than one</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1666 256" role="img" aria-label="A formula and a simulation reach the same number">
+        <rect x="0" y="20" width="470" height="90" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="235" y="76.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650">a formula</text>
+        <rect x="0" y="150" width="470" height="90" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="235" y="206.9" font-size="34" fill="#a85a00" text-anchor="middle" font-weight="650">a simulation</text>
+        <path d="M482 65 L741.4 116.3" fill="none" stroke="#1d5fae" stroke-width="6"/><polygon points="760.0,120.0 739.3,126.5 743.4,106.1" fill="#1d5fae"/>
+        <path d="M482 195 L741.4 143.7" fill="none" stroke="#a85a00" stroke-width="6"/><polygon points="760.0,140.0 743.4,153.9 739.3,133.5" fill="#a85a00"/>
+        <rect x="772" y="60" width="380" height="140" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="962" y="141.9" font-size="34" fill="#087d66" text-anchor="middle" font-weight="650">the same number</text>
+        <path d="M1164 130 L1271.0 130.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="1290.0,130.0 1271.0,140.4 1271.0,119.6" fill="#087d66"/>
+        <text x="1310" y="142" font-size="34" fill="#087d66" text-anchor="start" font-weight="700">more convincing</text>
+      </svg>
+    </figure>
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4>Gambler’s ruin</h4><p>formula and simulation</p></div>
+      <div class="card green"><h4>The A/B test</h4><p>chi-square and shuffling</p></div>
+      <div class="card amber"><h4>Planck’s integral</h4><p>30 digits and \(\pi^4/15\)</p></div>
+    </div>
+    <div class="callout">Next: <a href="../lean-taste/">A Taste of Lean</a>, where every step of a proof is checked.</div>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>
