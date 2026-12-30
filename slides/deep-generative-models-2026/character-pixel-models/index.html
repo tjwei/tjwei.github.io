@@ -74,17 +74,6 @@
 </section>
 
 <section class="slide">
-  <p class="eyebrow">Character-Level Language Models</p>
-  <h2>What comes after “chai”?</h2>
-  <div class="body">
-    <p>A character model gives \(P(t\mid h)\): the distribution of the next character \(t\), given the history \(h\) of previous characters. It is estimated from a training text.</p>
-    <canvas data-demo="chai" width="1696" height="260" role="img" aria-label="After the history chai the next character is n 78 times and r 35 times"></canvas>
-    <p style="font-size:30px" class="muted">“chain”, “chair”: these are the only two continuations in the Shakespeare text.</p>
-    <p class="src">Counts from <a href="https://colab.research.google.com/github/norvig/pytudes/blob/main/ipynb/Goldberg.ipynb">Peter Norvig, The Effectiveness of Generative Language Models</a>, after Yoav Goldberg (2015)</p>
-  </div>
-</section>
-
-<section class="slide">
   <p class="eyebrow">n-gram Model</p>
   <h2>Unigram model</h2>
   <div class="body">
@@ -102,8 +91,38 @@
       <rect class="g" x="1257" y="8" width="190" height="84" rx="14"/>
       <text class="t" x="1352" y="60">house</text>
     </svg>
-    <div class="card green center" style="font-size:46px">\[P(t_1t_2t_3)=P(t_1)\,P(t_2)\,P(t_3)\]</div>
+    <div class="card green center" style="font-size:46px">\[P_{\text{uni}}(t_1t_2t_3)=P(t_1)\,P(t_2)\,P(t_3)\]</div>
     <p class="src">Reference: <a href="https://en.wikipedia.org/wiki/Word_n-gram_language_model">Wikipedia, Word n-gram language model</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">n-gram Model</p>
+  <h2>Unigram model: one table of probabilities</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:700px 1fr;gap:80px">
+      <table style="font-size:36px">
+        <tr><th>Word</th><th>Its probability in doc</th></tr>
+        <tr><td>a</td><td>0.1</td></tr>
+        <tr><td>world</td><td>0.2</td></tr>
+        <tr><td>likes</td><td>0.05</td></tr>
+        <tr><td>we</td><td>0.05</td></tr>
+        <tr><td>share</td><td>0.3</td></tr>
+        <tr><td>…</td><td>…</td></tr>
+      </table>
+      <div class="stack" style="gap:28px">
+        <div class="card green" data-step="1">
+          <p class="big">“we share a world”</p>
+          <p style="font-size:38px">\(0.05\times0.3\times0.1\times0.2=0.0003\)</p>
+        </div>
+        <div class="card amber" data-step="2">
+          <p class="big">“world a share we”</p>
+          <p style="font-size:38px">\(0.2\times0.1\times0.3\times0.05=0.0003\)</p>
+        </div>
+        <p data-step="2">Same words, same probability: a unigram model does not see the <em>order</em>.</p>
+      </div>
+    </div>
+    <p class="src">Table from <a href="https://en.wikipedia.org/wiki/Word_n-gram_language_model">Wikipedia, Word n-gram language model</a></p>
   </div>
 </section>
 
@@ -177,60 +196,23 @@
   <p class="eyebrow">n-gram Model</p>
   <h2>Approximate as a Markov chain of order <i>n</i></h2>
   <div class="body fill" style="gap:24px">
-    <p>Keep only the last \(n\) items of the history:</p>
-    <div class="card green center" style="font-size:44px;padding:14px 38px">\[P(x_1,\ldots,x_m)=\prod_{i=1}^{m}P(x_i\mid x_1,\ldots,x_{i-1})\approx\prod_{i=1}^{m}P(x_i\mid x_{i-n},\ldots,x_{i-1})\]</div>
+    <p>Look back only at the last few words:</p>
+    <div class="card green center" style="font-size:41px;padding:14px 24px">\[P(w_1,\ldots,w_m)=\prod_{i=1}^{m}P(w_i\mid w_1,\ldots,w_{i-1})\approx\prod_{i=2}^{m}P(w_i\mid w_{i-(n-1)},\ldots,w_{i-1})\]</div>
     <p data-step="1">Each factor is a ratio of counts in the training text:</p>
-    <div class="card center" data-step="1" style="font-size:42px;padding:14px 38px">\[P(x_i\mid x_{i-n},\ldots,x_{i-1})=\frac{\operatorname{count}(x_{i-n},\ldots,x_{i-1},x_i)}{\operatorname{count}(x_{i-n},\ldots,x_{i-1})}\]</div>
-    <p class="muted small" data-step="1">A bigram model has order 1, a trigram model has order 2.</p>
+    <div class="card center" data-step="1" style="font-size:42px;padding:14px 38px">\[P(w_i\mid w_{i-(n-1)},\ldots,w_{i-1})=\frac{\operatorname{count}(w_{i-(n-1)},\ldots,w_{i-1},w_i)}{\operatorname{count}(w_{i-(n-1)},\ldots,w_{i-1})}\]</div>
+    <p class="muted small" data-step="1">Bigram: \(n=2\), one word back. Trigram: \(n=3\), two words back.</p>
   </div>
 </section>
 
 <section class="slide">
   <p class="eyebrow">Character-Level Language Models</p>
-  <h2>The whole model in a few lines</h2>
-  <div class="body fill">
-    <div class="cols" style="grid-template-columns:1.1fr 1fr;gap:30px;align-items:start">
-      <div class="stack"><h4>Training is counting</h4><pre><code class="language-python" style="font-size:23px;line-height:1.65">class LanguageModel(defaultdict):
-    """A mapping of {'history': Counter(next_token)}."""
-
-    def __init__(self, order: int, tokens=()):
-        self.order = order
-        self.default_factory = Counter
-        self.train(tokens)
-
-    def train(self, tokens):
-        history = deque(maxlen=self.order)
-        for token in tokens:
-            self[cat(history)][token] += 1
-            history.append(token)
-        return self</code></pre></div>
-      <div class="stack"><h4>Generating is sampling</h4><pre><code class="language-python" style="font-size:23px;line-height:1.65"># a method of LanguageModel
-def generate(self, length=1000, start=()):
-    tokens = list(start)
-    while len(tokens) &lt; length:
-        history = cat(tokens[-self.order:])
-        tokens.append(random_token(self[history]))
-    return tokens
-
-def random_token(counter: Counter):
-    return random.choices(list(counter),
-        weights=list(counter.values()), k=1)[0]</code></pre></div>
+  <h2>Generative character-level language models</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card amber stack"><span><span class="tag amber">May 2015</span></span><h3><a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy’s blog post</a></h3><p>RNNs are unreasonably effective at generating text, character by character.</p></div>
+      <div class="card blue stack"><span><span class="tag blue">2015</span></span><h3><a href="https://nbviewer.org/gist/yoavg/d76121dfde2618422139">Yoav Goldberg’s notebook</a></h3><p>True, but a much simpler model, with <em class="blue">no neural net</em>, does about as well on English text.</p></div>
+      <div class="card green stack"><span><span class="tag">2019, revised 2024</span></span><h3><a href="https://colab.research.google.com/github/norvig/pytudes/blob/main/ipynb/Goldberg.ipynb">Peter Norvig’s notebook</a></h3><p>A variant of Goldberg’s: the whole model in a few lines of Python. We follow this one.</p></div>
     </div>
-    <p class="src">Code (shortened): <a href="https://colab.research.google.com/github/norvig/pytudes/blob/main/ipynb/Goldberg.ipynb">Peter Norvig, The Effectiveness of Generative Language Models</a>, after Yoav Goldberg (2015)</p>
-  </div>
-</section>
-
-<section class="slide">
-  <p class="eyebrow">Character-Level Language Models</p>
-  <h2>Longer history, better Shakespeare</h2>
-  <div class="body fill">
-    <div class="cols a-stagger" style="--n:3;gap:28px">
-      <div class="card amber"><h4>Order 4</h4><p class="small mono" style="font-size:25px">Harry noble an end<br>Do more that were I have do behind,<br>I go to judgment, and he as he,'that I have come.</p></div>
-      <div class="card green"><h4>Order 7</h4><p class="small mono" style="font-size:25px">LEONTES:<br>Say you this true at first inducement.<br><br>IAGO:<br>There is set for't! And now my deeds be grieves her question.</p></div>
-      <div class="card blue"><h4>Order 10</h4><p class="small mono" style="font-size:25px">First Citizen:<br>Woe to the hearts of men<br>The thing I am forbid;<br>Or study where I had and have it; and much more ease; for so I have.</p></div>
-    </div>
-    <div class="callout" data-step="1">Order 4 already captures the layout of a play and mostly English words, but not grammar or plot.</div>
-    <p class="src">Samples from <a href="https://colab.research.google.com/github/norvig/pytudes/blob/main/ipynb/Goldberg.ipynb">Peter Norvig, The Effectiveness of Generative Language Models</a>, after Yoav Goldberg (2015). Training text: 4,573,338 characters of Shakespeare.</p>
   </div>
 </section>
 
@@ -249,8 +231,452 @@ def random_token(counter: Counter):
   </div>
 </section>
 
+<section class="slide">
+  <p class="eyebrow">Character-Level Language Models</p>
+  <h2>Training data</h2>
+  <div class="body fill">
+    <p>How does the language model learn these probabilities? By observing a sequence of characters that we call the <em>training data</em>. Both Karpathy and Goldberg use the complete works of Shakespeare.</p>
+    <pre><code class="language-bash" style="font-size:25px">! [ -f shakespeare_input.txt ] || curl -O https://norvig.com/ngrams/shakespeare_input.txt
+! wc shakespeare_input.txt    # Print the number of lines, words, and characters
+! head shakespeare_input.txt  # First 10 lines</code></pre>
+    <div class="cols" style="grid-template-columns:600px 1fr;gap:40px">
+      <div class="card green" style="display:grid;align-content:center;gap:18px">
+        <p><b class="green" style="font-size:52px">167,204</b> lines</p>
+        <p><b class="green" style="font-size:52px">832,301</b> words</p>
+        <p><b class="green" style="font-size:52px">4,573,338</b> characters</p>
+      </div>
+      <div class="card"><p class="mono" style="font-size:26px;line-height:1.42">First Citizen:<br>Before we proceed any further, hear me speak.<br><br>All:<br>Speak, speak.<br><br>First Citizen:<br>You are all resolved rather to die than to famish?</p></div>
+    </div>
+    <p class="src">From <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a> (January 2024 version)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-Level Language Models</p>
+  <h2>Training is counting</h2>
+  <div class="body fill">
+    <pre><code class="language-python" style="font-size:28px;line-height:1.5">import random
+from collections import defaultdict, Counter
+
+class LanguageModel(defaultdict): """A mapping of {history: Counter(characters)}."""
+
+def train_LM(data: str, order: int) -&gt; LanguageModel:
+    """Train a character-level language model of given `order` on the training `data`."""
+    LM = LanguageModel(Counter)
+    LM.order = order
+    history = ''
+    for c in data:
+        LM[history][c] += 1
+        history = (history + c)[-order:]  # add c to history; truncate history to length `order`
+    return LM</code></pre>
+    <p class="src">From <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a> (January 2024 version)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-Level Language Models</p>
+  <h2>Generating: look at the last few characters</h2>
+  <div class="body fill">
+    <pre><code class="language-python" style="font-size:28px;line-height:1.5">def generate_text(LM: LanguageModel, length=1000, text='') -&gt; str:
+    """Generate a random text of `length` characters, with an optional start, from `LM`."""
+    while len(text) &lt; length:
+        history = text[-LM.order:]
+        text = text + random_sample(LM[history])
+    return text</code></pre>
+    <canvas data-demo="typing" width="1696" height="330" role="img" aria-label="Order 4: the last four characters are the history, one new character is sampled and appended, again and again"></canvas>
+    <p class="src">From <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a> (January 2024 version)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-Level Language Models</p>
+  <h2>One random draw</h2>
+  <div class="body fill">
+    <pre><code class="language-python" style="font-size:26px;line-height:1.42">def random_sample(counter: Counter) -&gt; str:
+    """Randomly sample from the counter, proportional to each entry's count."""
+    i = random.randint(1, sum(counter.values()))
+    cumulative = 0
+    for c in counter:
+        cumulative += counter[c]
+        if cumulative &gt;= i:
+            return c</code></pre>
+    <canvas data-demo="draw" width="1696" height="300" role="img" aria-label="Random numbers from 1 to 113 fall on a bar: 1 to 78 gives n, 79 to 113 gives r"></canvas>
+    <p class="src">From <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a> (January 2024 version)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-Level Language Models</p>
+  <h2>What comes after “chai”?</h2>
+  <div class="body fill">
+    <pre style="padding:18px 34px"><code class="language-python" style="font-size:28px;line-height:1.45">def P(c, h, LM=LM):
+    """The probability that character c follows history h."""
+    return LM[h][c] / sum(LM[h].values())</code></pre>
+    <canvas data-demo="chai" width="1696" height="260" role="img" aria-label="After the history chai the next character is n 78 times and r 35 times"></canvas>
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card center"><p class="mono small">P('s', 'the ')</p><p class="big"><b>0.093</b></p></div>
+      <div class="card green center"><p class="mono small">P('n', 'chai')</p><p class="big"><b class="green">0.690</b></p></div>
+      <div class="card blue center"><p class="mono small">P('r', 'chai')</p><p class="big"><b class="blue">0.310</b></p></div>
+      <div class="card rose center"><p class="mono small">P('s', 'chai')</p><p class="big"><b class="rose">0.0</b></p></div>
+    </div>
+    <p class="src">From <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a> (January 2024 version)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-Level Language Models</p>
+  <h2>Order 4 writes Shakespeare</h2>
+  <div class="body fill">
+    <pre style="padding:16px 34px"><code class="language-python" style="font-size:28px">print(generate_text(LM, text='ROMEO:'))</code></pre>
+    <div class="cols" style="--n:2;gap:32px">
+      <div class="card green"><p class="mono" style="font-size:25px;line-height:1.45">ROMEO:<br>The kill not my come.<br><br>FALSTAFF:<br>No, good, sister, whereforeson, and strive merry Blance; and by the like a heart of mind;<br>And him sough they bodied;<br>The could thy made know are corona's and proved,<br>To fresh are did call'd Messenge you into<br>termity.<br>On they found<br>they.</p></div>
+      <div class="card green"><p class="mono" style="font-size:25px;line-height:1.45">SHALLOW:<br>'Swound and cry a bravel your land, crystally carry with than and present they display<br>Is no remembrass, each and monkey, thrive does wife countain,<br>We will we marry, I<br>shall have I never ask, the reason thes:<br>He's good for me: thou and me good to bedded:<br>Again, thee, death made best.</p></div>
+    </div>
+    <p>It has the structure of a play and mostly English words, but <em>no coherence or plot</em>.</p>
+    <p class="src">From <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a> (January 2024 version)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-Level Language Models</p>
+  <h2>Linux kernel C++ code</h2>
+  <div class="body fill">
+    <p class="big">Goldberg’s point: the simple character-level model performs about as well as the much more complex RNN on Shakespearean text. But Karpathy also trained an RNN on <em>6 megabytes of Linux kernel code</em>.</p>
+    <pre><code class="language-bash" style="font-size:28px">! [ -f linux_input.txt ] || curl -O https://norvig.com/ngrams/linux_input.txt
+linux = open("linux_input.txt").read()
+! wc linux_input.txt</code></pre>
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green center"><p class="big"><b class="green">241,465</b></p><p>lines</p></div>
+      <div class="card blue center"><p class="big"><b class="blue">759,639</b></p><p>words</p></div>
+      <div class="card amber center"><p class="big"><b style="color:var(--amber)">6,206,997</b></p><p>characters</p></div>
+    </div>
+    <p class="src">From <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a> (January 2024 version)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-Level Language Models</p>
+  <h2>Order 10 writes C++</h2>
+  <div class="body fill">
+    <pre style="padding:16px 34px;flex-shrink:0"><code class="language-python" style="font-size:28px">print(generate_text(train_LM(linux, order=10), length=3000))</code></pre>
+    <div class="cols" style="grid-template-columns:1fr 1.28fr;gap:30px">
+      <pre><code style="font-size:24px;line-height:1.42">/*
+ * linux/kernel.h&gt;
+#include &lt;linux/vmalloc.h&gt;
+#include &lt;linux/seq_file.h&gt;
+#include &lt;linux/hrtimer.h&gt;
+#include &lt;linux/string.h&gt;
+#include &lt;linux/stat.h&gt;
+#include &lt;linux/module.h&gt;
+#include &lt;linux/kthread.h&gt;
+#include &lt;linux/kallsyms.h&gt;
+#include &lt;linux/splice.h&gt;
+#include &lt;linux/list.h&gt;</code></pre>
+      <pre><code class="language-cpp" style="font-size:24px;line-height:1.42">/* initiate RCU priority unchanged. Otherwise just see
+ * if we get it wrong the load-balancer moves */
+update_sched_clock_stable()) {
+    *(char **)kp-&gt;arg));      \
+}                             \
+for ((cmd) = kdb_base_commands, list) {
+    for (i = 0; i &lt; length; i++)
+    seq_printf(m, "Per CPU device: %d\n", ret);
+    return error;
+}
+
+if (skip_equal &amp;&amp; f-&gt;op != Audit_equal)
+        return 0;</code></pre>
+    </div>
+    <p>Goldberg’s verdict: “Order 10 is pretty much junk.”</p>
+    <p class="src">From <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a> (January 2024 version)</p>
+  </div>
+</section>
+
 <section class="slide section">
   <p class="no">2</p>
+  <h1>The Unreasonable Effectiveness of Recurrent Neural Networks</h1>
+  <p class="sub"><a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy blog</a>, May 21, 2015</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- desk -->
+    <path class="k" fill="#e3b983" d="M30 520H610V556H30Z"/>
+    <path class="k f" d="M80 556V620M560 556V620"/>
+    <!-- robot poet with a ruff -->
+    <path class="k" fill="#2f9d80" d="M112 520C112 420 150 366 230 366C310 366 348 420 348 520Z"/>
+    <circle class="k h" cx="230" cy="440" r="11" fill="#ffd76a"/><circle class="k h" cx="230" cy="484" r="11" fill="#ffd76a"/>
+    <g class="k" fill="#fff"><circle cx="138" cy="356" r="27"/><circle cx="322" cy="356" r="27"/><circle cx="172" cy="370" r="29"/><circle cx="288" cy="370" r="29"/><circle cx="230" cy="376" r="31"/></g>
+    <rect class="k" x="130" y="178" width="200" height="168" rx="44" fill="#bfe0d3"/>
+    <rect class="k h" x="158" y="214" width="144" height="84" rx="26" fill="#fff"/>
+    <circle class="eye" cx="200" cy="252" r="11"/><circle class="eye" cx="264" cy="252" r="11"/>
+    <path class="k f h" d="M216 272Q232 286 248 272"/>
+    <path class="k f h" d="M230 318V336M218 316H242"/>
+    <!-- beret -->
+    <path class="k" fill="#6a45b0" d="M118 186C112 128 180 104 244 112C318 120 352 152 340 186Z"/><path class="k f" d="M232 110C230 96 238 88 248 86"/>
+    <!-- the loop: its output goes back into its own ear -->
+    <path class="k f" style="stroke:#d98200" d="M330 236C430 214 470 130 400 78C330 28 120 20 74 104C46 156 66 208 116 236"/>
+    <path fill="#d98200" stroke="#d98200" stroke-width="6" stroke-linejoin="round" d="M126 242L94 240L110 214Z"/>
+    <circle class="k h" cx="336" cy="238" r="10" fill="#ffd76a"/>
+    <g class="a-bob"><rect class="k" x="196" y="4" width="68" height="68" rx="14" fill="#ffd76a"/><text x="230" y="54" text-anchor="middle" font-size="44" font-weight="700" fill="#142b28" style="font-family:var(--mono)">o</text></g>
+    <!-- parchment -->
+    <path class="k" fill="#fff7e6" d="M368 520L390 306H588L568 520Z"/>
+    <text x="470" y="374" text-anchor="middle" font-size="46" font-weight="700" fill="#142b28" style="font-family:var(--mono)">hello</text>
+    <path class="k f h" d="M412 410H508M408 442H480"/>
+    <!-- arm and quill -->
+    <path class="k f" stroke-width="10" d="M334 452C372 486 420 500 476 494" style="stroke-width:10"/>
+    <path class="k" fill="#edf4fc" d="M520 478C528 414 562 362 626 330C628 390 594 446 520 478Z"/><path class="k f h" d="M508 490C536 440 566 400 606 356"/>
+    <circle class="k" cx="484" cy="494" r="17" fill="#bfe0d3"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recurrent Neural Networks</p>
+  <h2>Sequences in, sequences out</h2>
+  <div class="body fill">
+    <svg viewBox="-45 0 1741 590" style="--h:590px" role="img" aria-label="Five ways to use a network on sequences: one to one, one to many, many to one, many to many, and synchronised many to many">
+      <defs><marker id="sq-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="sq-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker><marker id="sq-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker></defs>
+      <g class="a-stagger">
+        <g>
+          <rect x="-45" y="54" width="250" height="474" rx="34" fill="#f6f9f8"/>
+          <text class="t" x="80" y="34" style="font-size:32px">one to one</text>
+          <rect class="g" x="57" y="240" width="46" height="96" rx="8"/>
+          <rect class="r" x="57" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M80 403V341" marker-end="url(#sq-r)"/>
+          <rect class="b" x="57" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M80 237V175" marker-end="url(#sq-b)"/>
+          <text class="c" x="80" y="572" style="font-size:27px;fill:#142b28">image classification</text>
+        </g>
+        <g>
+          <rect x="246" y="54" width="300" height="474" rx="34" fill="#f6f9f8"/>
+          <text class="t" x="396" y="34" style="font-size:32px">one to many</text>
+          <rect class="g" x="296" y="240" width="46" height="96" rx="8"/>
+          <rect class="g" x="374" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M344 288H370" marker-end="url(#sq-g)"/>
+          <rect class="g" x="452" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M422 288H448" marker-end="url(#sq-g)"/>
+          <rect class="r" x="296" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M318 403V341" marker-end="url(#sq-r)"/>
+          <rect class="b" x="296" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M318 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="374" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M396 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="452" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M474 237V175" marker-end="url(#sq-b)"/>
+          <text class="c" x="396" y="572" style="font-size:27px;fill:#142b28">image captioning</text>
+        </g>
+        <g>
+          <rect x="583" y="54" width="300" height="474" rx="34" fill="#f6f9f8"/>
+          <text class="t" x="733" y="34" style="font-size:32px">many to one</text>
+          <rect class="g" x="632" y="240" width="46" height="96" rx="8"/>
+          <rect class="g" x="710" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M680 288H707" marker-end="url(#sq-g)"/>
+          <rect class="g" x="788" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M758 288H785" marker-end="url(#sq-g)"/>
+          <rect class="r" x="632" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M655 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="710" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M733 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="788" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M811 403V341" marker-end="url(#sq-r)"/>
+          <rect class="b" x="788" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M811 237V175" marker-end="url(#sq-b)"/>
+          <text class="c" x="733" y="572" style="font-size:27px;fill:#142b28">sentiment analysis</text>
+        </g>
+        <g>
+          <rect x="920" y="54" width="440" height="474" rx="34" fill="#f6f9f8"/>
+          <text class="t" x="1140" y="34" style="font-size:32px">many to many</text>
+          <rect class="g" x="960" y="240" width="46" height="96" rx="8"/>
+          <rect class="g" x="1038" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1008 288H1036" marker-end="url(#sq-g)"/>
+          <rect class="g" x="1116" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1086 288H1114" marker-end="url(#sq-g)"/>
+          <rect class="g" x="1194" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1164 288H1192" marker-end="url(#sq-g)"/>
+          <rect class="g" x="1272" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1242 288H1270" marker-end="url(#sq-g)"/>
+          <rect class="r" x="960" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M984 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="1038" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M1062 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="1116" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M1140 403V341" marker-end="url(#sq-r)"/>
+          <rect class="b" x="1116" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1140 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="1194" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1218 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="1272" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1296 237V175" marker-end="url(#sq-b)"/>
+          <text class="c" x="1140" y="572" style="font-size:27px;fill:#142b28">machine translation</text>
+        </g>
+        <g>
+          <rect x="1396" y="54" width="300" height="474" rx="34" fill="#f6f9f8"/>
+          <text class="t" x="1546" y="34" style="font-size:32px">many to many</text>
+          <rect class="g" x="1445" y="240" width="46" height="96" rx="8"/>
+          <rect class="g" x="1523" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1493 288H1520" marker-end="url(#sq-g)"/>
+          <rect class="g" x="1601" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1571 288H1598" marker-end="url(#sq-g)"/>
+          <rect class="r" x="1445" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M1468 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="1523" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M1546 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="1601" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M1624 403V341" marker-end="url(#sq-r)"/>
+          <rect class="b" x="1445" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1468 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="1523" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1546 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="1601" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1624 237V175" marker-end="url(#sq-b)"/>
+          <text class="c" x="1546" y="572" style="font-size:27px;fill:#142b28">video frame labels</text>
+        </g>
+      </g>
+    </svg>
+    <p class="center"><b class="rose">Red</b>: input vectors. <b class="green">Green</b>: the RNN’s state. <b class="blue">Blue</b>: output vectors.</p>
+    <p class="src center">Redrawn after <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recurrent Neural Networks</p>
+  <h2>A character-level RNN learns “hello”</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1050px 1fr;gap:56px">
+      <figure><svg viewBox="30 0 1050 736" style="--h:736px" role="img" aria-label="A character RNN reads h, e, l, l and is trained to predict e, l, l, o">
+          <defs><marker id="ch-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="ch-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker><marker id="ch-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker></defs>
+          <text class="t e" x="240" y="40" style="font-size:30px;fill:#087d66">target chars</text>
+          <text class="t e" x="240" y="148" style="font-size:30px;fill:#1d5fae">output layer</text>
+          <text class="t e" x="240" y="378" style="font-size:30px;fill:#087d66">hidden layer</text>
+          <text class="t e" x="240" y="600" style="font-size:30px;fill:#b3364a">input layer</text>
+          <text class="t e" x="240" y="716" style="font-size:30px;fill:#142b28">input chars</text>
+          <g>
+            <text class="t" x="330" y="40" style="font-size:36px;fill:#087d66">“e”</text>
+            <rect class="b" x="274" y="58" width="112" height="170" rx="10"/>
+            <text class="t" x="330" y="94" style="font-size:30px;font-weight:500;fill:#b3364a">1.0</text>
+            <text class="t" x="330" y="133" style="font-size:30px;font-weight:800;fill:#087d66">2.2</text>
+            <text class="t" x="330" y="172" style="font-size:30px;font-weight:500;fill:#b3364a">−3.0</text>
+            <text class="t" x="330" y="211" style="font-size:30px;font-weight:500;fill:#b3364a">4.1</text>
+            <path class="ln" style="stroke:#1d5fae" d="M330 299V236" marker-end="url(#ch-b)"/>
+            <rect class="g" x="274" y="302" width="112" height="134" rx="10"/>
+            <text class="t" x="330" y="340" style="font-size:30px;font-weight:500">0.3</text>
+            <text class="t" x="330" y="379" style="font-size:30px;font-weight:500">−0.1</text>
+            <text class="t" x="330" y="418" style="font-size:30px;font-weight:500">0.9</text>
+            <path class="ln" style="stroke:#b3364a" d="M330 507V444" marker-end="url(#ch-r)"/>
+            <rect class="r" x="274" y="510" width="112" height="170" rx="10"/>
+            <text class="t" x="330" y="546" style="font-size:30px;font-weight:800">1</text>
+            <text class="t" x="330" y="585" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="330" y="624" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="330" y="663" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="330" y="716" style="font-size:36px">“h”</text>
+          </g>
+          <g data-step="1">
+            <text class="t" x="545" y="40" style="font-size:36px;fill:#087d66">“l”</text>
+            <rect class="b" x="489" y="58" width="112" height="170" rx="10"/>
+            <text class="t" x="545" y="94" style="font-size:30px;font-weight:500;fill:#b3364a">0.5</text>
+            <text class="t" x="545" y="133" style="font-size:30px;font-weight:500;fill:#b3364a">0.3</text>
+            <text class="t" x="545" y="172" style="font-size:30px;font-weight:800;fill:#087d66">−1.0</text>
+            <text class="t" x="545" y="211" style="font-size:30px;font-weight:500;fill:#b3364a">1.2</text>
+            <path class="ln" style="stroke:#1d5fae" d="M545 299V236" marker-end="url(#ch-b)"/>
+            <rect class="g" x="489" y="302" width="112" height="134" rx="10"/>
+            <text class="t" x="545" y="340" style="font-size:30px;font-weight:500">1.0</text>
+            <text class="t" x="545" y="379" style="font-size:30px;font-weight:500">0.3</text>
+            <text class="t" x="545" y="418" style="font-size:30px;font-weight:500">0.1</text>
+            <path class="ln" style="stroke:#b3364a" d="M545 507V444" marker-end="url(#ch-r)"/>
+            <rect class="r" x="489" y="510" width="112" height="170" rx="10"/>
+            <text class="t" x="545" y="546" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="545" y="585" style="font-size:30px;font-weight:800">1</text>
+            <text class="t" x="545" y="624" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="545" y="663" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="545" y="716" style="font-size:36px">“e”</text>
+            <path class="ln" style="stroke:#087d66" d="M389 369H485" marker-end="url(#ch-g)"/>
+          </g>
+          <g data-step="2">
+            <text class="t" x="760" y="40" style="font-size:36px;fill:#087d66">“l”</text>
+            <rect class="b" x="704" y="58" width="112" height="170" rx="10"/>
+            <text class="t" x="760" y="94" style="font-size:30px;font-weight:500;fill:#b3364a">0.1</text>
+            <text class="t" x="760" y="133" style="font-size:30px;font-weight:500;fill:#b3364a">0.5</text>
+            <text class="t" x="760" y="172" style="font-size:30px;font-weight:800;fill:#087d66">1.9</text>
+            <text class="t" x="760" y="211" style="font-size:30px;font-weight:500;fill:#b3364a">−1.1</text>
+            <path class="ln" style="stroke:#1d5fae" d="M760 299V236" marker-end="url(#ch-b)"/>
+            <rect class="g" x="704" y="302" width="112" height="134" rx="10"/>
+            <text class="t" x="760" y="340" style="font-size:30px;font-weight:500">0.1</text>
+            <text class="t" x="760" y="379" style="font-size:30px;font-weight:500">−0.5</text>
+            <text class="t" x="760" y="418" style="font-size:30px;font-weight:500">−0.3</text>
+            <path class="ln" style="stroke:#b3364a" d="M760 507V444" marker-end="url(#ch-r)"/>
+            <rect class="r" x="704" y="510" width="112" height="170" rx="10"/>
+            <text class="t" x="760" y="546" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="760" y="585" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="760" y="624" style="font-size:30px;font-weight:800">1</text>
+            <text class="t" x="760" y="663" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="760" y="716" style="font-size:36px">“l”</text>
+            <path class="ln" style="stroke:#087d66" d="M604 369H700" marker-end="url(#ch-g)"/>
+          </g>
+          <g data-step="3">
+            <text class="t" x="975" y="40" style="font-size:36px;fill:#087d66">“o”</text>
+            <rect class="b" x="919" y="58" width="112" height="170" rx="10"/>
+            <text class="t" x="975" y="94" style="font-size:30px;font-weight:500;fill:#b3364a">0.2</text>
+            <text class="t" x="975" y="133" style="font-size:30px;font-weight:500;fill:#b3364a">−1.5</text>
+            <text class="t" x="975" y="172" style="font-size:30px;font-weight:500;fill:#b3364a">−0.1</text>
+            <text class="t" x="975" y="211" style="font-size:30px;font-weight:800;fill:#087d66">2.2</text>
+            <path class="ln" style="stroke:#1d5fae" d="M975 299V236" marker-end="url(#ch-b)"/>
+            <rect class="g" x="919" y="302" width="112" height="134" rx="10"/>
+            <text class="t" x="975" y="340" style="font-size:30px;font-weight:500">−0.3</text>
+            <text class="t" x="975" y="379" style="font-size:30px;font-weight:500">0.9</text>
+            <text class="t" x="975" y="418" style="font-size:30px;font-weight:500">0.7</text>
+            <path class="ln" style="stroke:#b3364a" d="M975 507V444" marker-end="url(#ch-r)"/>
+            <rect class="r" x="919" y="510" width="112" height="170" rx="10"/>
+            <text class="t" x="975" y="546" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="975" y="585" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="975" y="624" style="font-size:30px;font-weight:800">1</text>
+            <text class="t" x="975" y="663" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="975" y="716" style="font-size:36px">“l”</text>
+            <path class="ln" style="stroke:#087d66" d="M819 369H915" marker-end="url(#ch-g)"/>
+            <text class="t s" x="988" y="280" style="font-size:28px;fill:#1d5fae">W_hy</text>
+            <text class="t s" x="988" y="486" style="font-size:28px;fill:#b3364a">W_xh</text>
+            <text class="t" x="867" y="352" style="font-size:28px;fill:#087d66">W_hh</text>
+          </g>
+        </svg></figure>
+      <div class="stack">
+        <p>Four letters: <b>h, e, l, o</b>. Each input is a one-hot vector.</p>
+        <div class="card green"><p>Training pushes the <b class="green">green</b> scores up and the <b class="rose">red</b> ones down.</p></div>
+        <p>The state carries what was read so far, with the same three matrices at every step.</p>
+        <p class="small">With probabilities: <a href="../autoregressive-models/#22">Autoregressive Models</a>. Better cells: <a href="../understanding-lstm/">Understanding LSTM</a></p>
+        <p class="src">Redrawn after <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recurrent Neural Networks</p>
+  <h2>The RNN writes Shakespeare</h2>
+  <div class="body fill">
+    <p><b class="green">3-layer</b> RNN, <b class="green">512</b> hidden nodes on each layer, all the works of Shakespeare in one <b class="blue">4.4 MB</b> file, trained for <b style="color:var(--amber)">a few hours</b>:</p>
+    <div class="cols" style="--n:2;gap:28px">
+      <div class="card"><p class="mono" style="font-size:25px;line-height:1.42">PANDARUS:<br>Alas, I think he shall be come approached and the day<br>When little srain would be attain'd into being never fed,<br>And who is but a chain and subjects of his death,<br>I should not sleep.<br><br>Second Senator:<br>They are away this miseries, produced upon my soul,<br>Breaking and strongly should be buried, when I perish<br>The earth and thoughts of many states.</p></div>
+      <div class="card"><p class="mono" style="font-size:25px;line-height:1.42">DUKE VINCENTIO:<br>Well, your wit is in the care of side and that.<br><br>Second Lord:<br>They would be ruled after this chamber, and<br>my fair nues begun out of the fact, to be conveyed,<br>Whose noble souls I'll have the heart of the wars.<br><br>Clown:<br>Come, sir, I will make did behold your worship.<br><br>VIOLA:<br>I'll drink it.</p></div>
+    </div>
+    <p class="src">From <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recurrent Neural Networks</p>
+  <h2>The RNN writes algebraic geometry</h2>
+  <div class="body fill">
+    <figure style="--h:665px"><img src="img/fake-math-1.webp" alt="A page of generated mathematics that looks like algebraic geometry: proofs, lemmas, formulas and references that make no sense"><figcaption>Trained on the LaTeX source (16 MB) of a book on algebraic stacks. The sampled LaTeX almost compiles.</figcaption></figure>
+    <p class="src center">From <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recurrent Neural Networks</p>
+  <h2>“Proof. Omitted.”</h2>
+  <div class="body fill">
+    <figure style="--h:665px"><img src="img/fake-math-2.webp" alt="Another generated page: it starts with Proof. Omitted. and on the right tries to draw a commutative diagram"><figcaption>It has learned to skip a proof (top left), and it even tries a commutative diagram (right).</figcaption></figure>
+    <p class="src center">From <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
   <h1>PixelRNN and PixelCNN</h1>
   <p class="sub">The same idea, one pixel at a time</p>
   <figure class="art"><canvas data-demo="painter" width="640" height="640" role="img" aria-label="A robot paints a small picture pixel by pixel, sampling every pixel given the ones before it"></canvas></figure>
@@ -740,6 +1166,19 @@ def random_token(counter: Counter):
       <text data-step="3" class="c" x="1345" y="190">multiply</text>
     </svg>
     <p class="src">Equation from <a href="https://papers.nips.cc/paper/2016/file/b1301141feffabac455e1f90a7de2054-Paper.pdf">van den Oord et al., Conditional Image Generation with PixelCNN Decoders, 2016</a>. \(k\) is the layer, \(f\) the filter, \(g\) the gate.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN</p>
+  <h2>Samples: CIFAR-10 and ImageNet 32×32</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2;gap:60px">
+      <figure style="--h:560px"><img src="img/samples-cifar10.webp" alt="90 small generated pictures from the CIFAR-10 model: patches of color and texture that almost look like animals and cars"><figcaption style="font-size:28px">trained on <b>CIFAR-10</b></figcaption></figure>
+      <figure style="--h:560px"><img src="img/samples-imagenet32.webp" alt="90 small generated pictures from the ImageNet model, with more global structure"><figcaption style="font-size:28px">trained on <b>ImageNet 32×32</b>: larger model, much more data</figcaption></figure>
+    </div>
+    <p class="center">Local dependencies are captured well. The ImageNet model seems better at <em>global structures</em>.</p>
+    <p class="src center">Figure 7 of <a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a></p>
   </div>
 </section>
 

@@ -28,6 +28,34 @@
     } };
   });
 
+  /* ---------- generate_text, order 4: the first characters of the notebook's own sample ---------- */
+  demo('typing', ({ ctx: c, W, H, P }) => {
+    const start = 'ROMEO:', all = 'ROMEO:\nThe kill not my come.', K = all.length - start.length, D = 11.4;
+    const cell = (s, x, y, w, h, fill, st, size) => { box(c, x, y, w, h, 12, fill, st); if (s === ' ') { const m = x + w / 2, b = y + h * .66; line(c, [[m - 13, b - 9], [m - 13, b], [m + 13, b], [m + 13, b - 9]], P.muted, 4); } else text(c, s === '\n' ? '\\n' : s, x + w / 2, y + h / 2 + size * .36, s === '\n' ? size * .8 : size, s === '\n' ? P.muted : P.ink, { a: 'center', w: 650, mono: 1 }); };
+    return { dur: 12.6, draw(t) {
+      c.clearRect(0, 0, W, H); const q = clamp((t - .8) / D) * K, k = Math.min(K - 1, Math.floor(q)), f = t >= D + .8 ? 1 : q - k, n = start.length + k, hist = all.slice(n - 4, n), next = all[n], here = ease((f - .12) / .3), down = ease((f - .5) / .35);
+      text(c, 'history = text[-4:]', 676, 34, 27, P.muted, { a: 'center' }); text(c, 'random_sample', 1188, 34, 27, P.muted, { a: 'center' });
+      [...hist].forEach((s, i) => cell(s, 460 + 110 * i, 56, 96, 104, P.blueBg, P.blue, 48)); arrow(c, [916, 108], [1108, 108], P.muted);
+      box(c, 1140, 56, 96, 104, 12, '#fff', P.line); if (here) { c.globalAlpha = here; cell(next, 1140, 56, 96, 104, P.amberBg, P.amber, 48); c.globalAlpha = 1; }
+      const w = 52, x0 = (W - all.length * (w + 2)) / 2; for (let i = 0; i < n + 1; i++) { if (i === n && !down) break; c.globalAlpha = i === n ? down : 1; const inH = i >= n - 4 && i < n; cell(all[i], x0 + i * (w + 2), 226, w, 72, i === n ? P.amberBg : inH ? P.blueBg : '#fff', i === n ? P.amber : inH ? P.blue : P.line, 32); } c.globalAlpha = 1;
+      line(c, [[x0, 316], [x0 + start.length * (w + 2) - 2, 316]], P.green, 6);
+    } };
+  });
+
+  /* ---------- random_sample on Counter({'n': 78, 'r': 35}) ---------- */
+  demo('draw', ({ ctx: c, W, H, P }) => {
+    const r = rng(21), N = 14, is = [...Array(N)].map(() => 1 + Math.floor(r() * 113)), X = 60, u = (W - 120) / 113, at = i => X + (i - .5) * u, stack = is.map((v, k) => is.slice(0, k).filter(o => Math.abs(o - v) < 3).length);
+    return { dur: 10.6, draw(t) {
+      c.clearRect(0, 0, W, H); box(c, X, 176, 78 * u, 70, 0, P.green); box(c, X + 78 * u, 176, 35 * u, 70, 0, P.blue);
+      text(c, 'n: 78', X + 39 * u, 223, 36, '#fff', { a: 'center', w: 700, mono: 1 }); text(c, 'r: 35', X + 95.5 * u, 223, 36, '#fff', { a: 'center', w: 700, mono: 1 });
+      [[1, 1], [78, 78], [113, 113]].forEach(([i, s]) => text(c, s, at(i), 284, 28, P.muted, { a: 'center', w: 600 }));
+      const q = clamp((t - .4) / 9.6) * N, k = Math.floor(q), cnt = [0, 0];
+      is.forEach((v, j) => { if (j > k || q === 0) return; const f = j < k ? 1 : ease((q - k) / .6); if (f === 1) cnt[v > 78 ? 1 : 0]++; c.globalAlpha = Math.min(1, f * 3); disk(c, at(v), mix(20, 160 - 24 * stack[j], f), 11, '#ffd76a', INK, 3); c.globalAlpha = 1; });
+      const m = Math.min(N - 1, k); if (q > 0) text(c, `i = ${is[m]}  →  '${is[m] > 78 ? 'r' : 'n'}'`, X, 44, 34, P.ink, { w: 650, mono: 1 });
+      text(c, `n × ${cnt[0]}   r × ${cnt[1]}`, W - 60, 44, 34, P.ink, { a: 'right', w: 650, mono: 1 });
+    } };
+  });
+
   /* ---------- raster order: the 7 × 7 grid of the paper ---------- */
   const N = 7, S = 88, Z = 7, cellAt = i => [Z + (i % N) * S, Z + Math.floor(i / N) * S];
   const grid = (c, P, paint) => { for (let i = 0; i < 49; i++) { const [x, y] = cellAt(i), [f, s] = paint(i); box(c, x, y, S, S, 0, f, s); } };
