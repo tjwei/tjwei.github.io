@@ -1,0 +1,1845 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stable Diffusion 3｜Deep Generative Model 2026</title>
+<meta name="deck" content="Deep Generative Model 2026 · Stable Diffusion 3">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* formulas */
+.slide .katex-display{margin:.3em 0}
+.eq{font-size:46px;text-align:center}
+.eq.l{font-size:58px}
+.card>.eq{margin-top:4px}
+.thm h4{margin-bottom:6px}
+.tightcard .card{padding:22px 34px}
+.tightcard .body{gap:24px}
+.compact{gap:20px;font-size:31px}.compact .card{padding:22px 32px}
+/* figures drawn in SVG: colour classes g b o r v n w, thin lines .ln */
+.d{font-size:26px}
+.d text{fill:#142b28;text-anchor:middle}
+.d .b7{font-weight:700}.d .mt{fill:#56716a}.d .gt{fill:#087d66;font-weight:700}
+.d .st,.d .lft{text-anchor:start}
+.d rect,.d circle{stroke-width:3}
+.d .g>*:first-child{fill:#eaf6f1;stroke:#087d66}
+.d .b>*:first-child{fill:#edf4fc;stroke:#1d5fae}
+.d .o>*:first-child{fill:#fff7e6;stroke:#a85a00}
+.d .r>*:first-child{fill:#fdf0f1;stroke:#b3364a}
+.d .v>*:first-child{fill:#f4effc;stroke:#6a45b0}
+.d .n>*:first-child{fill:#f6f9f8;stroke:#b9cbc4}
+.d .w>*:first-child{fill:#fff;stroke:#142b28}
+.d .pk>*:first-child{fill:#f7d3e4;stroke:#a63a75}
+.d .gs>*:first-child{fill:#bfe0d3;stroke:#087d66}
+.d .n2>*:first-child{fill:#e6ecea;stroke:#8b9a96}
+.d .n2w rect{fill:#f6f9f8;stroke:none}
+.d .gf circle{fill:#087d66;stroke:none}.d .bf circle{fill:#1d5fae;stroke:none}.d .af circle{fill:#d98200;stroke:none}
+.d .op{fill:#fff;stroke:#142b28;stroke-width:3}.d .op .dot{fill:#142b28;stroke:none}
+.d .ln{fill:none;stroke:#142b28;stroke-width:3}
+.d .halo{fill:none;stroke:#fff;stroke-width:12}
+.d .cb{stroke:#1d5fae}.d .cg,.d .cs{stroke:#087d66}.d .cv{stroke:#6a45b0}.d .co{stroke:#b3364a}.d .co2{stroke:#a85a00}
+.d .dsh{stroke-dasharray:9 7}.d .heavy{stroke-width:6}
+.d .sg{fill:none;stroke:#b3364a;stroke-width:3}
+/* pictures with their prompts */
+.pics{gap:22px 28px}
+.pics .card{display:flex;align-items:center;gap:26px;padding:16px}
+.pics img{width:var(--w);flex:none;border-radius:12px;display:block}
+.steps{display:grid;grid-template-columns:1fr 1fr 2fr;width:100%;gap:8px;text-align:center;font-size:28px;font-weight:700;color:var(--green)}
+.steps span{border-top:6px solid var(--green);padding-top:8px}
+.ico svg{display:block}
+.caps td{width:33%}.caps img{width:240px;border-radius:12px;display:block}
+.dsc .card{padding:22px 28px;font-size:25px;line-height:1.42}.dsc img{width:150px;border-radius:12px;display:block;margin-bottom:16px}
+.dsc{align-items:start}
+.mmmu{font-size:24px;line-height:1.3}.mmmu th,.mmmu td{padding:5px 14px!important}
+tr.hu td{background:var(--amber-bg)}
+/* algorithm */
+.alg{display:flex;flex-direction:column;gap:20px;font-size:32px}
+.algh{border-bottom:3px solid var(--line);padding-bottom:14px}
+.al{display:flex;justify-content:space-between;align-items:center;gap:30px;padding-left:40px}
+.al.in{padding-left:90px}
+.al>span:last-child{color:var(--muted);font-size:27px;white-space:nowrap}
+.strips{display:grid;grid-template-columns:300px 812px;gap:26px 40px;align-items:center;justify-content:center}
+.strips img{width:812px;display:block}
+.nfe td{border:0;padding:8px 10px;text-align:center;vertical-align:middle}.nfe img{width:96px;display:block;border-radius:8px;image-rendering:auto}
+tr.g th{border-bottom:2px solid var(--line)}
+.var td{padding:22px 18px;font-size:34px;vertical-align:middle}
+/* horizontal bars inside tables */
+.hbc{width:26%;vertical-align:middle}
+.hb{display:block;height:16px;border-radius:0 8px 8px 0;background:var(--green)}
+.hb.gy{background:#b9cbc4;margin-bottom:4px}
+.key{display:inline-block;width:26px;height:16px;border-radius:4px;background:var(--green);margin-right:12px}.key.gy{background:#b9cbc4}
+.rank{font-size:25px;line-height:1.3}.rank th,.rank td{padding:5.5px 14px;vertical-align:middle}
+.gen td{vertical-align:middle}
+.met td{padding-top:4px;padding-bottom:4px}
+.m1,.m2,.m3{border-radius:8px;padding:2px 12px;font-weight:700}
+.m1{background:var(--green);color:#fff}.m2{background:var(--green-line);color:var(--ink)}.m3{background:var(--green-bg);color:var(--green)}
+.t5{font-size:28px}.t5 td{vertical-align:middle;padding:10px 18px}.t5 img{width:206px;display:block;border-radius:8px}
+.t5 td:last-child img{width:196px}
+.t5 td:first-child{width:62%}
+.coverart{position:absolute!important;right:90px;bottom:120px;width:900px}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <img class="coverart" src="img/cover.svg" alt="Noise points connected to data points by straight lines">
+  <p class="eyebrow">Deep Generative Model 2026</p>
+  <h1>Stable Diffusion 3</h1>
+  <p class="sub">Emu, DALL·E 3, flow matching, DiT and rectified flow transformers</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b><br>NYCU College of AI</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>Papers in this deck</h2>
+  <div class="body">
+    <table>
+      <tr><th>Part</th><th>Paper</th><th>What we take from it</th></tr>
+      <tr><td><b>Emu</b></td><td><a href="https://arxiv.org/abs/2309.15807">Dai et al., 2023</a></td><td>Quality-tuning on a few very aesthetic images, 16-channel autoencoder</td></tr>
+      <tr><td><b>DALL·E 3</b></td><td><a href="https://cdn.openai.com/papers/dall-e-3.pdf">Betker et al., 2023</a></td><td>Training on descriptive generated captions</td></tr>
+      <tr><td><b>Continuous normalizing flows</b></td><td><a href="https://arxiv.org/abs/1806.07366">Chen et al., 2018</a>, <a href="https://arxiv.org/abs/1810.01367">Grathwohl et al., 2018</a></td><td>Generation as an ODE from noise to data</td></tr>
+      <tr><td><b>Flow Matching</b></td><td><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022</a></td><td>Regress the vector field, no simulation in training</td></tr>
+      <tr><td><b>DiT</b></td><td><a href="https://arxiv.org/abs/2212.09748">Peebles &amp; Xie, 2022</a></td><td>A transformer replaces the U-Net</td></tr>
+      <tr class="hl"><td><b>Stable Diffusion 3</b></td><td><a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024</a></td><td>Rectified flow, timestep samplers and MM-DiT together</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 1 · Emu</p>
+  <h1 style="font-size:76px">Enhancing Image Generation Models Using Photogenic Needles in a Haystack</h1>
+  <div class="rule"></div>
+  <p class="sub">Xiaoliang Dai, Ji Hou, Chih-Yao Ma, Sam Tsai, Jialiang Wang, et al. GenAI, Meta. <a href="https://arxiv.org/abs/2309.15807">arXiv:2309.15807</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>Quality-tuned Emu: highly aesthetic images</h2>
+  <div class="body fill">
+    <div class="cols pics" style="--n:3;--w:222px">
+      <div class="card"><img src="img/emu-orange-juice.webp" alt="a glass of orange juice"><p>a glass of orange juice</p></div>
+      <div class="card"><img src="img/emu-bar.webp" alt="a woman in an apron works at a local bar"><p>a woman in an apron works at a local bar</p></div>
+      <div class="card"><img src="img/emu-coffee-mug.webp" alt="a coffee mug"><p>a coffee mug</p></div>
+      <div class="card"><img src="img/emu-bread-bird.webp" alt="an egg and a bird made of wheat bread"><p>an egg and a bird made of wheat bread</p></div>
+      <div class="card"><img src="img/emu-corgi.webp" alt="a corgi"><p>a corgi</p></div>
+      <div class="card"><img src="img/emu-shake.webp" alt="a shake is next to a cake"><p>a shake is next to a cake</p></div>
+    </div>
+    <p class="src">Prompts are shown next to each image. Figure 1 of <a href="https://arxiv.org/abs/2309.15807">Dai et al., 2023, Emu</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>What the paper shows</h2>
+  <div class="body">
+    <div class="callout">Outperforms SDXLv1.0 on <em>visual appeal</em>.</div>
+    <div class="cols">
+      <div class="card green"><h4>Recipe</h4><p class="big">A good fine-tuning recipe for aesthetic alignment of text-to-image models.</p></div>
+      <div class="card blue"><h4>General</h4><p class="big">Works well for other popular model architectures.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>A better autoencoder: more channels</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:64px">
+      <table style="font-size:38px">
+        <tr><th>model</th><th class="r">channel</th><th class="r">SSIM</th><th class="r">PSNR</th><th class="r">FID</th></tr>
+        <tr><td rowspan="3"><b>AE</b></td><td class="r"><b>4</b></td><td class="r">0.80</td><td class="r">28.64</td><td class="r">0.35</td></tr>
+        <tr><td class="r"><b>8</b></td><td class="r">0.86</td><td class="r">30.95</td><td class="r">0.19</td></tr>
+        <tr><td class="r"><b>16</b></td><td class="r">0.92</td><td class="r">34.00</td><td class="r">0.06</td></tr>
+        <tr class="hl"><td><b>Fourier-AE</b></td><td class="r"><b>16</b></td><td class="r">0.93</td><td class="r">34.19</td><td class="r">0.04</td></tr>
+      </table>
+      <div class="stack">
+        <div class="card green"><h4>Adversarial loss</h4><p>Used when training the autoencoder.</p></div>
+        <div class="card blue"><h4>Fourier Feature Transform</h4><p>A pre-processing step applied to the RGB images.</p></div>
+      </div>
+    </div>
+    <p class="src"><a href="https://arxiv.org/abs/2309.15807">Dai et al., 2023, Emu</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>Choosing the fine-tuning images</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:.8fr 1.2fr;gap:56px">
+      <figure style="--h:640px">
+        <svg class="d" viewBox="0 0 760 640" role="img" aria-label="Funnel from billions of images to 20K">
+          <path d="M20 20H740L600 190H160z" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <path d="M172 215H588L500 385H260z" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <path d="M272 410H488L440 560H320z" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="380" y="98.1" font-size="46" class="b7">Billions</text>
+          <text x="380" y="149.8" font-size="28">initial pool of images</text>
+          <text x="380" y="266.8" font-size="34" class="b7">Hundreds of</text><text x="380" y="307" font-size="34" class="b7">millions</text>
+          <text x="380" y="351.8" font-size="28">automatic filters</text>
+          <text x="380" y="477.4" font-size="44" class="b7">20K</text>
+          <text x="380" y="521.8" font-size="28">human</text>
+          <text x="380" y="616.5" font-size="30" class="gt">highly aesthetic images</text>
+        </svg>
+      </figure>
+      <div class="stack compact">
+        <div class="card blue"><h4>Automatic filtering</h4><p>A series of filters: billions of images down to a few hundreds of millions.</p></div>
+        <div class="card green"><h4>Human filtering, stage 1</h4><p>Generalist annotators down select the image pool to 20K images.</p></div>
+        <div class="card amber"><h4>Human filtering, stage 2</h4><p>Specialist annotators who understand photography principles:</p>
+          <p class="row" style="gap:12px;margin-top:16px"><span class="tag amber">Composition</span><span class="tag amber">Lighting</span><span class="tag amber">Color and Contrast</span><span class="tag amber">Subject and Background</span><span class="tag amber">Additional Subjective Assessments</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>More samples and their prompts</h2>
+  <div class="body fill">
+    <div class="cols pics" style="--n:3;--w:137px">
+      <div class="card"><img src="img/emu2-heart.webp" alt="A heart made of wood"><p class="small">A heart made of wood</p></div>
+      <div class="card"><img src="img/emu2-old-man.webp" alt="an old man with green eyes and a long grey beard"><p class="small">an old man with green eyes and a long grey beard</p></div>
+      <div class="card"><img src="img/emu2-rabbit.webp" alt="A painting of an adorable rabbit sitting on a colorful splash"><p class="small">A painting of an adorable rabbit sitting on a colorful splash</p></div>
+      <div class="card"><img src="img/emu2-cow.webp" alt="The oil painting shows a cow standing near a tree with red leaves"><p class="small">The oil painting shows a cow standing near a tree with red leaves</p></div>
+      <div class="card"><img src="img/emu2-tea-house.webp" alt="A traditional tea house in a tranquil garden with blooming cherry blossom trees"><p class="small">A traditional tea house in a tranquil garden with blooming cherry blossom trees</p></div>
+      <div class="card"><img src="img/emu2-lake.webp" alt="a painting of trees near a peaceful lake"><p class="small">a painting of trees near a peaceful lake</p></div>
+      <div class="card"><img src="img/emu2-afrofuturist.webp" alt="an afrofuturist lady wearing gold jewelry"><p class="small">an afrofuturist lady wearing gold jewelry</p></div>
+      <div class="card"><img src="img/emu2-shoe.webp" alt="a black basketball shoe with a lightning bolt on it"><p class="small">a black basketball shoe with a lightning bolt on it</p></div>
+      <div class="card"><img src="img/emu2-cat-bananas.webp" alt="A cool orange cat wearing sunglasses playing a guitar with a group of dancing bananas"><p class="small">A cool orange cat wearing sunglasses playing a guitar with a group of dancing bananas</p></div>
+    </div>
+    <p class="src"><a href="https://arxiv.org/abs/2309.15807">Dai et al., 2023, Emu</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>Imagine Flash: Emu in one to three steps</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:697px 1fr;gap:64px">
+      <figure>
+        <img src="img/imagine-flash.webp" alt="Eight samples made with one, two and three sampling steps">
+        <div class="steps"><span>1 step</span><span>2 steps</span><span>3 steps</span></div>
+      </figure>
+      <div class="stack">
+        <div class="callout">Accelerating Emu Diffusion Models with <em>Backward Distillation</em></div>
+        <p>Jonas Kohler, Albert Pumarola, Edgar Schönfeld, Artsiom Sanakoyeu, Roshan Sumbaly, Peter Vajda, and Ali Thabet. GenAI, Meta.</p>
+        <p class="src"><a href="https://arxiv.org/abs/2405.05224">Kohler et al., 2024, arXiv:2405.05224</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 2 · DALL·E 3</p>
+  <h1 style="font-size:76px">Improving Image Generation with Better Captions</h1>
+  <div class="rule"></div>
+  <p class="sub" style="font-size:34px">James Betker, Gabriel Goh, Li Jing, Tim Brooks, Jianfeng Wang, Linjie Li, et al. <a href="https://cdn.openai.com/papers/dall-e-3.pdf">cdn.openai.com/papers/dall-e-3.pdf</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>Why captions matter</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card rose"><h4>Problem</h4><p>Existing text-to-image models struggle to follow detailed image descriptions and often ignore words or confuse the meaning of prompts.</p></div>
+      <div class="card amber"><h4>Likely cause</h4><p>Does it stem from <em>noisy and inaccurate image captions</em> in the training dataset?</p></div>
+    </div>
+    <div class="callout">Prompt following abilities of text-to-image models can be substantially improved by training on <em>highly descriptive generated image captions</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>A long prompt, followed closely</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:655px 1fr;gap:60px">
+      <figure><img src="img/dalle3-street.webp" alt="Graphic novel style night market with a red-haired woman and a man on an old telephone"></figure>
+      <div class="card">
+        <h4>Prompt</h4>
+        <p>A illustration from a <b>graphic novel</b>. A bustling city street under the shine of a <b>full moon</b>. The sidewalks bustling with pedestrians enjoying the nightlife. At the corner stall, a young woman with <b>fiery red hair</b>, dressed in a signature <b>velvet cloak</b>, is haggling with the grumpy old vendor. the grumpy vendor, a tall, sophisticated man is wearing a <b>sharp suit</b>, sports a noteworthy <b>moustache</b> is animatedly conversing on his <b>steampunk telephone</b>.</p>
+      </div>
+    </div>
+    <p class="src"><a href="https://cdn.openai.com/papers/dall-e-3.pdf">Betker et al., 2023, Improving Image Generation with Better Captions</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>Dataset recaptioning</h2>
+  <div class="body">
+    <p class="big">Important details that are commonly omitted:</p>
+    <div class="cols">
+      <div class="card green row" style="flex-wrap:nowrap"><span class="green ico"><svg viewBox="0 0 100 100" width="96" height="96" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="44" width="72" height="34" rx="6"/><path d="M50 44V24h16v8"/></svg></span><p>The <b>presence of objects</b> like sinks in a kitchen or stop signs along a sidewalk, and descriptions of those objects.</p></div>
+      <div class="card blue row" style="flex-wrap:nowrap"><span class="blue ico"><svg viewBox="0 0 100 100" width="96" height="96" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="12" width="28" height="28" rx="5"/><rect x="62" y="12" width="28" height="28" rx="5"/><rect x="36" y="58" width="28" height="28" rx="5"/></svg></span><p>The <b>position</b> of objects in a scene and the <b>number</b> of those objects.</p></div>
+      <div class="card amber row" style="flex-wrap:nowrap"><span class="amber ico"><svg viewBox="0 0 100 100" width="96" height="96" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="34" cy="38" r="22"/><circle cx="64" cy="58" r="30"/></svg></span><p>Common sense details like the <b>colors and sizes</b> of objects in a scene.</p></div>
+      <div class="card violet row" style="flex-wrap:nowrap"><span class="violet ico"><svg viewBox="0 0 100 100" width="96" height="96" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="24" width="84" height="52" rx="8"/><path d="M34 62L50 36L66 62M40 53H60"/></svg></span><p>The <b>text</b> that is displayed in an image.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>Alt text and short synthetic captions</h2>
+  <div class="body fill">
+    <table class="caps">
+      <tr><th style="width:190px">Image</th><td><img src="img/caption-bathroom.webp" alt="White bathtub on a wooden floor"></td><td><img src="img/caption-quilt.webp" alt="An iron on a patchwork quilt"></td><td><img src="img/caption-jar.webp" alt="Glass jar of cut rhubarb on pebbles"></td></tr>
+      <tr><th>Alt text</th><td>now at victorian plumbing.co.uk</td><td>is he finished...just about!</td><td>23 (19 of 30) 1200</td></tr>
+      <tr class="hl"><th>SSC</th><td>a white modern bathtub sits on a wooden floor.</td><td>a quilt with an iron on it.</td><td>a jar of rhubarb liqueur sitting on a pebble background.</td></tr>
+    </table>
+    <p class="small muted">SSC: short synthetic caption. DSC: descriptive synthetic caption, on the next slide.</p>
+    <p class="src"><a href="https://cdn.openai.com/papers/dall-e-3.pdf">Betker et al., 2023, Improving Image Generation with Better Captions</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>Descriptive synthetic captions (DSC)</h2>
+  <div class="body fill">
+    <div class="cols dsc" style="--n:3">
+      <div class="card"><img src="img/caption-bathroom.webp" alt="White bathtub on a wooden floor"><p>this luxurious bathroom features a modern freestanding bathtub in a crisp white finish. the tub sits against a wooden accent wall with glass-like panels, creating a serene and relaxing ambiance. three pendant light fixtures hang above the tub, adding a touch of sophistication. a large window with a wooden panel provides natural light, while a potted plant adds a touch of greenery. the freestanding bathtub stands out as a statement piece in this contemporary bathroom.</p></div>
+      <div class="card"><img src="img/caption-quilt.webp" alt="An iron on a patchwork quilt"><p>a quilt is laid out on a ironing board with an iron resting on top. the quilt has a patchwork design with pastel-colored strips of fabric and floral patterns. the iron is turned on and the tip is resting on top of one of the strips. the quilt appears to be in the process of being pressed, as the steam from the iron is visible on the surface. the quilt has a vintage feel and the colors are yellow, blue, and white, giving it an antique look.</p></div>
+      <div class="card"><img src="img/caption-jar.webp" alt="Glass jar of cut rhubarb on pebbles"><p>rhubarb pieces in a glass jar, waiting to be pickled. the colors of the rhubarb range from bright red to pale green, creating a beautiful contrast. the jar is sitting on a gravel background, giving a rustic feel to the image.</p></div>
+    </div>
+    <p class="src"><a href="https://cdn.openai.com/papers/dall-e-3.pdf">Betker et al., 2023, Improving Image Generation with Better Captions</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>Building an image captioner</h2>
+  <div class="body fill">
+    <div class="eq">\[ L(t,i)=\sum_j \log P\left(t_j \mid t_{j-k},\dots,t_{j-1};\, z_j;\, F(i);\, \Theta\right) \]</div>
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card"><h4>\( t \)</h4><p>caption tokens, predicted one by one</p></div>
+      <div class="card"><h4>\( i \)</h4><p>the image</p></div>
+      <div class="card"><h4>\( F(i) \)</h4><p>image embedding the captioner conditions on</p></div>
+      <div class="card"><h4>\( \Theta \)</h4><p>captioner parameters</p></div>
+    </div>
+    <div class="callout blue"><b>CoCa: Contrastive Captioners are Image-Text Foundation Models</b><br><span class="small">Jiahui Yu, Zirui Wang, Vijay Vasudevan, Legg Yeung, Mojtaba Seyedhosseini, Yonghui Wu. Google Research. <a href="https://arxiv.org/abs/2205.01917">arXiv:2205.01917</a></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>Captioners today: multi-modal LLMs on MMMU</h2>
+  <div class="body fill">
+    <table class="tight mmmu">
+      <tr><th></th><th class="r">Overall</th><th class="r">Art &amp; Design</th><th class="r">Business</th><th class="r">Science</th><th class="r">Health &amp; Med.</th><th class="r">Human. &amp; Social</th><th class="r">Tech &amp; Eng.</th></tr>
+      <tr class="hu"><td><b>Human Expert (Best)</b></td><td class="r">88.6</td><td class="r">89.2</td><td class="r">90.7</td><td class="r">90.0</td><td class="r">87.3</td><td class="r">89.2</td><td class="r">86.2</td></tr>
+      <tr class="hu"><td><b>Human Expert (Medium)</b></td><td class="r">82.6</td><td class="r">84.2</td><td class="r">86.0</td><td class="r">84.7</td><td class="r">78.8</td><td class="r">85.0</td><td class="r">79.1</td></tr>
+      <tr class="hu"><td><b>Human Expert (Worst)</b></td><td class="r">76.2</td><td class="r">80.8</td><td class="r">78.0</td><td class="r">78.0</td><td class="r">73.3</td><td class="r">74.2</td><td class="r">74.3</td></tr>
+      <tr><td>Gemini Ultra*</td><td class="r"><b>59.4</b></td><td class="r">70.0</td><td class="r">56.7</td><td class="r">48.0</td><td class="r"><b>67.3</b></td><td class="r"><b>78.3</b></td><td class="r">47.1</td></tr>
+      <tr><td>Claude 3 Opus*</td><td class="r"><b>59.4</b></td><td class="r">67.5</td><td class="r"><b>67.2</b></td><td class="r">48.9</td><td class="r">61.1</td><td class="r">70.0</td><td class="r"><b>50.6</b></td></tr>
+      <tr><td>GPT-4V(ision) (Playground)</td><td class="r">56.8</td><td class="r">65.8</td><td class="r">59.3</td><td class="r"><b>54.7</b></td><td class="r">64.7</td><td class="r">72.5</td><td class="r">36.7</td></tr>
+      <tr><td>Reka Core*</td><td class="r">56.3</td><td class="r"><b>75.9</b></td><td class="r">47.3</td><td class="r">49.3</td><td class="r">58.0</td><td class="r">75.0</td><td class="r">44.2</td></tr>
+      <tr><td>SenseChat-Vision-0423-Preview*</td><td class="r">54.6</td><td class="r">66.7</td><td class="r">54.0</td><td class="r">45.3</td><td class="r">53.3</td><td class="r">75.0</td><td class="r">43.8</td></tr>
+      <tr><td>Reka Flash*</td><td class="r">53.3</td><td class="r">61.7</td><td class="r">42.7</td><td class="r">47.3</td><td class="r">59.3</td><td class="r">74.2</td><td class="r">44.3</td></tr>
+      <tr><td>Claude 3 Sonnet*</td><td class="r">53.1</td><td class="r">61.7</td><td class="r">58.2</td><td class="r">37.1</td><td class="r">57.1</td><td class="r">68.7</td><td class="r">45.0</td></tr>
+      <tr><td>HPT Pro*</td><td class="r">52.0</td><td class="r">66.7</td><td class="r">43.3</td><td class="r">42.7</td><td class="r">50.7</td><td class="r">72.5</td><td class="r">43.8</td></tr>
+      <tr><td>VILA1.5*</td><td class="r">51.9</td><td class="r">60.8</td><td class="r">43.3</td><td class="r">36.0</td><td class="r">57.3</td><td class="r">73.3</td><td class="r">48.1</td></tr>
+      <tr><td>InternVL-Chat-V1.2*</td><td class="r">51.6</td><td class="r">62.5</td><td class="r">40.7</td><td class="r">39.3</td><td class="r">58.7</td><td class="r">70.0</td><td class="r">46.2</td></tr>
+      <tr><td>Qwen-VL-MAX*</td><td class="r">51.4</td><td class="r">72.5</td><td class="r">43.3</td><td class="r">40.0</td><td class="r">58.0</td><td class="r">69.2</td><td class="r">38.6</td></tr>
+      <tr><td>LLaVA-1.6-34B*</td><td class="r">51.1</td><td class="r">67.5</td><td class="r">46.0</td><td class="r">39.3</td><td class="r">52.0</td><td class="r">67.5</td><td class="r">43.8</td></tr>
+    </table>
+    <p class="src">Leaderboard snapshot from 2024, <b>best model</b> in bold. <a href="https://mmmu-benchmark.github.io">MMMU: A Massive Multi-discipline Multimodal Understanding and Reasoning Benchmark for Expert AGI</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 3 · Flow</p>
+  <h1>Continuous normalizing flows</h1>
+  <div class="rule"></div>
+  <p class="sub">Move a simple distribution into a complicated one by following an ODE</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow</p>
+  <h2>A flow turns noise into data</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:70px">
+      <figure style="--h:720px"><img src="img/flow1d.svg" alt="A single Gaussian at time 0 flows into three modes at time 1"></figure>
+      <div class="stack compact">
+        <div class="card blue"><h4>\( t_0 \): simple base distribution</h4><p>One Gaussian, easy to sample from.</p></div>
+        <div class="card amber"><h4>In between</h4><p>Each point follows the learned continuous dynamics.</p></div>
+        <div class="card green"><h4>\( t_1 \): target distribution</h4><p>Reached by integrating over those dynamics.</p></div>
+        <p class="src">Same layout as Figure 1 of <a href="https://arxiv.org/abs/1810.01367">Grathwohl et al., 2018, FFJORD</a>, computed here for a mixture of three Gaussians.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow</p>
+  <h2>Normalizing flows and continuous normalizing flows</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:700px 1fr;gap:64px">
+      <figure><img src="img/cnf.webp" alt="Target densities, normalizing flow and continuous normalizing flow results, and loss curves"></figure>
+      <div class="stack">
+        <div class="card"><h4>NF</h4><p>Normalizing flow with \( K=2, 8, 32 \).</p></div>
+        <div class="card green"><h4>CNF</h4><p>Continuous normalizing flow with \( M=2, 8, 32 \).</p></div>
+        <div class="card blue"><h4>Loss vs. \( K/M \)</h4><p>On the three targets the CNF curve (blue) starts lower.</p></div>
+      </div>
+    </div>
+    <p class="src"><a href="https://arxiv.org/abs/1806.07366">Chen et al., 2018, Neural Ordinary Differential Equations</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow</p>
+  <h2>Neural Ordinary Differential Equations</h2>
+  <div class="body">
+    <div class="card alg">
+      <p class="algh"><b>Algorithm 1</b> Reverse-mode derivative of an ODE initial value problem</p>
+      <p><b>Input:</b> dynamics parameters \( \theta \), start time \( t_0 \), stop time \( t_1 \), final state \( \mathbf z(t_1) \), loss gradient \( \partial L/\partial \mathbf z(t_1) \)</p>
+      <p class="al"><span>\( s_0 = \left[\mathbf z(t_1),\ \frac{\partial L}{\partial \mathbf z(t_1)},\ \mathbf 0_{|\theta|}\right] \)</span><span>Define initial augmented state</span></p>
+      <p class="al"><span><b>def</b> aug_dynamics\( ([\mathbf z(t), \mathbf a(t), \cdot], t, \theta) \):</span><span>Define dynamics on augmented state</span></p>
+      <p class="al in"><span><b>return</b> \( \left[f(\mathbf z(t), t, \theta),\ -\mathbf a(t)^{\mathsf T}\frac{\partial f}{\partial \mathbf z},\ -\mathbf a(t)^{\mathsf T}\frac{\partial f}{\partial \theta}\right] \)</span><span>Compute vector-Jacobian products</span></p>
+      <p class="al"><span>\( \left[\mathbf z(t_0),\ \frac{\partial L}{\partial \mathbf z(t_0)},\ \frac{\partial L}{\partial \theta}\right] = \mathrm{ODESolve}(s_0, \text{aug\_dynamics}, t_1, t_0, \theta) \)</span><span>Solve reverse-time ODE</span></p>
+      <p class="al"><span><b>return</b> \( \frac{\partial L}{\partial \mathbf z(t_0)},\ \frac{\partial L}{\partial \theta} \)</span><span>Return gradients</span></p>
+    </div>
+    <p class="src">Ricky T. Q. Chen, Yulia Rubanova, Jesse Bettencourt, David Duvenaud. University of Toronto, Vector Institute. <a href="https://arxiv.org/abs/1806.07366">arXiv:1806.07366</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 4 · Flow Matching</p>
+  <h1>Flow Matching for Generative Modeling</h1>
+  <div class="rule"></div>
+  <p class="sub">Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, Matt Le. Meta AI (FAIR), Weizmann Institute of Science</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Three papers, the same idea</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green stack"><h3>Flow Matching for Generative Modeling</h3><p>Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, Matt Le</p><p class="muted small">Meta AI (FAIR), Weizmann Institute of Science</p><p><a href="https://arxiv.org/abs/2210.02747">arXiv:2210.02747</a></p></div>
+      <div class="card blue stack"><h3>Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</h3><p>Xingchao Liu, Chengyue Gong, Qiang Liu</p><p class="muted small">University of Texas at Austin</p><p><a href="https://arxiv.org/abs/2209.03003">arXiv:2209.03003</a></p></div>
+      <div class="card amber stack"><h3>Building Normalizing Flows with Stochastic Interpolants</h3><p>Michael S. Albergo, Eric Vanden-Eijnden</p><p class="muted small">New York University</p><p><a href="https://arxiv.org/abs/2209.15571">arXiv:2209.15571</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Probability density path</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr;gap:60px">
+      <div class="stack" style="gap:40px">
+        <div class="eq">\[ p:[0,1]\times\mathbb R^d\to\mathbb R_{>0} \]</div>
+        <div class="callout">A <em>time-dependent</em> probability density function.</div>
+        <p class="big">For each fixed \( t \), \( p_t \) is an ordinary density: \( \int p_t(x)\,dx=1 \).</p>
+      </div>
+      <figure style="--h:700px"><img src="img/density2d.svg" alt="Contour plot of a two-dimensional density"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Two density paths, from \( p_0 \) to \( p_1 \)</h2>
+  <div class="body fill">
+    <figure><img src="img/path-moons.webp" alt="Gaussian noise turning into two moons" style="max-height:310px"></figure>
+    <figure><img src="img/path-circles.webp" alt="Gaussian noise turning into two rings" style="max-height:310px"></figure>
+    <p class="src center">Computed as \( p_t(x)=\int p_t(x\mid x_1)\,q(x_1)\,dx_1 \) with straight conditional paths, a formula that comes a few slides later.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Time-dependent vector field</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr;gap:60px">
+      <div class="stack" style="gap:40px">
+        <div class="eq">\[ v:[0,1]\times\mathbb R^d\to\mathbb R^d \]</div>
+        <div class="callout blue">At every time and every point, an arrow: which way to move and how fast.</div>
+      </div>
+      <figure style="--h:700px"><img src="img/field.svg" alt="A vector field drawn as a grid of arrows"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Following the arrows gives trajectories</h2>
+  <div class="body fill">
+    <div class="cols mid">
+      <figure style="--h:600px"><img src="img/field-ode1.svg" alt="Field (2y, -3) and one trajectory starting at P0"><figcaption>\( v(x,y)=(2y,\,-3) \), one trajectory from \( P_0 \)</figcaption></figure>
+      <figure style="--h:600px"><img src="img/field-ode2.svg" alt="Field with a family of parabolic trajectories"><figcaption>\( v(z)=\sqrt z,\ z=x+iy \), many trajectories at once</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Continuous Normalizing Flow (CNF)</h2>
+  <div class="body">
+    <p class="big">Reshape a simple prior density \( p_0 \) (e.g., pure noise) to a more complicated one \( p_1 \).</p>
+    <div class="cols" style="grid-template-columns:.8fr 1.2fr">
+      <div class="card blue"><h4>Flow of a vector field</h4>\[ \begin{gathered}\frac{d}{dt}\phi_t(x)=v_t(\phi_t(x))\\ \phi_0(x)=x\end{gathered} \]</div>
+      <div class="card green"><h4>Push-forward equation \( \;p_t=[\phi_t]_*\,p_0 \), defined by</h4>\[ [\phi_t]_*\,p_0(x)=p_0\!\left(\phi_t^{-1}(x)\right)\det\left[\frac{\partial \phi_t^{-1}}{\partial x}(x)\right] \]</div>
+    </div>
+    <div class="callout">A vector field \( v_t \) is said to <em>generate</em> a probability density path \( p_t \) if its flow \( \phi_t \) satisfies the push-forward equation.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Simulation-free training of flows</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card rose"><h4>Neural ODE</h4><p>Solves the equation via differentiable ODE solvers. However, it is <em>computationally expensive</em>.</p></div>
+      <div class="card green"><h4>A more efficient alternative</h4><p><em>Regress a vector field</em>, then generate a probability path.</p></div>
+    </div>
+    <figure>
+      <svg class="d" viewBox="0 0 1696 250" role="img" aria-label="Two ways to train a flow">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+        </defs>
+        <g class="n"><rect x="0" y="20" width="250" height="80" rx="12"/><text x="125" y="69.1">data</text></g>
+        <path class="ln" d="M250 60H330" marker-end="url(#a2)"/>
+        <g class="r"><rect x="334" y="20" width="420" height="80" rx="12"/><text x="544" y="69.1">solve the ODE</text></g>
+        <path class="ln" d="M754 60H834" marker-end="url(#a2)"/>
+        <g class="r"><rect x="838" y="20" width="240" height="80" rx="12"/><text x="958" y="69.1">likelihood</text></g>
+        <path class="ln" d="M1078 60H1158" marker-end="url(#a2)"/>
+        <g class="r"><rect x="1162" y="20" width="534" height="80" rx="12"/><text x="1429" y="69.1">back-propagate through the solver</text></g>
+        <g class="n"><rect x="0" y="150" width="250" height="80" rx="12"/><text x="125" y="199.1">noise and data</text></g>
+        <path class="ln" d="M250 190H334" marker-end="url(#a2)"/>
+        <g class="g"><rect x="338" y="150" width="740" height="80" rx="12"/><text x="708" y="199.1">regress the vector field</text></g>
+        <path class="ln" d="M1078 190H1158" marker-end="url(#a2)"/>
+        <g class="g"><rect x="1162" y="150" width="534" height="80" rx="12"/><text x="1429" y="199.1">it generates the probability path</text></g>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Conditional probability path</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:50px">
+      <div class="stack" style="gap:34px">
+        <p class="big">Given a particular data sample \( x_1 \), denote by \( p_t(x\mid x_1) \) a <em>conditional probability path</em>.</p>
+        <div class="card blue"><h4>Start: the same noise for every \( x_1 \)</h4>\[ p_0(x\mid x_1)=p(x) \]</div>
+        <div class="card green"><h4>End: concentrated around \( x_1 \)</h4>\[ p_1(x\mid x_1)=\mathcal N(x\mid x_1,\sigma^2 I) \]</div>
+      </div>
+      <figure style="--h:560px"><img src="img/conditional-path.svg" alt="A Gaussian that moves toward the data sample x1 and shrinks"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Marginal probability path</h2>
+  <div class="body">
+    <p class="big">Average the conditional paths over the data distribution \( q(x_1) \):</p>
+    <div class="eq l">\[ p_t(x)=\int p_t(x\mid x_1)\,q(x_1)\,dx_1 \]</div>
+    <div class="card green"><h4>At \( t=1 \) it is close to the data</h4><div class="eq">\[ p_1(x)=\int p_1(x\mid x_1)\,q(x_1)\,dx_1\approx q(x) \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Marginal vector field</h2>
+  <div class="body">
+    <p class="big">We can also define a marginal vector field, a weighted average of the conditional ones:</p>
+    <div class="eq l">\[ u_t(x)=\int u_t(x\mid x_1)\,\frac{p_t(x\mid x_1)\,q(x_1)}{p_t(x)}\,dx_1 \]</div>
+    <div class="card violet thm"><h4>Theorem 1</h4><p class="big">The marginal vector field generates the marginal probability path.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Flow Matching (FM) objective</h2>
+  <div class="body">
+    <div class="eq l">\[ \mathcal L_{\mathrm{FM}}(\theta)=\mathbb E_{t,\,p_t(x)}\left\| v_t(x)-u_t(x)\right\|^2 \]</div>
+    <div class="cols">
+      <div class="card green"><h4>\( v_t \)</h4><p>the network, with parameters \( \theta \)</p></div>
+      <div class="card amber"><h4>\( u_t \)</h4><p>the target, still an integral over all the data</p>\[ u_t(x)=\int u_t(x\mid x_1)\frac{p_t(x\mid x_1)q(x_1)}{p_t(x)}dx_1 \]</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Conditional Flow Matching (CFM)</h2>
+  <div class="body">
+    <div class="eq">\[ \begin{aligned} \mathcal L_{\mathrm{FM}}(\theta)&amp;=\mathbb E_{t,\,\textcolor{#a85a00}{p_t(x)}}\left\| v_t(x)-\textcolor{#a85a00}{u_t(x)}\right\|^2 \\[.5em] \mathcal L_{\mathrm{CFM}}(\theta)&amp;=\mathbb E_{t,\,\textcolor{#087d66}{q(x_1),\,p_t(x\mid x_1)}}\left\| v_t(x)-\textcolor{#087d66}{u_t(x\mid x_1)}\right\|^2 \end{aligned} \]</div>
+    <div class="card violet thm"><h4>Theorem 2</h4><div class="eq">\[ \nabla_\theta\mathcal L_{\mathrm{FM}}(\theta)=\nabla_\theta\mathcal L_{\mathrm{CFM}}(\theta) \]</div></div>
+    <p class="big center">Same gradient, and the integral is gone.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Gaussian conditional paths</h2>
+  <div class="body">
+    <div class="card"><h4>Consider</h4><div class="eq">\[ p_t(x\mid x_1)=\mathcal N\!\left(x\mid \mu_t(x_1),\,\sigma_t(x_1)^2 I\right) \]</div>
+      <div class="cols" style="margin-top:14px"><p class="center blue">\( \mu_0(x_1)=0,\quad \sigma_0(x_1)=1 \)</p><p class="center green">\( \mu_1(x_1)=x_1,\quad \sigma_1(x_1)=\sigma_{\min} \)</p></div></div>
+    <div class="cols">
+      <div class="card blue"><h4>and let</h4><div class="eq">\[ \psi_t(x)=\sigma_t(x_1)\,x+\mu_t(x_1) \]</div></div>
+      <div class="card green"><h4>In our notation</h4><div class="eq">\[ [\psi_t]_*\,p(x)=p_t(x\mid x_1) \]</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide tightcard">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>The conditional vector field in closed form</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:.8fr 1.2fr">
+      <div class="card blue"><h4>\( \psi_t \) follows the field</h4>\[ \frac{d}{dt}\psi_t(x)=u_t\big(\psi_t(x)\mid x_1\big) \]</div>
+      <div class="card green"><h4>so the loss becomes</h4>\[ \mathcal L_{\mathrm{CFM}}(\theta)=\mathbb E_{t,\,q(x_1),\,p(x_0)}\left\| v_t(\psi_t(x_0))-\frac{d}{dt}\psi_t(x_0)\right\|^2 \]</div>
+    </div>
+    <div class="card violet thm"><h4>Theorem 3</h4><p>Let \( p_t(x\mid x_1) \) be a Gaussian probability path and \( \psi_t \) its corresponding flow map, as on the last slide. Then, the unique vector field that defines \( \psi_t \) has the form:</p>
+      <div class="eq">\[ u_t(x\mid x_1)=\frac{\sigma_t'(x_1)}{\sigma_t(x_1)}\left(x-\mu_t(x_1)\right)+\mu_t'(x_1) \]</div>
+      <p>Consequently, \( u_t(x\mid x_1) \) generates the Gaussian path \( p_t(x\mid x_1) \).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Example I: diffusion conditional VFs</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card"><h4>Diffusion</h4><p>Start with data points and gradually add noise until it approximates pure noise.</p></div>
+      <div class="card"><h4>As stochastic processes</h4><p>Strict requirements to obtain a closed form at arbitrary times \( t \).</p></div>
+      <div class="card"><h4>Result</h4><p>Gaussian conditional paths with specific choices of \( \mu_t(x_1) \) and \( \sigma_t(x_1) \).</p></div>
+    </div>
+    <div class="card green"><h4>Reversed (noise → data) Variance Exploding (VE) path</h4><div class="eq l">\[ p_t(x)=\mathcal N\!\left(x\mid x_1,\ \sigma_{1-t}^2\, I\right) \]</div></div>
+    <p class="src">Sohl-Dickstein et al., 2015; Ho et al., 2020; Song et al., 2020b. Quoted from <a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Example I: Variance Preserving (VP) path</h2>
+  <div class="body">
+    <div class="card"><h4>Reversed VP path</h4><div class="eq">\[ p_t(x\mid x_1)=\mathcal N\!\left(x\mid \alpha_{1-t}x_1,\,(1-\alpha_{1-t}^2)I\right),\qquad \alpha_t=e^{-\frac12 T(t)} \]</div></div>
+    <div class="card green"><h4>Its conditional vector field, from Theorem 3</h4><div class="eq" style="font-size:42px">\[ u_t(x\mid x_1)=\frac{\alpha_{1-t}'}{1-\alpha_{1-t}^2}\left(\alpha_{1-t}x-x_1\right)=-\frac{T'(1-t)}{2}\left[\frac{e^{-T(1-t)}x-e^{-\frac12T(1-t)}x_1}{1-e^{-T(1-t)}}\right] \]</div></div>
+    <p class="src"><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Flow Matching also helps diffusion paths</h2>
+  <div class="body">
+    <p class="statement" style="font-size:60px">Combining the diffusion conditional VF with the Flow Matching objective offers an attractive training alternative</p>
+    <div class="callout">which we find to be <em>more stable and robust</em> in our experiments to existing score matching approaches.</div>
+    <p class="src"><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Example II: Optimal Transport conditional VFs</h2>
+  <div class="body">
+    <p>An arguably more natural choice: let the mean and the std simply <em>change linearly in time</em>.</p>
+    <div class="cols">
+      <div class="card blue"><h4>Path</h4>\[ \mu_t(x)=t\,x_1,\quad \sigma_t(x)=1-(1-\sigma_{\min})\,t \]</div>
+      <div class="card green"><h4>Generated by (Theorem 3)</h4>\[ u_t(x\mid x_1)=\frac{x_1-(1-\sigma_{\min})\,x}{1-(1-\sigma_{\min})\,t} \]</div>
+    </div>
+    <div class="card violet thm"><h4>CFM loss</h4><div class="eq">\[ \mathcal L_{\mathrm{CFM}}(\theta)=\mathbb E_{t,\,q(x_1),\,p(x_0)}\left\| v_t(\psi_t(x_0))-\Big(x_1-(1-\sigma_{\min})\,x_0\Big)\right\|^2 \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Diffusion and OT trajectories</h2>
+  <div class="body fill">
+    <div class="cols mid" style="gap:90px">
+      <figure style="--h:620px"><img src="img/traj-diffusion.svg" alt="Curved conditional trajectories that overshoot before reaching x1"><figcaption><b>Diffusion</b>: curved, some overshoot \( x_1 \)</figcaption></figure>
+      <figure style="--h:620px"><img src="img/traj-ot.svg" alt="Straight conditional trajectories to x1"><figcaption><b>OT</b>: straight lines at constant speed</figcaption></figure>
+    </div>
+    <p class="src">Recomputed from the VP and OT formulas, after Figure 3 of <a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Checkerboard: how the density evolves</h2>
+  <div class="body">
+    <div class="strips">
+      <p><b>Score matching</b><br>w/ Diffusion</p><img src="img/checker-path-1.webp" alt="Density path, score matching with diffusion">
+      <p><b>Flow Matching</b><br>w/ Diffusion</p><img src="img/checker-path-2.webp" alt="Density path, flow matching with diffusion">
+      <p class="green"><b class="green">Flow Matching</b><br>w/ OT</p><img src="img/checker-path-3.webp" alt="Density path, flow matching with OT">
+    </div>
+    <div class="callout">With the OT path the checkerboard shows up <em>much earlier</em>.</div>
+    <p class="src"><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Checkerboard: few sampling steps</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:auto 1fr;gap:70px">
+      <table class="nfe" style="width:auto">
+        <tr><td><b>SM w/ Dif</b></td><td><img src="img/nfe-11.webp" alt=""></td><td><img src="img/nfe-12.webp" alt=""></td><td><img src="img/nfe-13.webp" alt=""></td><td><img src="img/nfe-14.webp" alt=""></td></tr>
+        <tr><td><b>FM w/ Dif</b></td><td><img src="img/nfe-21.webp" alt=""></td><td><img src="img/nfe-22.webp" alt=""></td><td><img src="img/nfe-23.webp" alt=""></td><td><img src="img/nfe-24.webp" alt=""></td></tr>
+        <tr><td><b class="green">FM w/ OT</b></td><td><img src="img/nfe-31.webp" alt=""></td><td><img src="img/nfe-32.webp" alt=""></td><td><img src="img/nfe-33.webp" alt=""></td><td><img src="img/nfe-34.webp" alt=""></td></tr>
+        <tr><td></td><td>NFE=4</td><td>NFE=8</td><td>NFE=10</td><td>NFE=20</td></tr>
+      </table>
+      <div class="stack">
+        <div class="card"><h4>NFE</h4><p>number of function evaluations of the ODE solver</p></div>
+        <div class="card green"><h4>FM w/ OT</h4><p>already looks like the target at <em>NFE=8</em></p></div>
+        <p class="src">SM: score matching. FM: Flow Matching. Dif: diffusion path.<br><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Results: likelihood, quality and speed</h2>
+  <div class="body">
+    <table style="font-size:32px">
+      <tr class="g"><th></th><th colspan="3" class="center">CIFAR-10</th><th colspan="3" class="center">ImageNet 32×32</th><th colspan="3" class="center">ImageNet 64×64</th></tr>
+      <tr><th>Model</th><th class="r">NLL↓</th><th class="r">FID↓</th><th class="r">NFE↓</th><th class="r">NLL↓</th><th class="r">FID↓</th><th class="r">NFE↓</th><th class="r">NLL↓</th><th class="r">FID↓</th><th class="r">NFE↓</th></tr>
+      <tr><td>DDPM</td><td class="r">3.12</td><td class="r">7.48</td><td class="r">274</td><td class="r">3.54</td><td class="r">6.99</td><td class="r">262</td><td class="r">3.32</td><td class="r">17.36</td><td class="r">264</td></tr>
+      <tr><td>Score Matching</td><td class="r">3.16</td><td class="r">19.94</td><td class="r">242</td><td class="r">3.56</td><td class="r">5.68</td><td class="r">178</td><td class="r">3.40</td><td class="r">19.74</td><td class="r">441</td></tr>
+      <tr><td>ScoreFlow</td><td class="r">3.09</td><td class="r">20.78</td><td class="r">428</td><td class="r">3.55</td><td class="r">14.14</td><td class="r">195</td><td class="r">3.36</td><td class="r">24.95</td><td class="r">601</td></tr>
+      <tr><td>FM w/ Diffusion</td><td class="r">3.10</td><td class="r">8.06</td><td class="r">183</td><td class="r">3.54</td><td class="r">6.37</td><td class="r">193</td><td class="r">3.33</td><td class="r">16.88</td><td class="r">187</td></tr>
+      <tr class="hl"><td><b>FM w/ OT</b></td><td class="r"><b>2.99</b></td><td class="r"><b>6.35</b></td><td class="r"><b>142</b></td><td class="r"><b>3.53</b></td><td class="r"><b>5.02</b></td><td class="r"><b>122</b></td><td class="r"><b>3.31</b></td><td class="r"><b>14.45</b></td><td class="r"><b>138</b></td></tr>
+    </table>
+    <p class="small muted">Ablations: DDPM, Score Matching, ScoreFlow. Ours: the two FM rows.</p>
+    <p class="src"><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Sample paths: when does the image appear?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:480px 1fr;row-gap:50px;column-gap:70px">
+      <figure><img src="img/samples-sm.webp" alt="Three sample paths; noise until late steps"></figure>
+      <div class="card"><h3>Score Matching w/ Diffusion</h3><p>Mostly noise until the last steps.</p></div>
+      <figure><img src="img/samples-fm.webp" alt="Three sample paths; images visible from the middle steps"></figure>
+      <div class="card green"><h3>Flow Matching w/ OT</h3><p>The image is visible from the middle of the path.</p></div>
+    </div>
+    <p class="src">Time runs from left to right. <a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 5 · Diffusion Transformer</p>
+  <h1 style="font-size:76px">Scalable Diffusion Models with Transformers</h1>
+  <div class="rule"></div>
+  <p class="sub">William Peebles (UC Berkeley), Saining Xie (New York University). <a href="https://arxiv.org/abs/2212.09748">arXiv:2212.09748</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>ImageNet generation with Diffusion Transformers (DiTs)</h2>
+  <div class="body fill">
+    <figure style="--h:560px"><img src="img/dit-bubbles.svg" alt="FID against model size for DiT-S, B, L, XL, and against ADM and LDM"></figure>
+    <div class="cols" style="gap:60px">
+      <p class="small">DiT models at 400K training iterations. FID (lower is better) improves steadily as model flops increase.</p>
+      <p class="small">The best model, DiT-XL/2, is compute-efficient and outperforms all prior U-Net-based diffusion models, like ADM and LDM.</p>
+    </div>
+    <p class="src">Bubble area is proportional to the flops of the diffusion model. Redrawn from Figure 2 of <a href="https://arxiv.org/abs/2212.09748">Peebles &amp; Xie, 2022, Scalable Diffusion Models with Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>Before DiT: Attention U-Net</h2>
+  <div class="body fill">
+    <figure>
+      <svg class="d" viewBox="0 0 1696 640" role="img" aria-label="Attention U-Net architecture">
+        <defs>
+          <marker id="a3g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker>
+          <marker id="a3b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker>
+          <marker id="a3o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a85a00"/></marker>
+          <marker id="a3v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6a45b0"/></marker>
+          <marker id="a3r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker>
+        </defs>
+        <g class="b"><rect x="50" y="16" width="54" height="214" rx="8"/><text x="77" y="131.1" font-size="23" transform="rotate(-90 77 123)">1 × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">1</tspan></text></g>
+        <g class="b"><rect x="142" y="16" width="54" height="214" rx="8"/><text x="169" y="131.1" font-size="23" transform="rotate(-90 169 123)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">1</tspan></text></g>
+        <g class="b"><rect x="234" y="140" width="54" height="214" rx="8"/><text x="261" y="255.1" font-size="23" transform="rotate(-90 261 247)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">2</tspan></text></g>
+        <g class="b"><rect x="326" y="140" width="54" height="214" rx="8"/><text x="353" y="255.1" font-size="23" transform="rotate(-90 353 247)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">2</tspan></text></g>
+        <g class="b"><rect x="418" y="264" width="54" height="214" rx="8"/><text x="445" y="379.1" font-size="23" transform="rotate(-90 445 371)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">3</tspan></text></g>
+        <g class="b"><rect x="510" y="264" width="54" height="214" rx="8"/><text x="537" y="379.1" font-size="23" transform="rotate(-90 537 371)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">3</tspan></text></g>
+        <g class="b"><rect x="602" y="388" width="54" height="214" rx="8"/><text x="629" y="503.1" font-size="23" transform="rotate(-90 629 495)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">4</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">4</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">4</tspan></text></g>
+        <g class="b"><rect x="694" y="388" width="54" height="214" rx="8"/><text x="721" y="503.1" font-size="23" transform="rotate(-90 721 495)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">4</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">4</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">4</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">4</tspan></text></g>
+        <text x="22" y="131.4" font-size="24" class="b7" transform="rotate(-90 22 123)">Input Image</text>
+        <g class="w"><rect x="840" y="264" width="54" height="214" rx="8" stroke-dasharray="9 7"/><text x="867" y="379.1" font-size="23" transform="rotate(-90 867 371)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">3</tspan></text></g>
+        <g class="b"><rect x="898" y="264" width="54" height="214" rx="8"/><text x="925" y="379.1" font-size="23" transform="rotate(-90 925 371)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">3</tspan></text></g>
+        <g class="b"><rect x="990" y="264" width="54" height="214" rx="8"/><text x="1017" y="379.1" font-size="23" transform="rotate(-90 1017 371)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">3</tspan></text></g>
+        <g class="w"><rect x="1070" y="140" width="54" height="214" rx="8" stroke-dasharray="9 7"/><text x="1097" y="255.1" font-size="23" transform="rotate(-90 1097 247)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">2</tspan></text></g>
+        <g class="b"><rect x="1128" y="140" width="54" height="214" rx="8"/><text x="1155" y="255.1" font-size="23" transform="rotate(-90 1155 247)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">2</tspan></text></g>
+        <g class="b"><rect x="1220" y="140" width="54" height="214" rx="8"/><text x="1247" y="255.1" font-size="23" transform="rotate(-90 1247 247)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">2</tspan></text></g>
+        <g class="w"><rect x="1300" y="16" width="54" height="214" rx="8" stroke-dasharray="9 7"/><text x="1327" y="131.1" font-size="23" transform="rotate(-90 1327 123)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">1</tspan></text></g>
+        <g class="b"><rect x="1358" y="16" width="54" height="214" rx="8"/><text x="1385" y="131.1" font-size="23" transform="rotate(-90 1385 123)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">1</tspan></text></g>
+        <g class="b"><rect x="1450" y="16" width="54" height="214" rx="8"/><text x="1477" y="131.1" font-size="23" transform="rotate(-90 1477 123)"><tspan font-style="italic">N</tspan><tspan dy="6" font-size="85%">c</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">1</tspan></text></g>
+        <text x="1534" y="131.4" font-size="24" class="b7" transform="rotate(-90 1534 123)">Segmentation Map</text>
+        <path class="ln cb" d="M104 123.0H139" marker-end="url(#a3b)"/>
+        <path class="ln co2" d="M196 198H231" marker-end="url(#a3o)"/>
+        <path class="ln cb" d="M288 247.0H323" marker-end="url(#a3b)"/>
+        <path class="ln co2" d="M380 322H415" marker-end="url(#a3o)"/>
+        <path class="ln cb" d="M472 371.0H507" marker-end="url(#a3b)"/>
+        <path class="ln co2" d="M564 446H599" marker-end="url(#a3o)"/>
+        <path class="ln cb" d="M656 495.0H691" marker-end="url(#a3b)"/>
+        <path class="ln cv dsh" d="M564 314H695"/>
+        <path class="ln cv" d="M745 314H837" marker-end="url(#a3v)"/>
+        <path class="ln cg" d="M721 388V341" marker-end="url(#a3g)"/>
+        <g class="r"><circle cx="721" cy="314" r="24"/><path class="sg" d="M708 325C724 325 718 303 734 303"/></g>
+        <path class="ln co" d="M748 518H925V481" marker-end="url(#a3r)"/>
+        <path class="ln cb" d="M952 371.0H987" marker-end="url(#a3b)"/>
+        <path class="ln cv dsh" d="M380 190H991"/>
+        <path class="ln cv" d="M1041 190H1067" marker-end="url(#a3v)"/>
+        <path class="ln cg" d="M1017 264V217" marker-end="url(#a3g)"/>
+        <g class="r"><circle cx="1017" cy="190" r="24"/><path class="sg" d="M1004 201C1020 201 1014 179 1030 179"/></g>
+        <path class="ln co" d="M1044 394H1155V357" marker-end="url(#a3r)"/>
+        <path class="ln cb" d="M1182 247.0H1217" marker-end="url(#a3b)"/>
+        <path class="ln cv dsh" d="M196 66H1221"/>
+        <path class="ln cv" d="M1271 66H1297" marker-end="url(#a3v)"/>
+        <path class="ln cg" d="M1247 140V93" marker-end="url(#a3g)"/>
+        <g class="r"><circle cx="1247" cy="66" r="24"/><path class="sg" d="M1234 77C1250 77 1244 55 1260 55"/></g>
+        <path class="ln co" d="M1274 270H1385V233" marker-end="url(#a3r)"/>
+        <path class="ln cb" d="M1412 123.0H1447" marker-end="url(#a3b)"/>
+        <g class="n"><rect x="1290" y="300" width="406" height="330" rx="18"/></g>
+        <path class="ln cb" d="M1308 332H1346" marker-end="url(#a3b)"/>
+        <text x="1360" y="340.1" font-size="23" class="st">(Conv 3×3×3 + ReLU) (×2)</text>
+        <path class="ln co" d="M1308 375H1346" marker-end="url(#a3r)"/>
+        <text x="1360" y="383.1" font-size="23" class="st">Upsampling (by 2)</text>
+        <path class="ln co2" d="M1308 418H1346" marker-end="url(#a3o)"/>
+        <text x="1360" y="426.1" font-size="23" class="st">Max-pooling (by 2)</text>
+        <path class="ln cv" d="M1308 461H1346" marker-end="url(#a3v)"/>
+        <text x="1360" y="469.1" font-size="23" class="st">Skip Connection</text>
+        <path class="ln cg" d="M1308 504H1346" marker-end="url(#a3g)"/>
+        <text x="1360" y="512" font-size="23" class="st">Gating Signal (Query)</text>
+        <rect x="1314" y="532" width="26" height="30" rx="4" fill="#fff" stroke="#142b28" stroke-width="3" stroke-dasharray="6 5"/>
+        <text x="1360" y="555" font-size="23" class="st">Concatenation</text>
+        <g class="r"><circle cx="1327" cy="594" r="17"/><path class="sg" d="M1318 602C1330 602 1324 586 1336 586"/></g>
+        <text x="1360" y="602" font-size="23" class="st">Attention Gate</text>
+      </svg>
+    </figure>
+    <p class="src">Redrawn from <a href="https://arxiv.org/abs/1804.03999">Oktay et al., 2018, Attention U-Net: Learning Where to Look for the Pancreas</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>DiT architecture</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 740" role="img" aria-label="Latent diffusion transformer and a DiT block with adaLN-Zero">
+        <defs>
+          <marker id="a4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+        </defs>
+        <g class="n"><rect x="904" y="2" width="600" height="736" rx="30"/></g>
+        <g class="n"><rect x="250" y="60" width="150" height="92" rx="12"/><text x="325" y="100.2" font-size="24">Noise</text><text x="325" y="128.6" font-size="24">32 × 32 × 4</text></g>
+        <g class="n"><rect x="430" y="60" width="150" height="92" rx="12"/><text x="505" y="100.2" font-size="24">Σ</text><text x="505" y="128.6" font-size="24">32 × 32 × 4</text></g>
+        <g class="g"><rect x="250" y="190" width="330" height="64" rx="12"/><text x="415" y="232.5" font-size="30">Linear and Reshape</text></g>
+        <g class="b"><rect x="250" y="290" width="330" height="64" rx="12"/><text x="415" y="332.5" font-size="30">Layer Norm</text></g>
+        <g class="w"><rect x="250" y="392" width="330" height="96" rx="12"/><text x="415" y="451.2" font-size="32">DiT Block</text></g>
+        <text x="190" y="452.6" font-size="36"><tspan font-style="italic">N</tspan> ×</text>
+        <g class="n"><rect x="250" y="530" width="150" height="60" rx="12"/><text x="325" y="569.8" font-size="28">Patchify</text></g>
+        <g class="b"><rect x="430" y="530" width="150" height="60" rx="12"/><text x="505" y="569.8" font-size="28">Embed</text></g>
+        <g class="n"><rect x="250" y="630" width="150" height="92" rx="12"/><text x="325" y="657.7" font-size="22">Noised</text><text x="325" y="683.7" font-size="22">Latent</text><text x="325" y="709.7" font-size="22">32 × 32 × 4</text></g>
+        <g class="b"><rect x="430" y="622" width="150" height="44" rx="12"/><text x="505" y="652" font-size="23">Timestep <tspan font-style="italic">t</tspan></text></g>
+        <g class="b"><rect x="430" y="682" width="150" height="44" rx="12"/><text x="505" y="712" font-size="23">Label <tspan font-style="italic">y</tspan></text></g>
+        <path class="ln" d="M325 190V155" marker-end="url(#a4)"/>
+        <path class="ln" d="M505 190V155" marker-end="url(#a4)"/>
+        <path class="ln" d="M415 290V257" marker-end="url(#a4)"/>
+        <path class="ln" d="M415 392V357" marker-end="url(#a4)"/>
+        <path class="ln" d="M325 530V491" marker-end="url(#a4)"/>
+        <path class="ln" d="M505 530V491" marker-end="url(#a4)"/>
+        <path class="ln" d="M325 630V593" marker-end="url(#a4)"/>
+        <path class="ln" d="M505 622V593" marker-end="url(#a4)"/>
+        <path class="ln" d="M505 682V666"/>
+        <path d="M580 396L904 20M580 484L904 722" fill="none" stroke="#56716a" stroke-width="3" stroke-dasharray="12 10"/>
+        <path class="ln" d="M1110 62V18" marker-end="url(#a4)"/>
+        <path class="ln" d="M1110 357H963V82H1086" marker-end="url(#a4)"/>
+        <path class="ln" d="M1110 659H963V384H1086" marker-end="url(#a4)"/>
+        <g class="b"><rect x="1315" y="666" width="170" height="42" rx="12"/><text x="1400" y="695" font-size="23">Conditioning</text></g>
+        <g class="b"><rect x="1340" y="602" width="120" height="42" rx="12"/><text x="1400" y="631" font-size="23">MLP</text></g>
+        <path class="ln" d="M1400.0 666V644"/>
+        <path class="ln" d="M1400.0 602V137H1219" marker-end="url(#a4)"/>
+        <text x="1303" y="127.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">2</tspan></text>
+        <path class="ln" d="M1400.0 273H1219" marker-end="url(#a4)"/>
+        <text x="1303" y="263.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan>, <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">2</tspan></text>
+        <path class="ln" d="M1400.0 439H1219" marker-end="url(#a4)"/>
+        <text x="1303" y="429.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">1</tspan></text>
+        <path class="ln" d="M1400.0 575H1219" marker-end="url(#a4)"/>
+        <text x="1303" y="565.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan>, <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">1</tspan></text>
+        <path class="ln" d="M1110 116V102"/>
+        <path class="ln" d="M1110 172V158"/>
+        <path class="ln" d="M1110 252V238"/>
+        <path class="ln" d="M1110 308V294"/>
+        <path class="ln" d="M1110 364V350"/>
+        <path class="ln" d="M1110 418V404"/>
+        <path class="ln" d="M1110 474V460"/>
+        <path class="ln" d="M1110 554V540"/>
+        <path class="ln" d="M1110 610V596"/>
+        <path class="ln" d="M1110 666V652"/>
+        <g class="op"><circle cx="1110" cy="82" r="20"/><path d="M1100 82H1120M1110 72V92"/></g>
+        <g class="b"><rect x="1005" y="116" width="210" height="42" rx="12"/><text x="1110" y="145.1" font-size="23">Scale</text></g>
+        <g class="g"><rect x="1005" y="172" width="210" height="66" rx="12"/><text x="1110" y="199.5" font-size="23">Pointwise</text><text x="1110" y="226.6" font-size="23">Feedforward</text></g>
+        <g class="b"><rect x="1005" y="252" width="210" height="42" rx="12"/><text x="1110" y="281.1" font-size="23">Scale, Shift</text></g>
+        <g class="b"><rect x="1005" y="308" width="210" height="42" rx="12"/><text x="1110" y="337.1" font-size="23">Layer Norm</text></g>
+        <g class="op"><circle cx="1110" cy="384" r="20"/><path d="M1100 384H1120M1110 374V394"/></g>
+        <g class="b"><rect x="1005" y="418" width="210" height="42" rx="12"/><text x="1110" y="447.1" font-size="23">Scale</text></g>
+        <g class="o"><rect x="1005" y="474" width="210" height="66" rx="12"/><text x="1110" y="501.5" font-size="23">Multi-Head</text><text x="1110" y="528.6" font-size="23">Self-Attention</text></g>
+        <g class="b"><rect x="1005" y="554" width="210" height="42" rx="12"/><text x="1110" y="583" font-size="23">Scale, Shift</text></g>
+        <g class="b"><rect x="1005" y="610" width="210" height="42" rx="12"/><text x="1110" y="639" font-size="23">Layer Norm</text></g>
+        <g class="n"><rect x="1005" y="666" width="210" height="42" rx="12"/><text x="1110" y="695" font-size="23">Input Tokens</text></g>
+      </svg>
+    </figure>
+    <p class="src">Left: Latent Diffusion Transformer. Right: DiT block with adaLN-Zero. Redrawn from <a href="https://arxiv.org/abs/2212.09748">Peebles &amp; Xie, 2022, Scalable Diffusion Models with Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>ViT: An Image is Worth 16×16 Words</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 745" role="img" aria-label="Vision Transformer">
+        <defs>
+          <marker id="a5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+        </defs>
+        <defs><symbol id="scene" viewBox="0 0 300 300"><rect width="300" height="300" fill="#bfe0f5"/><circle cx="225" cy="68" r="34" fill="#f3cf6b"/><path d="M0 190L90 80L160 170L215 110L300 210V300H0z" fill="#7cc9b1"/><path d="M0 235C80 190 160 250 300 205V300H0z" fill="#087d66"/><rect x="60" y="180" width="66" height="60" fill="#fff7e6"/><path d="M48 184L93 142L138 184z" fill="#b3364a"/><rect x="84" y="206" width="20" height="34" fill="#a85a00"/></symbol></defs>
+        <svg x="10" y="560" width="58" height="56" viewBox="0 0 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="330" y="640" width="64" height="64" viewBox="0 0 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M362 638V592"/>
+        <path class="ln" d="M362 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="328" y="430" width="34" height="48" rx="10"/><text x="345" y="461.7" font-size="22">1</text></g>
+        <g class="r"><rect x="362" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M362 430V385" marker-end="url(#a5)"/>
+        <svg x="74" y="560" width="58" height="56" viewBox="100 0 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="414" y="640" width="64" height="64" viewBox="100 0 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M446 638V592"/>
+        <path class="ln" d="M446 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="412" y="430" width="34" height="48" rx="10"/><text x="429" y="461.7" font-size="22">2</text></g>
+        <g class="r"><rect x="446" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M446 430V385" marker-end="url(#a5)"/>
+        <svg x="138" y="560" width="58" height="56" viewBox="200 0 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="498" y="640" width="64" height="64" viewBox="200 0 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M530 638V592"/>
+        <path class="ln" d="M530 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="496" y="430" width="34" height="48" rx="10"/><text x="513" y="461.7" font-size="22">3</text></g>
+        <g class="r"><rect x="530" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M530 430V385" marker-end="url(#a5)"/>
+        <svg x="10" y="622" width="58" height="56" viewBox="0 100 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="582" y="640" width="64" height="64" viewBox="0 100 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M614 638V592"/>
+        <path class="ln" d="M614 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="580" y="430" width="34" height="48" rx="10"/><text x="597" y="461.7" font-size="22">4</text></g>
+        <g class="r"><rect x="614" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M614 430V385" marker-end="url(#a5)"/>
+        <svg x="74" y="622" width="58" height="56" viewBox="100 100 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="666" y="640" width="64" height="64" viewBox="100 100 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M698 638V592"/>
+        <path class="ln" d="M698 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="664" y="430" width="34" height="48" rx="10"/><text x="681" y="461.7" font-size="22">5</text></g>
+        <g class="r"><rect x="698" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M698 430V385" marker-end="url(#a5)"/>
+        <svg x="138" y="622" width="58" height="56" viewBox="200 100 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="750" y="640" width="64" height="64" viewBox="200 100 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M782 638V592"/>
+        <path class="ln" d="M782 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="748" y="430" width="34" height="48" rx="10"/><text x="765" y="461.7" font-size="22">6</text></g>
+        <g class="r"><rect x="782" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M782 430V385" marker-end="url(#a5)"/>
+        <svg x="10" y="684" width="58" height="56" viewBox="0 200 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="834" y="640" width="64" height="64" viewBox="0 200 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M866 638V592"/>
+        <path class="ln" d="M866 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="832" y="430" width="34" height="48" rx="10"/><text x="849" y="461.7" font-size="22">7</text></g>
+        <g class="r"><rect x="866" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M866 430V385" marker-end="url(#a5)"/>
+        <svg x="74" y="684" width="58" height="56" viewBox="100 200 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="918" y="640" width="64" height="64" viewBox="100 200 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M950 638V592"/>
+        <path class="ln" d="M950 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="916" y="430" width="34" height="48" rx="10"/><text x="933" y="461.7" font-size="22">8</text></g>
+        <g class="r"><rect x="950" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M950 430V385" marker-end="url(#a5)"/>
+        <svg x="138" y="684" width="58" height="56" viewBox="200 200 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="1002" y="640" width="64" height="64" viewBox="200 200 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M1034 638V592"/>
+        <path class="ln" d="M1034 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="1000" y="430" width="34" height="48" rx="10"/><text x="1017" y="461.7" font-size="22">9</text></g>
+        <g class="r"><rect x="1034" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M1034 430V385" marker-end="url(#a5)"/>
+        <path class="ln" d="M208 672H318" marker-end="url(#a5)"/>
+        <g class="r"><rect x="320" y="526" width="756" height="64" rx="12"/><text x="698" y="567.8" font-size="28">Linear Projection of Flattened Patches</text></g>
+        <g class="v"><rect x="236" y="430" width="34" height="48" rx="10"/><text x="253" y="461.7" font-size="22">0</text></g>
+        <g class="r"><rect x="270" y="430" width="34" height="48" rx="10"/><text x="287" y="461.7" font-size="22">*</text></g>
+        <path class="ln" d="M270 430V385" marker-end="url(#a5)"/>
+        <text x="118" y="430" font-size="25" class="b7">Patch + Position</text><text x="118" y="459.5" font-size="25" class="b7">Embedding</text>
+        <text x="118" y="503" font-size="21" class="mt">* Extra learnable</text><text x="118" y="527.7" font-size="21" class="mt">[class] embedding</text>
+        <g class="n"><rect x="220" y="310" width="856" height="72" rx="12"/><text x="648" y="356.5" font-size="30">Transformer Encoder</text></g>
+        <path class="ln" d="M270 310V236" marker-end="url(#a5)"/>
+        <g class="o"><rect x="200" y="160" width="140" height="74" rx="12"/><text x="270" y="190.8">MLP</text><text x="270" y="221.4">Head</text></g>
+        <path class="ln" d="M200 197H144" marker-end="url(#a5)"/>
+        <g class="o"><rect x="20" y="110" width="122" height="176" rx="40"/><text x="81" y="147.8" font-size="25">Class</text><text x="81" y="177.2" font-size="25">Bird</text><text x="81" y="206.8" font-size="25">Ball</text><text x="81" y="236.2" font-size="25">Car</text><text x="81" y="265.8" font-size="25">…</text></g>
+        <path d="M1150 10V740" stroke="#56716a" stroke-width="3" stroke-dasharray="12 10"/>
+        <g class="n"><rect x="1220" y="34" width="360" height="622" rx="24"/></g>
+        <text x="1262" y="81.8" font-size="28"><tspan font-style="italic">L</tspan> ×</text>
+        <text x="1400" y="23.4" font-size="27" class="b7">Transformer Encoder</text>
+        <text x="640" y="70.5" font-size="30" class="b7">Vision Transformer (ViT)</text>
+        <path class="ln" d="M1400 78V34" marker-end="url(#a5)"/>
+        <path class="ln" d="M1400 344H1567V98H1424" marker-end="url(#a5)"/>
+        <path class="ln" d="M1400 642H1567V386H1424" marker-end="url(#a5)"/>
+        <path class="ln" d="M1400 162V118"/>
+        <path class="ln" d="M1400 268V224"/>
+        <path class="ln" d="M1400 366V322"/>
+        <path class="ln" d="M1400 450V406"/>
+        <path class="ln" d="M1400 566V522"/>
+        <path class="ln" d="M1400 664V620"/>
+        <g class="op"><circle cx="1400" cy="98" r="20"/><path d="M1390 98H1410M1400 88V108"/></g>
+        <g class="b"><rect x="1275" y="162" width="250" height="62" rx="12"/><text x="1400" y="202.1">MLP</text></g>
+        <g class="o"><rect x="1275" y="268" width="250" height="54" rx="12"/><text x="1400" y="304.1">Norm</text></g>
+        <g class="op"><circle cx="1400" cy="386" r="20"/><path d="M1390 386H1410M1400 376V396"/></g>
+        <g class="g"><rect x="1275" y="450" width="250" height="72" rx="12"/><text x="1400" y="479.8">Multi-Head</text><text x="1400" y="510.4">Attention</text></g>
+        <g class="o"><rect x="1275" y="566" width="250" height="54" rx="12"/><text x="1400" y="602.1">Norm</text></g>
+        <g class="r"><rect x="1275" y="664" width="250" height="70" rx="12"/><text x="1400" y="692.8">Embedded</text><text x="1400" y="723.4">Patches</text></g>
+      </svg>
+    </figure>
+    <p class="src">Redrawn from <a href="https://arxiv.org/abs/2010.11929">Dosovitskiy et al., 2020, Transformers for Image Recognition at Scale</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>DiT block next to the ViT encoder</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 740" role="img" aria-label="DiT block next to the ViT encoder">
+        <defs>
+          <marker id="a6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+        </defs>
+        <g class="n"><rect x="94" y="2" width="602" height="736" rx="30"/></g>
+        <g class="n"><rect x="1200" y="2" width="390" height="736" rx="30"/></g>
+        <path class="ln" d="M300 62V18" marker-end="url(#a6)"/>
+        <path class="ln" d="M300 357H153V82H276" marker-end="url(#a6)"/>
+        <path class="ln" d="M300 659H153V384H276" marker-end="url(#a6)"/>
+        <g class="b"><rect x="505" y="666" width="170" height="42" rx="12"/><text x="590" y="695" font-size="23">Conditioning</text></g>
+        <g class="b"><rect x="530" y="602" width="120" height="42" rx="12"/><text x="590" y="631" font-size="23">MLP</text></g>
+        <path class="ln" d="M590.0 666V644"/>
+        <path class="ln" d="M590.0 602V137H409" marker-end="url(#a6)"/>
+        <text x="493" y="127.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">2</tspan></text>
+        <path class="ln" d="M590.0 273H409" marker-end="url(#a6)"/>
+        <text x="493" y="263.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan>, <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">2</tspan></text>
+        <path class="ln" d="M590.0 439H409" marker-end="url(#a6)"/>
+        <text x="493" y="429.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">1</tspan></text>
+        <path class="ln" d="M590.0 575H409" marker-end="url(#a6)"/>
+        <text x="493" y="565.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan>, <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">1</tspan></text>
+        <path class="ln" d="M300 116V102"/>
+        <path class="ln" d="M300 172V158"/>
+        <path class="ln" d="M300 252V238"/>
+        <path class="ln" d="M300 308V294"/>
+        <path class="ln" d="M300 364V350"/>
+        <path class="ln" d="M300 418V404"/>
+        <path class="ln" d="M300 474V460"/>
+        <path class="ln" d="M300 554V540"/>
+        <path class="ln" d="M300 610V596"/>
+        <path class="ln" d="M300 666V652"/>
+        <g class="op"><circle cx="300" cy="82" r="20"/><path d="M290 82H310M300 72V92"/></g>
+        <g class="b"><rect x="195" y="116" width="210" height="42" rx="12"/><text x="300" y="145.1" font-size="23">Scale</text></g>
+        <g class="g"><rect x="195" y="172" width="210" height="66" rx="12"/><text x="300" y="199.5" font-size="23">Pointwise</text><text x="300" y="226.6" font-size="23">Feedforward</text></g>
+        <g class="b"><rect x="195" y="252" width="210" height="42" rx="12"/><text x="300" y="281.1" font-size="23">Scale, Shift</text></g>
+        <g class="b"><rect x="195" y="308" width="210" height="42" rx="12"/><text x="300" y="337.1" font-size="23">Layer Norm</text></g>
+        <g class="op"><circle cx="300" cy="384" r="20"/><path d="M290 384H310M300 374V394"/></g>
+        <g class="b"><rect x="195" y="418" width="210" height="42" rx="12"/><text x="300" y="447.1" font-size="23">Scale</text></g>
+        <g class="o"><rect x="195" y="474" width="210" height="66" rx="12"/><text x="300" y="501.5" font-size="23">Multi-Head</text><text x="300" y="528.6" font-size="23">Self-Attention</text></g>
+        <g class="b"><rect x="195" y="554" width="210" height="42" rx="12"/><text x="300" y="583" font-size="23">Scale, Shift</text></g>
+        <g class="b"><rect x="195" y="610" width="210" height="42" rx="12"/><text x="300" y="639" font-size="23">Layer Norm</text></g>
+        <g class="n"><rect x="195" y="666" width="210" height="42" rx="12"/><text x="300" y="695" font-size="23">Input Tokens</text></g>
+        <path class="ln" d="M1390 62V18" marker-end="url(#a6)"/>
+        <path class="ln" d="M1390 328H1557V82H1414" marker-end="url(#a6)"/>
+        <path class="ln" d="M1390 626H1557V370H1414" marker-end="url(#a6)"/>
+        <path class="ln" d="M1390 146V102"/>
+        <path class="ln" d="M1390 252V208"/>
+        <path class="ln" d="M1390 350V306"/>
+        <path class="ln" d="M1390 434V390"/>
+        <path class="ln" d="M1390 550V506"/>
+        <path class="ln" d="M1390 648V604"/>
+        <g class="op"><circle cx="1390" cy="82" r="20"/><path d="M1380 82H1400M1390 72V92"/></g>
+        <g class="b"><rect x="1265" y="146" width="250" height="62" rx="12"/><text x="1390" y="186.1">MLP</text></g>
+        <g class="o"><rect x="1265" y="252" width="250" height="54" rx="12"/><text x="1390" y="288.1">Norm</text></g>
+        <g class="op"><circle cx="1390" cy="370" r="20"/><path d="M1380 370H1400M1390 360V380"/></g>
+        <g class="g"><rect x="1265" y="434" width="250" height="72" rx="12"/><text x="1390" y="463.8">Multi-Head</text><text x="1390" y="494.4">Attention</text></g>
+        <g class="o"><rect x="1265" y="550" width="250" height="54" rx="12"/><text x="1390" y="586.1">Norm</text></g>
+        <g class="r"><rect x="1265" y="648" width="250" height="70" rx="12"/><text x="1390" y="676.8">Embedded</text><text x="1390" y="707.4">Patches</text></g>
+        <g class="g"><rect x="760" y="190" width="350" height="74" rx="12"/><text x="935" y="235.8" font-size="25">DiT Block with adaLN-Zero</text></g>
+        <g class="o"><rect x="760" y="480" width="350" height="74" rx="12"/><text x="935" y="525.8" font-size="25">ViT Transformer Encoder</text></g>
+        <path d="M756 227H702" class="ln" marker-end="url(#a6)"/>
+        <path d="M1114 517H1194" class="ln" marker-end="url(#a6)"/>
+        <text x="935" y="301.2" font-size="25" class="mt">same two residual branches,</text><text x="935" y="330.8" font-size="25" class="mt">plus scale and shift from</text><text x="935" y="360.2" font-size="25" class="mt">the conditioning</text>
+        <text x="935" y="596" font-size="25" class="mt">pre-norm attention</text><text x="935" y="625.5" font-size="25" class="mt">and MLP</text>
+      </svg>
+    </figure>
+    <p class="src">Redrawn from <a href="https://arxiv.org/abs/2212.09748">Peebles &amp; Xie, 2022, Scalable Diffusion Models with Transformers</a> and <a href="https://arxiv.org/abs/2010.11929">Dosovitskiy et al., 2020</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>Two other ways to condition a DiT block</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 740" role="img" aria-label="Two other DiT blocks">
+        <defs>
+          <marker id="a7" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+        </defs>
+        <g class="n"><rect x="144" y="2" width="570" height="736" rx="30"/></g>
+        <g class="n"><rect x="970" y="2" width="600" height="736" rx="30"/></g>
+        <path class="ln" d="M330 62V18" marker-end="url(#a7)"/>
+        <path class="ln" d="M330 260H183V82H306" marker-end="url(#a7)"/>
+        <path class="ln" d="M330 468H183V290H306" marker-end="url(#a7)"/>
+        <path class="ln" d="M330 676H183V498H306" marker-end="url(#a7)"/>
+        <g class="b"><rect x="485" y="686" width="170" height="42" rx="12"/><text x="570" y="715" font-size="23">Conditioning</text></g>
+        <path class="ln" d="M570.0 686V363H439" marker-end="url(#a7)"/>
+        <path class="ln" d="M330 122V102"/>
+        <path class="ln" d="M330 208V188"/>
+        <path class="ln" d="M330 270V250"/>
+        <path class="ln" d="M330 330V310"/>
+        <path class="ln" d="M330 416V396"/>
+        <path class="ln" d="M330 478V458"/>
+        <path class="ln" d="M330 538V518"/>
+        <path class="ln" d="M330 624V604"/>
+        <path class="ln" d="M330 686V666"/>
+        <g class="op"><circle cx="330" cy="82" r="20"/><path d="M320 82H340M330 72V92"/></g>
+        <g class="g"><rect x="225" y="122" width="210" height="66" rx="12"/><text x="330" y="149.5" font-size="23">Pointwise</text><text x="330" y="176.6" font-size="23">Feedforward</text></g>
+        <g class="b"><rect x="225" y="208" width="210" height="42" rx="12"/><text x="330" y="237.1" font-size="23">Layer Norm</text></g>
+        <g class="op"><circle cx="330" cy="290" r="20"/><path d="M320 290H340M330 280V300"/></g>
+        <g class="r"><rect x="225" y="330" width="210" height="66" rx="12"/><text x="330" y="357.5" font-size="23">Multi-Head</text><text x="330" y="384.6" font-size="23">Cross-Attention</text></g>
+        <g class="b"><rect x="225" y="416" width="210" height="42" rx="12"/><text x="330" y="445.1" font-size="23">Layer Norm</text></g>
+        <g class="op"><circle cx="330" cy="498" r="20"/><path d="M320 498H340M330 488V508"/></g>
+        <g class="o"><rect x="225" y="538" width="210" height="66" rx="12"/><text x="330" y="565.5" font-size="23">Multi-Head</text><text x="330" y="592.6" font-size="23">Self-Attention</text></g>
+        <g class="b"><rect x="225" y="624" width="210" height="42" rx="12"/><text x="330" y="653" font-size="23">Layer Norm</text></g>
+        <g class="n"><rect x="225" y="686" width="210" height="42" rx="12"/><text x="330" y="715" font-size="23">Input Tokens</text></g>
+        <path class="ln" d="M1170 62V18" marker-end="url(#a7)"/>
+        <path class="ln" d="M1170 304H1008V82H1146" marker-end="url(#a7)"/>
+        <path class="ln" d="M1170 564H1008V342H1146" marker-end="url(#a7)"/>
+        <g class="b"><rect x="1340" y="684" width="170" height="46" rx="12"/><text x="1425" y="715" font-size="23">Conditioning</text></g>
+        <path class="ln" d="M1425.0 684V615H1294" marker-end="url(#a7)"/>
+        <path class="ln" d="M1170 138V102"/>
+        <path class="ln" d="M1170 240V204"/>
+        <path class="ln" d="M1170 322V286"/>
+        <path class="ln" d="M1170 398V362"/>
+        <path class="ln" d="M1170 500V464"/>
+        <path class="ln" d="M1170 582V546"/>
+        <path class="ln" d="M1170 684V648"/>
+        <g class="op"><circle cx="1170" cy="82" r="20"/><path d="M1160 82H1180M1170 72V92"/></g>
+        <g class="g"><rect x="1050" y="138" width="240" height="66" rx="12"/><text x="1170" y="165.5" font-size="23">Pointwise</text><text x="1170" y="192.6" font-size="23">Feedforward</text></g>
+        <g class="b"><rect x="1050" y="240" width="240" height="46" rx="12"/><text x="1170" y="271.1" font-size="23">Layer Norm</text></g>
+        <g class="op"><circle cx="1170" cy="342" r="20"/><path d="M1160 342H1180M1170 332V352"/></g>
+        <g class="o"><rect x="1050" y="398" width="240" height="66" rx="12"/><text x="1170" y="425.5" font-size="23">Multi-Head</text><text x="1170" y="452.6" font-size="23">Self-Attention</text></g>
+        <g class="b"><rect x="1050" y="500" width="240" height="46" rx="12"/><text x="1170" y="531" font-size="23">Layer Norm</text></g>
+        <g class="b"><rect x="1050" y="582" width="240" height="66" rx="12"/><text x="1170" y="609.5" font-size="23">Concatenate on</text><text x="1170" y="636.6" font-size="23">Sequence Dimension</text></g>
+        <g class="n"><rect x="1050" y="684" width="240" height="46" rx="12"/><text x="1170" y="715" font-size="23">Input Tokens</text></g>
+        <text x="576" y="159.4" font-size="27" class="b7">Cross-Attention</text>
+        <text x="1420" y="143.5" font-size="27" class="b7">In-Context</text><text x="1420" y="175.4" font-size="27" class="b7">Conditioning</text>
+      </svg>
+    </figure>
+    <p class="src">Redrawn from <a href="https://arxiv.org/abs/2212.09748">Peebles &amp; Xie, 2022, Scalable Diffusion Models with Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 6 · Stable Diffusion 3</p>
+  <h1 style="font-size:76px">Scaling Rectified Flow Transformers for High-Resolution Image Synthesis</h1>
+  <div class="rule"></div>
+  <p class="sub" style="font-size:34px">Patrick Esser, Sumith Kulal, Andreas Blattmann, Rahim Entezari, Jonas Müller, Harry Saini, Yam Levi, Dominik Lorenz, Axel Sauer, Frederic Boesel, Dustin Podell, Tim Dockhorn, Zion English, Kyle Lacey, Alex Goodwin, Yannik Marek, Robin Rombach. <a href="https://arxiv.org/abs/2403.03206">arXiv:2403.03206</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Flow Matching, in the notation of SD3</h2>
+  <div class="body">
+    <p class="big">Connect data and noise in a straight line: a probability path \( p_t \) between \( p_0 \) and \( p_1=\mathcal N(0,1) \).</p>
+    <div class="eq l">\[ z_t=a_t\,x_0+b_t\,\epsilon\qquad\text{where } \epsilon\sim\mathcal N(0,I) \]</div>
+    <div class="cols">
+      <div class="card green"><h4>\( t=0 \): data</h4><p class="big">\( a_0=1,\quad b_0=0 \)</p></div>
+      <div class="card blue"><h4>\( t=1 \): noise</h4><p class="big">\( a_1=0,\quad b_1=1 \)</p></div>
+    </div>
+    <p class="row"><span class="tag amber">Notation</span> Time runs the other way from the Flow Matching slides, where \( t=0 \) was noise.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>The conditional vector field</h2>
+  <div class="body">
+    <div class="card"><h4>Loss</h4><div class="eq">\[ \mathcal L_{CFM}=\mathbb E_{t,\,p_t(z\mid\epsilon),\,p(\epsilon)}\left\| v_\Theta(z,t)-u_t(z\mid\epsilon)\right\|_2^2 \]</div></div>
+    <div class="card green"><h4>Target: differentiate \( z_t=a_tx_0+b_t\epsilon \) and eliminate \( x_0 \)</h4><div class="eq">\[ z_t'=u_t(z_t\mid\epsilon)=\frac{a_t'}{a_t}\,z_t-\epsilon\, b_t\left(\frac{a_t'}{a_t}-\frac{b_t'}{b_t}\right) \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Rewrite it with the signal-to-noise ratio</h2>
+  <div class="body">
+    <div class="card blue"><h4>Consider the <em>signal-to-noise ratio</em></h4><div class="eq">\[ \lambda_t:=\log\frac{a_t^2}{b_t^2}\qquad\Rightarrow\qquad \lambda_t'=2\left(\frac{a_t'}{a_t}-\frac{b_t'}{b_t}\right) \]</div></div>
+    <div class="card green"><h4>Then</h4><div class="eq l">\[ u_t(z_t\mid\epsilon)=\frac{a_t'}{a_t}\,z_t-\frac{b_t}{2}\,\lambda_t'\,\epsilon \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>From velocity to noise prediction</h2>
+  <div class="body">
+    <div class="eq">\[ \begin{aligned} \mathcal L_{CFM}&amp;=\mathbb E_{t,\,p_t(z\mid\epsilon),\,p(\epsilon)}\left\| v_\Theta(z,t)-\frac{a_t'}{a_t}z+\frac{b_t}{2}\lambda_t'\,\epsilon\right\|_2^2 \\[.4em] &amp;=\mathbb E_{t,\,p_t(z\mid\epsilon),\,p(\epsilon)}\left(-\frac{b_t}{2}\lambda_t'\right)^{\!2}\left\|\epsilon_\Theta(z,t)-\epsilon\right\|_2^2 \end{aligned} \]</div>
+    <div class="card green"><h4>where we defined</h4><div class="eq">\[ \epsilon_\Theta:=\frac{-2}{\lambda_t'\,b_t}\left(v_\Theta-\frac{a_t'}{a_t}z\right) \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Unified formula</h2>
+  <div class="body">
+    <div class="eq l">\[ \mathcal L_w(x_0)=-\frac12\,\mathbb E_{t\sim\mathcal U(t),\,\epsilon\sim\mathcal N(0,I)}\left[w_t\,\lambda_t'\left\|\epsilon_\Theta(z_t,t)-\epsilon\right\|^2\right] \]</div>
+    <div class="callout">Each method is now a choice of <em>path</em> \( (a_t, b_t) \) and <em>weighting</em> \( w_t \).</div>
+    <p class="big center">\( \mathcal L_{CFM} \) corresponds to \( \;w_t=-\tfrac12\,\lambda_t'\,b_t^2 \).</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Variants</h2>
+  <div class="body">
+    <table class="var">
+      <tr><th>Variant</th><th>Forward process</th><th>Weighting</th></tr>
+      <tr class="hl"><td><b>Rectified Flow</b></td><td>\( z_t=(1-t)\,x_0+t\,\epsilon \)</td><td>\( w_t^{\mathrm{RF}}=\dfrac{t}{1-t} \)</td></tr>
+      <tr><td><b>EDM</b></td><td>\( z_t=x_0+b_t\,\epsilon \)</td><td>\( w_t^{\mathrm{EDM}}=\mathcal N\!\left(\lambda_t\mid -2P_m,(2P_s)^2\right)\left(e^{-\lambda_t}+0.5^2\right) \)</td></tr>
+      <tr><td><b>Cosine</b></td><td>\( z_t=\cos\!\left(\tfrac{\pi}{2}t\right)x_0+\sin\!\left(\tfrac{\pi}{2}t\right)\epsilon \)</td><td>\( w_t=\operatorname{sech}(\lambda_t/2) \) or \( w_t=e^{-\lambda_t/2} \)</td></tr>
+      <tr><td><b>(LDM-)Linear</b></td><td>variance preserving, \( b_t=\sqrt{1-a_t^2} \)</td><td>schedule given by the coefficients \( \beta_t \)</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Rectified Flow</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:56px">
+      <div class="stack compact">
+        <p>Straight paths between the data distribution and a standard normal distribution:</p>
+        <div class="card green"><div class="eq">\[ z_t=(1-t)\,x_0+t\,\epsilon \]</div></div>
+        <p>It uses \( \mathcal L_{CFM} \), which then corresponds to</p>
+        <div class="card green"><div class="eq">\[ w_t^{\mathrm{RF}}=\frac{t}{1-t} \]</div></div>
+        <p>The network output directly parameterizes the <span style="white-space:nowrap"><em>velocity</em> \( v_\Theta \).</span></p>
+      </div>
+      <figure>
+        <svg class="d" viewBox="0 0 720 420" role="img" aria-label="A straight path between data and noise">
+          <defs>
+            <marker id="a8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+          </defs>
+          <path d="M110 330L610 90" stroke="#7cc9b1" stroke-width="8" fill="none"/>
+          <g class="gf"><circle cx="110" cy="330" r="20"/></g>
+          <g class="bf"><circle cx="610" cy="90" r="20"/></g>
+          <g class="af"><circle cx="310" cy="234" r="18"/></g>
+          <text x="110" y="394.8" font-size="28" class="b7"><tspan font-style="italic">x</tspan><tspan dy="6" font-size="85%">0</tspan><tspan dy="-6">&#8203;</tspan>  data</text>
+          <text x="610" y="49.8" font-size="28" class="b7"><tspan font-style="italic">ε</tspan>  noise</text>
+          <text x="330" y="299.8" font-size="28" class="lft"><tspan font-style="italic">z</tspan><tspan dy="6" font-size="85%">t</tspan><tspan dy="-6">&#8203;</tspan> = (1−<tspan font-style="italic">t</tspan>) <tspan font-style="italic">x</tspan><tspan dy="6" font-size="85%">0</tspan><tspan dy="-6">&#8203;</tspan> + <tspan font-style="italic">t</tspan> <tspan font-style="italic">ε</tspan></text>
+          <path class="ln heavy" d="M310 234L430 176.4" marker-end="url(#a8)"/>
+          <text x="400" y="139.8" font-size="28"><tspan font-style="italic">ε</tspan> − <tspan font-style="italic">x</tspan><tspan dy="6" font-size="85%">0</tspan></text>
+        </svg>
+      </figure>
+    </div>
+    <p class="src">Liu et al., 2022; Albergo &amp; Vanden-Eijnden, 2022; Lipman et al., 2023. From <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide tightcard">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>EDM</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green"><h4>Forward process (Karras et al., 2022)</h4><div class="eq">\[ z_t=x_0+b_t\,\epsilon \]</div></div>
+      <div class="card"><h4>Schedule (Kingma &amp; Gao, 2023)</h4><div class="eq">\[ b_t=\exp F_{\mathcal N}^{-1}(t\mid P_m,P_s^2) \]</div></div>
+    </div>
+    <p>\( F_{\mathcal N}^{-1} \) is the quantile function of the normal distribution with mean \( P_m \) and variance \( P_s^2 \). This choice results in</p>
+    <div class="eq">\[ \lambda_t\sim\mathcal N\!\left(-2P_m,(2P_s)^2\right)\quad\text{for } t\sim\mathcal U(0,1) \]</div>
+    <div class="card green"><h4>Weighting, with the network parameterized through an F-prediction</h4><div class="eq">\[ w_t^{\mathrm{EDM}}=\mathcal N\!\left(\lambda_t\mid -2P_m,(2P_s)^2\right)\left(e^{-\lambda_t}+0.5^2\right) \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Cosine</h2>
+  <div class="body">
+    <div class="card green"><h4>Forward process (Nichol &amp; Dhariwal, 2021)</h4><div class="eq l">\[ z_t=\cos\!\left(\frac{\pi}{2}t\right)x_0+\sin\!\left(\frac{\pi}{2}t\right)\epsilon \]</div></div>
+    <div class="cols">
+      <div class="card blue"><h4>\( \epsilon \)-parameterization and loss</h4><div class="eq">\[ w_t=\operatorname{sech}(\lambda_t/2) \]</div></div>
+      <div class="card amber"><h4>\( \mathbf v \)-prediction loss (Kingma &amp; Gao, 2023)</h4><div class="eq">\[ w_t=e^{-\lambda_t/2} \]</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>(LDM-)Linear</h2>
+  <div class="body fill">
+    <p>LDM (Rombach et al., 2022) uses a modification of the DDPM schedule (Ho et al., 2020). Both are <em>variance preserving</em>:</p>
+    <div class="card"><h4>For discrete timesteps \( t=0,\dots,T-1 \) and diffusion coefficients \( \beta_t \)</h4><div class="eq">\[ b_t=\sqrt{1-a_t^2}\,,\qquad a_t=\left(\prod_{s=0}^{t}(1-\beta_s)\right)^{\!\frac12} \]</div></div>
+    <div class="cols">
+      <div class="card blue"><h4>DDPM</h4>\[ \beta_t=\beta_0+\frac{t}{T-1}\left(\beta_{T-1}-\beta_0\right) \]</div>
+      <div class="card green"><h4>LDM</h4>\[ \beta_t=\left(\sqrt{\beta_0}+\frac{t}{T-1}\left(\sqrt{\beta_{T-1}}-\sqrt{\beta_0}\right)\right)^{\!2} \]</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Tailored SNR samplers for RF models</h2>
+  <div class="body">
+    <div class="callout amber">The prediction target \( \epsilon-x_0 \) is more difficult for \( t \) in the <b>middle</b> of \( [0,1] \).</div>
+    <div class="eq l">\[ w_t^{\pi}=\frac{t}{1-t}\,\pi(t) \]</div>
+    <div class="callout">Aim to give more weight to <em>intermediate timesteps</em> by sampling them more frequently.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Logit-normal sampling</h2>
+  <div class="body">
+    <div class="eq l">\[ \pi_{\ln}(t;m,s)=\frac{1}{s\sqrt{2\pi}}\,\frac{1}{t(1-t)}\,\exp\left(-\frac{\left(\operatorname{logit}(t)-m\right)^2}{2s^2}\right) \]</div>
+    <div class="cols" style="--n:3">
+      <div class="card"><h4>where</h4><p class="big">\( \operatorname{logit}(t)=\log\dfrac{t}{1-t} \)</p></div>
+      <div class="card blue"><h4>\( m \): location</h4><p>moves the peak toward data (\( m \) negative) or noise (\( m \) positive)</p></div>
+      <div class="card green"><h4>\( s \): scale</h4><p>sets how wide the distribution is</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>What the logit-normal looks like</h2>
+  <div class="body fill">
+    <div class="cols mid" style="gap:70px">
+      <figure style="--h:640px"><img src="img/logitnormal-m0.svg" alt="Logit-normal densities with m = 0 for five values of s"><figcaption>\( m=0 \)</figcaption></figure>
+      <figure style="--h:640px"><img src="img/logitnormal-m1.svg" alt="Logit-normal densities with m = 1 for five values of s"><figcaption>\( m=1 \)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Mode sampling with heavy tails</h2>
+  <div class="body">
+    <p class="big">Sample \( u\sim\mathcal U(0,1) \), then set \( t=f_{\mathrm{mode}}(u;s) \):</p>
+    <div class="eq l">\[ f_{\mathrm{mode}}(u;s)=1-u-s\cdot\left(\cos^2\!\left(\frac{\pi}{2}u\right)-1+u\right) \]</div>
+    <div class="cols" style="--n:3">
+      <div class="card amber"><h4>\( s=0 \)</h4><p>\( f=1-u \), uniform sampling</p></div>
+      <div class="card green"><h4>\( s&gt;0 \)</h4><p>more samples in the middle</p></div>
+      <div class="card blue"><h4>\( s&lt;0 \)</h4><p>more samples near the end points</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Two ways to bias the training timesteps</h2>
+  <div class="body fill">
+    <div class="cols mid" style="gap:70px">
+      <figure style="--h:620px"><img src="img/mode.svg" alt="Mode sampling densities for four values of s"><figcaption><b>Mode</b>: keeps some density at \( t=0 \) and \( t=1 \)</figcaption></figure>
+      <figure style="--h:620px"><img src="img/lognorm.svg" alt="Logit-normal densities for four settings"><figcaption><b>Logit-normal</b>: vanishes at both end points</figcaption></figure>
+    </div>
+    <p class="src">Densities computed from the two formulas, same settings as Figure 11 of <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide tightcard">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>CosMap</h2>
+  <div class="body fill">
+    <p>The <em>cosine</em> schedule in the RF setting: look for \( f:u\mapsto f(u)=t,\ u\in[0,1] \), such that the log-SNR matches.</p>
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:50px">
+      <div class="stack compact">
+        <div class="card">\[ 2\log\frac{\cos(\frac{\pi}{2}u)}{\sin(\frac{\pi}{2}u)}=2\log\frac{1-f(u)}{f(u)} \]</div>
+        <div class="card blue"><h4>Solve for \( f \), with \( u\sim\mathcal U(u) \)</h4>\[ t=f(u)=1-\frac{1}{\tan(\frac{\pi}{2}u)+1} \]</div>
+        <div class="card green"><h4>The density we obtain</h4>\[ \pi_{\mathrm{CosMap}}(t)=\left|\frac{d}{dt}f^{-1}(t)\right|=\frac{2}{\pi-2\pi t+2\pi t^2} \]</div>
+      </div>
+      <figure style="--h:560px"><img src="img/cosmap.svg" alt="CosMap density compared with uniform sampling"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>MM-DiT: overview of all components</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 745" role="img" aria-label="Overview of the SD3 model">
+        <defs>
+          <marker id="a9" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+          <marker id="a9g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker>
+          <marker id="a9b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker>
+          <marker id="a9o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a85a00"/></marker>
+        </defs>
+        <g class="n"><rect x="960" y="150" width="452" height="590" rx="20"/></g>
+        <g class="r"><rect x="0" y="60" width="180" height="64" rx="12"/><text x="90" y="101.1">Timestep</text></g>
+        <path class="ln" d="M180 92H203" marker-end="url(#a9)"/>
+        <g class="g"><rect x="206" y="60" width="256" height="64" rx="12"/><text x="334" y="100.4" font-size="24">Sinusoidal Encoding</text></g>
+        <path class="ln" d="M460 92H487" marker-end="url(#a9)"/>
+        <g class="v"><rect x="490" y="60" width="100" height="64" rx="12"/><text x="540" y="101.1">MLP</text></g>
+        <path class="ln" d="M590 92H616" marker-end="url(#a9)"/>
+        <g class="op"><circle cx="640" cy="92" r="22"/><path d="M629 92H651M640 81V103"/></g>
+        <path class="ln" d="M662 92H714" marker-end="url(#a9)"/>
+        <g class="pk"><circle cx="740" cy="92" r="24"/><text x="740" y="101.8" font-size="28"><tspan font-style="italic">y</tspan></text></g>
+        <g class="r"><rect x="0" y="358" width="150" height="64" rx="12"/><text x="75" y="399.1">Caption</text></g>
+        <path class="ln" d="M150 390C185 390 165 285 212 285" marker-end="url(#a9)"/>
+        <path class="ln" d="M150 390H212" marker-end="url(#a9)"/>
+        <path class="ln" d="M150 390C185 390 165 495 212 495" marker-end="url(#a9)"/>
+        <g class="b"><rect x="215" y="253" width="190" height="64" rx="12"/><text x="310" y="294.1">CLIP-L/14</text></g>
+        <g class="g"><rect x="215" y="358" width="190" height="64" rx="12"/><text x="310" y="399.1">CLIP-G/14</text></g>
+        <g class="o"><rect x="215" y="463" width="190" height="64" rx="12"/><text x="310" y="504.1">T5 XXL</text></g>
+        <g class="b"><rect x="478" y="196" width="50" height="40"/></g>
+        <g class="gs"><rect x="528" y="196" width="72" height="40"/></g>
+        <text x="440" y="186.4" font-size="24" class="b7">Pooled</text>
+        <path class="ln cb" d="M405 275C435 275 435 216 475 216" marker-end="url(#a9b)"/>
+        <path class="ln cg" d="M405 370C500 370 420 262 562 262V239" marker-end="url(#a9g)"/>
+        <path class="ln" d="M600 216H619"/>
+        <g class="v"><rect x="620" y="186" width="90" height="60" rx="12"/><text x="665" y="224.8" font-size="25">MLP</text></g>
+        <path class="ln" d="M665 186V160H640V117" marker-end="url(#a9)"/>
+        <g class="n2"><rect x="468" y="306" width="110" height="180"/></g>
+        <g class="b"><rect x="468" y="306" width="110" height="34"/></g>
+        <g class="gs"><rect x="468" y="340" width="110" height="56"/></g>
+        <g class="o"><rect x="578" y="306" width="110" height="180"/></g>
+        <text x="596" y="294.4" font-size="24">77 + 77 tokens</text>
+        <path class="ln cb" d="M405 300C440 300 440 323 465 323" marker-end="url(#a9b)"/>
+        <path class="ln cg" d="M405 390C440 390 440 368 465 368" marker-end="url(#a9g)"/>
+        <path class="ln co2" d="M405 505H633V489" marker-end="url(#a9o)"/>
+        <text x="523" y="451.7" font-size="22" class="mt">zeros</text>
+        <path class="ln" d="M688 396H784" marker-end="url(#a9)"/>
+        <text x="734" y="379.7" font-size="22">4096</text>
+        <text x="734" y="429.7" font-size="22">channels</text>
+        <g class="v"><rect x="787" y="364" width="88" height="64" rx="12"/><text x="831" y="404.8" font-size="25">Linear</text></g>
+        <path class="ln" d="M875 396H893" marker-end="url(#a9)"/>
+        <g class="pk"><circle cx="920" cy="396" r="24"/><text x="920" y="405.8" font-size="28"><tspan font-style="italic">c</tspan></text></g>
+        <g class="r"><rect x="0" y="630" width="190" height="64" rx="12"/><text x="95" y="671.1">Noised Latent</text></g>
+        <path class="ln" d="M190 662H217" marker-end="url(#a9)"/>
+        <g class="g"><rect x="220" y="630" width="140" height="64" rx="12"/><text x="290" y="671.1">Patching</text></g>
+        <path class="ln" d="M360 662H387" marker-end="url(#a9)"/>
+        <g class="v"><rect x="390" y="630" width="110" height="64" rx="12"/><text x="445" y="671.1">Linear</text></g>
+        <path class="ln" d="M500 662H536" marker-end="url(#a9)"/>
+        <g class="op"><circle cx="560" cy="662" r="22"/><path d="M549 662H571M560 651V673"/></g>
+        <g class="v"><rect x="425" y="545" width="270" height="50" rx="12"/><text x="560" y="578.4" font-size="24">Positional Embedding</text></g>
+        <path class="ln" d="M560 595V637" marker-end="url(#a9)"/>
+        <path class="ln" d="M582 662H893" marker-end="url(#a9)"/>
+        <g class="pk"><circle cx="920" cy="662" r="24"/><text x="920" y="671.8" font-size="28"><tspan font-style="italic">x</tspan></text></g>
+        <path class="ln" d="M944 396H1340"/>
+        <path class="ln" d="M944 662H1660"/>
+        <path class="ln" d="M764 92H1472"/>
+        <path class="ln" d="M1044 92V197" marker-end="url(#a9)"/>
+        <g class="v"><rect x="1012" y="200" width="64" height="510" rx="12"/><text x="1044" y="464.8" font-size="28" transform="rotate(-90 1044 455)"><tspan font-style="italic">MM-DiT</tspan>-Block 1</text></g>
+        <path class="ln" d="M1148 92V197" marker-end="url(#a9)"/>
+        <g class="v"><rect x="1116" y="200" width="64" height="510" rx="12"/><text x="1148" y="464.8" font-size="28" transform="rotate(-90 1148 455)"><tspan font-style="italic">MM-DiT</tspan>-Block 2</text></g>
+        <path class="ln" d="M1348 92V197" marker-end="url(#a9)"/>
+        <g class="v"><rect x="1316" y="200" width="64" height="510" rx="12"/><text x="1348" y="464.8" font-size="28" transform="rotate(-90 1348 455)"><tspan font-style="italic">MM-DiT</tspan>-Block <tspan font-style="italic">d</tspan></text></g>
+        <g class="n2w"><rect x="1220" y="376" width="56" height="40"/><rect x="1220" y="642" width="56" height="40"/></g>
+        <text x="1248" y="408.6" font-size="36">…</text>
+        <text x="1248" y="674.6" font-size="36">…</text>
+        <path class="ln" d="M1472 92V557" marker-end="url(#a9)"/>
+        <g class="v"><rect x="1444" y="560" width="56" height="180" rx="12"/><text x="1472" y="658.8" font-size="25" transform="rotate(-90 1472 650)">Modulation</text></g>
+        <g class="v"><rect x="1510" y="560" width="50" height="180" rx="12"/><text x="1535" y="658.8" font-size="25" transform="rotate(-90 1535 650)">Linear</text></g>
+        <g class="g"><rect x="1570" y="560" width="50" height="180" rx="12"/><text x="1595" y="658.8" font-size="25" transform="rotate(-90 1595 650)">Unpatching</text></g>
+        <g class="r"><rect x="1642" y="560" width="54" height="180" rx="12"/><text x="1669" y="658.8" font-size="25" transform="rotate(-90 1669 650)">Output</text></g>
+        <path class="ln" d="M1620 662H1639" marker-end="url(#a9)"/>
+        <text x="1090" y="74.4" font-size="24" class="mt">timestep + pooled text</text>
+      </svg>
+    </figure>
+    <p class="src">Redrawn from Figure 2(a) of <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>One MM-DiT block: two streams, one attention</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 700" role="img" aria-label="One MM-DiT block">
+        <defs>
+          <marker id="a10" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+          <marker id="a10g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker>
+        </defs>
+        <g transform="translate(0 -30)">
+          <path class="ln" d="M30 356V56H72" marker-end="url(#a10)"/>
+          <g class="g"><rect x="75" y="32" width="90" height="48" rx="12"/><text x="120" y="64" font-size="23">SiLU</text></g>
+          <path class="ln" d="M165 56H187" marker-end="url(#a10)"/>
+          <g class="v"><rect x="190" y="32" width="100" height="48" rx="12"/><text x="240" y="64" font-size="23">Linear</text></g>
+          <path class="ln" d="M290 56H1602"/>
+          <path class="ln cs" d="M90 210V124H1144V187" marker-end="url(#a10g)"/>
+          <path class="ln cs" d="M1174 210V124H1658V187" marker-end="url(#a10g)"/>
+          <path class="ln" d="M112 210H137" marker-end="url(#a10)"/>
+          <g class="g"><rect x="140" y="176" width="134" height="68" rx="12"/><text x="207" y="218.4" font-size="24">Layernorm</text></g>
+          <path class="ln" d="M274 210H292" marker-end="url(#a10)"/>
+          <g class="g"><rect x="295" y="176" width="180" height="68" rx="12"/><text x="385" y="204.4" font-size="23.5">Mod</text><text x="385" y="232.1" font-size="23.5"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">c</tspan><tspan dy="-6">&#8203;</tspan> · • + <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="ln" d="M475 210H491" marker-end="url(#a10)"/>
+          <g class="v"><rect x="494" y="132" width="84" height="156" rx="12"/><text x="536" y="218.4" font-size="24">Linear</text></g>
+          <path class="halo" d="M340 93V165"/>
+          <path class="ln" d="M340 56V173" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="340" cy="93" r="21"/><text x="340" y="101.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="halo" d="M430 93V165"/>
+          <path class="ln" d="M430 56V173" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="430" cy="93" r="21"/><text x="430" y="101.8" font-size="25"><tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="halo" d="M1086 93V179"/>
+          <path class="ln" d="M1086 56V187" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1086" cy="93" r="21"/><text x="1086" y="101.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="halo" d="M1370 93V165"/>
+          <path class="ln" d="M1370 56V173" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1370" cy="93" r="21"/><text x="1370" y="101.8" font-size="25"><tspan font-style="italic">δ</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="halo" d="M1452 93V165"/>
+          <path class="ln" d="M1452 56V173" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1452" cy="93" r="21"/><text x="1452" y="101.8" font-size="25"><tspan font-style="italic">ε</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="halo" d="M1602 93V179"/>
+          <path class="ln" d="M1602 56V187" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1602" cy="93" r="21"/><text x="1602" y="101.8" font-size="25"><tspan font-style="italic">ζ</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="ln" d="M578 156H605" marker-end="url(#a10)"/>
+          <g class="v"><rect x="608" y="134" width="134" height="44" rx="12" stroke-dasharray="9 7"/><text x="675" y="163.7" font-size="22">RMS-Norm</text></g>
+          <path class="ln" d="M578 210H605" marker-end="url(#a10)"/>
+          <g class="v"><rect x="608" y="188" width="134" height="44" rx="12" stroke-dasharray="9 7"/><text x="675" y="217.7" font-size="22">RMS-Norm</text></g>
+          <g class="v"><rect x="972" y="176" width="86" height="68" rx="12"/><text x="1015" y="218.4" font-size="24">Linear</text></g>
+          <path class="ln" d="M1058 210H1066"/>
+          <g class="op"><circle cx="1086" cy="210" r="20"/><circle class="dot" cx="1086" cy="210" r="5"/></g>
+          <path class="ln" d="M1106 210H1121" marker-end="url(#a10)"/>
+          <g class="op"><circle cx="1144" cy="210" r="20"/><path d="M1134 210H1154M1144 200V220"/></g>
+          <path class="ln" d="M1164 210H1189" marker-end="url(#a10)"/>
+          <g class="g"><rect x="1192" y="176" width="130" height="68" rx="12"/><text x="1257" y="218.1" font-size="23">Layernorm</text></g>
+          <path class="ln" d="M1322 210H1332"/>
+          <g class="g"><rect x="1332" y="176" width="164" height="68" rx="12"/><text x="1414" y="204.4" font-size="23.5">Mod</text><text x="1414" y="232.1" font-size="23.5"><tspan font-style="italic">δ</tspan><tspan dy="6" font-size="85%">c</tspan><tspan dy="-6">&#8203;</tspan> · • + <tspan font-style="italic">ε</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="ln" d="M1496 210H1506"/>
+          <g class="v"><rect x="1506" y="176" width="66" height="68" rx="12"/><text x="1539" y="218.1" font-size="23">MLP</text></g>
+          <path class="ln" d="M1572 210H1582"/>
+          <g class="op"><circle cx="1602" cy="210" r="20"/><circle class="dot" cx="1602" cy="210" r="5"/></g>
+          <path class="ln" d="M1622 210H1635" marker-end="url(#a10)"/>
+          <g class="op"><circle cx="1658" cy="210" r="20"/><path d="M1648 210H1668M1658 200V220"/></g>
+          <path class="ln" d="M1678 210H1696" marker-end="url(#a10)"/>
+          <path class="ln" d="M30 404V704H72" marker-end="url(#a10)"/>
+          <g class="g"><rect x="75" y="680" width="90" height="48" rx="12"/><text x="120" y="712" font-size="23">SiLU</text></g>
+          <path class="ln" d="M165 704H187" marker-end="url(#a10)"/>
+          <g class="v"><rect x="190" y="680" width="100" height="48" rx="12"/><text x="240" y="712" font-size="23">Linear</text></g>
+          <path class="ln" d="M290 704H1602"/>
+          <path class="ln cs" d="M90 550V636H1144V573" marker-end="url(#a10g)"/>
+          <path class="ln cs" d="M1174 550V636H1658V573" marker-end="url(#a10g)"/>
+          <path class="ln" d="M112 550H137" marker-end="url(#a10)"/>
+          <g class="g"><rect x="140" y="516" width="134" height="68" rx="12"/><text x="207" y="558.4" font-size="24">Layernorm</text></g>
+          <path class="ln" d="M274 550H292" marker-end="url(#a10)"/>
+          <g class="g"><rect x="295" y="516" width="180" height="68" rx="12"/><text x="385" y="544.4" font-size="23.5">Mod</text><text x="385" y="572.1" font-size="23.5"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">x</tspan><tspan dy="-6">&#8203;</tspan> · • + <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="ln" d="M475 550H491" marker-end="url(#a10)"/>
+          <g class="v"><rect x="494" y="472" width="84" height="156" rx="12"/><text x="536" y="558.4" font-size="24">Linear</text></g>
+          <path class="halo" d="M340 667V595"/>
+          <path class="ln" d="M340 704V587" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="340" cy="667" r="21"/><text x="340" y="675.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="halo" d="M430 667V595"/>
+          <path class="ln" d="M430 704V587" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="430" cy="667" r="21"/><text x="430" y="675.8" font-size="25"><tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="halo" d="M1086 667V581"/>
+          <path class="ln" d="M1086 704V573" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1086" cy="667" r="21"/><text x="1086" y="675.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="halo" d="M1370 667V595"/>
+          <path class="ln" d="M1370 704V587" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1370" cy="667" r="21"/><text x="1370" y="675.8" font-size="25"><tspan font-style="italic">δ</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="halo" d="M1452 667V595"/>
+          <path class="ln" d="M1452 704V587" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1452" cy="667" r="21"/><text x="1452" y="675.8" font-size="25"><tspan font-style="italic">ε</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="halo" d="M1602 667V581"/>
+          <path class="ln" d="M1602 704V573" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1602" cy="667" r="21"/><text x="1602" y="675.8" font-size="25"><tspan font-style="italic">ζ</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="ln" d="M578 604H605" marker-end="url(#a10)"/>
+          <g class="v"><rect x="608" y="582" width="134" height="44" rx="12" stroke-dasharray="9 7"/><text x="675" y="611.7" font-size="22">RMS-Norm</text></g>
+          <path class="ln" d="M578 550H605" marker-end="url(#a10)"/>
+          <g class="v"><rect x="608" y="528" width="134" height="44" rx="12" stroke-dasharray="9 7"/><text x="675" y="557.7" font-size="22">RMS-Norm</text></g>
+          <g class="v"><rect x="972" y="516" width="86" height="68" rx="12"/><text x="1015" y="558.4" font-size="24">Linear</text></g>
+          <path class="ln" d="M1058 550H1066"/>
+          <g class="op"><circle cx="1086" cy="550" r="20"/><circle class="dot" cx="1086" cy="550" r="5"/></g>
+          <path class="ln" d="M1106 550H1121" marker-end="url(#a10)"/>
+          <g class="op"><circle cx="1144" cy="550" r="20"/><path d="M1134 550H1154M1144 540V560"/></g>
+          <path class="ln" d="M1164 550H1189" marker-end="url(#a10)"/>
+          <g class="g"><rect x="1192" y="516" width="130" height="68" rx="12"/><text x="1257" y="558" font-size="23">Layernorm</text></g>
+          <path class="ln" d="M1322 550H1332"/>
+          <g class="g"><rect x="1332" y="516" width="164" height="68" rx="12"/><text x="1414" y="544.4" font-size="23.5">Mod</text><text x="1414" y="572.1" font-size="23.5"><tspan font-style="italic">δ</tspan><tspan dy="6" font-size="85%">x</tspan><tspan dy="-6">&#8203;</tspan> · • + <tspan font-style="italic">ε</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="ln" d="M1496 550H1506"/>
+          <g class="v"><rect x="1506" y="516" width="66" height="68" rx="12"/><text x="1539" y="558" font-size="23">MLP</text></g>
+          <path class="ln" d="M1572 550H1582"/>
+          <g class="op"><circle cx="1602" cy="550" r="20"/><circle class="dot" cx="1602" cy="550" r="5"/></g>
+          <path class="ln" d="M1622 550H1635" marker-end="url(#a10)"/>
+          <g class="op"><circle cx="1658" cy="550" r="20"/><path d="M1648 550H1668M1658 540V560"/></g>
+          <path class="ln" d="M1678 550H1696" marker-end="url(#a10)"/>
+          <path class="ln" d="M742 156H862V303" marker-end="url(#a10)"/>
+          <path class="halo" d="M742 604H862V347"/><path class="ln" d="M742 604H862V347" marker-end="url(#a10)"/>
+          <path class="halo" d="M742 210H818V359"/><path class="ln" d="M742 210H818V359" marker-end="url(#a10)"/>
+          <path class="halo" d="M742 550H818V403"/><path class="ln" d="M742 550H818V403" marker-end="url(#a10)"/>
+          <path class="halo" d="M578 264H774V415"/><path class="ln" d="M578 264H774V415" marker-end="url(#a10)"/>
+          <path class="halo" d="M578 496H774V459"/><path class="ln" d="M578 496H774V459" marker-end="url(#a10)"/>
+          <path class="halo" d="M882 325H905"/><path class="ln" d="M882 325H905" marker-end="url(#a10)"/>
+          <path class="halo" d="M838 381H905"/><path class="ln" d="M838 381H905" marker-end="url(#a10)"/>
+          <path class="halo" d="M794 437H905"/><path class="ln" d="M794 437H905" marker-end="url(#a10)"/>
+          <g class="op"><circle cx="862" cy="325" r="20"/><circle cx="862" cy="325" r="7"/></g>
+          <g class="op"><circle cx="818" cy="381" r="20"/><circle cx="818" cy="381" r="7"/></g>
+          <g class="op"><circle cx="774" cy="437" r="20"/><circle cx="774" cy="437" r="7"/></g>
+          <g class="g"><rect x="908" y="270" width="84" height="222" rx="12"/></g>
+          <text x="926" y="334.1" class="b7"><tspan font-style="italic">Q</tspan></text>
+          <text x="926" y="390.1" class="b7"><tspan font-style="italic">K</tspan></text>
+          <text x="926" y="446.1" class="b7"><tspan font-style="italic">V</tspan></text>
+          <text x="966" y="390.1" class="b7" transform="rotate(-90 966 381)">Attention</text>
+          <path class="ln" d="M992 381H1015V247" marker-end="url(#a10)"/>
+          <path class="ln" d="M1015 381V513" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="30" cy="380" r="24"/><text x="30" y="389.8" font-size="28"><tspan font-style="italic">y</tspan></text></g>
+          <g class="pk"><circle cx="90" cy="210" r="24"/><text x="90" y="219.8" font-size="28"><tspan font-style="italic">c</tspan></text></g>
+          <g class="pk"><circle cx="90" cy="550" r="24"/><text x="90" y="559.8" font-size="28"><tspan font-style="italic">x</tspan></text></g>
+          <text x="150" y="338.4" font-size="24" class="st"><tspan font-style="italic">c</tspan>: text tokens</text>
+          <text x="150" y="388.4" font-size="24" class="st"><tspan font-style="italic">x</tspan>: image tokens</text>
+          <text x="150" y="438.4" font-size="24" class="st"><tspan font-style="italic">y</tspan>: timestep and pooled text</text>
+        </g>
+      </svg>
+    </figure>
+    <p class="src">Double ring: concatenation. RMS-Norm is optional. Green: residual connections. After Figure 2(b) of <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 7</p>
+  <h1>Experiments</h1>
+  <div class="rule"></div>
+  <p class="sub">Which formulation works best, and what else makes the model better</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiments</p>
+  <h2>Improving rectified flows</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="card green center"><div class="num" style="font-size:190px">61</div><h3>different formulations</h3><p class="muted">each one trained on both datasets</p></div>
+      <div class="card blue center"><div class="num blue" style="font-size:190px">2</div><h3>datasets</h3><p class="muted">ImageNet and CC12M</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiments</p>
+  <h2>The 61 formulations</h2>
+  <div class="body fill">
+    <table class="tight" style="font-size:27px">
+      <tr><th style="width:27%">Loss</th><th style="width:22%">Name</th><th>Settings</th></tr>
+      <tr><td>\( \epsilon \)- and \( \mathbf v \)-prediction</td><td><code>eps/linear</code> <code>v/linear</code> <code>eps/cos</code> <code>v/cos</code></td><td>linear and cosine schedule</td></tr>
+      <tr class="hl"><td>RF with \( \pi_{\mathrm{mode}}(t;s) \)</td><td><code>rf/mode(s)</code></td><td>7 values for \( s \) chosen uniformly between −1 and 1.75, and additionally \( s=1.0 \) and \( s=0 \) (uniform sampling, <code>rf/mode</code>)</td></tr>
+      <tr class="hl"><td>RF with \( \pi_{\ln}(t;m,s) \)</td><td><code>rf/lognorm(m, s)</code></td><td>30 values for \( (m,s) \) in the grid with \( m \) uniform between −1 and 1, and \( s \) uniform between 0.2 and 2.2</td></tr>
+      <tr class="hl"><td>RF with \( \pi_{\mathrm{CosMap}}(t) \)</td><td><code>rf/cosmap</code></td><td></td></tr>
+      <tr><td>EDM</td><td><code>edm(P_m, P_s)</code></td><td>15 values for \( P_m \) chosen uniformly between −1.2 and 1.2 and \( P_s \) uniform between 0.6 and 1.8. \( (-1.2, 1.2) \) are the parameters in Karras et al., 2022</td></tr>
+      <tr><td>EDM, matched schedule</td><td><code>edm/rf</code> <code>edm/cos</code></td><td>matches the log-SNR weighting of <code>rf</code> and of <code>v/cos</code></td></tr>
+    </table>
+    <p class="small">For each run, select the step with minimal validation loss when evaluated with EMA weights. Then collect CLIP scores and FID with 6 different sampler settings, both with and without EMA weights.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiments</p>
+  <h2>How the variants are ranked</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr;gap:50px">
+      <div class="stack">
+        <p>For all <b>24 combinations</b> of sampler settings, EMA weights, and dataset choice, rank the formulations with a <em>non-dominated sorting algorithm</em>:</p>
+        <ol style="font-size:34px">
+          <li>Compute the variants that are <b>Pareto optimal</b> according to CLIP and FID scores.</li>
+          <li>Assign those variants the current iteration index.</li>
+          <li>Remove them, and continue with the remaining ones until all variants get ranked.</li>
+        </ol>
+        <div class="callout" style="font-size:34px">Finally, average those ranks over the 24 different control settings.</div>
+      </div>
+      <figure>
+        <svg class="d" viewBox="0 0 800 520" role="img" aria-label="Successive Pareto fronts of variants">
+          <defs>
+            <marker id="a11" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+          </defs>
+          <path class="ln" d="M70 470H690" marker-end="url(#a11)"/>
+          <path class="ln" d="M70 470V30" marker-end="url(#a11)"/>
+          <text x="380" y="513.1" class="b7">FID ↓</text>
+          <text x="34" y="259.1" class="b7" transform="rotate(-90 34 250)">CLIP score ↑</text>
+          <path d="M120 380L170 240L290 140L480 80" fill="none" stroke="#087d66" stroke-width="3" stroke-dasharray="9 7"/>
+          <g class="gf"><circle cx="120" cy="380" r="13"/></g>
+          <g class="gf"><circle cx="170" cy="240" r="13"/></g>
+          <g class="gf"><circle cx="290" cy="140" r="13"/></g>
+          <g class="gf"><circle cx="480" cy="80" r="13"/></g>
+          <text x="504" y="88" font-size="26" class="st" style="fill:#087d66;font-weight:700">rank 1</text>
+          <path d="M230 410L290 300L410 210L590 150" fill="none" stroke="#1d5fae" stroke-width="3" stroke-dasharray="9 7"/>
+          <g class="bf"><circle cx="230" cy="410" r="13"/></g>
+          <g class="bf"><circle cx="290" cy="300" r="13"/></g>
+          <g class="bf"><circle cx="410" cy="210" r="13"/></g>
+          <g class="bf"><circle cx="590" cy="150" r="13"/></g>
+          <text x="614" y="158" font-size="26" class="st" style="fill:#1d5fae;font-weight:700">rank 2</text>
+          <path d="M360 430L420 360L530 290L660 240" fill="none" stroke="#a85a00" stroke-width="3" stroke-dasharray="9 7"/>
+          <g class="af"><circle cx="360" cy="430" r="13"/></g>
+          <g class="af"><circle cx="420" cy="360" r="13"/></g>
+          <g class="af"><circle cx="530" cy="290" r="13"/></g>
+          <g class="af"><circle cx="660" cy="240" r="13"/></g>
+          <text x="684" y="248" font-size="26" class="st" style="fill:#a85a00;font-weight:700">rank 3</text>
+        </svg>
+        <figcaption>Sketch of the procedure: each iteration peels off one Pareto front</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiments</p>
+  <h2>Ranking: rf/lognorm(0.00, 1.00) comes first</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:60px">
+      <table class="rank">
+        <tr><th>variant</th><th class="r">all</th><th></th><th class="r">5 steps</th><th class="r">50 steps</th></tr>
+        <tr class="hl"><td><b>rf/lognorm(0.00, 1.00)</b></td><td class="r">1.54</td><td class="hbc"><span class="hb" style="width:10%"></span></td><td class="r">1.25</td><td class="r">1.50</td></tr>
+        <tr><td><b>rf/lognorm(1.00, 0.60)</b></td><td class="r">2.08</td><td class="hbc"><span class="hb" style="width:13%"></span></td><td class="r">3.50</td><td class="r">2.00</td></tr>
+        <tr><td><b>rf/lognorm(0.50, 0.60)</b></td><td class="r">2.71</td><td class="hbc"><span class="hb" style="width:17%"></span></td><td class="r">8.50</td><td class="r">1.00</td></tr>
+        <tr><td><b>rf/mode(1.29)</b></td><td class="r">2.75</td><td class="hbc"><span class="hb" style="width:17%"></span></td><td class="r">3.25</td><td class="r">3.00</td></tr>
+        <tr><td><b>rf/lognorm(0.50, 1.00)</b></td><td class="r">2.83</td><td class="hbc"><span class="hb" style="width:18%"></span></td><td class="r">1.50</td><td class="r">2.50</td></tr>
+        <tr><td><b>eps/linear</b></td><td class="r">2.88</td><td class="hbc"><span class="hb" style="width:18%"></span></td><td class="r">4.25</td><td class="r">2.75</td></tr>
+        <tr><td><b>rf/mode(1.75)</b></td><td class="r">3.33</td><td class="hbc"><span class="hb" style="width:21%"></span></td><td class="r">2.75</td><td class="r">2.75</td></tr>
+        <tr><td><b>rf/cosmap</b></td><td class="r">4.13</td><td class="hbc"><span class="hb" style="width:26%"></span></td><td class="r">3.75</td><td class="r">4.00</td></tr>
+        <tr><td><b>edm(0.00, 0.60)</b></td><td class="r">5.63</td><td class="hbc"><span class="hb" style="width:35%"></span></td><td class="r">13.25</td><td class="r">3.25</td></tr>
+        <tr><td><b>rf</b></td><td class="r">5.67</td><td class="hbc"><span class="hb" style="width:35%"></span></td><td class="r">6.50</td><td class="r">5.75</td></tr>
+        <tr><td><b>v/linear</b></td><td class="r">6.83</td><td class="hbc"><span class="hb" style="width:43%"></span></td><td class="r">5.75</td><td class="r">7.75</td></tr>
+        <tr><td><b>edm(0.60, 1.20)</b></td><td class="r">9.00</td><td class="hbc"><span class="hb" style="width:56%"></span></td><td class="r">13.00</td><td class="r">9.00</td></tr>
+        <tr><td><b>v/cos</b></td><td class="r">9.17</td><td class="hbc"><span class="hb" style="width:57%"></span></td><td class="r">12.25</td><td class="r">8.75</td></tr>
+        <tr><td><b>edm/cos</b></td><td class="r">11.04</td><td class="hbc"><span class="hb" style="width:69%"></span></td><td class="r">14.25</td><td class="r">11.25</td></tr>
+        <tr><td><b>edm/rf</b></td><td class="r">13.04</td><td class="hbc"><span class="hb" style="width:82%"></span></td><td class="r">15.25</td><td class="r">13.25</td></tr>
+        <tr><td><b>edm(-1.20, 1.20)</b></td><td class="r">15.58</td><td class="hbc"><span class="hb" style="width:97%"></span></td><td class="r">20.25</td><td class="r">15.00</td></tr>
+      </table>
+      <div class="stack">
+        <div class="card green"><h4>Best overall</h4><p>Logit-normal with \( m=0 \), \( s=1 \), also the best at 5 steps.</p></div>
+        <div class="card"><h4>Plain rf</h4><p>Uniform timesteps rank behind <code>eps/linear</code>. The sampler matters.</p></div>
+        <p class="src">Rank averaged over all settings, over 5 steps and over 50 steps. Lower is better.<br><a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiments</p>
+  <h2>CLIP and FID on the two datasets</h2>
+  <div class="body fill" style="gap:12px">
+    <table style="font-size:28px" class="tight met">
+      <tr class="g"><th></th><th colspan="2" class="center">ImageNet</th><th colspan="2" class="center">CC12M</th></tr>
+      <tr><th>variant</th><th class="r">CLIP ↑</th><th class="r">FID ↓</th><th class="r">CLIP ↑</th><th class="r">FID ↓</th></tr>
+      <tr><td><b>rf</b></td><td class="r">0.247</td><td class="r">49.70</td><td class="r">0.217</td><td class="r">94.90</td></tr>
+      <tr><td><b>edm(-1.20, 1.20)</b></td><td class="r">0.236</td><td class="r">63.12</td><td class="r">0.200</td><td class="r">116.60</td></tr>
+      <tr><td><b>eps/linear</b></td><td class="r">0.245</td><td class="r">48.42</td><td class="r">0.222</td><td class="r"><span class="m3">90.34</span></td></tr>
+      <tr><td><b>v/cos</b></td><td class="r">0.244</td><td class="r">50.74</td><td class="r">0.209</td><td class="r">97.87</td></tr>
+      <tr><td><b>v/linear</b></td><td class="r">0.246</td><td class="r">51.68</td><td class="r">0.217</td><td class="r">100.76</td></tr>
+      <tr><td><b>rf/lognorm(0.50, 0.60)</b></td><td class="r"><span class="m1">0.256</span></td><td class="r">80.41</td><td class="r"><span class="m2">0.233</span></td><td class="r">120.84</td></tr>
+      <tr><td><b>rf/mode(1.75)</b></td><td class="r"><span class="m3">0.253</span></td><td class="r"><span class="m1">44.39</span></td><td class="r">0.218</td><td class="r">94.06</td></tr>
+      <tr><td><b>rf/lognorm(1.00, 0.60)</b></td><td class="r"><span class="m2">0.254</span></td><td class="r">114.26</td><td class="r"><span class="m1">0.234</span></td><td class="r">147.69</td></tr>
+      <tr><td><b>rf/lognorm(-0.50, 1.00)</b></td><td class="r">0.248</td><td class="r"><span class="m2">45.64</span></td><td class="r">0.219</td><td class="r"><span class="m1">89.70</span></td></tr>
+      <tr class="hl"><td><b>rf/lognorm(0.00, 1.00)</b></td><td class="r">0.250</td><td class="r"><span class="m3">45.78</span></td><td class="r"><span class="m3">0.224</span></td><td class="r"><span class="m2">89.91</span></td></tr>
+    </table>
+    <p class="small row" style="gap:16px"><span class="m1">best</span><span class="m2">second</span><span class="m3">third</span> <code>rf/lognorm(0.00, 1.00)</code> is in the top three in three of the four columns.</p>
+    <p class="src">25 sampling steps. <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiments</p>
+  <h2>Rectified flows are sample efficient</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:50px">
+      <figure style="--h:720px"><img src="img/sampling-steps.svg" alt="FID against number of sampling steps for six formulations"></figure>
+      <div class="stack">
+        <div class="card green"><h4>Few steps</h4><p>Rectified flows perform better than other formulations when sampling fewer steps.</p></div>
+        <div class="card blue"><h4>25 and more steps</h4><p>Only <code>rf/lognorm(0.00, 1.00)</code> remains competitive to <code>eps/linear</code>.</p></div>
+        <p class="src">Values at 25 steps from the table on the last slide, the others read off Figure 3 of <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiments</p>
+  <h2>Improved autoencoders</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.4fr 1fr;gap:64px">
+      <table style="font-size:36px">
+        <tr><th>Metric</th><th class="r">4 chn</th><th class="r">8 chn</th><th class="r">16 chn</th></tr>
+        <tr><td>FID (↓)</td><td class="r">2.41</td><td class="r">1.56</td><td class="r"><b>1.06</b></td></tr>
+        <tr><td>Perceptual Similarity (↓)</td><td class="r">0.85</td><td class="r">0.68</td><td class="r"><b>0.45</b></td></tr>
+        <tr><td>SSIM (↑)</td><td class="r">0.75</td><td class="r">0.79</td><td class="r"><b>0.86</b></td></tr>
+        <tr><td>PSNR (↑)</td><td class="r">25.12</td><td class="r">26.40</td><td class="r"><b>28.62</b></td></tr>
+      </table>
+      <div class="card green center"><h4>Similar to Dai et al. (2023), choose</h4><p class="num" style="font-size:110px">\( d=16 \)</p></div>
+    </div>
+    <p class="src">Reconstruction performance for different channel configurations. The downsampling factor for all models is \( f=8 \). <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiments</p>
+  <h2>Improved captions: mix in synthetic ones</h2>
+  <div class="body fill">
+    <table style="font-size:32px" class="gen">
+      <tr><th>GenEval success rate [%]</th><th class="r"><span class="key gy"></span>Original captions</th><th class="r"><span class="key"></span>50/50 mix</th><th style="width:38%"></th></tr>
+      <tr><td><b>Color Attribution</b></td><td class="r">11.75</td><td class="r">24.75</td><td class="hbc"><span class="hb gy" style="width:12%"></span><span class="hb" style="width:25%"></span></td></tr>
+      <tr><td><b>Colors</b></td><td class="r">71.54</td><td class="r">68.09</td><td class="hbc"><span class="hb gy" style="width:72%"></span><span class="hb" style="width:68%"></span></td></tr>
+      <tr><td><b>Position</b></td><td class="r">6.50</td><td class="r">18.00</td><td class="hbc"><span class="hb gy" style="width:6%"></span><span class="hb" style="width:18%"></span></td></tr>
+      <tr><td><b>Counting</b></td><td class="r">33.44</td><td class="r">41.56</td><td class="hbc"><span class="hb gy" style="width:33%"></span><span class="hb" style="width:42%"></span></td></tr>
+      <tr><td><b>Single Object</b></td><td class="r">95.00</td><td class="r">93.75</td><td class="hbc"><span class="hb gy" style="width:95%"></span><span class="hb" style="width:94%"></span></td></tr>
+      <tr><td><b>Two Objects</b></td><td class="r">41.41</td><td class="r">52.53</td><td class="hbc"><span class="hb gy" style="width:41%"></span><span class="hb" style="width:53%"></span></td></tr>
+      <tr class="hl"><td><b>Overall score</b></td><td class="r">43.27</td><td class="r">49.78</td><td class="hbc"><span class="hb gy" style="width:43%"></span><span class="hb" style="width:50%"></span></td></tr>
+    </table>
+    <p class="small">A 50/50 mixing ratio of synthetic (via CogVLM, Wang et al., 2023) and original captions improves text-to-image performance.</p>
+    <p class="src">Assessed via the GenEval benchmark (Ghosh et al., 2023). <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiments</p>
+  <h2>Improved text-to-image backbones: impact of T5</h2>
+  <div class="body fill">
+    <table class="t5">
+      <tr><th>Prompt</th><th>All text-encoders</th><th>w/o T5 (Raffel et al., 2019)</th></tr>
+      <tr><td>A burger patty, with the bottom bun and lettuce and tomatoes. "COFFEE" written on it in mustard</td><td><img src="img/t5-with-1.webp" alt="Three samples with all text encoders"></td><td><img src="img/t5-without-1.webp" alt="Three samples without T5"></td></tr>
+      <tr><td>A monkey holding a sign reading "Scaling transformer models is awesome!"</td><td><img src="img/t5-with-2.webp" alt="Three samples with all text encoders"></td><td><img src="img/t5-without-2.webp" alt="Three samples without T5"></td></tr>
+      <tr><td>A mischievous ferret with a playful grin squeezes itself into a large glass jar, surrounded by colorful candy. The jar sits on a wooden table in a cozy kitchen, and warm sunlight filters through a nearby window</td><td><img src="img/t5-with-3.webp" alt="Three samples with all text encoders"></td><td><img src="img/t5-without-3.webp" alt="Three samples without T5"></td></tr>
+    </table>
+    <div class="cols">
+      <div class="card green"><p>T5 is important for <b>complex prompts</b>, e.g. a high degree of detail or longer spelled text (rows 2 and 3).</p></div>
+      <div class="card"><p>For most prompts, removing T5 <b>at inference time</b> still achieves competitive performance.</p></div>
+    </div>
+    <p class="src">Figure 9 of <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiments</p>
+  <h2>Other ingredients</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card amber"><h3>Data preprocessing</h3>
+        <ul class="big">
+          <li>Pre-Training Mitigations</li>
+          <li>Precomputing Image and Text Embeddings</li>
+        </ul></div>
+      <div class="card green"><h3>Training at high resolution</h3>
+        <ul class="big">
+          <li>QK-Normalization</li>
+          <li>Positional Encodings for Varying Aspect Ratios</li>
+          <li>Resolution-dependent shifting of timestep schedules</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Experiments</p>
+  <h2>Samples from Stable Diffusion 3</h2>
+  <div class="body fill">
+    <div class="cols pics" style="--n:2;--w:330px">
+      <div class="card"><img src="img/sd3-cheese-crab.webp" alt="A crab made of cheese on a plate"><p class="small">A crab made of cheese on a plate</p></div>
+      <div class="card"><img src="img/sd3-cherry-machine.webp" alt="Dystopia of thousand of workers picking cherries and feeding them into a machine that runs on steam and is as large as a skyscraper. Written on the side of the machine: "SD3 Paper""><p class="small">Dystopia of thousand of workers picking cherries and feeding them into a machine that runs on steam and is as large as a skyscraper. Written on the side of the machine: "SD3 Paper"</p></div>
+      <div class="card"><img src="img/sd3-glass-pig.webp" alt="translucent pig, inside is a smaller pig."><p class="small">translucent pig, inside is a smaller pig.</p></div>
+      <div class="card"><img src="img/sd3-burger-sofa.webp" alt="Film still of a long-legged cute big-eye anthropomorphic cheeseburger wearing sneakers relaxing on the couch in a sparsely decorated living room."><p class="small">Film still of a long-legged cute big-eye anthropomorphic cheeseburger wearing sneakers relaxing on the couch in a sparsely decorated living room.</p></div>
+    </div>
+    <p class="src"><a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+</body>
+</html>

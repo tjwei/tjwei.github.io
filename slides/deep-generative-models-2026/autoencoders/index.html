@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoencoders｜Deep Generative Model 2026</title>
+<meta name="deck" content="Deep Generative Model 2026 · Autoencoders">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+  /* shared look of the inline diagrams in this deck */
+  svg .t{font-size:30px;font-weight:650;fill:#142b28;text-anchor:middle}
+  svg .c{font-size:25px;fill:#56716a;text-anchor:middle}
+  svg .m{font-family:KaTeX_Math,KaTeX_Main,Georgia,serif;font-style:italic;font-size:42px;fill:#142b28;text-anchor:middle}
+  svg .mb{font-style:normal;font-family:KaTeX_Main,Georgia,serif;font-weight:700;font-size:42px;fill:#142b28;text-anchor:middle}
+  svg .sub{font-size:.68em}
+  svg .w{fill:#fff}
+  svg .s{text-anchor:start} svg .e{text-anchor:end}
+  svg .ln{stroke:#56716a;stroke-width:4;fill:none}
+  svg .dash{stroke-dasharray:12 10}
+  svg .g{fill:#eaf6f1;stroke:#087d66;stroke-width:3}
+  svg .b{fill:#edf4fc;stroke:#1d5fae;stroke-width:3}
+  svg .a{fill:#fff7e6;stroke:#a85a00;stroke-width:3}
+  svg .r{fill:#fdf0f1;stroke:#b3364a;stroke-width:3}
+  svg .v{fill:#f4effc;stroke:#6a45b0;stroke-width:3}
+  svg .n{fill:#fff;stroke:#a9beb6;stroke-width:3}
+  svg .B{fill:#1d5fae;stroke:#1d5fae;stroke-width:3}
+  svg .L{fill:#9fc1e6;stroke:#1d5fae;stroke-width:3}
+  svg .R{fill:#b3364a;stroke:#b3364a;stroke-width:3}
+  svg .G{fill:#087d66;stroke:#087d66;stroke-width:3}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Deep Generative Model 2026</p>
+  <h1>Autoencoders</h1>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b><br>NYCU</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Before we start</p>
+  <h2>Learning from Wikipedia</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4>When?</h4><p>A topic or concept that is <em>well-known and mature</em></p></div>
+      <div class="card green"><h4>Why?</h4>
+        <ul>
+          <li>Easy to access</li>
+          <li>Has references</li>
+          <li>Easy to remember the reference</li>
+        </ul>
+      </div>
+      <div class="card amber"><h4>Cons</h4>
+        <ul>
+          <li>A bit boring</li>
+          <li>Feels unprofessional</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">Today’s article: <a href="https://en.wikipedia.org/wiki/Autoencoder">en.wikipedia.org/wiki/Autoencoder</a></div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>What is an autoencoder?</h1>
+  <p class="sub">Definition, formulation, history</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Autoencoder</p>
+  <h2>Encode, then decode</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 640" style="--h:640px" role="img" aria-label="Autoencoder: input layer x, code h, output layer x prime; the encoder and the decoder overlap at the code">
+        <defs><marker id="schema-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <!-- encoder and decoder extents -->
+        <rect x="230" y="70" width="740" height="430" rx="22" fill="none" stroke="#087d66" stroke-width="4" stroke-dasharray="14 11"/>
+        <rect x="726" y="130" width="740" height="430" rx="22" fill="none" stroke="#6a45b0" stroke-width="4" stroke-dasharray="14 11"/>
+        <text class="t s" x="230" y="48" style="fill:#087d66;letter-spacing:.06em">ENCODER</text>
+        <text class="t e" x="1466" y="602" style="fill:#6a45b0;letter-spacing:.06em">DECODER</text>
+        <!-- links between the layers -->
+        <path d="M430 160L780 240V390L430 470z" fill="#eaf6f1"/>
+        <path d="M916 240L1266 160V470L916 390z" fill="#f4effc"/>
+        <rect class="b" x="300" y="160" width="130" height="310" rx="10"/>
+        <text class="m" x="365" y="330" style="font-size:60px">x</text>
+        <rect class="a" x="780" y="240" width="136" height="150" rx="10"/>
+        <text class="m" x="848" y="332" style="font-size:60px">h</text>
+        <rect class="b" x="1266" y="160" width="130" height="310" rx="10"/>
+        <text class="m" x="1331" y="330" style="font-size:60px">x′</text>
+        <text class="c" x="606" y="328" style="fill:#087d66;font-size:32px">compress</text>
+        <text class="c" x="1090" y="328" style="fill:#6a45b0;font-size:32px">reconstruct</text>
+        <text class="t" x="110" y="325">Input layer</text>
+        <text class="t" x="848" y="216">Code</text>
+        <text class="t" x="1590" y="325">Output layer</text>
+      </svg>
+      <figcaption>Redrawn after the schema in <a href="https://en.wikipedia.org/wiki/Autoencoder">Wikipedia, Autoencoder</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Autoencoder</p>
+  <h2>Definition</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card blue stack">
+        <h4>Two sets</h4>
+        <p>\(\mathcal{X}\): the space of <em>decoded</em> messages<br>\(\mathcal{Z}\): the space of <em>encoded</em> messages</p>
+        <p>Almost always, both are Euclidean spaces:</p>
+        <p class="big">\[\mathcal{X}=\mathbb{R}^m,\quad \mathcal{Z}=\mathbb{R}^n\]</p>
+        <p class="muted">for some \(m, n\)</p>
+      </div>
+      <div class="card green stack">
+        <h4>Two parametrized families of functions</h4>
+        <p>The <em>encoder</em> family, parametrized by \(\phi\)</p>
+        <p class="big">\[E_\phi:\mathcal{X}\to\mathcal{Z}\]</p>
+        <p>The <em>decoder</em> family, parametrized by \(\theta\)</p>
+        <p class="big">\[D_\theta:\mathcal{Z}\to\mathcal{X}\]</p>
+      </div>
+    </div>
+    <p class="src">Source: <a href="https://en.wikipedia.org/wiki/Autoencoder">Wikipedia, Autoencoder</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Autoencoder</p>
+  <h2>Formulation</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green center"><h4>Encoder</h4><p class="big">\(\phi:\mathcal{X}\to\mathcal{F}\)</p></div>
+      <div class="card violet center"><h4>Decoder</h4><p class="big">\(\psi:\mathcal{F}\to\mathcal{X}\)</p></div>
+    </div>
+    <div class="card center" style="font-size:52px">\[\phi,\psi=\underset{\phi,\psi}{\operatorname{arg\,min}}\;\lVert X-(\psi\circ\phi)X\rVert^2\]</div>
+    <p class="center" style="text-wrap:balance">Choose the encoder and the decoder <em>together</em>, so that the reconstruction is as close to the input as possible.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Autoencoder</p>
+  <h2>Simple form: one hidden layer</h2>
+  <div class="body">
+    <svg viewBox="0 0 1696 330" style="--h:330px" role="img" aria-label="x goes through W x plus b and sigma to h, then W prime h plus b prime and sigma prime to x prime">
+      <defs><marker id="chain-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="b" x="0" y="110" width="110" height="100" rx="14"/>
+      <text class="mb" x="55" y="174">x</text>
+      <rect class="g" x="210" y="110" width="250" height="100" rx="14"/>
+      <text class="mb" x="335" y="174"><tspan class="mb">Wx</tspan> + <tspan class="mb">b</tspan></text>
+      <rect class="g" x="540" y="110" width="120" height="100" rx="14"/>
+      <text class="m" x="600" y="174">σ</text>
+      <rect class="a" x="760" y="110" width="110" height="100" rx="14"/>
+      <text class="mb" x="815" y="174">h</text>
+      <rect class="v" x="970" y="110" width="280" height="100" rx="14"/>
+      <text class="mb" x="1110" y="174">W<tspan class="sub" dy="-13">′</tspan><tspan dy="13">h + b</tspan><tspan class="sub" dy="-13">′</tspan></text>
+      <rect class="v" x="1330" y="110" width="120" height="100" rx="14"/>
+      <text class="m" x="1390" y="174">σ′</text>
+      <rect class="b" x="1550" y="110" width="120" height="100" rx="14"/>
+      <text class="mb" x="1610" y="174">x<tspan class="sub" dy="-13">′</tspan></text>
+      <path class="ln" d="M110 160L206 160" marker-end="url(#chain-tip)"/>
+      <path class="ln" d="M460 160L536 160" marker-end="url(#chain-tip)"/>
+      <path class="ln" d="M660 160L756 160" marker-end="url(#chain-tip)"/>
+      <path class="ln" d="M870 160L966 160" marker-end="url(#chain-tip)"/>
+      <path class="ln" d="M1250 160L1326 160" marker-end="url(#chain-tip)"/>
+      <path class="ln" d="M1450 160L1546 160" marker-end="url(#chain-tip)"/>
+      <text class="t" x="435" y="80" style="fill:#087d66">encoder</text>
+      <text class="t" x="1210" y="80" style="fill:#6a45b0">decoder</text>
+      <text class="t" x="815" y="80" style="fill:#a85a00">code</text>
+      <path class="ln dash" d="M55 214V280H1610V218" marker-start="url(#chain-tip)" marker-end="url(#chain-tip)"/>
+      <rect x="600" y="252" width="430" height="56" fill="#fff"/>
+      <text class="t" x="815" y="292" style="fill:#b3364a">compare: squared error</text>
+    </svg>
+    <div class="card center" style="font-size:46px">\[\mathcal{L}(\mathbf{x},\mathbf{x}')=\lVert\mathbf{x}-\mathbf{x}'\rVert^2=\lVert\mathbf{x}-\sigma'(\mathbf{W}'(\sigma(\mathbf{W}\mathbf{x}+\mathbf{b}))+\mathbf{b}')\rVert^2\]</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Autoencoder</p>
+  <h2>History</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Origin</h4><p>First proposed as a <em>nonlinear generalization of <a href="https://en.wikipedia.org/wiki/Principal_component_analysis">PCA</a></em> by Kramer.</p></div>
+      <div class="card blue"><h4>Early 1990s</h4><p>First applications. The traditional ones: <a href="https://en.wikipedia.org/wiki/Dimensionality_reduction">dimensionality reduction</a> or <a href="https://en.wikipedia.org/wiki/Feature_learning">feature learning</a>.</p></div>
+      <div class="card violet"><h4>2010s</h4><p>Some of the most powerful AIs involved autoencoders <em>stacked</em> inside deep neural networks.</p></div>
+    </div>
+    <div class="callout">The concept became widely used for learning <em><a href="https://en.wikipedia.org/wiki/Generative_model">generative models</a></em> of data.</div>
+    <p class="row"><span class="tag amber">Other names</span> autoassociator, Diabolo network</p>
+    <p class="src">Source and references: <a href="https://en.wikipedia.org/wiki/Autoencoder">Wikipedia, Autoencoder</a>. M. A. Kramer, “Nonlinear principal component analysis using autoassociative neural networks”, AIChE Journal, 1991.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Autoencoder</p>
+  <h2>Why autoencoder?</h2>
+  <div class="body">
+    <p class="statement center">Is it simply learning \(f(x)=x\)?</p>
+    <div class="cols">
+      <div class="card amber"><h4>Doubt</h4><p class="big">Isn’t it too easy?</p></div>
+      <div class="card green"><h4>Benefit</h4><p class="big">Don’t need labeling.<br>It is <em>self-supervised</em>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>PCA</h1>
+  <p class="sub">The linear autoencoder</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PCA</p>
+  <h2>Principal component analysis</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.12fr">
+      <div class="stack">
+        <div class="card green"><p class="big">An autoencoder with a <em>linear encoder</em> and a <em>linear decoder</em></p></div>
+        <div class="card amber"><p class="big">The components are <em>ordered by their importance</em></p></div>
+        <p class="src">Reference: <a href="https://en.wikipedia.org/wiki/Principal_component_analysis">en.wikipedia.org/wiki/Principal_component_analysis</a></p>
+      </div>
+      <figure style="--h:660px">
+        <img src="img/pca-gaussian.svg" alt="Scatter plot of a tilted Gaussian cloud with its two principal directions drawn from the mean">
+        <figcaption>A 2D Gaussian and its two principal directions</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PCA</p>
+  <h2>First component</h2>
+  <div class="body">
+    <p>The unit direction along which the projected data has the largest squared length:</p>
+    <div class="card green center" style="font-size:50px">\[\mathbf{w}_{(1)}=\underset{\lVert\mathbf{w}\rVert=1}{\operatorname{arg\,max}}\left\{\lVert\mathbf{X}\mathbf{w}\rVert^2\right\}=\underset{\lVert\mathbf{w}\rVert=1}{\operatorname{arg\,max}}\left\{\mathbf{w}^\mathsf{T}\mathbf{X}^\mathsf{T}\mathbf{X}\mathbf{w}\right\}\]</div>
+    <p>The full principal components decomposition of \(\mathbf{X}\) can therefore be given as</p>
+    <div class="card blue center" style="font-size:54px">\(\mathbf{T}=\mathbf{X}\mathbf{W}\)</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PCA</p>
+  <h2>Using SVD</h2>
+  <div class="body fill">
+    <svg viewBox="0 0 1696 330" style="--h:330px" role="img" aria-label="X equals U Sigma W transpose, drawn as matrix blocks">
+      <defs><marker id="svd-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="b" x="253" y="30" width="190" height="250" rx="8"/>
+      <text class="mb" x="348" y="169">X</text>
+      <text class="c" x="348" y="315">data</text>
+      <text class="t" x="523" y="170" style="font-size:56px">=</text>
+      <rect class="g" x="603" y="30" width="250" height="250" rx="8"/>
+      <text class="mb" x="728" y="169">U</text>
+      <text class="c" x="728" y="315">left singular vectors</text>
+      <rect class="a" x="953" y="30" width="190" height="250" rx="8"/>
+      <text class="mb" x="1048" y="169"></text>
+      <text class="c" x="1048" y="315">singular values</text>
+      <path d="M967 46L1129 214" stroke="#a85a00" stroke-width="7" stroke-dasharray="3 12" stroke-linecap="round"/>
+      <text class="mb" x="1000" y="240">Σ</text>
+      <rect class="v" x="1243" y="60" width="190" height="190" rx="8"/>
+      <text class="mb" x="1338" y="169">W<tspan class="sub" dy="-14" style="font-weight:400">T</tspan></text>
+      <text class="c" x="1338" y="315">principal directions</text>
+    </svg>
+    <div class="cols mid">
+      <div class="card center" style="font-size:52px">\(\mathbf{X}=\mathbf{U}\mathbf{\Sigma}\mathbf{W}^\mathsf{T}\)</div>
+      <div class="card green center" style="font-size:46px">\[\begin{aligned}\mathbf{T}&=\mathbf{X}\mathbf{W}\\&=\mathbf{U}\mathbf{\Sigma}\mathbf{W}^\mathsf{T}\mathbf{W}\\&=\mathbf{U}\mathbf{\Sigma}\end{aligned}\]</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PCA</p>
+  <h2>PCA and a linear autoencoder agree</h2>
+  <div class="body fill">
+    <figure style="--h:620px">
+      <img src="img/pca-vs-linear-ae.webp" alt="Two scatter plots of ten colour-coded classes, one from PCA and one from a linear autoencoder; the second looks like a rotated copy of the first">
+      <figcaption>Two-dimensional codes of Fashion MNIST. The two plots agree up to a rotation and a flip of the plane.<br>Figure: <a href="https://en.wikipedia.org/wiki/Autoencoder">Wikipedia, Autoencoder</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Denoising and applications</h1>
+  <p class="sub">Make the task harder, then put the model to work</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising Autoencoder</p>
+  <h2>Why not make it more challenging?</h2>
+  <div class="body">
+    <p class="big">Sometimes, learning \(f(x)=x\) is still too easy. Corrupt the input, and ask for the clean one back.</p>
+    <h3>Two assumptions</h3>
+    <div class="cols">
+      <div class="card green"><h4>Stable</h4><p>Higher level representations are relatively <em>stable and robust</em> to the corruption of the input.</p></div>
+      <div class="card blue"><h4>Useful</h4><p>To perform denoising well, the model needs to extract features that capture <em>useful structure</em> in the input distribution.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising Autoencoder</p>
+  <h2>How a DAE is trained</h2>
+  <div class="body fill">
+    <svg viewBox="0 0 1696 420" style="--h:420px" role="img" aria-label="x is corrupted into x tilde, encoded to h, and decoded to z, which should recover the clean x">
+      <defs><marker id="dae-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <!-- 7 by 7 pixel picture -->
+      <rect x="0" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="30" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="60" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="90" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="120" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="150" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="180" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="0" y="90" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="30" y="90" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="60" y="90" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="90" y="90" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="120" y="90" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="150" y="90" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="180" y="90" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="0" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="30" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="60" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="90" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="120" y="120" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="150" y="120" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="180" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="0" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="30" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="60" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="90" y="150" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="120" y="150" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="150" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="180" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="0" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="30" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="60" y="180" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="90" y="180" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="120" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="150" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="180" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="0" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="30" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="60" y="210" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="90" y="210" width="30" height="30" fill="#1d5fae" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="120" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="150" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="180" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="0" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="30" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="60" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="90" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="120" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="150" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="180" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <!-- 7 by 7 pixel picture -->
+      <rect x="470" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="500" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="530" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="560" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="590" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="620" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="650" y="60" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="470" y="90" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="500" y="90" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="530" y="90" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="560" y="90" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="590" y="90" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="620" y="90" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="650" y="90" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="470" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="500" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="530" y="120" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="560" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="590" y="120" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="620" y="120" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="650" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="470" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="500" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="530" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="560" y="150" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="590" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="620" y="150" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="650" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="470" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="500" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="530" y="180" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="560" y="180" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="590" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="620" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="650" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="470" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="500" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="530" y="210" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="560" y="210" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="590" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="620" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="650" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="470" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="500" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="530" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="560" y="240" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="590" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="620" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="650" y="240" width="30" height="30" fill="#a85a00" stroke="#dbe8e2" stroke-width="2"/>
+      <!-- 7 by 7 pixel picture -->
+      <rect x="1486" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1516" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1546" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1576" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1606" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1636" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1666" y="60" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1486" y="90" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1516" y="90" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1546" y="90" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1576" y="90" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1606" y="90" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1636" y="90" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1666" y="90" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1486" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1516" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1546" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1576" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1606" y="120" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1636" y="120" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1666" y="120" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1486" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1516" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1546" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1576" y="150" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1606" y="150" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1636" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1666" y="150" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1486" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1516" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1546" y="180" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1576" y="180" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1606" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1636" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1666" y="180" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1486" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1516" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1546" y="210" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1576" y="210" width="30" height="30" fill="#6a45b0" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1606" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1636" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1666" y="210" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1486" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1516" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1546" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1576" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1606" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1636" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <rect x="1666" y="240" width="30" height="30" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+      <text class="m" x="105" y="40">x</text>
+      <text class="m" x="575" y="40">x̃</text>
+      <text class="m" x="1591" y="40">z</text>
+      <rect class="a" x="940" y="90" width="120" height="150" rx="14"/>
+      <text class="m" x="1000" y="179">h</text>
+      <path class="ln" d="M222 165L458 165" marker-end="url(#dae-tip)"/>
+      <text class="t" x="340" y="145" style="fill:#a85a00">corrupt</text>
+      <text class="m" x="340" y="210" style="font-size:36px">q<tspan class="sub" dy="10">D</tspan><tspan dy="-10">(x̃ | x)</tspan></text>
+      <path class="ln" d="M692 165L928 165" marker-end="url(#dae-tip)"/>
+      <text class="t" x="810" y="145" style="fill:#087d66">encode</text>
+      <text class="m" x="810" y="210" style="font-size:38px">f<tspan class="sub" dy="10">θ</tspan></text>
+      <path class="ln" d="M1072 165L1474 165" marker-end="url(#dae-tip)"/>
+      <text class="t" x="1273" y="145" style="fill:#6a45b0">decode</text>
+      <text class="m" x="1273" y="210" style="font-size:38px">g<tspan class="sub" dy="10">θ′</tspan></text>
+      <path class="ln dash" d="M105 284V350H1591V288" marker-end="url(#dae-tip)" marker-start="url(#dae-tip)"/>
+      <rect x="640" y="322" width="416" height="56" fill="#fff"/>
+      <text class="t" x="848" y="360">recover the clean input</text>
+      <text class="c" x="105" y="410">clean</text>
+      <text class="c" x="1591" y="410">reconstruction</text>
+    </svg>
+    <div class="cols" style="--n:3;gap:28px">
+      <div class="card amber"><h4>1. Corrupt</h4><p class="small">The initial input \(x\) is corrupted into \(\tilde{x}\) through a stochastic mapping</p><p>\(\boldsymbol{\tilde{x}}\sim q_D(\boldsymbol{\tilde{x}}|\boldsymbol{x})\)</p></div>
+      <div class="card green"><h4>2. Encode</h4><p class="small">\(\tilde{x}\) is mapped to a hidden representation, as in the standard autoencoder</p><p>\(\boldsymbol{h}=f_\theta(\boldsymbol{\tilde{x}})=s(\boldsymbol{W}\boldsymbol{\tilde{x}}+\boldsymbol{b})\)</p></div>
+      <div class="card violet"><h4>3. Decode</h4><p class="small">From the hidden representation the model reconstructs</p><p>\(\boldsymbol{z}=g_{\theta'}(\boldsymbol{h})\)</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Applications</p>
+  <h2>What autoencoders are used for</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green row" style="flex-wrap:nowrap">
+        <svg viewBox="0 0 150 110" style="width:190px;flex:none" aria-hidden="true">
+          <path class="g" d="M8 8L70 38V72L8 102z"/>
+          <rect class="a" x="86" y="38" width="52" height="34" rx="6"/>
+        </svg>
+        <h3>Dimensionality reduction</h3>
+      </div>
+      <div class="card blue row" style="flex-wrap:nowrap">
+        <svg viewBox="0 0 150 110" style="width:190px;flex:none" aria-hidden="true">
+          <circle class="n" cx="62" cy="48" r="36"/>
+          <path d="M90 74L122 102" stroke="#1d5fae" stroke-width="10" stroke-linecap="round"/>
+          <circle class="B" cx="50" cy="42" r="6"/><circle class="B" cx="72" cy="38" r="6"/><circle class="B" cx="64" cy="60" r="6"/>
+        </svg>
+        <h3>Information retrieval</h3>
+      </div>
+      <div class="card rose row" style="flex-wrap:nowrap">
+        <svg viewBox="0 0 150 110" style="width:190px;flex:none" aria-hidden="true">
+          <path d="M8 76L36 70L58 76L78 18L98 78L122 70L142 76" fill="none" stroke="#56716a" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="78" cy="22" r="17" fill="none" stroke="#b3364a" stroke-width="5"/>
+        </svg>
+        <h3>Anomaly detection</h3>
+      </div>
+      <div class="card violet row" style="flex-wrap:nowrap">
+        <svg viewBox="0 0 150 110" style="width:190px;flex:none" aria-hidden="true">
+          <rect class="n" x="12" y="10" width="126" height="90" rx="8"/>
+          <circle class="a" cx="108" cy="36" r="11"/>
+          <path class="v" d="M16 96L56 46L82 76L98 60L134 96z"/>
+        </svg>
+        <h3>Image processing</h3>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Applications</p>
+  <h2>Anomaly detection by reconstruction</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:900px 1fr;gap:56px">
+      <div style="display:grid;grid-template-columns:repeat(3,268px);gap:16px 36px;text-align:center">
+        <h4>Image</h4><h4>Reconstruction</h4><h4>Heatmap</h4>
+        <img src="img/mvtec-transistor-image.webp" width="268" alt="Transistor with one cut lead">
+        <img src="img/mvtec-transistor-reconstruction.webp" width="268" alt="Reconstruction with three complete leads">
+        <img src="img/mvtec-transistor-heatmap.webp" width="268" alt="Heatmap, hot where the lead is missing">
+        <img src="img/mvtec-grid-image.webp" width="268" alt="Metal grid with three small defects">
+        <img src="img/mvtec-grid-reconstruction.webp" width="268" alt="Reconstructed grid">
+        <img src="img/mvtec-grid-heatmap.webp" width="268" alt="Heatmap, hot at the three defects">
+      </div>
+      <div class="stack">
+        <div class="card green"><p>The reconstruction shows what a <em>normal</em> part looks like.</p></div>
+        <div class="card rose"><p>Where the input and its reconstruction <em>differ</em>, the heatmap lights up: the missing lead, the broken wires.</p></div>
+        <p class="src">Input images: <a href="https://www.mvtec.com/company/research/datasets/mvtec-ad">MVTec AD dataset</a>, transistor and grid</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>Example code</h1>
+  <p class="sub">A convolutional autoencoder on CIFAR-10</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Example Code</p>
+  <h2>Where to find it</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:360px">Framework</th><th>Notebook</th></tr>
+      <tr><td><b>TensorFlow</b></td><td><a href="https://colab.research.google.com/github/tensorflow/docs/blob/master/site/en/tutorials/generative/autoencoder.ipynb">Colab autoencoder</a></td></tr>
+      <tr class="hl"><td><b>PyTorch</b></td><td><a href="https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial9/AE_CIFAR10.html">UvA DL Notebooks, Tutorial 9: Deep Autoencoders</a></td></tr>
+      <tr class="hl"><td><b>PyTorch Lightning</b></td><td><a href="https://lightning.ai/docs/pytorch/stable/notebooks/course_UvA-DL/08-deep-autoencoders.html">Lightning docs, Tutorial 8: Deep Autoencoders</a></td></tr>
+    </table>
+    <p>The next slides walk through the Lightning version.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Example Code</p>
+  <h2>Dataloader</h2>
+  <div class="body fill">
+    <pre><code class="language-python" style="font-size:26px;line-height:1.5"># Transformations applied on each image =&gt; only make them a tensor
+transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize((0.5,), (0.5,))])
+
+# Loading the training dataset. We need to split it into a training and validation part
+train_dataset = CIFAR10(root=DATASET_PATH, train=True, transform=transform, download=True)
+L.seed_everything(42)
+train_set, val_set = torch.utils.data.random_split(train_dataset, [45000, 5000])
+
+# Loading the test set
+test_set = CIFAR10(root=DATASET_PATH, train=False, transform=transform, download=True)
+
+# We define a set of data loaders that we can use for various purposes later.
+train_loader = data.DataLoader(train_set, batch_size=256, shuffle=True,
+                               pin_memory=True, num_workers=4)
+val_loader = data.DataLoader(val_set, batch_size=256, shuffle=False, num_workers=4)
+test_loader = data.DataLoader(test_set, batch_size=256, shuffle=False, num_workers=4)</code></pre>
+    <p class="src">Code: Phillip Lippe, <a href="https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial9/AE_CIFAR10.html">UvA DL Notebooks, Tutorial 9: Deep Autoencoders</a> (<a href="https://lightning.ai/docs/pytorch/stable/notebooks/course_UvA-DL/08-deep-autoencoders.html">Lightning version</a>)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Example Code</p>
+  <h2>Shapes: the decoder mirrors the encoder</h2>
+  <div class="body fill">
+    <svg viewBox="0 0 1696 560" style="--h:560px" role="img" aria-label="Feature map sizes in the encoder and in the mirrored decoder">
+      <defs><marker id="shape-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <text class="t s" x="0" y="40" style="fill:#087d66;font-size:34px">Encoder</text>
+      <text class="t s" x="0" y="330" style="fill:#6a45b0;font-size:34px">Decoder</text>
+      <rect class="b" x="60" y="50" width="130" height="130" rx="8"/>
+      <text class="t" x="125" y="209" style="font-size:27px">32 × 32</text>
+      <text class="c" x="125" y="241">num_input_channels</text>
+      <rect class="g" x="390" y="65" width="100" height="100" rx="8"/>
+      <text class="t" x="440" y="209" style="font-size:27px">16 × 16</text>
+      <text class="c" x="440" y="241">c_hid</text>
+      <rect class="g" x="733" y="78" width="74" height="74" rx="8"/>
+      <text class="t" x="770" y="209" style="font-size:27px">8 × 8</text>
+      <text class="c" x="770" y="241">2 × c_hid</text>
+      <rect class="g" x="1073" y="88" width="54" height="54" rx="8"/>
+      <text class="t" x="1100" y="209" style="font-size:27px">4 × 4</text>
+      <text class="c" x="1100" y="241">2 × c_hid</text>
+      <rect class="n" x="1240" y="87" width="200" height="56" rx="14"/>
+      <text class="t" x="1340" y="125">Flatten</text>
+      <rect class="a" x="1510" y="75" width="150" height="80" rx="14"/>
+      <text class="m" x="1585" y="129">z</text>
+      <text class="t" x="1585" y="209" style="font-size:27px">latent_dim</text>
+      <text class="t" x="1340" y="209" style="font-size:27px">2 × 16 × c_hid</text>
+      <path class="ln" d="M195 115L384 115" marker-end="url(#shape-tip)"/>
+      <path class="ln" d="M494 115L728 115" marker-end="url(#shape-tip)"/>
+      <path class="ln" d="M812 115L1068 115" marker-end="url(#shape-tip)"/>
+      <path class="ln" d="M1132 115L1236 115" marker-end="url(#shape-tip)"/>
+      <path class="ln" d="M1440 115L1506 115" marker-end="url(#shape-tip)"/>
+      <text class="c" x="290" y="98">stride 2</text>
+      <text class="c" x="611" y="98">stride 2</text>
+      <text class="c" x="940" y="98">stride 2</text>
+      <rect class="a" x="1510" y="365" width="150" height="80" rx="14"/>
+      <text class="m" x="1585" y="419">z</text>
+      <rect class="n" x="1240" y="377" width="200" height="56" rx="14"/>
+      <text class="t" x="1340" y="415">Linear</text>
+      <rect class="v" x="1073" y="378" width="54" height="54" rx="8"/>
+      <text class="t" x="1100" y="499" style="font-size:27px">4 × 4</text>
+      <text class="c" x="1100" y="531">2 × c_hid</text>
+      <rect class="v" x="733" y="368" width="74" height="74" rx="8"/>
+      <text class="t" x="770" y="499" style="font-size:27px">8 × 8</text>
+      <text class="c" x="770" y="531">2 × c_hid</text>
+      <rect class="v" x="390" y="355" width="100" height="100" rx="8"/>
+      <text class="t" x="440" y="499" style="font-size:27px">16 × 16</text>
+      <text class="c" x="440" y="531">c_hid</text>
+      <rect class="b" x="60" y="340" width="130" height="130" rx="8"/>
+      <text class="t" x="125" y="499" style="font-size:27px">32 × 32</text>
+      <text class="c" x="125" y="531">num_input_channels</text>
+      <text class="t" x="1340" y="499" style="font-size:27px">2 × 16 × c_hid</text>
+      <text class="t" x="1585" y="499" style="font-size:27px">latent_dim</text>
+      <path class="ln" d="M1510 405L1444 405" marker-end="url(#shape-tip)"/>
+      <path class="ln" d="M1240 405L1132 405" marker-end="url(#shape-tip)"/>
+      <path class="ln" d="M1068 405L812 405" marker-end="url(#shape-tip)"/>
+      <path class="ln" d="M728 405L494 405" marker-end="url(#shape-tip)"/>
+      <path class="ln" d="M384 405L195 405" marker-end="url(#shape-tip)"/>
+      <text class="c" x="290" y="388">transposed</text>
+      <text class="c" x="611" y="388">transposed</text>
+      <text class="c" x="940" y="388">transposed</text>
+    </svg>
+    <p>Strided convolutions halve the picture each time, transposed ones double it back.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Example Code</p>
+  <h2>Encoder</h2>
+  <div class="body fill">
+    <pre style="padding:20px 30px"><code class="language-python" style="font-size:25px;line-height:1.36">class Encoder(nn.Module):
+    def __init__(self, num_input_channels: int, base_channel_size: int, latent_dim: int):
+        super().__init__()
+        c_hid = base_channel_size
+        self.net = nn.Sequential(
+            nn.Conv2d(num_input_channels, c_hid, kernel_size=3, padding=1, stride=2),  # 32x32 =&gt; 16x16
+            nn.GELU(),
+            nn.Conv2d(c_hid, c_hid, kernel_size=3, padding=1),
+            nn.GELU(),
+            nn.Conv2d(c_hid, 2 * c_hid, kernel_size=3, padding=1, stride=2),  # 16x16 =&gt; 8x8
+            nn.GELU(),
+            nn.Conv2d(2 * c_hid, 2 * c_hid, kernel_size=3, padding=1),
+            nn.GELU(),
+            nn.Conv2d(2 * c_hid, 2 * c_hid, kernel_size=3, padding=1, stride=2),  # 8x8 =&gt; 4x4
+            nn.GELU(),
+            nn.Flatten(),  # Image grid to single feature vector
+            nn.Linear(2 * 16 * c_hid, latent_dim),
+        )
+
+    def forward(self, x):
+        return self.net(x)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Example Code</p>
+  <h2>Decoder: layers</h2>
+  <div class="body fill">
+    <pre style="padding:20px 30px"><code class="language-python" style="font-size:24px;line-height:1.5">class Decoder(nn.Module):
+    def __init__(self, num_input_channels: int, base_channel_size: int, latent_dim: int):
+        super().__init__()
+        c_hid = base_channel_size
+        self.linear = nn.Sequential(nn.Linear(latent_dim, 2 * 16 * c_hid), nn.GELU())
+        self.net = nn.Sequential(
+            # 4x4 =&gt; 8x8
+            nn.ConvTranspose2d(2 * c_hid, 2 * c_hid, kernel_size=3, output_padding=1, padding=1, stride=2),
+            nn.GELU(),
+            nn.Conv2d(2 * c_hid, 2 * c_hid, kernel_size=3, padding=1),
+            nn.GELU(),
+            # 8x8 =&gt; 16x16
+            nn.ConvTranspose2d(2 * c_hid, c_hid, kernel_size=3, output_padding=1, padding=1, stride=2),
+            nn.GELU(),
+            nn.Conv2d(c_hid, c_hid, kernel_size=3, padding=1),
+            nn.GELU(),
+            # 16x16 =&gt; 32x32
+            nn.ConvTranspose2d(c_hid, num_input_channels, kernel_size=3, output_padding=1, padding=1, stride=2),
+            nn.Tanh(),  # The input is scaled between -1 and 1, hence the output has to be bounded as well
+        )</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Example Code</p>
+  <h2>Decoder: forward</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <pre><code class="language-python">def forward(self, x):
+    x = self.linear(x)
+    x = x.reshape(x.shape[0], -1, 4, 4)
+    x = self.net(x)
+    return x</code></pre>
+      <div class="stack">
+        <div class="card amber"><h4>Linear</h4><p>latent vector to <code>2 * 16 * c_hid</code> numbers</p></div>
+        <div class="card blue"><h4>Reshape</h4><p>to a 4 × 4 image grid</p></div>
+        <div class="card violet"><h4>Net</h4><p>transposed convolutions, up to 32&nbsp;×&nbsp;32</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Example Code</p>
+  <h2>Autoencoder: put both together</h2>
+  <div class="body fill">
+    <pre style="padding:20px 34px"><code class="language-python" style="font-size:26px;line-height:1.42">class Autoencoder(L.LightningModule):
+    def __init__(
+        self,
+        base_channel_size: int,
+        latent_dim: int,
+        encoder_class: object = Encoder,
+        decoder_class: object = Decoder,
+        num_input_channels: int = 3,
+        width: int = 32,
+        height: int = 32,
+    ):
+        super().__init__()
+        # Saving hyperparameters of autoencoder
+        self.save_hyperparameters()
+        # Creating encoder and decoder
+        self.encoder = encoder_class(num_input_channels, base_channel_size, latent_dim)
+        self.decoder = decoder_class(num_input_channels, base_channel_size, latent_dim)
+        # Example input array needed for visualizing the graph of the network
+        self.example_input_array = torch.zeros(2, num_input_channels, width, height)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Example Code</p>
+  <h2>Autoencoder: forward and training step</h2>
+  <div class="body">
+    <div class="cols" style="align-items:start">
+      <div class="stack">
+        <h4>Image in, image out</h4>
+        <pre><code class="language-python" style="font-size:27px">def forward(self, x):
+    """The forward function takes in an image
+    and returns the reconstructed image."""
+    z = self.encoder(x)
+    x_hat = self.decoder(z)
+    return x_hat</code></pre>
+      </div>
+      <div class="stack">
+        <h4>Loss of each batch</h4>
+        <pre><code class="language-python" style="font-size:27px">def training_step(self, batch, batch_idx):
+    loss = self._get_reconstruction_loss(batch)
+    self.log("train_loss", loss)
+    return loss</code></pre>
+      </div>
+    </div>
+    <div class="callout">The labels are never used: the target is the input itself.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Example Code</p>
+  <h2>Optimizer, scheduler, fit</h2>
+  <div class="body fill">
+    <pre><code class="language-python" style="font-size:26px">def configure_optimizers(self):
+    optimizer = optim.Adam(self.parameters(), lr=1e-3)
+    # Using a scheduler is optional but can be helpful.
+    # The scheduler reduces the LR if the validation performance hasn't improved for the last N epochs
+    scheduler = optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, mode="min", factor=0.2, patience=20, min_lr=5e-5)
+    return {"optimizer": optimizer, "lr_scheduler": scheduler, "monitor": "val_loss"}</code></pre>
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr">
+      <pre><code class="language-python">model = Autoencoder(base_channel_size=32,
+                    latent_dim=latent_dim)
+trainer.fit(model, train_loader, val_loader)</code></pre>
+      <p>Build the model, then hand the two data loaders to the Lightning <em>trainer</em>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Example Code</p>
+  <h2>Look at the latent space</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1180px 1fr;gap:48px">
+      <figure class="frame" style="--h:690px"><img src="img/tensorboard-projector.webp" alt="TensorBoard projector: a cloud of CIFAR-10 thumbnails placed by their latent codes, with a nearest neighbour list"></figure>
+      <div class="stack">
+        <h3>TensorBoard projector</h3>
+        <ul>
+          <li>10,000 points, 128 dimensions</li>
+          <li>PCA down to 3 components</li>
+          <li>Pick a picture and see its nearest points in the original space</li>
+        </ul>
+        <p class="src">Screenshot: Phillip Lippe, <a href="https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial9/AE_CIFAR10.html">UvA DL Notebooks, Tutorial 9</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Homework</p>
+  <h2>Train it on MNIST and Fashion MNIST</h2>
+  <div class="body fill">
+    <p>Use an autoencoder to generate the following datasets for different latent dimensions.</p>
+    <div class="cols" style="grid-template-columns:1fr 1.6fr;align-items:start">
+      <table>
+        <tr><th>Dataset</th><th>Latent dim</th></tr>
+        <tr><td><b>MNIST</b></td><td>64, 32, 4</td></tr>
+        <tr><td><b>Fashion MNIST</b></td><td>64, 32, 4</td></tr>
+      </table>
+      <div class="card green">
+        <h4>For each of the above cases</h4>
+        <ol>
+          <li>Calculate the <em>mean square error</em> and the <em>L1 error</em> for training and testing. You can choose any loss function.</li>
+          <li>Show the reconstructions of 16 random images from the <em>training</em> dataset as a 4×4 grid.</li>
+          <li>Show the reconstructions of 16 random images from the <em>testing</em> dataset as a 4×4 grid.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="callout amber">Submit your work in a single Jupyter notebook, using TensorFlow or PyTorch.</div>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+</body>
+</html>

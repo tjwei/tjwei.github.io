@@ -1,0 +1,1495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusion Meets Autoregressive Models｜Deep Generative Model 2026</title>
+<meta name="deck" content="Diffusion Meets Autoregressive Models">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* .stage: a figure drawn at slide pixels, with KaTeX labels (.m) placed on top of the SVG */
+.stage{position:relative;margin:0 auto;flex:none}
+.stage svg{display:block}
+.stage .m{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1}
+/* .algo: pseudo-code with math; .i1 and .i2 indent */
+.algo{border-top:5px solid var(--ink);border-bottom:3px solid var(--ink);padding:0 0 14px;font-size:28px;line-height:1.62}
+.algo h4{color:var(--ink);border-bottom:2px solid var(--line);padding:10px 0;margin-bottom:12px}
+.algo .i1{padding-left:1.4em} .algo .i2{padding-left:2.8em}
+.eq{text-align:center;color:var(--ink);font-size:40px}
+.eq .katex-display{margin:0}
+/* .grid: picture grid with captions */
+.grid{display:grid;grid-template-columns:repeat(var(--n),max-content);gap:14px 18px;align-items:center;justify-content:center;font-size:26px;text-align:center}
+.grid img{display:block;width:var(--w);height:var(--w);object-fit:cover;border-radius:8px}
+/* token demo on the Block Diffusion slides */
+.pros{display:flex;gap:44px;font-size:29px;font-weight:650}
+.tok{font-family:var(--mono);font-size:27px;line-height:1.55;color:var(--ink);white-space:nowrap;border-left:6px solid var(--line);padding-left:22px;margin-top:8px}
+.tok mark{background:#fdeac0;color:inherit;border-radius:4px;padding:2px 0}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Deep Generative Model 2026 Spring</p>
+  <h1>Diffusion Meets Autoregressive Models</h1>
+  <p class="sub">BLIP3-o, Block Diffusion and LlamaGen</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b><br>NYCU College of AI</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>Three ways to bring them together</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green stack"><h3>BLIP3-o</h3><p>An autoregressive model produces visual features. A diffusion transformer turns them into an image.</p><p class="tag" style="align-self:flex-start">Autoregressive + Diffusion</p></div>
+      <div class="card blue stack"><h3>Block Diffusion</h3><p>Autoregressive between blocks of tokens, diffusion within each block.</p><p class="tag blue" style="align-self:flex-start">Language models</p></div>
+      <div class="card amber stack"><h3>LlamaGen</h3><p>A vanilla autoregressive model generates image tokens, with techniques borrowed from diffusion models.</p><p class="tag amber" style="align-self:flex-start">Images without diffusion</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== BLIP3-o ==================== -->
+<section class="slide section">
+  <p class="no">1 · BLIP3-o</p>
+  <h1 style="font-size:70px">BLIP3-o: A Family of Fully Open Unified Multimodal Models. Architecture, Training and Dataset</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">Jiuhai Chen, Zhiyang Xu, Xichen Pan, Yushi Hu, Can Qin, Tom Goldstein, Lifu Huang, Tianyi Zhou, Saining Xie, Silvio Savarese, Le Xue, Caiming Xiong, Ran Xu<br><span class="muted">Salesforce Research; University of Maryland; Virginia Tech; New York University; University of Washington; UC Davis · 2025</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://arxiv.org/abs/2505.09568">arXiv:2505.09568</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Open resources</h2>
+  <div class="body">
+    <table style="font-size:36px">
+      <tbody>
+        <tr><td><b>Code</b></td><td><a href="https://github.com/JiuhaiChen/BLIP3o">github.com/JiuhaiChen/BLIP3o</a></td></tr>
+        <tr><td><b>Models</b></td><td><a href="https://huggingface.co/BLIP3o/BLIP3o-Model">huggingface.co/BLIP3o/BLIP3o-Model</a></td></tr>
+        <tr><td><b>Pretrain data</b></td><td><a href="https://huggingface.co/datasets/BLIP3o/BLIP3o-Pretrain">huggingface.co/datasets/BLIP3o/BLIP3o-Pretrain</a></td></tr>
+        <tr><td><b>Instruction tuning data</b></td><td><a href="https://huggingface.co/datasets/BLIP3o/BLIP3o-60k">huggingface.co/datasets/BLIP3o/BLIP3o-60k</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Architecture</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:700px">
+      <svg viewBox="0 0 1696 700" width="1696" height="700" role="img" aria-label="Architecture of BLIP3-o">
+        <defs>
+        <marker id="s1-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        </defs>
+        <rect x="4" y="4" width="650" height="692" rx="18" fill="#fff" stroke="#8aa39b" stroke-width="3" stroke-dasharray="12 10"/>
+        <rect x="672" y="4" width="1020" height="692" rx="18" fill="#fff" stroke="#8aa39b" stroke-width="3" stroke-dasharray="12 10"/>
+        <text x="329" y="56.6" font-size="36" text-anchor="middle" font-weight="700" fill="#142b28">Understanding</text>
+        <text x="1182" y="56.6" font-size="36" text-anchor="middle" font-weight="700" fill="#142b28">Generation</text>
+        <rect x="50" y="330" width="1240" height="76" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="670" y="380.6" font-size="36" text-anchor="middle" font-weight="700" fill="#1d5fae">Autoregressive model</text>
+        <rect x="50" y="440" width="250" height="62" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="175" y="481.5" font-size="30" text-anchor="middle" font-weight="700" fill="#b3364a">CLIP</text>
+        <image href="img/corgi.webp" x="90" y="540" width="140" height="140" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="90" y="540" width="140" height="140" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M160 536 L160 508" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s1-ink)"/>
+        <rect x="350" y="238" width="250" height="62" rx="14" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="475" y="279.5" font-size="30" text-anchor="middle" font-weight="700" fill="#a85a00">Text token</text>
+        <path d="M475 234 L475 176" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s1-ink)"/>
+        <text x="475" y="156.5" font-size="30" text-anchor="middle" font-weight="700" fill="#142b28">Cross entropy</text>
+        <path d="M312 146 L364 146" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s1-ink)"/>
+        <text x="172" y="123.4" font-size="26" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">A cheerful Corgi</text>
+        <text x="172" y="155.1" font-size="26" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">standing behind</text>
+        <text x="172" y="186.8" font-size="26" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">a camera …</text>
+        <rect x="700" y="440" width="300" height="62" rx="14" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="850" y="481.5" font-size="30" text-anchor="middle" font-weight="700" fill="#a85a00">Text embedding</text>
+        <path d="M850 564 L850 508" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s1-ink)"/>
+        <text x="850" y="597.4" font-size="26" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">A young woman with</text>
+        <text x="850" y="629.1" font-size="26" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">freckles wearing a</text>
+        <text x="850" y="660.8" font-size="26" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">straw hat. [IMG]</text>
+        <image href="img/noise.webp" x="716" y="90" width="112" height="112" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="716" y="90" width="112" height="112" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="772" y="234.8" font-size="25" text-anchor="middle" fill="#2b423e">Gaussian noise</text>
+        <path d="M834 146 L934 146" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s1-ink)"/>
+        <rect x="940" y="108" width="350" height="76" rx="14" fill="#f4effc" stroke="#b79fe0" stroke-width="3"/>
+        <text x="1115" y="156.5" font-size="30" text-anchor="middle" font-weight="700" fill="#6a45b0">Diffusion transformer</text>
+        <rect x="940" y="238" width="350" height="62" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="1115" y="279.5" font-size="30" text-anchor="middle" font-weight="700" fill="#b3364a">Visual feature</text>
+        <path d="M1115 234 L1115 192" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s1-ink)"/>
+        <path d="M1296 146 L1380 146" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s1-ink)"/>
+        <text x="1500" y="156.5" font-size="30" text-anchor="middle" font-weight="700" fill="#142b28">Flow matching</text>
+        <rect x="1380" y="330" width="250" height="76" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="1505" y="379.2" font-size="32" text-anchor="middle" font-weight="700" fill="#b3364a">CLIP</text>
+        <path d="M1505 326 L1505 176" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s1-ink)"/>
+        <image href="img/woman.webp" x="1435" y="470" width="140" height="140" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1435" y="470" width="140" height="140" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M1505 464 L1505 414" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s1-ink)"/>
+      </svg>
+    </div>
+    <p class="src">Redrawn from Figure 1 of Chen et al., 2025; pictures from the <a href="https://github.com/JiuhaiChen/BLIP3o">authors’ repository</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>How the two halves work</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card blue"><h3 class="blue">Image understanding</h3><p>CLIP encodes the image. The loss is the cross entropy between the target text token and the predicted text token.</p></div>
+      <div class="card violet"><h3 class="violet">Image generation</h3><p>The autoregressive model first generates a sequence of intermediate visual features. They condition a diffusion transformer, which generates CLIP image features to approximate the ground-truth CLIP features.</p></div>
+    </div>
+    <div class="callout">With the CLIP encoder, understanding and generation share <em>the same semantic space</em>, effectively unifying the two tasks.</div>
+    <p class="src">Chen et al., 2025, Figure 1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Three design choices for image generation</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:600px">
+      <svg viewBox="0 0 1696 600" width="1696" height="600" role="img" aria-label="Three design choices for image generation">
+        <defs>
+        <marker id="s2-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        </defs>
+        <rect x="20" y="0" width="505" height="596" rx="20" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+        <rect x="60" y="34" width="150" height="66" rx="14" fill="#f4effc" stroke="#b79fe0" stroke-width="3"/>
+        <text x="135" y="78.2" font-size="32" text-anchor="middle" font-weight="700" fill="#6a45b0">CLIP</text>
+        <path d="M216 67 L282 67" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-ink)"/>
+        <text x="408" y="77.5" font-size="30" text-anchor="middle" font-weight="700" fill="#142b28">MSE</text>
+        <path d="M380 280 L380 96" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-ink)"/>
+        <rect x="270" y="284" width="220" height="30" rx="10" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <rect x="56" y="326" width="434" height="120" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="273" y="377.2" font-size="34" text-anchor="middle" font-weight="700" fill="#1d5fae">Autoregressive</text>
+        <text x="273" y="418.6" font-size="34" text-anchor="middle" font-weight="700" fill="#1d5fae">model</text>
+        <rect x="56" y="458" width="220" height="30" rx="10" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="272" y="559.2" font-size="32" text-anchor="middle" font-weight="700" fill="#142b28">(a) CLIP + MSE</text>
+        <rect x="595" y="0" width="505" height="596" rx="20" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+        <rect x="635" y="34" width="150" height="66" rx="14" fill="#f4effc" stroke="#b79fe0" stroke-width="3"/>
+        <text x="710" y="78.2" font-size="32" text-anchor="middle" font-weight="700" fill="#6a45b0">CLIP</text>
+        <path d="M791 67 L857 67" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-ink)"/>
+        <text x="983" y="77.5" font-size="30" text-anchor="middle" font-weight="700" fill="#142b28">Flow matching</text>
+        <rect x="845" y="166" width="220" height="84" rx="14" fill="#f4effc" stroke="#b79fe0" stroke-width="3"/>
+        <text x="955" y="200.7" font-size="28" text-anchor="middle" font-weight="700" fill="#6a45b0">Diffusion</text>
+        <text x="955" y="234.9" font-size="28" text-anchor="middle" font-weight="700" fill="#6a45b0">transformer</text>
+        <path d="M955 162 L955 96" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-ink)"/>
+        <path d="M955 280 L955 258" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-ink)"/>
+        <rect x="845" y="284" width="220" height="30" rx="10" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <rect x="631" y="326" width="434" height="120" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="848" y="377.2" font-size="34" text-anchor="middle" font-weight="700" fill="#1d5fae">Autoregressive</text>
+        <text x="848" y="418.6" font-size="34" text-anchor="middle" font-weight="700" fill="#1d5fae">model</text>
+        <rect x="631" y="458" width="220" height="30" rx="10" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="847" y="559.2" font-size="32" text-anchor="middle" font-weight="700" fill="#142b28">(b) CLIP + Flow Matching</text>
+        <rect x="1170" y="0" width="505" height="596" rx="20" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+        <rect x="1210" y="34" width="150" height="66" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="1285" y="78.2" font-size="32" text-anchor="middle" font-weight="700" fill="#1d5fae">VAE</text>
+        <path d="M1366 67 L1432 67" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-ink)"/>
+        <text x="1558" y="77.5" font-size="30" text-anchor="middle" font-weight="700" fill="#142b28">Flow matching</text>
+        <rect x="1420" y="166" width="220" height="84" rx="14" fill="#f4effc" stroke="#b79fe0" stroke-width="3"/>
+        <text x="1530" y="200.7" font-size="28" text-anchor="middle" font-weight="700" fill="#6a45b0">Diffusion</text>
+        <text x="1530" y="234.9" font-size="28" text-anchor="middle" font-weight="700" fill="#6a45b0">transformer</text>
+        <path d="M1530 162 L1530 96" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-ink)"/>
+        <path d="M1530 280 L1530 258" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-ink)"/>
+        <rect x="1420" y="284" width="220" height="30" rx="10" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <rect x="1206" y="326" width="434" height="120" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="1423" y="377.2" font-size="34" text-anchor="middle" font-weight="700" fill="#1d5fae">Autoregressive</text>
+        <text x="1423" y="418.6" font-size="34" text-anchor="middle" font-weight="700" fill="#1d5fae">model</text>
+        <rect x="1206" y="458" width="220" height="30" rx="10" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="1422" y="559.2" font-size="32" text-anchor="middle" font-weight="700" fill="#142b28">(c) VAE + Flow Matching</text>
+      </svg>
+    </div>
+    <div class="row" style="justify-content:center;font-size:30px"><span class="tag amber">Prompt</span><span class="tag rose">Visual feature</span><span>For flow matching, the autoregressive model is <b>frozen</b> to preserve its language capabilities.</span></div>
+    <p class="src">Redrawn from Figure 3 of Chen et al., 2025. All designs use an Autoregressive + Diffusion framework</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Which design works best?</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:560px">
+      <svg viewBox="0 0 1696 560" width="1696" height="560" role="img" aria-label="Training curves of the three design choices">
+        <defs>
+        <marker id="s3-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d5fae"/></marker>
+        <marker id="s3-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        <marker id="s3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b3364a"/></marker>
+        </defs>
+        <line x1="60" y1="470" x2="520" y2="470" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="46" y="477" font-size="20" text-anchor="end" fill="#56716a">0</text>
+        <line x1="60" y1="370" x2="520" y2="370" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="46" y="377" font-size="20" text-anchor="end" fill="#56716a">10</text>
+        <line x1="60" y1="270" x2="520" y2="270" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="46" y="277" font-size="20" text-anchor="end" fill="#56716a">20</text>
+        <line x1="60" y1="170" x2="520" y2="170" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="46" y="177" font-size="20" text-anchor="end" fill="#56716a">30</text>
+        <line x1="60" y1="470" x2="520" y2="470" stroke="#8aa39b" stroke-width="3"/>
+        <line x1="74.4" y1="470" x2="74.4" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="74.4" y="503" font-size="20" text-anchor="middle" fill="#56716a">3k</text>
+        <line x1="122.3" y1="470" x2="122.3" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="122.3" y="503" font-size="20" text-anchor="middle" fill="#56716a">7k</text>
+        <line x1="170.2" y1="470" x2="170.2" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="170.2" y="503" font-size="20" text-anchor="middle" fill="#56716a">10k</text>
+        <line x1="218.1" y1="470" x2="218.1" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="218.1" y="503" font-size="20" text-anchor="middle" fill="#56716a">13k</text>
+        <line x1="266" y1="470" x2="266" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="266" y="503" font-size="20" text-anchor="middle" fill="#56716a">16k</text>
+        <line x1="314" y1="470" x2="314" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="314" y="503" font-size="20" text-anchor="middle" fill="#56716a">20k</text>
+        <line x1="361.9" y1="470" x2="361.9" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="361.9" y="503" font-size="20" text-anchor="middle" fill="#56716a">23k</text>
+        <line x1="409.8" y1="470" x2="409.8" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="409.8" y="503" font-size="20" text-anchor="middle" fill="#56716a">26k</text>
+        <line x1="457.7" y1="470" x2="457.7" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="457.7" y="503" font-size="20" text-anchor="middle" fill="#56716a">29k</text>
+        <line x1="505.6" y1="470" x2="505.6" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="505.6" y="503" font-size="20" text-anchor="middle" fill="#56716a">33k</text>
+        <text x="290" y="537.7" font-size="22" text-anchor="middle" fill="#2b423e">Step</text>
+        <text x="290" y="101.1" font-size="26" text-anchor="middle" font-weight="700" fill="#142b28">GenEval ↑</text>
+        <polyline points="74.4,456 122.3,415 170.2,393 218.1,351 266,322 314,320 361.9,286 409.8,283 457.7,286 505.6,256" fill="none" stroke="#087d66" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="74.4" cy="456" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="122.3" cy="415" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="170.2" cy="393" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="218.1" cy="351" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="266" cy="322" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="314" cy="320" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="361.9" cy="286" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="409.8" cy="283" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="457.7" cy="286" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="505.6" cy="256" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <polyline points="74.4,387 122.3,346 170.2,234 218.1,215 266,181 314,181 361.9,160 409.8,159 457.7,170 505.6,170" fill="none" stroke="#1d5fae" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="74.4" cy="387" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="122.3" cy="346" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="170.2" cy="234" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="218.1" cy="215" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="266" cy="181" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="314" cy="181" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="361.9" cy="160" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="409.8" cy="159" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="457.7" cy="170" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="505.6" cy="170" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <polyline points="74.4,345 122.3,269 170.2,221 218.1,222 266,199 314,168 361.9,153 409.8,145 457.7,162 505.6,150" fill="none" stroke="#b3364a" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="74.4" cy="345" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="122.3" cy="269" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="170.2" cy="221" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="218.1" cy="222" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="266" cy="199" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="314" cy="168" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="361.9" cy="153" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="409.8" cy="145" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="457.7" cy="162" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="505.6" cy="150" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <line x1="640" y1="422.3" x2="1100" y2="422.3" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="626" y="429.3" font-size="20" text-anchor="end" fill="#56716a">30</text>
+        <line x1="640" y1="342.7" x2="1100" y2="342.7" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="626" y="349.7" font-size="20" text-anchor="end" fill="#56716a">40</text>
+        <line x1="640" y1="263.2" x2="1100" y2="263.2" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="626" y="270.2" font-size="20" text-anchor="end" fill="#56716a">50</text>
+        <line x1="640" y1="183.6" x2="1100" y2="183.6" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="626" y="190.6" font-size="20" text-anchor="end" fill="#56716a">60</text>
+        <line x1="640" y1="470" x2="1100" y2="470" stroke="#8aa39b" stroke-width="3"/>
+        <line x1="654.4" y1="470" x2="654.4" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="654.4" y="503" font-size="20" text-anchor="middle" fill="#56716a">3k</text>
+        <line x1="702.3" y1="470" x2="702.3" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="702.3" y="503" font-size="20" text-anchor="middle" fill="#56716a">7k</text>
+        <line x1="750.2" y1="470" x2="750.2" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="750.2" y="503" font-size="20" text-anchor="middle" fill="#56716a">10k</text>
+        <line x1="798.1" y1="470" x2="798.1" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="798.1" y="503" font-size="20" text-anchor="middle" fill="#56716a">13k</text>
+        <line x1="846" y1="470" x2="846" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="846" y="503" font-size="20" text-anchor="middle" fill="#56716a">16k</text>
+        <line x1="894" y1="470" x2="894" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="894" y="503" font-size="20" text-anchor="middle" fill="#56716a">20k</text>
+        <line x1="941.9" y1="470" x2="941.9" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="941.9" y="503" font-size="20" text-anchor="middle" fill="#56716a">23k</text>
+        <line x1="989.8" y1="470" x2="989.8" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="989.8" y="503" font-size="20" text-anchor="middle" fill="#56716a">26k</text>
+        <line x1="1037.7" y1="470" x2="1037.7" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1037.7" y="503" font-size="20" text-anchor="middle" fill="#56716a">29k</text>
+        <line x1="1085.6" y1="470" x2="1085.6" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1085.6" y="503" font-size="20" text-anchor="middle" fill="#56716a">33k</text>
+        <text x="870" y="537.7" font-size="22" text-anchor="middle" fill="#2b423e">Step</text>
+        <text x="870" y="101.1" font-size="26" text-anchor="middle" font-weight="700" fill="#142b28">DPG ↑</text>
+        <polyline points="654.4,452.5 702.3,395.2 750.2,349.1 798.1,303 846,287 894,287 941.9,268 989.8,268 1037.7,274.3 1085.6,245.7" fill="none" stroke="#087d66" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="654.4" cy="452.5" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="702.3" cy="395.2" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="750.2" cy="349.1" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="798.1" cy="303" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="846" cy="287" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="894" cy="287" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="941.9" cy="268" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="989.8" cy="268" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1037.7" cy="274.3" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1085.6" cy="245.7" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <polyline points="654.4,368.2 702.3,333.2 750.2,221 798.1,222.6 846,185.2 894,190 941.9,181.2 989.8,170.1 1037.7,171.7 1085.6,162.2" fill="none" stroke="#1d5fae" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="654.4" cy="368.2" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="702.3" cy="333.2" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="750.2" cy="221" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="798.1" cy="222.6" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="846" cy="185.2" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="894" cy="190" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="941.9" cy="181.2" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="989.8" cy="170.1" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1037.7" cy="171.7" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1085.6" cy="162.2" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <polyline points="654.4,255.2 702.3,217.8 750.2,194.8 798.1,177.3 846,163 894,143.9 941.9,146.2 989.8,136.7 1037.7,143.1 1085.6,143.1" fill="none" stroke="#b3364a" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="654.4" cy="255.2" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="702.3" cy="217.8" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="750.2" cy="194.8" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="798.1" cy="177.3" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="846" cy="163" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="894" cy="143.9" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="941.9" cy="146.2" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="989.8" cy="136.7" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1037.7" cy="143.1" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1085.6" cy="143.1" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <line x1="1220" y1="470" x2="1680" y2="470" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1206" y="477" font-size="20" text-anchor="end" fill="#56716a">0</text>
+        <line x1="1220" y1="390.5" x2="1680" y2="390.5" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1206" y="397.5" font-size="20" text-anchor="end" fill="#56716a">20</text>
+        <line x1="1220" y1="310.9" x2="1680" y2="310.9" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1206" y="317.9" font-size="20" text-anchor="end" fill="#56716a">40</text>
+        <line x1="1220" y1="231.4" x2="1680" y2="231.4" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1206" y="238.4" font-size="20" text-anchor="end" fill="#56716a">60</text>
+        <line x1="1220" y1="151.8" x2="1680" y2="151.8" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1206" y="158.8" font-size="20" text-anchor="end" fill="#56716a">80</text>
+        <line x1="1220" y1="470" x2="1680" y2="470" stroke="#8aa39b" stroke-width="3"/>
+        <line x1="1234.4" y1="470" x2="1234.4" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1234.4" y="503" font-size="20" text-anchor="middle" fill="#56716a">3k</text>
+        <line x1="1282.3" y1="470" x2="1282.3" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1282.3" y="503" font-size="20" text-anchor="middle" fill="#56716a">7k</text>
+        <line x1="1330.2" y1="470" x2="1330.2" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1330.2" y="503" font-size="20" text-anchor="middle" fill="#56716a">10k</text>
+        <line x1="1378.1" y1="470" x2="1378.1" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1378.1" y="503" font-size="20" text-anchor="middle" fill="#56716a">13k</text>
+        <line x1="1426" y1="470" x2="1426" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1426" y="503" font-size="20" text-anchor="middle" fill="#56716a">16k</text>
+        <line x1="1474" y1="470" x2="1474" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1474" y="503" font-size="20" text-anchor="middle" fill="#56716a">20k</text>
+        <line x1="1521.9" y1="470" x2="1521.9" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1521.9" y="503" font-size="20" text-anchor="middle" fill="#56716a">23k</text>
+        <line x1="1569.8" y1="470" x2="1569.8" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1569.8" y="503" font-size="20" text-anchor="middle" fill="#56716a">26k</text>
+        <line x1="1617.7" y1="470" x2="1617.7" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1617.7" y="503" font-size="20" text-anchor="middle" fill="#56716a">29k</text>
+        <line x1="1665.6" y1="470" x2="1665.6" y2="478" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1665.6" y="503" font-size="20" text-anchor="middle" fill="#56716a">33k</text>
+        <text x="1450" y="537.7" font-size="22" text-anchor="middle" fill="#2b423e">Step</text>
+        <text x="1450" y="101.1" font-size="26" text-anchor="middle" font-weight="700" fill="#142b28">FID ↓</text>
+        <polyline points="1234.4,161.4 1282.3,293 1330.2,371.4 1378.1,392.4 1426,403.2 1474,415.5 1521.9,414.7 1569.8,419.5 1617.7,422.7 1665.6,427" fill="none" stroke="#087d66" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="1234.4" cy="161.4" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1282.3" cy="293" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1330.2" cy="371.4" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1378.1" cy="392.4" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1426" cy="403.2" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1474" cy="415.5" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1521.9" cy="414.7" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1569.8" cy="419.5" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1617.7" cy="422.7" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1665.6" cy="427" r="7" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <polyline points="1234.4,141.9 1282.3,141.9 1330.2,270.7 1378.1,273.9 1426,276.3 1474,277.1 1521.9,290.6 1569.8,295 1617.7,285.5 1665.6,296.6" fill="none" stroke="#1d5fae" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="1234.4" cy="141.9" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1282.3" cy="141.9" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1330.2" cy="270.7" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1378.1" cy="273.9" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1426" cy="276.3" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1474" cy="277.1" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1521.9" cy="290.6" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1569.8" cy="295" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1617.7" cy="285.5" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1665.6" cy="296.6" r="7" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <polyline points="1234.4,180.5 1282.3,300.6 1330.2,309.3 1378.1,334.4 1426,346.7 1474,359.8 1521.9,367 1569.8,391.2 1617.7,392.4 1665.6,392.8" fill="none" stroke="#b3364a" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="1234.4" cy="180.5" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1282.3" cy="300.6" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1330.2" cy="309.3" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1378.1" cy="334.4" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1426" cy="346.7" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1474" cy="359.8" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1521.9" cy="367" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1569.8" cy="391.2" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1617.7" cy="392.4" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1665.6" cy="392.8" r="7" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <path d="M370 24 L414 24" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="392" cy="24" r="7" fill="#b3364a" stroke="#b3364a" stroke-width="3"/>
+        <text x="428" y="33.5" font-size="27" text-anchor="start" font-weight="700" fill="#b3364a">CLIP + Flow Matching</text>
+        <path d="M790 24 L834 24" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="812" cy="24" r="7" fill="#1d5fae" stroke="#1d5fae" stroke-width="3"/>
+        <text x="848" y="33.5" font-size="27" text-anchor="start" font-weight="700" fill="#1d5fae">CLIP + MSE</text>
+        <path d="M1070 24 L1114 24" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="1092" cy="24" r="7" fill="#087d66" stroke="#087d66" stroke-width="3"/>
+        <text x="1128" y="33.5" font-size="27" text-anchor="start" font-weight="700" fill="#087d66">VAE + Flow Matching</text>
+      </svg>
+    </div>
+    <div class="callout" style="font-size:33px"><b>CLIP + Flow Matching</b> ends highest on GenEval and DPG. <b>VAE + Flow Matching</b> has the lowest FID.</div>
+    <p class="src">Redrawn from Figure 4 of Chen et al., 2025; values are read from the plot</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Joint or sequential training?</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:680px">
+      <svg viewBox="0 0 1696 680" width="1696" height="680" role="img" aria-label="Joint training and sequential training">
+        <defs>
+        <marker id="s4-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8aa39b"/></marker>
+        <marker id="s4-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        </defs>
+        <rect x="4" y="70" width="818" height="540" rx="18" fill="#fff" stroke="#8aa39b" stroke-width="3" stroke-dasharray="12 10"/>
+        <text x="150" y="585.8" font-size="28" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">Image</text>
+        <path d="M150 552 L150 506" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <text x="410" y="585.8" font-size="28" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">Text</text>
+        <path d="M410 552 L410 506" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <text x="670" y="585.8" font-size="28" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">Image</text>
+        <path d="M670 552 L670 506" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <rect x="45" y="430" width="210" height="70" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="150" y="475.5" font-size="30" text-anchor="middle" font-weight="700" fill="#b3364a">CLIP</text>
+        <rect x="295" y="430" width="230" height="70" rx="14" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="410" y="474.1" font-size="26" text-anchor="middle" font-weight="700" fill="#a85a00">Text embedding</text>
+        <rect x="565" y="430" width="210" height="70" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="670" y="475.5" font-size="30" text-anchor="middle" font-weight="700" fill="#b3364a">CLIP</text>
+        <path d="M150 426 L150 382" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <path d="M410 426 L410 382" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <path d="M670 426 L670 382" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <rect x="45" y="300" width="480" height="76" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="285" y="349.2" font-size="32" text-anchor="middle" font-weight="700" fill="#1d5fae">LLM</text>
+        <rect x="30" y="281" width="108" height="34" rx="17" fill="#fdf0f1" stroke="#e19aa5" stroke-width="2"/>
+        <text x="84" y="305.7" font-size="22" text-anchor="middle" font-weight="700" fill="#b3364a">trained</text>
+        <text x="670" y="348.1" font-size="29" text-anchor="middle" font-weight="700" fill="#142b28">Flow matching</text>
+        <path d="M150 296 L150 212" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <text x="150" y="193.8" font-size="28" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">Text</text>
+        <path d="M410 296 L410 232" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <rect x="295" y="150" width="230" height="76" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="410" y="197.8" font-size="28" text-anchor="middle" font-weight="700" fill="#b3364a">Visual feature</text>
+        <path d="M529 188 L543 188" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <rect x="550" y="140" width="240" height="96" rx="14" fill="#f4effc" stroke="#b79fe0" stroke-width="3"/>
+        <text x="670" y="180.7" font-size="28" text-anchor="middle" font-weight="700" fill="#6a45b0">Diffusion</text>
+        <text x="670" y="214.9" font-size="28" text-anchor="middle" font-weight="700" fill="#6a45b0">transformer</text>
+        <rect x="616" y="105" width="108" height="34" rx="17" fill="#fdf0f1" stroke="#e19aa5" stroke-width="2"/>
+        <text x="670" y="129.7" font-size="22" text-anchor="middle" font-weight="700" fill="#b3364a">trained</text>
+        <path d="M670 240 L670 312" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <text x="413" y="661.2" font-size="32" text-anchor="middle" font-weight="700" fill="#142b28">(a) Joint training</text>
+        <rect x="874" y="70" width="818" height="540" rx="18" fill="#fff" stroke="#8aa39b" stroke-width="3" stroke-dasharray="12 10"/>
+        <text x="1020" y="43.5" font-size="27" text-anchor="middle" font-weight="700" fill="#b3364a">1st stage: understanding</text>
+        <text x="1430" y="43.5" font-size="27" text-anchor="middle" font-weight="700" fill="#a85a00">2nd stage: generation</text>
+        <path d="M1148 80 L1148 600" fill="none" stroke="#8aa39b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 8"/>
+        <text x="1020" y="585.8" font-size="28" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">Image</text>
+        <path d="M1020 552 L1020 506" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <text x="1280" y="585.8" font-size="28" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">Text</text>
+        <path d="M1280 552 L1280 506" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <text x="1540" y="585.8" font-size="28" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">Image</text>
+        <path d="M1540 552 L1540 506" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <rect x="915" y="430" width="210" height="70" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="1020" y="475.5" font-size="30" text-anchor="middle" font-weight="700" fill="#b3364a">CLIP</text>
+        <rect x="1165" y="430" width="230" height="70" rx="14" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="1280" y="474.1" font-size="26" text-anchor="middle" font-weight="700" fill="#a85a00">Text embedding</text>
+        <rect x="1435" y="430" width="210" height="70" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="1540" y="475.5" font-size="30" text-anchor="middle" font-weight="700" fill="#b3364a">CLIP</text>
+        <path d="M1020 426 L1020 382" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <path d="M1280 426 L1280 382" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <path d="M1540 426 L1540 382" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <rect x="915" y="300" width="210" height="76" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="1020" y="349.2" font-size="32" text-anchor="middle" font-weight="700" fill="#1d5fae">LLM</text>
+        <rect x="1165" y="300" width="230" height="76" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="1280" y="349.2" font-size="32" text-anchor="middle" font-weight="700" fill="#1d5fae">MLLM</text>
+        <rect x="900" y="281" width="108" height="34" rx="17" fill="#fdf0f1" stroke="#e19aa5" stroke-width="2"/>
+        <text x="954" y="305.7" font-size="22" text-anchor="middle" font-weight="700" fill="#b3364a">trained</text>
+        <rect x="1166" y="281" width="108" height="34" rx="17" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <text x="1220" y="305.7" font-size="22" text-anchor="middle" font-weight="700" fill="#1d5fae">frozen</text>
+        <text x="1540" y="348.1" font-size="29" text-anchor="middle" font-weight="700" fill="#142b28">Flow matching</text>
+        <path d="M1020 296 L1020 212" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <text x="1020" y="193.8" font-size="28" text-anchor="middle" fill="#2b423e" style="font-family:var(--mono)">Text</text>
+        <path d="M1280 296 L1280 232" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <rect x="1165" y="150" width="230" height="76" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="1280" y="197.8" font-size="28" text-anchor="middle" font-weight="700" fill="#b3364a">Visual feature</text>
+        <path d="M1399 188 L1413 188" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <rect x="1420" y="140" width="240" height="96" rx="14" fill="#f4effc" stroke="#b79fe0" stroke-width="3"/>
+        <text x="1540" y="180.7" font-size="28" text-anchor="middle" font-weight="700" fill="#6a45b0">Diffusion</text>
+        <text x="1540" y="214.9" font-size="28" text-anchor="middle" font-weight="700" fill="#6a45b0">transformer</text>
+        <rect x="1486" y="105" width="108" height="34" rx="17" fill="#fdf0f1" stroke="#e19aa5" stroke-width="2"/>
+        <text x="1540" y="129.7" font-size="22" text-anchor="middle" font-weight="700" fill="#b3364a">trained</text>
+        <path d="M1540 240 L1540 312" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-ink)"/>
+        <text x="1283" y="661.2" font-size="32" text-anchor="middle" font-weight="700" fill="#142b28">(b) Sequential training</text>
+      </svg>
+    </div>
+    <p class="src">Redrawn from Figure 5 of Chen et al., 2025</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>What is updated, and when</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card amber"><h3 class="amber">Joint training</h3><p>Multitask learning that mixes image-understanding and image-generation data.</p><p style="margin-top:18px">The autoregressive backbone and the generation module are updated <b>simultaneously</b>.</p></div>
+      <div class="card green"><h3 class="green">Sequential training</h3><p><b>First</b>, train only on image-understanding tasks.</p><p style="margin-top:18px"><b>Then</b> freeze the autoregressive backbone, and train only the image-generation module.</p></div>
+    </div>
+    <p class="src">Chen et al., 2025, Figure 5</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Two model sizes</h2>
+  <div class="body">
+    <table style="font-size:34px">
+      <thead><tr><th></th><th>8B</th><th>4B</th></tr></thead>
+      <tbody>
+        <tr><td><b>Training data</b></td><td>Includes proprietary data</td><td><em>Only open source data</em></td></tr>
+        <tr><td><b>Backbone</b></td><td>Qwen2.5-VL-7B-Instruct, frozen</td><td>Qwen2.5-VL-3B-Instruct</td></tr>
+        <tr><td><b>Trainable</b></td><td>Diffusion transformers, 1.4 B parameters</td><td>Same image generation architecture</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">Strong open source image understanding models such as Qwen 2.5 VL already exist, so the <em>image understanding training stage is skipped</em>. The generation module is built directly on Qwen 2.5 VL.</div>
+    <p class="src">Chen et al., 2025, Section 5.1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Diffusion transformer architecture</h2>
+  <div class="body">
+    <p>The DiT follows <b>Lumina-Next</b>, built on the improved Next-DiT architecture: a scalable and efficient diffusion transformer for text-to-image and general multimodal generation.</p>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>3D Rotary Position Embedding</h4><p>Encodes spatial-temporal structure across time, height, and width, without learnable position tokens.</p></div>
+      <div class="card blue"><h4>Sandwich normalization</h4><p>RMSNorm before and after attention/MLP. Enhances stability.</p></div>
+      <div class="card amber"><h4>Grouped-Query Attention</h4><p>Reduces computation.</p></div>
+    </div>
+    <div class="callout">Empirically, this architecture achieves fast, high-quality generation.</div>
+    <p class="src">Chen et al., 2025</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Training recipe</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green"><div class="num">1</div><h3>Pretraining for image generation</h3><p class="muted">Tens of millions of image–caption pairs with detailed captions</p></div>
+      <div class="card amber"><div class="num amber">2</div><h3>Instruction tuning for image generation</h3><p class="muted">About 60k high quality prompt–image pairs that target the weak spots</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Stage 1: pretraining data</h2>
+  <div class="body fill">
+    <table style="font-size:32px">
+      <thead><tr><th style="width:22%"></th><th style="width:39%">8B model</th><th>4B model</th></tr></thead>
+      <tbody>
+        <tr><td><b>Open-source images</b></td><td>About 25 million<br><span class="muted">CC12M, SA-1B, JourneyDB</span></td><td>25 million<br><span class="muted">CC12M, SA-1B, JourneyDB</span></td></tr>
+        <tr><td><b>Proprietary images</b></td><td>30 million more</td><td>None</td></tr>
+        <tr><td><b>Short captions</b></td><td>Around 10% (6 million) from CC12M</td><td>Around 10% (3 million) from CC12M</td></tr>
+      </tbody>
+    </table>
+    <div class="cols">
+      <div class="card"><h4>Detailed captions</h4><p>Generated by Qwen2.5-VL-7B-Instruct, 120 tokens on average</p></div>
+      <div class="card"><h4>Shorter captions</h4><p>Around 20 tokens, to generalize to varying prompt lengths</p></div>
+    </div>
+    <p class="src">Chen et al., 2025, Section 5.2</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Stage 1: prompt format and release</h2>
+  <div class="body">
+    <div class="stack">
+      <h4>Each image–caption pair is formatted with the prompt</h4>
+      <pre class="l"><code>Please generate an image based on the following caption: &lt;caption&gt;</code></pre>
+    </div>
+    <div class="cols">
+      <div class="card green"><div class="num">25 M</div><h3>detailed captions</h3></div>
+      <div class="card blue"><div class="num blue">3 M</div><h3>short captions</h3></div>
+    </div>
+    <div class="callout">Both sets are released to support the research community.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Stage 2: what pretraining did not fix</h2>
+  <div class="body">
+    <p>After the pretraining stage, the model is still weak at generating</p>
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card rose"><h4>Complex human gestures</h4><p>One person is nocking an arrow.</p></div>
+      <div class="card rose"><h4>Common objects</h4><p>Various fruits and vegetables.</p></div>
+      <div class="card rose"><h4>Landmarks</h4><p>Golden Gate Bridge.</p></div>
+      <div class="card rose"><h4>Simple text</h4><p>The word “Salesforce” written on a street surface.</p></div>
+    </div>
+    <div class="callout amber">Pretraining was meant to cover these categories, but the limited size of the corpus meant they were not adequately addressed.</div>
+    <p class="src">Chen et al., 2025</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Stage 2: a targeted dataset</h2>
+  <div class="body">
+    <div class="stage" style="width:1696px;height:470px">
+      <svg viewBox="0 0 1696 470" width="1696" height="470" role="img" aria-label="How the 60k instruction tuning dataset is built">
+        <defs>
+        <marker id="s5-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        </defs>
+        <rect x="10" y="20" width="560" height="190" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="290" y="82.5" font-size="30" text-anchor="middle" font-weight="700" fill="#b3364a">For each weak category</text>
+        <text x="290" y="130.5" font-size="29" text-anchor="middle" fill="#2b423e">Prompt GPT-4o to generate roughly</text>
+        <text x="290" y="165.8" font-size="29" text-anchor="middle" fill="#2b423e">10k prompt–image pairs</text>
+        <rect x="10" y="260" width="560" height="190" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="290" y="322.5" font-size="30" text-anchor="middle" font-weight="700" fill="#1d5fae">For visual aesthetics</text>
+        <text x="290" y="370.5" font-size="29" text-anchor="middle" fill="#2b423e">Add prompts drawn from JourneyDB</text>
+        <text x="290" y="405.8" font-size="29" text-anchor="middle" fill="#2b423e">and DALL·E 3</text>
+        <path d="M576 115 L690 115 L690 215 L776 215" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-ink)"/>
+        <path d="M576 355 L690 355 L690 255 L776 255" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-ink)"/>
+        <rect x="784" y="125" width="400" height="220" rx="14" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="984" y="234.4" font-size="84" text-anchor="middle" font-weight="750" fill="#087d66">60k</text>
+        <text x="984" y="301.2" font-size="32" text-anchor="middle" fill="#2b423e">curated pairs</text>
+        <path d="M1190 235 L1284 235" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-ink)"/>
+        <text x="1492" y="206.9" font-size="34" text-anchor="middle" font-weight="700" fill="#142b28">Instruction tuning</text>
+        <text x="1492" y="259.8" font-size="28" text-anchor="middle" fill="#2b423e">The dataset is also released.</text>
+      </svg>
+    </div>
+    <p class="src">Chen et al., 2025</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Image understanding benchmarks</h2>
+  <div class="body fill">
+    <table class="tight" style="font-size:25px;line-height:1.2">
+      <thead><tr><th>Model</th><th class="r">VQAv2</th><th class="r">MMBench</th><th class="r">SEED</th><th class="r">MM-Vet</th><th class="r">MME-P</th><th class="r">MME-C</th><th class="r">MMMU</th><th class="r">RWQA</th><th class="r">TEXTVQA</th></tr></thead>
+      <tbody>
+        <tr><td>EMU2 Chat 34B</td><td class="r">–</td><td class="r">–</td><td class="r">62.8</td><td class="r">48.5</td><td class="r">–</td><td class="r">–</td><td class="r">34.1</td><td class="r">–</td><td class="r">66.6</td></tr>
+        <tr><td>Chameleon 7B</td><td class="r">–</td><td class="r">19.8</td><td class="r">27.2</td><td class="r">8.3</td><td class="r">202.7</td><td class="r">–</td><td class="r">22.4</td><td class="r">39.0</td><td class="r">0.0</td></tr>
+        <tr><td>Chameleon 34B</td><td class="r">–</td><td class="r">32.7</td><td class="r">–</td><td class="r">9.7</td><td class="r">604.5</td><td class="r">–</td><td class="r">38.8</td><td class="r">39.2</td><td class="r">0.0</td></tr>
+        <tr><td>Seed-X 17B</td><td class="r">63.4</td><td class="r">70.1</td><td class="r">66.5</td><td class="r">43.0</td><td class="r">1457.0</td><td class="r">–</td><td class="r">35.6</td><td class="r">–</td><td class="r">–</td></tr>
+        <tr><td>VILA-U 7B</td><td class="r">79.4</td><td class="r">66.6</td><td class="r">57.1</td><td class="r">33.5</td><td class="r">1401.8</td><td class="r">–</td><td class="r">32.2</td><td class="r">46.6</td><td class="r">48.3</td></tr>
+        <tr><td>LMFusion 16B</td><td class="r">–</td><td class="r">–</td><td class="r">72.1</td><td class="r">–</td><td class="r">1603.7</td><td class="r">367.8</td><td class="r">41.7</td><td class="r">60.0</td><td class="r">–</td></tr>
+        <tr><td>Show-o 1.3B</td><td class="r">69.4</td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td class="r">1097.2</td><td class="r">–</td><td class="r">27.4</td><td class="r">–</td><td class="r">–</td></tr>
+        <tr><td>EMU3 8B</td><td class="r">75.1</td><td class="r">58.5</td><td class="r">68.2</td><td class="r">37.2</td><td class="r">1243.8</td><td class="r">266.1</td><td class="r">31.6</td><td class="r">57.4</td><td class="r">64.7</td></tr>
+        <tr><td>MetaMorph 8B</td><td class="r">–</td><td class="r">75.2</td><td class="r">71.8</td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td class="r">41.8</td><td class="r">58.3</td><td class="r">60.5</td></tr>
+        <tr><td>TokenFlow-XL 14B</td><td class="r">77.6</td><td class="r">76.8</td><td class="r">72.6</td><td class="r">48.2</td><td class="r">1551.1</td><td class="r">371.1</td><td class="r">43.2</td><td class="r">56.6</td><td class="r">77.6</td></tr>
+        <tr><td>Janus 1.3B</td><td class="r">77.3</td><td class="r">75.5</td><td class="r">68.3</td><td class="r">34.3</td><td class="r">1338.0</td><td class="r">–</td><td class="r">30.5</td><td class="r">–</td><td class="r">–</td></tr>
+        <tr><td>Janus Pro 7B</td><td class="r">–</td><td class="r">79.2</td><td class="r">72.1</td><td class="r">50.0</td><td class="r">1567.1</td><td class="r">–</td><td class="r">41.0</td><td class="r">–</td><td class="r">–</td></tr>
+        <tr class="hl"><td>BLIP3-o 4B</td><td class="r">75.9</td><td class="r">78.6</td><td class="r">73.8</td><td class="r">60.1</td><td class="r">1527.7</td><td class="r">632.9</td><td class="r">46.6</td><td class="r">60.4</td><td class="r">78.0</td></tr>
+        <tr class="hl"><td>BLIP3-o 8B</td><td class="r"><b>83.1</b></td><td class="r"><b>83.5</b></td><td class="r"><b>77.5</b></td><td class="r"><b>66.6</b></td><td class="r"><b>1682.6</b></td><td class="r"><b>647.1</b></td><td class="r"><b>50.6</b></td><td class="r"><b>69.0</b></td><td class="r"><b>83.1</b></td></tr>
+      </tbody>
+    </table>
+    <p class="src">Best results in bold. Chen et al., 2025, Table 1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Image generation benchmarks</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 520px;gap:60px">
+    <table class="tight" style="font-size:31px">
+      <thead><tr><th>Model</th><th class="r">GenEval ↑</th><th class="r">DPG-Bench ↑</th><th class="r">WISE ↑</th></tr></thead>
+      <tbody>
+        <tr><td>Chameleon 7B</td><td class="r">0.39</td><td class="r">–</td><td class="r">–</td></tr>
+        <tr><td>Seed-X 17B</td><td class="r">0.51</td><td class="r">–</td><td class="r">–</td></tr>
+        <tr><td>LLaVAFusion 16B</td><td class="r">0.63</td><td class="r">–</td><td class="r">–</td></tr>
+        <tr><td>Show-o 1.3B</td><td class="r">0.68</td><td class="r">67.27</td><td class="r">0.35</td></tr>
+        <tr><td>EMU3 8B</td><td class="r">0.66</td><td class="r">80.60</td><td class="r">0.39</td></tr>
+        <tr><td>TokenFlow-XL 14B</td><td class="r">0.63</td><td class="r">73.38</td><td class="r">–</td></tr>
+        <tr><td>Janus 1.3B</td><td class="r">0.61</td><td class="r">79.68</td><td class="r">0.18</td></tr>
+        <tr><td>Janus Pro 7B</td><td class="r">0.80</td><td class="r"><b>84.19</b></td><td class="r">0.35</td></tr>
+        <tr class="hl"><td>BLIP3-o 4B</td><td class="r">0.81</td><td class="r">79.36</td><td class="r">0.50</td></tr>
+        <tr class="hl"><td>BLIP3-o 8B</td><td class="r"><b>0.84</b></td><td class="r">81.60</td><td class="r"><b>0.62</b></td></tr>
+      </tbody>
+    </table>
+      <div class="stack">
+        <div class="card green"><h4>GenEval and WISE</h4><p>BLIP3-o 8B is the best.</p></div>
+        <div class="card blue"><h4>DPG-Bench</h4><p>Janus Pro 7B is ahead, 84.19 against 81.60. A human study compares the two.</p></div>
+      </div>
+    </div>
+    <p class="src">Chen et al., 2025, Table 2</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">BLIP3-o</p>
+  <h2>Human study: BLIP3-o against Janus Pro</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:560px">
+      <svg viewBox="0 0 1696 560" width="1696" height="560" role="img" aria-label="Human study results for DPG-Bench">
+        <text x="0" y="47.2" font-size="32" text-anchor="start" font-weight="700" fill="#142b28">Visual quality</text>
+        <rect x="2" y="70" width="756.7" height="150" rx="10" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="380.3" y="143.5" font-size="50" text-anchor="middle" font-weight="750" fill="#1d5fae">44.9%</text>
+        <text x="380.3" y="189.8" font-size="28" text-anchor="middle" fill="#2b423e">1433 votes</text>
+        <rect x="762.7" y="70" width="76.2" height="150" rx="10" fill="#f6f9f8" stroke="#b9cbc4" stroke-width="3"/>
+        <text x="800.8" y="259.1" font-size="26" text-anchor="middle" fill="#56716a">Tie 4.7%, 151</text>
+        <rect x="842.8" y="70" width="851.2" height="150" rx="10" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="1268.4" y="143.5" font-size="50" text-anchor="middle" font-weight="750" fill="#087d66">50.4%</text>
+        <text x="1268.4" y="189.8" font-size="28" text-anchor="middle" fill="#2b423e">1611 votes</text>
+        <text x="0" y="307.2" font-size="32" text-anchor="start" font-weight="700" fill="#142b28">Prompt alignment</text>
+        <rect x="2" y="330" width="777.5" height="150" rx="10" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="390.8" y="403.5" font-size="50" text-anchor="middle" font-weight="750" fill="#1d5fae">46.1%</text>
+        <text x="390.8" y="449.8" font-size="28" text-anchor="middle" fill="#2b423e">1470 votes</text>
+        <rect x="783.5" y="330" width="36.9" height="150" rx="10" fill="#f6f9f8" stroke="#b9cbc4" stroke-width="3"/>
+        <text x="802" y="519.1" font-size="26" text-anchor="middle" fill="#56716a">Tie 2.4%, 77</text>
+        <rect x="824.5" y="330" width="869.5" height="150" rx="10" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="1259.2" y="403.5" font-size="50" text-anchor="middle" font-weight="750" fill="#087d66">51.5%</text>
+        <text x="1259.2" y="449.8" font-size="28" text-anchor="middle" fill="#2b423e">1643 votes</text>
+      </svg>
+    </div>
+    <div class="row" style="justify-content:center"><span class="tag blue">Janus Pro wins</span><span class="tag" style="color:var(--muted);background:var(--gray-bg);border-color:var(--line)">Tie</span><span class="tag">BLIP3-o wins</span></div>
+    <p class="src">Redrawn from Figure 6 of Chen et al., 2025, on DPG-Bench</p>
+  </div>
+</section>
+
+<!-- ==================== Block Diffusion ==================== -->
+<section class="slide section">
+  <p class="no">2 · Block Diffusion</p>
+  <h1 style="font-size:74px">Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">Marianne Arriola, Aaron Kerem Gokaslan, Justin T. Chiu, Zhihan Yang, Zhixuan Qi, Jiaqi Han, Subham Sekhar Sahoo, Volodymyr Kuleshov<br><span class="muted">2025 · BD3-LM</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://arxiv.org/abs/2503.09573">arXiv:2503.09573</a> · <a href="https://github.com/kuleshov-group/bd3lms">github.com/kuleshov-group/bd3lms</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Block Diffusion</p>
+  <h2>Combine the strengths of both</h2>
+  <div class="body fill">
+    <div>
+      <div class="row" style="justify-content:space-between"><h3>Autoregression</h3><p class="pros"><span class="green">✓ High quality</span> <span class="green">✓ Arbitrary-length</span> <span class="green">✓ KV caching</span> <span class="rose">✕ Not parallelizable</span></p></div>
+      <div class="tok">There are three categories of the <mark>average</mark><br>There are three categories of the average <mark>rate</mark><br>There are three categories of the average rate <mark>of</mark>...</div>
+    </div>
+    <div>
+      <div class="row" style="justify-content:space-between"><h3>Diffusion</h3><p class="pros"><span class="rose">✕ Lower quality</span> <span class="rose">✕ Fixed-length</span> <span class="rose">✕ No KV caching</span> <span class="green">✓ Parallelizable</span></p></div>
+      <div class="tok"><mark>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the reusability&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;will continue to&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</mark><br><mark>Repeal the reusability cuts and&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the law will continue to reduce the&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</mark><br><mark>Repeal the reusability cuts and prove the law will continue to reduce the deficit.</mark></div>
+    </div>
+    <div>
+      <div class="row" style="justify-content:space-between"><h3 class="green">Block Diffusion (ours)</h3><p class="pros"><span class="green">✓ High quality</span> <span class="green">✓ Arbitrary-length</span> <span class="green">✓ KV caching</span> <span class="green">✓ Parallelizable</span></p></div>
+      <div class="tok"><mark>On September 17,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;we&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;be</mark><br>On September 17, 2016, we will be <mark>giving the&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;release of&nbsp;&nbsp;&nbsp;&nbsp;</mark><br>On September 17, 2016, we will be giving the beta-release of the <mark>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;to our server&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;testing</mark> ...</div>
+    </div>
+    <p class="src">Highlighted: tokens being generated at each step. Redrawn from Figure 1 of Arriola et al., 2025</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Block Diffusion</p>
+  <h2>Autoregressive across blocks, diffusion within</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:330px">
+      <svg viewBox="0 0 1696 330" width="1696" height="330" role="img" aria-label="Blocks are generated one after another; tokens within a block are denoised in parallel">
+        <defs>
+        <marker id="s7-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#a85a00"/></marker>
+        <marker id="s7-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        <marker id="s7-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        </defs>
+        <rect x="10" y="70" width="510" height="150" rx="18" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="265" y="46.5" font-size="30" text-anchor="middle" font-weight="700" fill="#087d66">Block 1</text>
+        <rect x="32" y="105" width="106" height="80" rx="10" fill="#fff" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="85" y="153.8" font-size="25" text-anchor="middle" fill="#142b28">token</text>
+        <rect x="152" y="105" width="106" height="80" rx="10" fill="#fff" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="205" y="153.8" font-size="25" text-anchor="middle" fill="#142b28">token</text>
+        <rect x="272" y="105" width="106" height="80" rx="10" fill="#fff" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="325" y="153.8" font-size="25" text-anchor="middle" fill="#142b28">token</text>
+        <rect x="392" y="105" width="106" height="80" rx="10" fill="#fff" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="445" y="153.8" font-size="25" text-anchor="middle" fill="#142b28">token</text>
+        <path d="M524 145 L574 145" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s7-ink)"/>
+        <rect x="580" y="70" width="510" height="150" rx="18" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="835" y="46.5" font-size="30" text-anchor="middle" font-weight="700" fill="#087d66">Block 2</text>
+        <rect x="602" y="105" width="106" height="80" rx="10" fill="#fff" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="655" y="153.8" font-size="25" text-anchor="middle" fill="#142b28">token</text>
+        <rect x="722" y="105" width="106" height="80" rx="10" fill="#fff" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="775" y="153.8" font-size="25" text-anchor="middle" fill="#142b28">token</text>
+        <rect x="842" y="105" width="106" height="80" rx="10" fill="#fff" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="895" y="153.8" font-size="25" text-anchor="middle" fill="#142b28">token</text>
+        <rect x="962" y="105" width="106" height="80" rx="10" fill="#fff" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="1015" y="153.8" font-size="25" text-anchor="middle" fill="#142b28">token</text>
+        <path d="M1094 145 L1144 145" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s7-ink)"/>
+        <rect x="1150" y="70" width="510" height="150" rx="18" fill="#fff" stroke="#e3b565" stroke-width="3" stroke-dasharray="12 8"/>
+        <text x="1405" y="46.5" font-size="30" text-anchor="middle" font-weight="700" fill="#a85a00">Block 3</text>
+        <rect x="1172" y="105" width="106" height="80" rx="10" fill="#fff7e6" stroke="#e3b565" stroke-width="3" stroke-dasharray="8 6"/>
+        <text x="1225" y="153.8" font-size="25" text-anchor="middle" fill="#a85a00">mask</text>
+        <rect x="1292" y="105" width="106" height="80" rx="10" fill="#fff" stroke="#e3b565" stroke-width="3"/>
+        <text x="1345" y="153.8" font-size="25" text-anchor="middle" fill="#142b28">token</text>
+        <rect x="1412" y="105" width="106" height="80" rx="10" fill="#fff7e6" stroke="#e3b565" stroke-width="3" stroke-dasharray="8 6"/>
+        <text x="1465" y="153.8" font-size="25" text-anchor="middle" fill="#a85a00">mask</text>
+        <rect x="1532" y="105" width="106" height="80" rx="10" fill="#fff" stroke="#e3b565" stroke-width="3"/>
+        <text x="1585" y="153.8" font-size="25" text-anchor="middle" fill="#142b28">token</text>
+        <path d="M10 250 L10 264 L1090 264 L1090 250" fill="none" stroke="#087d66" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="550" y="310.1" font-size="29" text-anchor="middle" font-weight="700" fill="#087d66">Condition on previous blocks (KV cache)</text>
+        <path d="M1150 250 L1150 264 L1660 264 L1660 250" fill="none" stroke="#a85a00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="1405" y="310.1" font-size="29" text-anchor="middle" font-weight="700" fill="#a85a00">Diffusion within the block</text>
+      </svg>
+    </div>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>What it does</h4><p>Sequentially generates blocks of tokens by performing diffusion within each block and conditioning on previous blocks.</p></div>
+      <div class="card blue"><h4>What it gains</h4><p>Variable-length, higher-quality generation, and better inference efficiency with KV caching and parallel sampling.</p></div>
+    </div>
+    <p class="src">After Arriola et al., 2025, Figure 1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Block Diffusion</p>
+  <h2>Training</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1080px 1fr;gap:56px">
+      <div class="algo" style="font-size:33px">
+        <h4 style="font-size:35px">Algorithm 1 · Block Diffusion Training</h4>
+        <p><b>Input:</b> datapoint \(\mathbf{x}\), # of blocks \(B\), forward noise process \(q_t(\cdot|\mathbf{x})\), model \(\mathbf{x}_\theta\), loss \(\mathcal{L}_{\text{BD}}\)</p>
+        <p><b>repeat</b></p>
+        <p class="i1">Sample \(t_1, \ldots, t_B \sim \mathcal{U}[0,1]\)</p>
+        <p class="i1">\(\forall b \in \{1, ..., B\} : \mathbf{x}^b_{t_b} \sim q_{t_b}(\cdot|\mathbf{x}^b)\)</p>
+        <p class="i1">\(\emptyset, \mathbf{K}^{1:B}, \mathbf{V}^{1:B} \leftarrow \mathbf{x}_\theta(\mathbf{x})\) <span class="muted" style="float:right">▷ KV cache</span></p>
+        <p class="i1">\(\forall b:\ \mathbf{x}^b_{\text{logit}}, \emptyset, \emptyset \leftarrow \mathbf{x}^b_\theta(\mathbf{x}^b_{t_b}, \mathbf{K}^{1:b\text{-}1}, \mathbf{V}^{1:b\text{-}1})\)</p>
+        <p class="i1">Let \(\mathbf{x}_{\text{logit}} \leftarrow \mathbf{x}^1_{\text{logit}} \oplus \cdots \oplus \mathbf{x}^B_{\text{logit}}\)</p>
+        <p class="i1">Take gradient step on \(\nabla_\theta \mathcal{L}_{\text{BD}}(\mathbf{x}_{\text{logit}}; \theta)\)</p>
+        <p><b>until</b> converged</p>
+      </div>
+      <div class="stack" style="font-size:32px">
+        <div class="card amber"><h4>Noise per block</h4><p>Each block has its own time \(t_b\).</p></div>
+        <div class="card green"><h4>Pass 1</h4><p>The clean \(\mathbf{x}\) gives the keys and values of all blocks.</p></div>
+        <div class="card blue"><h4>Pass 2</h4><p>Each noisy block is denoised given the cache of the blocks before it.</p></div>
+      </div>
+    </div>
+    <p class="src">Arriola et al., 2025, Algorithm 1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Block Diffusion</p>
+  <h2>Sampling</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1080px 1fr;gap:56px">
+      <div class="algo" style="font-size:33px">
+        <h4 style="font-size:35px">Algorithm 2 · Block Diffusion Sampling</h4>
+        <p><b>Input:</b> # blocks \(B\), model \(\mathbf{x}_\theta\), diffusion sampling algorithm <span style="font-variant:small-caps">Sample</span></p>
+        <p>\(\mathbf{x}, \mathbf{K}, \mathbf{V} \leftarrow \emptyset\) <span class="muted" style="float:right">▷ output &amp; KV cache</span></p>
+        <p><b>for</b> \(b = 1\) to \(B\) <b>do</b></p>
+        <p class="i1">\(\mathbf{x}^b \leftarrow\) <span style="font-variant:small-caps">Sample</span>\((\mathbf{x}^b_\theta, \mathbf{K}^{1:b\text{-}1}, \mathbf{V}^{1:b\text{-}1})\)</p>
+        <p class="i1">\(\emptyset, \mathbf{K}^b, \mathbf{V}^b \leftarrow \mathbf{x}^b_\theta(\mathbf{x}^b)\)</p>
+        <p class="i1">\(\mathbf{x} \leftarrow \mathbf{x}^{1:b-1} \oplus \mathbf{x}^b\)</p>
+        <p class="i1">\((\mathbf{K}, \mathbf{V}) \leftarrow (\mathbf{K}^{1:b-1} \oplus \mathbf{K}^b, \mathbf{V}^{1:b-1} \oplus \mathbf{V}^b)\)</p>
+        <p><b>end for</b></p>
+        <p><b>return</b> \(\mathbf{x}\)</p>
+      </div>
+      <div class="stack" style="font-size:32px">
+        <div class="card amber"><h4>Diffusion</h4><p>Sample the whole block \(\mathbf{x}^b\) given the cache.</p></div>
+        <div class="card green"><h4>Autoregression</h4><p>Append the block to the output, and its keys and values to the cache.</p></div>
+      </div>
+    </div>
+    <p class="src">Arriola et al., 2025, Algorithm 2</p>
+  </div>
+</section>
+
+<!-- ==================== LlamaGen ==================== -->
+<section class="slide section">
+  <p class="no">3 · LlamaGen</p>
+  <h1 style="font-size:78px">Autoregressive Model Beats Diffusion: Llama for Scalable Image Generation</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">Peize Sun, Yi Jiang, Shoufa Chen, Shilong Zhang, Bingyue Peng, Ping Luo, Zehuan Yuan<br><span class="muted">The University of Hong Kong; ByteDance · 2024</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://arxiv.org/abs/2406.06525">arXiv:2406.06525</a> · <a href="https://github.com/FoundationVision/LlamaGen">github.com/FoundationVision/LlamaGen</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Image generation with vanilla autoregressive models</h2>
+  <div class="body fill">
+    <figure style="--h:670px"><img src="img/llamagen-samples.webp" alt="Nine LlamaGen samples"><figcaption>Class-conditional (top row) and text-conditional (bottom row) samples. Sun et al., 2024, Figure 1, from the <a href="https://github.com/FoundationVision/LlamaGen">authors’ repository</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Four contributions</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:26px;font-size:31px">
+      <div class="card green"><h3 class="green">1 · Image tokenizer</h3><p>Downsample ratio 16: 0.94 rFID and 97% codebook usage on ImageNet. At ratio 8, competitive with or better than the continuous VAE used in diffusion models.</p></div>
+      <div class="card blue"><h3 class="blue">2 · Scalable image generation model</h3><p>Class-conditional models from 111M to 3.1B parameters, based on Llama. The largest reaches 2.18 FID on ImageNet 256 × 256, ahead of LDM and DiT.</p></div>
+      <div class="card amber"><h3 class="amber">3 · High-quality training data</h3><p>A 775M text-conditional model, first trained on a 50M subset of LAION-COCO, then fine-tuned on 10M internal high aesthetics quality images.</p></div>
+      <div class="card violet"><h3 class="violet">4 · Optimized inference speed</h3><p>With vLLM, one of the most popular LLM serving frameworks: 326% to 414% speedup.</p></div>
+    </div>
+    <p class="src">Sun et al., 2024</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>What it shows</h2>
+  <div class="body">
+    <div class="callout">Discrete representation in image tokenizers is <em>no longer the bottleneck</em> of image reconstruction.</div>
+    <div class="callout blue">Vanilla autoregressive models <em class="blue">without inductive biases on visual signals</em> can serve as the basis of image generation systems.</div>
+    <div class="callout amber">The text-conditional model demonstrates competitive visual quality and text alignment.</div>
+    <p class="src">Sun et al., 2024</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Image tokenizer: quantized autoencoder</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:534px">
+      <svg viewBox="0 0 1696 534" width="1696" height="534" role="img" aria-label="Quantized autoencoder">
+        <defs>
+        <marker id="s8-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        <marker id="s8-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        </defs>
+        <text x="70" y="249.1" font-size="26" text-anchor="middle" fill="#2b423e">pixels</text>
+        <path d="M118 170 L186 170" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s8-ink)"/>
+        <polygon points="194,50 414,110 414,230 194,290" fill="#edf4fc" stroke="#8db7e4" stroke-width="3" stroke-linejoin="round"/>
+        <text x="304" y="181.2" font-size="32" text-anchor="middle" font-weight="700" fill="#1d5fae">Encoder</text>
+        <path d="M420 170 L486 170" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s8-ink)"/>
+        <rect x="494" y="82" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="538" y="82" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="582" y="82" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="626" y="82" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="494" y="126" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="538" y="126" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="582" y="126" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="626" y="126" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="494" y="170" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="538" y="170" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="582" y="170" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="626" y="170" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="494" y="214" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="538" y="214" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="582" y="214" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <rect x="626" y="214" width="44" height="44" rx="4" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <text x="582" y="297.1" font-size="26" text-anchor="middle" fill="#2b423e">feature map</text>
+        <path d="M676 170 L740 170" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s8-ink)"/>
+        <rect x="748" y="110" width="220" height="120" rx="14" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="858" y="181.2" font-size="32" text-anchor="middle" font-weight="700" fill="#087d66">Quantizer</text>
+        <path d="M974 170 L1038 170" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s8-ink)"/>
+        <rect x="1046" y="82" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1090" y="82" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1134" y="82" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1178" y="82" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1046" y="126" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1090" y="126" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1134" y="126" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1178" y="126" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1046" y="170" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1090" y="170" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1134" y="170" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1178" y="170" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1046" y="214" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1090" y="214" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1134" y="214" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <rect x="1178" y="214" width="44" height="44" rx="4" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <text x="1134" y="297.1" font-size="26" text-anchor="middle" fill="#2b423e">code vectors</text>
+        <path d="M1228 170 L1288 170" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s8-ink)"/>
+        <polygon points="1296,110 1516,50 1516,290 1296,230" fill="#edf4fc" stroke="#8db7e4" stroke-width="3" stroke-linejoin="round"/>
+        <text x="1406" y="181.2" font-size="32" text-anchor="middle" font-weight="700" fill="#1d5fae">Decoder</text>
+        <path d="M1522 170 L1586 170" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s8-ink)"/>
+        <text x="1694" y="248.4" font-size="24" text-anchor="end" fill="#2b423e">reconstruction</text>
+        <path d="M858 390 L858 240" fill="none" stroke="#087d66" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s8-green)"/>
+        <rect x="690" y="398" width="36" height="80" rx="6" fill="#fff7e6" stroke="#e3b565" stroke-width="2"/>
+        <rect x="732" y="398" width="36" height="80" rx="6" fill="#fff7e6" stroke="#e3b565" stroke-width="2"/>
+        <rect x="774" y="398" width="36" height="80" rx="6" fill="#fff7e6" stroke="#e3b565" stroke-width="2"/>
+        <rect x="816" y="398" width="36" height="80" rx="6" fill="#fff7e6" stroke="#e3b565" stroke-width="2"/>
+        <rect x="858" y="398" width="36" height="80" rx="6" fill="#fff7e6" stroke="#e3b565" stroke-width="2"/>
+        <rect x="900" y="398" width="36" height="80" rx="6" fill="#fff7e6" stroke="#e3b565" stroke-width="2"/>
+        <rect x="942" y="398" width="36" height="80" rx="6" fill="#fff7e6" stroke="#e3b565" stroke-width="2"/>
+        <rect x="984" y="398" width="36" height="80" rx="6" fill="#fff7e6" stroke="#e3b565" stroke-width="2"/>
+        <text x="650" y="448.5" font-size="30" text-anchor="end" font-weight="700" fill="#a85a00">Codebook</text>
+        <text x="1140" y="439.8" font-size="28" text-anchor="start" fill="#2b423e">: index of the nearest vector</text>
+      </svg>
+      <span class="m" style="left:70px;top:170px;font-size:56px;color:#142b28">\(x\)</span>
+      <span class="m" style="left:582px;top:326px;font-size:34px;color:#142b28">\(f\)</span>
+      <span class="m" style="left:1134px;top:328px;font-size:34px;color:#142b28">\(z^{(i,j)}\)</span>
+      <span class="m" style="left:1634px;top:170px;font-size:56px;color:#142b28">\(\hat x\)</span>
+      <span class="m" style="left:858px;top:512px;font-size:34px;color:#a85a00">\(Z \in \mathbb{R}^{K\times C}\)</span>
+      <span class="m" style="left:1050px;top:430px;font-size:36px;color:#087d66;transform:translate(0,-50%)">\(q^{(i,j)}\)</span>
+    </div>
+    <p style="font-size:30px">Same architecture as VQGAN. The ConvNet encoder and decoder have downsample ratio \(p\). Each vector \(f^{(i,j)}\) in the feature map becomes the code index \(q^{(i,j)}\) of its nearest codebook vector \(z^{(i,j)}\). In decoding, the index is mapped back to \(z^{(i,j)}\), and the decoder converts it to pixels \(\hat{x}\).</p>
+    <p class="src">After Sun et al., 2024, Section 2.2</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>The codebook matters</h2>
+  <div class="body">
+    <p>The codebook has critical effects on image tokenization performance. Three choices significantly improve reconstruction quality and codebook usage:</p>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h3>\(\ell_2\)-normalization</h3><p>applied to codebook vectors</p></div>
+      <div class="card blue"><h3>Low dimension \(C\)</h3><p>for each codebook vector</p></div>
+      <div class="card amber"><h3>Large size \(K\)</h3><p>of the codebook</p></div>
+    </div>
+    <p class="src">Sun et al., 2024, following Yu et al., 2021</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Training losses: codebook learning</h2>
+  <div class="body fill">
+    <div class="card stack">
+      <h4>Straight-through gradient estimator</h4>
+      <p>Quantization is non-differentiable. This preserves the gradient from the decoder to the encoder, where \(\text{sg}[\cdot]\) is the stop-gradient operation:</p>
+      <p class="eq" style="font-size:44px">\[ z = \text{sg}[z - f] + f \]</p>
+    </div>
+    <div class="card green stack">
+      <h4>Codebook loss</h4>
+      <p class="eq" style="font-size:44px">\[ \mathcal{L}_{\text{VQ}} = \|\text{sg}[f] - z\|_2^2 + \beta\|f - \text{sg}[z]\|_2^2 \]</p>
+      <p>The second term is the <b>commitment loss</b>, with weight \(\beta\): it forces encoder features to be close to codebook vectors. For simplicity, no entropy loss is added.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Training losses: image reconstruction</h2>
+  <div class="body">
+    <div class="card green">
+      <p class="eq" style="font-size:52px">\[ \mathcal{L}_{\text{AE}} = \ell_2(x, \hat{x}) + \mathcal{L}_{\text{P}}(x, \hat{x}) + \lambda_{\text{G}}\mathcal{L}_{\text{G}}(\hat{x}) \]</p>
+    </div>
+    <div class="cols" style="--n:3">
+      <div class="card"><h3>\(\ell_2\)</h3><p>Reconstruction loss on image pixels</p></div>
+      <div class="card"><h3>\(\mathcal{L}_{\text{P}}(\cdot)\)</h3><p>Perceptual loss from LPIPS</p></div>
+      <div class="card"><h3>\(\mathcal{L}_{\text{G}}(\cdot)\)</h3><p>Adversarial loss, weight \(\lambda_{\text{G}}\), from a PatchGAN discriminator trained at the same time</p></div>
+    </div>
+    <p class="src">Sun et al., 2024, Section 2.2</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Image generation by autoregressive models</h2>
+  <div class="body">
+    <table style="font-size:38px">
+      <thead><tr><th>Model</th><th class="r">Parameters</th><th class="r">Layers</th><th class="r">Hidden size</th><th class="r">Heads</th></tr></thead>
+      <tbody>
+        <tr><td><b>LlamaGen-B</b></td><td class="r">111M</td><td class="r">12</td><td class="r">768</td><td class="r">12</td></tr>
+        <tr><td><b>LlamaGen-L</b></td><td class="r">343M</td><td class="r">24</td><td class="r">1024</td><td class="r">16</td></tr>
+        <tr><td><b>LlamaGen-XL</b></td><td class="r">775M</td><td class="r">36</td><td class="r">1280</td><td class="r">20</td></tr>
+        <tr><td><b>LlamaGen-XXL</b></td><td class="r">1.4B</td><td class="r">48</td><td class="r">1536</td><td class="r">24</td></tr>
+        <tr><td><b>LlamaGen-3B</b></td><td class="r">3.1B</td><td class="r">24</td><td class="r">3200</td><td class="r">32</td></tr>
+      </tbody>
+    </table>
+    <p class="src">Model sizes and architecture configurations, following previous works. Sun et al., 2024, Table 1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Text-conditional image generation</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:330px">
+      <svg viewBox="0 0 1696 330" width="1696" height="330" role="img" aria-label="Text condition as prefilled token embeddings">
+        <defs>
+        <marker id="s9-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        </defs>
+        <rect x="10" y="95" width="230" height="110" rx="14" fill="#f6f9f8" stroke="#b9cbc4" stroke-width="3"/>
+        <text x="125" y="160.5" font-size="30" text-anchor="middle" font-weight="700" fill="#142b28">Text prompt</text>
+        <path d="M246 150 L296 150" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <rect x="304" y="95" width="270" height="110" rx="14" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="439" y="142.2" font-size="30" text-anchor="middle" font-weight="700" fill="#a85a00">FLAN-T5 XL</text>
+        <text x="439" y="178.8" font-size="30" text-anchor="middle" font-weight="700" fill="#a85a00">text encoder</text>
+        <path d="M580 150 L630 150" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <rect x="638" y="95" width="150" height="110" rx="14" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="713" y="161.2" font-size="32" text-anchor="middle" font-weight="700" fill="#a85a00">MLP</text>
+        <path d="M794 150 L850 150" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <rect x="862" y="115" width="58" height="70" rx="8" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <rect x="928" y="115" width="58" height="70" rx="8" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <rect x="994" y="115" width="58" height="70" rx="8" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <rect x="1060" y="115" width="58" height="70" rx="8" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <rect x="1140" y="115" width="58" height="70" rx="8" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="1206" y="115" width="58" height="70" rx="8" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="1272" y="115" width="58" height="70" rx="8" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="1338" y="115" width="58" height="70" rx="8" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="1404" y="115" width="58" height="70" rx="8" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="1470" y="115" width="58" height="70" rx="8" fill="#edf4fc" stroke="#8db7e4" stroke-width="3" stroke-dasharray="8 6"/>
+        <rect x="1536" y="115" width="58" height="70" rx="8" fill="#edf4fc" stroke="#8db7e4" stroke-width="3" stroke-dasharray="8 6"/>
+        <rect x="1602" y="115" width="58" height="70" rx="8" fill="#edf4fc" stroke="#8db7e4" stroke-width="3" stroke-dasharray="8 6"/>
+        <text x="990" y="87.5" font-size="27" text-anchor="middle" font-weight="700" fill="#a85a00">prefilled tokens</text>
+        <text x="1402" y="87.5" font-size="27" text-anchor="middle" font-weight="700" fill="#1d5fae">image tokens</text>
+        <rect x="858" y="220" width="812" height="76" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="1264" y="269.2" font-size="32" text-anchor="middle" font-weight="700" fill="#1d5fae">Autoregressive model</text>
+      </svg>
+    </div>
+    <p>The encoded text feature is projected by an additional MLP, and used as <em>prefilling token embedding</em> in the autoregressive model.</p>
+    <div class="callout amber">This is not an ultimate design for multimodal foundation models, where a unified vocabulary is established between language and vision. It is left for future research.</div>
+    <p class="src">After Sun et al., 2024, Section 2.3</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Classifier-free guidance on logits</h2>
+  <div class="body">
+    <div class="card green">
+      <p class="eq" style="font-size:58px">\[ \ell_g = \ell_u + s(\ell_c - \ell_u) \]</p>
+      <p class="center">\(\ell_c\): conditional logit, \(\ell_u\): unconditional logit, \(s\): scale of the guidance</p>
+    </div>
+    <div class="cols">
+      <div class="card"><h4>Training</h4><p>The condition is randomly dropped and replaced by a null unconditional embedding.</p></div>
+      <div class="card"><h4>Inference</h4><p>For each token, form its logit \(\ell_g\) from the two predictions.</p></div>
+    </div>
+    <p class="src">Classifier-free guidance: Ho &amp; Salimans, 2022, developed in the diffusion model community. Sun et al., 2024, Section 2.3</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Borrowed from diffusion models</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card blue"><h3 class="blue">Image tokenizer</h3><p>From Rombach et al., 2022 and Yu et al., 2021</p></div>
+      <div class="card green"><h3 class="green">Image generation</h3><p>From Peebles &amp; Xie, 2023, Chen et al., 2023b and Esser et al., 2021</p></div>
+    </div>
+    <div class="callout">A large portion of these techniques are well studied in diffusion models but little in AR models. This work adapts them <em>collectively</em> to AR-based visual generation.</div>
+    <p class="src">Sun et al., 2024, Section 2.3</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Borrowed from the LLM community</h2>
+  <div class="body fill">
+    <p>The architecture is almost the same as Llama, so optimization techniques, training recipes and inference techniques can be adopted seamlessly.</p>
+    <div class="cols">
+      <div class="card green stack"><h3 class="green">Scale up</h3>
+        <ul><li>Up to 3.1B parameters</li><li>PyTorch 2 on 80GB A100 GPUs</li><li>DDP below 1.4B parameters, otherwise PyTorch FSDP to optimize GPU memory usage</li></ul></div>
+      <div class="card violet stack"><h3 class="violet">Serving</h3>
+        <ul><li>Autoregressive models have always suffered from low inference speed</li><li>vLLM works for image generation too</li><li><b>326% to 414% speedup</b> over the baseline setting</li></ul></div>
+    </div>
+    <p class="src">Sun et al., 2024, Sections 2.4 and 2.5</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Ablation: codebook design</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:60px">
+      <div class="stack">
+        <h3>Codebook vector dimension</h3>
+        <table style="font-size:32px">
+      <thead><tr><th>dim</th><th class="r">rFID ↓</th><th class="r">PSNR ↑</th><th class="r">SSIM ↑</th><th class="r">Usage ↑</th></tr></thead>
+      <tbody>
+        <tr><td>256</td><td class="r">9.21</td><td class="r">18.32</td><td class="r">0.575</td><td class="r">0.29%</td></tr>
+        <tr><td>32</td><td class="r">3.22</td><td class="r">19.98</td><td class="r">0.646</td><td class="r">20.9%</td></tr>
+        <tr class="hl"><td>8</td><td class="r"><b>2.19</b></td><td class="r"><b>20.79</b></td><td class="r"><b>0.675</b></td><td class="r"><b>97.0%</b></td></tr>
+        <tr><td>4</td><td class="r">9.88</td><td class="r">19.39</td><td class="r">0.593</td><td class="r">82.0%</td></tr>
+      </tbody>
+    </table>
+        <p>Lower dimension, from 256 to 8, improves both reconstruction quality and codebook usage significantly.</p>
+      </div>
+      <div class="stack">
+        <h3>Codebook size</h3>
+        <table style="font-size:32px">
+      <thead><tr><th>size</th><th class="r">rFID ↓</th><th class="r">PSNR ↑</th><th class="r">SSIM ↑</th><th class="r">Usage ↑</th></tr></thead>
+      <tbody>
+        <tr><td>4096</td><td class="r">3.02</td><td class="r">19.99</td><td class="r">0.643</td><td class="r">100.0%</td></tr>
+        <tr><td>8192</td><td class="r">2.91</td><td class="r">20.41</td><td class="r">0.654</td><td class="r">75.0%</td></tr>
+        <tr class="hl"><td>16384</td><td class="r"><b>2.19</b></td><td class="r"><b>20.79</b></td><td class="r"><b>0.675</b></td><td class="r">97.0%</td></tr>
+        <tr><td>32768</td><td class="r">2.26</td><td class="r">20.59</td><td class="r">0.663</td><td class="r">85.0%</td></tr>
+      </tbody>
+    </table>
+        <p>Larger size, from 4096 to 16384, benefits the overall performance of image tokenizers.</p>
+      </div>
+    </div>
+    <p class="src">ImageNet 256 × 256, 50k validation set. Highlighted: the default setting, dimension 8, size 16384, downsample ratio 16. Sun et al., 2024, Table 2</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>How many tokens represent an image?</h2>
+  <div class="body fill">
+    <table class="" style="font-size:33px;line-height:1.28">
+      <thead><tr><th>Ratio</th><th>Image size</th><th class="r">Tokens</th><th class="r">rFID ↓</th><th class="r">PSNR ↑</th><th class="r">SSIM ↑</th><th class="r">Usage ↑</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="3" style="vertical-align:middle;background:#fff"><b>16</b></td><td>256</td><td class="r">256 (16 × 16)</td><td class="r">2.19</td><td class="r">20.79</td><td class="r">0.675</td><td class="r">97.0%</td></tr>
+        <tr><td>384</td><td class="r">576 (24 × 24)</td><td class="r">0.94</td><td class="r">21.94</td><td class="r">0.726</td><td class="r">97.0%</td></tr>
+        <tr><td>512</td><td class="r">1024 (32 × 32)</td><td class="r">0.70</td><td class="r">23.03</td><td class="r">0.772</td><td class="r">97.0%</td></tr>
+        <tr><td rowspan="3" style="vertical-align:middle;background:#fff"><b>8</b></td><td>256</td><td class="r">1024 (32 × 32)</td><td class="r">0.59</td><td class="r">24.45</td><td class="r">0.813</td><td class="r">97.6%</td></tr>
+        <tr><td>384</td><td class="r">2304 (48 × 48)</td><td class="r">0.37</td><td class="r">25.63</td><td class="r">0.852</td><td class="r">97.6%</td></tr>
+        <tr><td>512</td><td class="r">4096 (64 × 64)</td><td class="r">0.39</td><td class="r">26.98</td><td class="r">0.888</td><td class="r">97.6%</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="font-size:36px">The number of tokens depends on the <em>downsample ratio</em> and the <em>input image size</em>.</div>
+    <p class="src">Reconstructions are always resized to 256 × 256 for evaluation on the ImageNet 50k validation set. Sun et al., 2024, Table 3</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Comparison with other image tokenizers</h2>
+  <div class="body fill">
+    <table class="tight" style="font-size:27px;line-height:1.28">
+      <thead><tr><th colspan="4" style="border:0"></th><th colspan="3" class="center" style="border-bottom-width:2px">ImageNet</th><th colspan="3" class="center" style="border-bottom-width:2px">COCO</th></tr>
+        <tr><th>Ratio</th><th>Method</th><th class="r">dim</th><th class="r">size</th><th class="r">rFID ↓</th><th class="r">PSNR ↑</th><th class="r">SSIM ↑</th><th class="r">rFID ↓</th><th class="r">PSNR ↑</th><th class="r">SSIM ↑</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="4" style="vertical-align:middle;background:#fff"><b>16</b></td><td>VQGAN</td><td class="r">256</td><td class="r">1024</td><td class="r">8.30</td><td class="r">19.51</td><td class="r">0.614</td><td class="r">16.95</td><td class="r">19.08</td><td class="r">0.613</td></tr>
+        <tr><td>VQGAN</td><td class="r">256</td><td class="r">16384</td><td class="r">4.99</td><td class="r">20.00</td><td class="r">0.629</td><td class="r">12.29</td><td class="r">19.57</td><td class="r">0.630</td></tr>
+        <tr><td>MaskGIT</td><td class="r">256</td><td class="r">1024</td><td class="r">2.28</td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td class="r">–</td></tr>
+        <tr class="hl"><td><b>Ours</b></td><td class="r">8</td><td class="r">16384</td><td class="r">2.19</td><td class="r">20.79</td><td class="r">0.675</td><td class="r">8.11</td><td class="r">20.42</td><td class="r">0.678</td></tr>
+        <tr><td rowspan="4" style="vertical-align:middle;background:#fff"><b>8</b></td><td>VQGAN <sup>oim.</sup></td><td class="r">4</td><td class="r">256</td><td class="r">1.44</td><td class="r">22.63</td><td class="r">0.737</td><td class="r">6.58</td><td class="r">22.289</td><td class="r">0.744</td></tr>
+        <tr><td>VQGAN <sup>oim.</sup></td><td class="r">4</td><td class="r">16384</td><td class="r">1.19</td><td class="r">23.38</td><td class="r">0.762</td><td class="r">5.89</td><td class="r">23.08</td><td class="r">0.771</td></tr>
+        <tr><td>ViT-VQGAN</td><td class="r">32</td><td class="r">8192</td><td class="r">1.28</td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td class="r">–</td></tr>
+        <tr class="hl"><td><b>Ours</b></td><td class="r">8</td><td class="r">16384</td><td class="r">0.59</td><td class="r">24.45</td><td class="r">0.813</td><td class="r">4.19</td><td class="r">24.20</td><td class="r">0.822</td></tr>
+        <tr><td rowspan="3" style="vertical-align:middle;background:#fff"><b>8</b></td><td>SD-VAE <sup>ukn.</sup></td><td class="r">4</td><td class="r">–</td><td class="r">0.74</td><td class="r">25.68</td><td class="r">0.820</td><td class="r">4.45</td><td class="r">25.41</td><td class="r">0.831</td></tr>
+        <tr><td>SDXL-VAE <sup>ukn.</sup></td><td class="r">4</td><td class="r">–</td><td class="r">0.68</td><td class="r">26.04</td><td class="r">0.834</td><td class="r">4.07</td><td class="r">25.76</td><td class="r">0.845</td></tr>
+        <tr><td>OAI-Decoder <sup>ukn.</sup></td><td class="r">4</td><td class="r">–</td><td class="r">0.81</td><td class="r">24.43</td><td class="r">0.786</td><td class="r">4.59</td><td class="r">24.19</td><td class="r">0.800</td></tr>
+      </tbody>
+    </table>
+    <p class="src">256 × 256 ImageNet 50k validation set and COCO 5k val2017. Trained on ImageNet except “oim.” (OpenImage) and “ukn.” (unknown). Sun et al., 2024, Table 4</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>The effect of image tokens on image generation</h2>
+  <div class="body fill">
+    <table class="tight" style="font-size:28px;line-height:1.28">
+      <thead><tr><th>Image token</th><th>Model</th><th class="r">FID ↓</th><th class="r">IS ↑</th><th class="r">Precision ↑</th><th class="r">Recall ↑</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="5" style="vertical-align:middle;background:#fff"><b>256 × 256</b><br>256 tokens (16 × 16)<br>rFID 2.19</td><td>B</td><td class="r">8.69</td><td class="r">124.43</td><td class="r">0.78</td><td class="r">0.46</td></tr>
+        <tr><td>L</td><td class="r">4.21</td><td class="r">200.00</td><td class="r">0.82</td><td class="r">0.50</td></tr>
+        <tr><td>XL</td><td class="r">3.39</td><td class="r">227.08</td><td class="r">0.81</td><td class="r">0.54</td></tr>
+        <tr><td>XXL</td><td class="r">3.09</td><td class="r">253.60</td><td class="r">0.82</td><td class="r">0.52</td></tr>
+        <tr><td>3B</td><td class="r">3.06</td><td class="r">279.71</td><td class="r">0.84</td><td class="r">0.53</td></tr>
+        <tr><td rowspan="5" style="vertical-align:middle;background:#fff"><b>384 × 384</b><br>576 tokens (24 × 24)<br>rFID 0.94</td><td>B</td><td class="r">12.89</td><td class="r">92.44</td><td class="r">0.73</td><td class="r">0.48</td></tr>
+        <tr><td>L</td><td class="r">5.01</td><td class="r">167.31</td><td class="r">0.78</td><td class="r">0.52</td></tr>
+        <tr><td>XL</td><td class="r">3.42</td><td class="r">202.93</td><td class="r">0.79</td><td class="r">0.56</td></tr>
+        <tr><td>XXL</td><td class="r">2.89</td><td class="r">236.21</td><td class="r">0.80</td><td class="r">0.56</td></tr>
+        <tr><td>3B</td><td class="r">2.61</td><td class="r">251.90</td><td class="r">0.80</td><td class="r">0.56</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="font-size:34px;padding:20px 34px">More tokens help the larger models (XXL, 3B) and hurt the smaller ones.</div>
+    <p class="src">Images resized to 256 × 256 for evaluation on ImageNet, after 50 epochs. cfg = 1.75, top-k = 0 (all), top-p = 1.0, temperature = 1.0. Sun et al., 2024, Table 5</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Scaling model size</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:562px">
+      <svg viewBox="0 0 1696 562" width="1696" height="562" role="img" aria-label="FID over training epochs for five model sizes">
+        <line x1="70" y1="480" x2="670" y2="480" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="488.4" font-size="24" text-anchor="end" fill="#56716a">0</text>
+        <line x1="70" y1="389.1" x2="670" y2="389.1" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="397.5" font-size="24" text-anchor="end" fill="#56716a">10</text>
+        <line x1="70" y1="298.2" x2="670" y2="298.2" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="306.6" font-size="24" text-anchor="end" fill="#56716a">20</text>
+        <line x1="70" y1="207.3" x2="670" y2="207.3" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="215.7" font-size="24" text-anchor="end" fill="#56716a">30</text>
+        <line x1="70" y1="116.4" x2="670" y2="116.4" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="124.8" font-size="24" text-anchor="end" fill="#56716a">40</text>
+        <line x1="70" y1="480" x2="670" y2="480" stroke="#8aa39b" stroke-width="3"/>
+        <line x1="103.3" y1="480" x2="103.3" y2="488" stroke="#8aa39b" stroke-width="3"/>
+        <text x="103.3" y="514.4" font-size="24" text-anchor="middle" fill="#56716a">50</text>
+        <line x1="214.4" y1="480" x2="214.4" y2="488" stroke="#8aa39b" stroke-width="3"/>
+        <text x="214.4" y="514.4" font-size="24" text-anchor="middle" fill="#56716a">100</text>
+        <line x1="436.7" y1="480" x2="436.7" y2="488" stroke="#8aa39b" stroke-width="3"/>
+        <text x="436.7" y="514.4" font-size="24" text-anchor="middle" fill="#56716a">200</text>
+        <line x1="658.9" y1="480" x2="658.9" y2="488" stroke="#8aa39b" stroke-width="3"/>
+        <text x="658.9" y="514.4" font-size="24" text-anchor="middle" fill="#56716a">300</text>
+        <text x="370" y="549.1" font-size="26" text-anchor="middle" fill="#2b423e">Training epochs</text>
+        <text x="370" y="62.5" font-size="30" text-anchor="middle" font-weight="700" fill="#142b28">Without classifier-free guidance</text>
+        <polyline points="103.3,107.3 214.4,176.4 436.7,188.2 658.9,187.3" fill="none" stroke="#b3364a" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="103.3" cy="107.3" r="9" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="214.4" cy="176.4" r="9" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="436.7" cy="188.2" r="9" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="658.9" cy="187.3" r="9" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <polyline points="103.3,244.5 214.4,255.5 436.7,300 658.9,306.4" fill="none" stroke="#a85a00" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="103.3" cy="244.5" r="9" fill="#a85a00" stroke="#fff" stroke-width="2"/>
+        <circle cx="214.4" cy="255.5" r="9" fill="#a85a00" stroke="#fff" stroke-width="2"/>
+        <circle cx="436.7" cy="300" r="9" fill="#a85a00" stroke="#fff" stroke-width="2"/>
+        <circle cx="658.9" cy="306.4" r="9" fill="#a85a00" stroke="#fff" stroke-width="2"/>
+        <polyline points="103.3,300 214.4,316.4 436.7,345.5 658.9,338.2" fill="none" stroke="#087d66" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="103.3" cy="300" r="9" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="214.4" cy="316.4" r="9" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="436.7" cy="345.5" r="9" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="658.9" cy="338.2" r="9" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <polyline points="103.3,323.6 436.7,352.7 658.9,346.4" fill="none" stroke="#1d5fae" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="103.3" cy="323.6" r="9" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="436.7" cy="352.7" r="9" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="658.9" cy="346.4" r="9" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <polyline points="103.3,330.9 436.7,389.1 658.9,394.5" fill="none" stroke="#6a45b0" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="103.3" cy="330.9" r="9" fill="#6a45b0" stroke="#fff" stroke-width="2"/>
+        <circle cx="436.7" cy="389.1" r="9" fill="#6a45b0" stroke="#fff" stroke-width="2"/>
+        <circle cx="658.9" cy="394.5" r="9" fill="#6a45b0" stroke="#fff" stroke-width="2"/>
+        <text x="686" y="196.7" font-size="27" text-anchor="start" font-weight="700" fill="#b3364a">B</text>
+        <text x="686" y="303.8" font-size="27" text-anchor="start" font-weight="700" fill="#a85a00">L</text>
+        <text x="686" y="341.6" font-size="27" text-anchor="start" font-weight="700" fill="#087d66">XL</text>
+        <text x="686" y="375.8" font-size="27" text-anchor="start" font-weight="700" fill="#1d5fae">XXL</text>
+        <text x="686" y="410" font-size="27" text-anchor="start" font-weight="700" fill="#6a45b0">3B</text>
+        <line x1="950" y1="453.3" x2="1550" y2="453.3" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="936" y="461.7" font-size="24" text-anchor="end" fill="#56716a">2</text>
+        <line x1="950" y1="346.7" x2="1550" y2="346.7" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="936" y="355.1" font-size="24" text-anchor="end" fill="#56716a">4</text>
+        <line x1="950" y1="240" x2="1550" y2="240" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="936" y="248.4" font-size="24" text-anchor="end" fill="#56716a">6</text>
+        <line x1="950" y1="133.3" x2="1550" y2="133.3" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="936" y="141.7" font-size="24" text-anchor="end" fill="#56716a">8</text>
+        <line x1="950" y1="480" x2="1550" y2="480" stroke="#8aa39b" stroke-width="3"/>
+        <line x1="983.3" y1="480" x2="983.3" y2="488" stroke="#8aa39b" stroke-width="3"/>
+        <text x="983.3" y="514.4" font-size="24" text-anchor="middle" fill="#56716a">50</text>
+        <line x1="1094.4" y1="480" x2="1094.4" y2="488" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1094.4" y="514.4" font-size="24" text-anchor="middle" fill="#56716a">100</text>
+        <line x1="1316.7" y1="480" x2="1316.7" y2="488" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1316.7" y="514.4" font-size="24" text-anchor="middle" fill="#56716a">200</text>
+        <line x1="1538.9" y1="480" x2="1538.9" y2="488" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1538.9" y="514.4" font-size="24" text-anchor="middle" fill="#56716a">300</text>
+        <text x="1250" y="549.1" font-size="26" text-anchor="middle" fill="#2b423e">Training epochs</text>
+        <text x="1250" y="62.5" font-size="30" text-anchor="middle" font-weight="700" fill="#142b28">With classifier-free guidance</text>
+        <polyline points="983.3,116.8 1094.4,172.8 1316.7,211.2 1538.9,226.7" fill="none" stroke="#b3364a" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="983.3" cy="116.8" r="9" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1094.4" cy="172.8" r="9" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1316.7" cy="211.2" r="9" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1538.9" cy="226.7" r="9" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <polyline points="983.3,333.9 1094.4,362.1 1316.7,388.3 1538.9,395.7" fill="none" stroke="#a85a00" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="983.3" cy="333.9" r="9" fill="#a85a00" stroke="#fff" stroke-width="2"/>
+        <circle cx="1094.4" cy="362.1" r="9" fill="#a85a00" stroke="#fff" stroke-width="2"/>
+        <circle cx="1316.7" cy="388.3" r="9" fill="#a85a00" stroke="#fff" stroke-width="2"/>
+        <circle cx="1538.9" cy="395.7" r="9" fill="#a85a00" stroke="#fff" stroke-width="2"/>
+        <polyline points="983.3,377.1 1094.4,395.2 1316.7,419.7 1538.9,419.7" fill="none" stroke="#087d66" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="983.3" cy="377.1" r="9" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1094.4" cy="395.2" r="9" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1316.7" cy="419.7" r="9" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1538.9" cy="419.7" r="9" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <polyline points="983.3,405.3 1316.7,435.7 1538.9,435.2" fill="none" stroke="#1d5fae" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="983.3" cy="405.3" r="9" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1316.7" cy="435.7" r="9" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="1538.9" cy="435.2" r="9" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <polyline points="983.3,420.3 1316.7,433.1 1538.9,435.2" fill="none" stroke="#6a45b0" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="983.3" cy="420.3" r="9" fill="#6a45b0" stroke="#fff" stroke-width="2"/>
+        <circle cx="1316.7" cy="433.1" r="9" fill="#6a45b0" stroke="#fff" stroke-width="2"/>
+        <circle cx="1538.9" cy="435.2" r="9" fill="#6a45b0" stroke="#fff" stroke-width="2"/>
+        <text x="1566" y="236.1" font-size="27" text-anchor="start" font-weight="700" fill="#b3364a">B</text>
+        <text x="1566" y="391.2" font-size="27" text-anchor="start" font-weight="700" fill="#a85a00">L</text>
+        <text x="1566" y="421.2" font-size="27" text-anchor="start" font-weight="700" fill="#087d66">XL</text>
+        <text x="1566" y="451.6" font-size="27" text-anchor="start" font-weight="700" fill="#1d5fae">XXL</text>
+        <text x="1566" y="479.6" font-size="27" text-anchor="start" font-weight="700" fill="#6a45b0">3B</text>
+      </svg>
+    </div>
+    <div class="callout" style="font-size:36px">Scaling model size brings <em>consistent improvement on FID</em> during the whole training process.</div>
+    <p class="src">FID on ImageNet 256 × 256. Redrawn from Figure 2 of Sun et al., 2024; values are read from the plot</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>The effect of sampling configuration</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:610px">
+      <svg viewBox="0 0 1696 610" width="1696" height="610" role="img" aria-label="Effect of guidance scale and top-k">
+        <line x1="90" y1="480.9" x2="650" y2="480.9" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="489.3" font-size="24" text-anchor="end" fill="#087d66">3</text>
+        <line x1="90" y1="383.2" x2="650" y2="383.2" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="391.6" font-size="24" text-anchor="end" fill="#087d66">3.5</text>
+        <line x1="90" y1="285.5" x2="650" y2="285.5" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="293.9" font-size="24" text-anchor="end" fill="#087d66">4</text>
+        <line x1="90" y1="187.7" x2="650" y2="187.7" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="196.1" font-size="24" text-anchor="end" fill="#087d66">4.5</text>
+        <line x1="90" y1="90" x2="650" y2="90" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="98.4" font-size="24" text-anchor="end" fill="#087d66">5</text>
+        <text x="664" y="474.6" font-size="24" text-anchor="start" fill="#b3364a">160</text>
+        <text x="664" y="367.1" font-size="24" text-anchor="start" fill="#b3364a">200</text>
+        <text x="664" y="259.6" font-size="24" text-anchor="start" fill="#b3364a">240</text>
+        <text x="664" y="152.2" font-size="24" text-anchor="start" fill="#b3364a">280</text>
+        <line x1="90" y1="520" x2="650" y2="520" stroke="#8aa39b" stroke-width="3"/>
+        <line x1="122.9" y1="520" x2="122.9" y2="528" stroke="#8aa39b" stroke-width="3"/>
+        <text x="122.9" y="554.4" font-size="24" text-anchor="middle" fill="#56716a">1.5</text>
+        <line x1="287.6" y1="520" x2="287.6" y2="528" stroke="#8aa39b" stroke-width="3"/>
+        <text x="287.6" y="554.4" font-size="24" text-anchor="middle" fill="#56716a">1.75</text>
+        <line x1="452.4" y1="520" x2="452.4" y2="528" stroke="#8aa39b" stroke-width="3"/>
+        <text x="452.4" y="554.4" font-size="24" text-anchor="middle" fill="#56716a">2</text>
+        <line x1="617.1" y1="520" x2="617.1" y2="528" stroke="#8aa39b" stroke-width="3"/>
+        <text x="617.1" y="554.4" font-size="24" text-anchor="middle" fill="#56716a">2.25</text>
+        <text x="370" y="589.1" font-size="26" text-anchor="middle" fill="#2b423e">cfg</text>
+        <text x="90" y="71.1" font-size="26" text-anchor="start" font-weight="600" fill="#087d66">FID ↓</text>
+        <text x="650" y="71.1" font-size="26" text-anchor="end" font-weight="600" fill="#b3364a">Inception Score ↑</text>
+        <polyline points="122.9,140.8 287.6,451.6 452.4,467.2 617.1,359.7" fill="none" stroke="#087d66" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="122.9" cy="140.8" r="10" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="287.6" cy="451.6" r="10" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="452.4" cy="467.2" r="10" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="617.1" cy="359.7" r="10" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <polyline points="122.9,451.7 287.6,320.9 452.4,208.2 617.1,112" fill="none" stroke="#b3364a" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="122.9" cy="451.7" r="10" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="287.6" cy="320.9" r="10" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="452.4" cy="208.2" r="10" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="617.1" cy="112" r="10" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <line x1="980" y1="480.9" x2="1560" y2="480.9" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="966" y="489.3" font-size="24" text-anchor="end" fill="#087d66">3</text>
+        <line x1="980" y1="402.7" x2="1560" y2="402.7" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="966" y="411.1" font-size="24" text-anchor="end" fill="#087d66">4</text>
+        <line x1="980" y1="324.5" x2="1560" y2="324.5" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="966" y="332.9" font-size="24" text-anchor="end" fill="#087d66">5</text>
+        <line x1="980" y1="246.4" x2="1560" y2="246.4" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="966" y="254.8" font-size="24" text-anchor="end" fill="#087d66">6</text>
+        <line x1="980" y1="168.2" x2="1560" y2="168.2" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="966" y="176.6" font-size="24" text-anchor="end" fill="#087d66">7</text>
+        <text x="1574" y="467" font-size="24" text-anchor="start" fill="#b3364a">250</text>
+        <text x="1574" y="313.4" font-size="24" text-anchor="start" fill="#b3364a">260</text>
+        <text x="1574" y="159.8" font-size="24" text-anchor="start" fill="#b3364a">270</text>
+        <line x1="980" y1="520" x2="1560" y2="520" stroke="#8aa39b" stroke-width="3"/>
+        <line x1="1048.2" y1="520" x2="1048.2" y2="528" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1048.2" y="554.4" font-size="24" text-anchor="middle" fill="#56716a">2000</text>
+        <line x1="1184.7" y1="520" x2="1184.7" y2="528" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1184.7" y="554.4" font-size="24" text-anchor="middle" fill="#56716a">6000</text>
+        <line x1="1321.2" y1="520" x2="1321.2" y2="528" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1321.2" y="554.4" font-size="24" text-anchor="middle" fill="#56716a">10000</text>
+        <line x1="1539" y1="520" x2="1539" y2="528" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1539" y="554.4" font-size="24" text-anchor="middle" fill="#56716a">16384</text>
+        <text x="1270" y="589.1" font-size="26" text-anchor="middle" fill="#2b423e">top-k</text>
+        <text x="980" y="71.1" font-size="26" text-anchor="start" font-weight="600" fill="#087d66">FID ↓</text>
+        <text x="1560" y="71.1" font-size="26" text-anchor="end" font-weight="600" fill="#b3364a">Inception Score ↑</text>
+        <polyline points="1014.1,135.3 1048.2,246.4 1116.5,353.5 1184.7,405.1 1252.9,430.1 1321.2,452 1539,474.7" fill="none" stroke="#087d66" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="1014.1" cy="135.3" r="10" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1048.2" cy="246.4" r="10" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1116.5" cy="353.5" r="10" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1184.7" cy="405.1" r="10" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1252.9" cy="430.1" r="10" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1321.2" cy="452" r="10" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="1539" cy="474.7" r="10" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <polyline points="1014.1,439.4 1048.2,194.4 1116.5,129.9 1184.7,149.9 1252.9,179.1 1321.2,225.1 1539,364.9" fill="none" stroke="#b3364a" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="1014.1" cy="439.4" r="10" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1048.2" cy="194.4" r="10" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1116.5" cy="129.9" r="10" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1184.7" cy="149.9" r="10" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1252.9" cy="179.1" r="10" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1321.2" cy="225.1" r="10" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+        <circle cx="1539" cy="364.9" r="10" fill="#b3364a" stroke="#fff" stroke-width="2"/>
+      </svg>
+    </div>
+    <p class="center" style="font-size:31px"><span class="green"><b class="green">FID</b> (left axis)</span> and <span class="rose"><b class="rose">Inception Score</b> (right axis)</span> of LlamaGen-L</p>
+    <p class="src">ImageNet 256 × 256. Default: cfg = 2.0, top-k = 0 (all), top-p = 1.0, temperature = 1.0. Redrawn from Figure 3 of Sun et al., 2024; values are read from the plot</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LlamaGen</p>
+  <h2>Two-stage training of the text-conditional model</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:760px 1fr;gap:70px">
+      <div class="grid" style="--n:5;--w:137px">
+        <b>Stage I</b>
+        <img src="img/coco-1-stage1.webp" alt="A cutting board topped with bread, meat and vegetables.">
+        <img src="img/coco-2-stage1.webp" alt="A kitchen that is in the process of having the floors done">
+        <img src="img/coco-3-stage1.webp" alt="a big purple bus parked in a parking spot">
+        <img src="img/coco-4-stage1.webp" alt="A furry, black bear standing in a rocky, weedy, area in the wild.">
+        <b>Stage II</b>
+        <img src="img/coco-1-stage2.webp" alt="A cutting board topped with bread, meat and vegetables.">
+        <img src="img/coco-2-stage2.webp" alt="A kitchen that is in the process of having the floors done">
+        <img src="img/coco-3-stage2.webp" alt="a big purple bus parked in a parking spot">
+        <img src="img/coco-4-stage2.webp" alt="A furry, black bear standing in a rocky, weedy, area in the wild.">
+      </div>
+      <div class="stack">
+        <div class="cols" style="gap:24px;font-size:29px">
+          <div class="card blue"><h4>Stage I</h4><p>Trained on a 50M subset of LAION-COCO</p></div>
+          <div class="card green"><h4>Stage II</h4><p>Fine-tuned on 10M internal high aesthetics quality images</p></div>
+        </div>
+        <div class="card" style="font-size:28px"><h4>Prompts, left to right</h4><ol style="gap:.3em"><li>A cutting board topped with bread, meat and vegetables.</li><li>A kitchen that is in the process of having the floors done</li><li>a big purple bus parked in a parking spot</li><li>A furry, black bear standing in a rocky, weedy, area in the wild.</li></ol></div>
+      </div>
+    </div>
+    <p class="src">Comparison of generated images after each stage. Prompts are from COCOPrompts. Sun et al., 2024, Figure 4</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+</body>
+</html>
