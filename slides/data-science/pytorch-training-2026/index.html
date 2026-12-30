@@ -1,0 +1,1778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Modern Training Loop｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · A Modern Training Loop">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* this deck only */
+.body>pre,.stack>pre{flex:none}
+
+.cifar{display:grid;grid-template-columns:repeat(10,1fr);gap:12px}
+.cifar img{width:150px;image-rendering:pixelated}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;align-items:start}
+.strip img,.strip .nums{width:224px;height:224px;image-rendering:pixelated}
+.strip .nums{display:grid;place-items:center;border-radius:14px;background:var(--gray-bg);border:2px solid var(--line);font:600 28px var(--mono);color:var(--blue)}
+.tta{display:grid;grid-template-columns:256px 620px;grid-template-rows:1fr 1fr;gap:20px 10px;align-items:center}
+.tta figure img{width:236px;image-rendering:pixelated}
+.tta svg{grid-column:2;grid-row:1 / span 2;width:620px}
+pre.out{border-left-color:var(--blue);background:var(--blue-bg)}
+pre.out code{white-space:pre-wrap}
+.src code{font-size:1em}
+h2 .tag{font-size:34px;padding:2px 24px;margin-right:14px;vertical-align:.14em}
+@media screen and (prefers-reduced-motion:no-preference){
+  .slide.on:not(.all) .ride{animation:ride .9s cubic-bezier(.2,.8,.3,1) both var(--d,0s)}
+  .slide.on:not(.all) .hand{transform-origin:110px 130px;animation:turn 6s linear infinite}
+}
+@keyframes ride{from{opacity:0;transform:translateX(-160px)}to{opacity:1;transform:none}}
+@keyframes turn{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <div class="art">
+    <svg viewBox="0 0 800 560" role="img" aria-label="Picture cards ride a conveyor belt into a smiling graphics card">
+      <g class="belt">
+        <g transform="translate(30 268)"><g class="ride" style="--d:0s">
+          <rect x="-6" y="-4" width="112" height="108" rx="12" fill="#fff" stroke="#142b28" stroke-width="4"/>
+          <path d="M22 24 L38 36 H62 L78 24 V60 a28 26 0 0 1 -56 0 Z" fill="#a85a00"/><circle cx="40" cy="54" r="4.5" fill="#fff"/><circle cx="60" cy="54" r="4.5" fill="#fff"/><path d="M44 68 q6 7 12 0" fill="none" stroke="#fff" stroke-width="4"/>
+        </g></g>
+        <g transform="translate(170 268)"><g class="ride" style="--d:0.15s">
+          <rect x="-6" y="-4" width="112" height="108" rx="12" fill="#fff" stroke="#142b28" stroke-width="4"/>
+          <path d="M18 62 H82 L70 82 H30 Z" fill="#b3364a"/><path d="M50 20 V58 H76 Z" fill="#1d5fae"/><path d="M8 88 q10 -8 21 0 t21 0 t21 0 t21 0" fill="none" stroke="#1d5fae" stroke-width="5"/>
+        </g></g>
+        <g transform="translate(310 268)"><g class="ride" style="--d:0.3s">
+          <rect x="-6" y="-4" width="112" height="108" rx="12" fill="#fff" stroke="#142b28" stroke-width="4"/>
+          <circle cx="34" cy="34" r="13" fill="#2f9d63"/><circle cx="66" cy="34" r="13" fill="#2f9d63"/><ellipse cx="50" cy="58" rx="36" ry="25" fill="#2f9d63"/><circle cx="34" cy="33" r="5" fill="#142b28"/><circle cx="66" cy="33" r="5" fill="#142b28"/><path d="M32 62 q18 14 36 0" fill="none" stroke="#142b28" stroke-width="4"/>
+        </g></g>
+      </g>
+      <rect x="6" y="382" width="500" height="46" rx="23" fill="#dbe8e2" stroke="#142b28" stroke-width="5"/>
+      <circle cx="34" cy="405" r="12" fill="#56716a"/>
+      <circle cx="106" cy="405" r="12" fill="#56716a"/>
+      <circle cx="178" cy="405" r="12" fill="#56716a"/>
+      <circle cx="250" cy="405" r="12" fill="#56716a"/>
+      <circle cx="322" cy="405" r="12" fill="#56716a"/>
+      <circle cx="394" cy="405" r="12" fill="#56716a"/>
+      <circle cx="466" cy="405" r="12" fill="#56716a"/>
+      <path d="M60 430 V520 M440 430 V520" stroke="#142b28" stroke-width="10" stroke-linecap="round"/>
+      <rect x="470" y="150" width="310" height="300" rx="34" fill="#eaf6f1" stroke="#142b28" stroke-width="7"/>
+      <circle cx="552" cy="248" r="62" fill="#fff" stroke="#142b28" stroke-width="6"/>
+      <g class="spin"><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(0 552 248)"/><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(60 552 248)"/><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(120 552 248)"/><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(180 552 248)"/><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(240 552 248)"/><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(300 552 248)"/></g>
+      <circle cx="552" cy="248" r="17" fill="#142b28"/><circle cx="557" cy="242" r="5" fill="#fff"/>
+      <circle cx="698" cy="248" r="62" fill="#fff" stroke="#142b28" stroke-width="6"/>
+      <g class="spin"><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(0 698 248)"/><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(60 698 248)"/><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(120 698 248)"/><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(180 698 248)"/><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(240 698 248)"/><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(300 698 248)"/></g>
+      <circle cx="698" cy="248" r="17" fill="#142b28"/><circle cx="703" cy="242" r="5" fill="#fff"/>
+      <path d="M575 366 q50 44 100 0" fill="none" stroke="#142b28" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="520" cy="348" r="14" fill="#f2c9cf"/><circle cx="730" cy="348" r="14" fill="#f2c9cf"/>
+      <rect x="512" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="546" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="580" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="614" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="648" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="682" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="716" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <g class="a-bob"><path d="M590 120 q-14 -22 6 -40 q18 -18 4 -40 M650 120 q-14 -22 6 -40 q18 -18 4 -40" fill="none" stroke="#bfe0d3" stroke-width="8" stroke-linecap="round"/></g>
+    </svg>
+  </div>
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>A Modern<br>Training Loop</h1>
+  <p class="sub">Datasets, mixed precision,<br>and transfer learning in PyTorch</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Outline</p>
+  <h2>Open the notebooks</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green stack">
+        <span><span class="tag">Part 1, 2</span></span>
+        <h3>03 Modern Training Loop</h3>
+        <ul class="small">
+          <li>Map-style and iterable-style datasets</li>
+          <li>Shuffling, batching, workers</li>
+          <li>CIFAR10, augmentation on the GPU, ResNet9</li>
+          <li>Mixed precision and <code>torch.compile</code></li>
+        </ul>
+        <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">Notebook on GitHub</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">Open in Colab</a></p>
+      </div>
+      <div class="card blue stack">
+        <span><span class="tag blue">Part 3</span></span>
+        <h3>04 Transfer Learning</h3>
+        <ul class="small">
+          <li>Pretrained weights in torchvision and timm</li>
+          <li>Train only the last layer, or all of it</li>
+          <li>Self-supervised features: DINOv2</li>
+        </ul>
+        <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/04-Transfer-Learning.ipynb">Notebook on GitHub</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/04-Transfer-Learning.ipynb">Open in Colab</a></p>
+      </div>
+    </div>
+    <p class="row"><span class="tag">Runtime</span> Google Colab with a T4 GPU: <code>Runtime → Change runtime type → T4 GPU</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>One training step, end to end</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 1696 410" role="img" aria-label="Dataset, DataLoader, augmentation, model, loss and optimizer in one loop">
+        <g class="a-pop" style="--d:0.0s;">
+          <rect x="0" y="130" width="236" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="118.0" y="186.6" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">Dataset</text>
+          <text x="118.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">one sample</text>
+        </g>
+        <g class="a-pop" style="--d:0.2s;">
+          <rect x="290" y="130" width="236" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="408.0" y="186.6" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">DataLoader</text>
+          <text x="408.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">order, batches</text>
+        </g>
+        <g class="a-fade" style="--d:0.2s;">
+          <path d="M242 195 L273.0 195.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="284,195 267.6,187.7 267.6,202.3" fill="#56716a"/>
+        </g>
+        <g class="a-pop" style="--d:0.4s;">
+          <rect x="580" y="130" width="236" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="698.0" y="186.6" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">Augmentation</text>
+          <text x="698.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">crop, flip</text>
+        </g>
+        <g class="a-fade" style="--d:0.4s;">
+          <path d="M532 195 L563.0 195.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="574,195 557.6,187.7 557.6,202.3" fill="#56716a"/>
+        </g>
+        <g class="a-pop" style="--d:0.6000000000000001s;">
+          <rect x="870" y="130" width="236" height="130" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="988.0" y="186.6" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">Model</text>
+          <text x="988.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">ResNet9</text>
+        </g>
+        <g class="a-fade" style="--d:0.6000000000000001s;">
+          <path d="M822 195 L853.0 195.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="864,195 847.6,187.7 847.6,202.3" fill="#56716a"/>
+        </g>
+        <g class="a-pop" style="--d:0.8s;">
+          <rect x="1160" y="130" width="236" height="130" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+          <text x="1278.0" y="186.6" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700">Loss</text>
+          <text x="1278.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">cross entropy</text>
+        </g>
+        <g class="a-fade" style="--d:0.8s;">
+          <path d="M1112 195 L1143.0 195.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1154,195 1137.6,187.7 1137.6,202.3" fill="#56716a"/>
+        </g>
+        <g class="a-pop" style="--d:1.0s;">
+          <rect x="1450" y="130" width="236" height="130" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1568.0" y="186.6" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">Optimizer</text>
+          <text x="1568.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">AdamW</text>
+        </g>
+        <g class="a-fade" style="--d:1.0s;">
+          <path d="M1402 195 L1433.0 195.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1444,195 1427.6,187.7 1427.6,202.3" fill="#56716a"/>
+        </g>
+        <path class="a-draw" style="--d:1.4s;--t:1.2s" pathLength="1" d="M1568 268 V350 H988 V280" fill="none" stroke="#a85a00" stroke-width="5"/>
+        <polygon class="a-fade" style="--d:2.5s" points="988,268 979,288 997,288" fill="#a85a00"/>
+        <text class="a-fade" style="--d:2.3s;" x="1278" y="392" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="600">update the weights, take the next batch</text>
+        <path d="M0 90 V74 H816 V90" fill="none" stroke="#087d66" stroke-width="4"/>
+        <text x="408" y="50" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">CPU workers, or all on the GPU</text>
+        <path d="M870 90 V74 H1686 V90" fill="none" stroke="#1d5fae" stroke-width="4"/>
+        <text x="1278" y="50" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">GPU, mixed precision</text>
+      </svg>
+    </figure>
+    <div class="callout">A slow loop is usually waiting for its slowest box. We look at each box in turn, and <em>measure</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>CIFAR10: ten classes, 32×32 color images</h2>
+  <div class="body">
+    <div class="cifar">
+      <figure class="a-pop" style="--d:0.00s"><img src="img/cifar-airplane.webp" alt="two airplane images"><figcaption>airplane</figcaption></figure>
+      <figure class="a-pop" style="--d:0.07s"><img src="img/cifar-automobile.webp" alt="two automobile images"><figcaption>automobile</figcaption></figure>
+      <figure class="a-pop" style="--d:0.14s"><img src="img/cifar-bird.webp" alt="two bird images"><figcaption>bird</figcaption></figure>
+      <figure class="a-pop" style="--d:0.21s"><img src="img/cifar-cat.webp" alt="two cat images"><figcaption>cat</figcaption></figure>
+      <figure class="a-pop" style="--d:0.28s"><img src="img/cifar-deer.webp" alt="two deer images"><figcaption>deer</figcaption></figure>
+      <figure class="a-pop" style="--d:0.35s"><img src="img/cifar-dog.webp" alt="two dog images"><figcaption>dog</figcaption></figure>
+      <figure class="a-pop" style="--d:0.42s"><img src="img/cifar-frog.webp" alt="two frog images"><figcaption>frog</figcaption></figure>
+      <figure class="a-pop" style="--d:0.49s"><img src="img/cifar-horse.webp" alt="two horse images"><figcaption>horse</figcaption></figure>
+      <figure class="a-pop" style="--d:0.56s"><img src="img/cifar-ship.webp" alt="two ship images"><figcaption>ship</figcaption></figure>
+      <figure class="a-pop" style="--d:0.63s"><img src="img/cifar-truck.webp" alt="two truck images"><figcaption>truck</figcaption></figure>
+    </div>
+    <div class="cols" style="--n:3;">
+      <div class="card green"><h4>Train</h4><p>50,000 images</p></div>
+      <div class="card blue"><h4>Test</h4><p>10,000 images</p></div>
+      <div class="card "><h4>Stored as</h4><p>one <code>uint8</code> array, <code>(50000, 32, 32, 3)</code></p></div>
+    </div>
+    <p class="src">CIFAR-10, Alex Krizhevsky, 2009. The notebook loads it from the Hugging Face Hub as <a href="https://huggingface.co/datasets/uoft-cs/cifar10">uoft-cs/cifar10</a>.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 1</p>
+  <h1>Datasets and DataLoaders</h1>
+  <p class="sub">Who picks the next sample, who loads it, and why the GPU has to wait</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">03-Modern-Training-Loop.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">Open in Colab</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2>Two jobs, two classes</h2>
+  <div class="body">
+    <div class="cols" style="gap:60px">
+      <div class="stack">
+        <figure>
+          <svg viewBox="0 0 760 250" role="img" aria-label="A small robot holding one card">
+            <g transform="translate(200 120)"><rect x="-52" y="-46" width="104" height="84" rx="22" fill="#fff" stroke="#087d66" stroke-width="6"/><circle cx="-20" cy="-8" r="8" fill="#087d66"/><circle cx="20" cy="-8" r="8" fill="#087d66"/><path d="M-16 14 q16 14 32 0" fill="none" stroke="#087d66" stroke-width="5" stroke-linecap="round"/><path d="M0 -46 V-66" stroke="#087d66" stroke-width="6"/><circle cx="0" cy="-74" r="9" fill="#087d66"/><rect x="-40" y="46" width="80" height="58" rx="16" fill="#eaf6f1" stroke="#087d66" stroke-width="6"/></g>
+            <g class="a-bob"><rect x="300" y="86" width="92" height="112" rx="12" fill="#fff" stroke="#087d66" stroke-width="5"/><text x="346" y="158" font-size="46" fill="#087d66" text-anchor="middle" font-weight="700">7</text></g>
+            <text style="font-family:var(--mono);" x="480" y="152" font-size="32" fill="#087d66" text-anchor="start" font-weight="700">dataset[7]</text>
+          </svg>
+        </figure>
+        <div class="card green"><h3><code>Dataset</code></h3><p>knows how to produce <em>one sample</em></p></div>
+      </div>
+      <div class="stack">
+        <figure>
+          <svg viewBox="0 0 760 250" role="img" aria-label="A small robot pushing stacks of cards">
+            <g transform="translate(110 120)"><rect x="-52" y="-46" width="104" height="84" rx="22" fill="#fff" stroke="#1d5fae" stroke-width="6"/><circle cx="-20" cy="-8" r="8" fill="#1d5fae"/><circle cx="20" cy="-8" r="8" fill="#1d5fae"/><path d="M-16 14 q16 14 32 0" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"/><path d="M0 -46 V-66" stroke="#1d5fae" stroke-width="6"/><circle cx="0" cy="-74" r="9" fill="#1d5fae"/><rect x="-40" y="46" width="80" height="58" rx="16" fill="#edf4fc" stroke="#1d5fae" stroke-width="6"/></g>
+            <g class="a-up" style="--d:0.30s"><rect x="220" y="108" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="250" y="100" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="280" y="92" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/></g>
+            <g class="a-up" style="--d:0.65s"><rect x="395" y="108" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="425" y="100" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="455" y="92" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/></g>
+            <g class="a-up" style="--d:1.00s"><rect x="570" y="108" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="600" y="100" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="630" y="92" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/></g>
+            <text x="280" y="226" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">batch 0</text>
+            <text x="455" y="226" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">batch 1</text>
+            <text x="630" y="226" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">batch 2</text>
+          </svg>
+        </figure>
+        <div class="card blue"><h3><code>DataLoader</code></h3><p>decides the order, groups samples into <em>batches</em>, and can prepare them in background processes, the <em>workers</em></p></div>
+      </div>
+    </div>
+    <p class="center muted">Training reads mini-batches, in a shuffled order that changes every epoch.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2>Map-style dataset: ask for sample <code>i</code></h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr;">
+      <pre class="s"><code class="language-python">class Numbers(Dataset):
+    def __init__(self, n=10):
+        self.n = n
+    def __len__(self):
+        return self.n
+    def __getitem__(self, i):
+        return i, worker_id()
+
+loader = DataLoader(Numbers(), batch_size=4,
+                    shuffle=True)
+for epoch in range(2):
+    print([batch[0].tolist() for batch in loader])</code></pre>
+      <div class="stack">
+        <p class="big">Random access and a known length: <code>__getitem__</code> and <code>__len__</code>.</p>
+        <pre class="s out"><code>[[4, 2, 0, 6], [8, 7, 9, 1], [5, 3]]
+[[4, 8, 1, 5], [0, 2, 3, 6], [9, 7]]</code></pre>
+        <ul><li>a new order <em>every epoch</em></li><li>every number once per epoch</li><li>the last batch is smaller</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2>From indices to batches</h2>
+  <div class="body fill">
+    <canvas data-demo="deal" width="1696" height="600"></canvas>
+    <p class="center">One epoch of <code>DataLoader(Numbers(), batch_size=4, shuffle=True)</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2>Three replaceable parts</h2>
+  <div class="body">
+    <table class="tight">
+      <tr><th>Part</th><th>What it does</th><th>Change it with</th></tr>
+      <tr><td><b>Sampler</b></td><td>a new random permutation of all indices every epoch; without shuffle: 0, 1, 2, …</td><td><code>shuffle=True</code></td></tr>
+      <tr><td><b>Batch sampler</b></td><td>cuts the index sequence into groups of <code>batch_size</code></td><td><code>drop_last=True</code></td></tr>
+      <tr><td><b>Collate</b></td><td>stacks samples: images <code>(3, 32, 32)</code> become <code>(batch, 3, 32, 32)</code></td><td><code>collate_fn=</code></td></tr>
+    </table>
+    <div class="cols" style="grid-template-columns:1fr 1.35fr;">
+      <div class="stack">
+        <p>Look at the index batches:</p>
+        <pre class="s"><code class="language-python">list(loader.batch_sampler)</code></pre>
+        <pre class="s out"><code>[[5, 6, 3, 9], [2, 8, 4, 7], [1, 0]]</code></pre>
+      </div>
+      <div class="stack">
+        <p>With <code>drop_last=True</code>, two samples sit out this epoch:</p>
+        <pre class="s"><code class="language-python">DataLoader(Numbers(), batch_size=4,
+           shuffle=True, drop_last=True)</code></pre>
+        <pre class="s out"><code>[[3, 8, 7, 4], [5, 9, 1, 6]]</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2>Workers: whole batches of indices are dealt out</h2>
+  <div class="body fill">
+    <canvas data-demo="workers" width="1696" height="580"></canvas>
+    <p class="center">The main process still runs the sampler. Every index is used exactly <em>once</em>, and the batches come back in the sampler’s order.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2>Iterable-style dataset: samples just arrive</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr;">
+      <pre class="s"><code class="language-python">class NumberStream(IterableDataset):
+    def __init__(self, n=10):
+        self.n = n
+    def __iter__(self):
+        for i in range(self.n):
+            yield i, worker_id()
+
+loader = DataLoader(NumberStream(), batch_size=4)
+print([batch[0].tolist() for batch in loader])</code></pre>
+      <div class="stack">
+        <p class="big">Only <code>__iter__</code>. No <code>len()</code>, no <code>dataset[i]</code>.</p>
+        <pre class="s out"><code>[[0, 1, 2, 3], [4, 5, 6, 7], [8, 9]]</code></pre>
+        <div class="card blue"><h4>For data you cannot index</h4><ul><li>a stream from the network</li><li>lines of a huge file</li><li>data generated on the fly</li><li>data larger than memory</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2>Batching still works, shuffling does not</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python">DataLoader(NumberStream(), batch_size=4, shuffle=True)</code></pre>
+    <pre class="s out"><code>ValueError: DataLoader with IterableDataset: expected unspecified shuffle option, but got shuffle=True</code></pre>
+    <div class="cols">
+      <div class="card green"><h4>Batching</h4><p>The DataLoader takes samples from the iterator and groups every <code>batch_size</code> of them.</p></div>
+      <div class="card rose"><h4>Shuffling</h4><p>Without indices there is no sampler to permute.</p></div>
+    </div>
+    <div class="callout">The usual fix lives <em>inside</em> the dataset: a shuffle buffer.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2>A shuffle buffer: shuffle what you can hold</h2>
+  <div class="body fill">
+    <canvas data-demo="buffer" width="1720" height="580"></canvas>
+    <p class="center">Take one sample in, send a random one out. Colors mark neighbors in the stream.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2>A small buffer only shuffles locally</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr .86fr;gap:30px">
+      <figure style="--h:490px">
+        <svg viewBox="0 0 620 590" role="img" aria-label="buffer of 3: the points stay on the diagonal">
+          <rect x="90" y="20" width="510" height="510" rx="0" fill="#ffffff" stroke="#56716a" stroke-width="2"/>
+          <circle class="a-pop" style="--d:0.00s" cx="98.5" cy="521.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.03s" cx="115.5" cy="470.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.06s" cx="132.5" cy="487.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.09s" cx="149.5" cy="504.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.12s" cx="166.5" cy="453.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.15s" cx="183.5" cy="436.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.18s" cx="200.5" cy="402.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.21s" cx="217.5" cy="385.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.24s" cx="234.5" cy="351.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.27s" cx="251.5" cy="368.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.30s" cx="268.5" cy="419.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.33s" cx="285.5" cy="317.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.36s" cx="302.5" cy="334.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.39s" cx="319.5" cy="300.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.42s" cx="336.5" cy="283.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.45s" cx="353.5" cy="249.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.48s" cx="370.5" cy="215.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.51s" cx="387.5" cy="266.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.54s" cx="404.5" cy="181.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.57s" cx="421.5" cy="232.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.60s" cx="438.5" cy="164.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.63s" cx="455.5" cy="130.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.66s" cx="472.5" cy="198.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.69s" cx="489.5" cy="96.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.72s" cx="506.5" cy="113.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.75s" cx="523.5" cy="147.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.78s" cx="540.5" cy="79.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.81s" cx="557.5" cy="45.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.84s" cx="574.5" cy="62.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.87s" cx="591.5" cy="28.5" r="7" fill="#a85a00"/>
+          <text x="345" y="572" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">position in the output</text>
+          <text transform="translate(66 275) rotate(-90)" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">number</text>
+        </svg>
+      </figure>
+      <figure style="--h:490px">
+        <svg viewBox="0 0 620 590" role="img" aria-label="buffer of 30: the points spread over the square">
+          <rect x="90" y="20" width="510" height="510" rx="0" fill="#ffffff" stroke="#56716a" stroke-width="2"/>
+          <circle class="a-pop" style="--d:0.00s" cx="98.5" cy="181.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.03s" cx="115.5" cy="79.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.06s" cx="132.5" cy="385.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.09s" cx="149.5" cy="130.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.12s" cx="166.5" cy="368.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.15s" cx="183.5" cy="487.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.18s" cx="200.5" cy="436.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.21s" cx="217.5" cy="215.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.24s" cx="234.5" cy="504.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.27s" cx="251.5" cy="113.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.30s" cx="268.5" cy="147.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.33s" cx="285.5" cy="453.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.36s" cx="302.5" cy="96.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.39s" cx="319.5" cy="198.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.42s" cx="336.5" cy="351.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.45s" cx="353.5" cy="470.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.48s" cx="370.5" cy="334.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.51s" cx="387.5" cy="28.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.54s" cx="404.5" cy="45.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.57s" cx="421.5" cy="266.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.60s" cx="438.5" cy="283.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.63s" cx="455.5" cy="402.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.66s" cx="472.5" cy="249.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.69s" cx="489.5" cy="62.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.72s" cx="506.5" cy="300.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.75s" cx="523.5" cy="419.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.78s" cx="540.5" cy="164.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.81s" cx="557.5" cy="317.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.84s" cx="574.5" cy="521.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.87s" cx="591.5" cy="232.5" r="7" fill="#087d66"/>
+          <text x="345" y="572" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">position in the output</text>
+          <text transform="translate(66 275) rotate(-90)" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">number</text>
+        </svg>
+      </figure>
+      <div class="stack">
+        <div class="card amber"><h4>buffer_size = 3</h4><p>The stream order shows through.</p></div>
+        <div class="card green"><h4>buffer_size = 30</h4><p>All 30 numbers fit: a real shuffle.</p></div>
+        <p>Make it large compared with how <em>sorted</em> the stream is.</p>
+      </div>
+    </div>
+    <p class="src">Output of <code>ShuffledStream(30, buffer_size)</code>. 🤗 datasets does the same in streaming mode: <code>.shuffle(buffer_size=…)</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2>The trap: two workers, everything twice</h2>
+  <div class="body fill">
+    <canvas data-demo="twice" width="1696" height="580"></canvas>
+    <p class="center">Every worker gets a copy of the dataset and runs <code>__iter__</code> from the beginning.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2><span class="tag amber">Q</span> Give each worker its own shard</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:60px">
+      <div class="stack">
+        <p>Write <code>ShardedStream</code>, an <code>IterableDataset</code> that yields the numbers <code>0 … n-1</code> exactly once in total, even with several workers.</p>
+        <div class="card amber"><h4>Hint</h4><p>Worker <code>k</code> of <code>W</code> can take <code>k, k+W, k+2W, …</code></p></div>
+        <ul><li>Check it with <code>num_workers=2</code>.</li><li>In what order do the batches come out?</li></ul>
+      </div>
+      <div class="stack">
+        <p><code>get_worker_info()</code> tells a worker who it is:</p>
+        <pre class=""><code class="language-python">info = get_worker_info()
+info is None       # in the main process
+info.id            # 0, 1, ...
+info.num_workers   # how many there are</code></pre>
+        <figure>
+          <svg viewBox="0 0 760 150" role="img" aria-label="Numbers 0 to 9 waiting to be shared by two workers">
+            <g class="a-pop" style="--d:0.00s"><rect x="10" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="41" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">0</text></g>
+            <g class="a-pop" style="--d:0.06s"><rect x="84" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="115" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">1</text></g>
+            <g class="a-pop" style="--d:0.12s"><rect x="158" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="189" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">2</text></g>
+            <g class="a-pop" style="--d:0.18s"><rect x="232" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="263" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">3</text></g>
+            <g class="a-pop" style="--d:0.24s"><rect x="306" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="337" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">4</text></g>
+            <g class="a-pop" style="--d:0.30s"><rect x="380" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="411" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">5</text></g>
+            <g class="a-pop" style="--d:0.36s"><rect x="454" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="485" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">6</text></g>
+            <g class="a-pop" style="--d:0.42s"><rect x="528" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="559" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">7</text></g>
+            <g class="a-pop" style="--d:0.48s"><rect x="602" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="633" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">8</text></g>
+            <g class="a-pop" style="--d:0.54s"><rect x="676" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="707" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">9</text></g>
+            <text x="380" y="138" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="600">who takes which?</text>
+          </svg>
+        </figure>
+      </div>
+    </div>
+    <p class="src">Reference solution: <code>q_iterable_shard.py</code> in the notebook folder</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Datasets and DataLoaders</p>
+  <h2>Map-style or iterable-style?</h2>
+  <div class="body">
+    <table class="tight">
+      <tr><th></th><th>Map-style: <code>__getitem__</code>, <code>__len__</code></th><th>Iterable-style: <code>__iter__</code></th></tr>
+      <tr><td><b>Typical data</b></td><td>in memory, or files you can index</td><td>streams, huge files, generated data</td></tr>
+      <tr><td><b>Shuffle</b></td><td><code>shuffle=True</code>: all indices permuted every epoch, <em>exact</em></td><td>a shuffle buffer inside the dataset, <em>approximate</em></td></tr>
+      <tr><td><b>Batch</b></td><td>the batch sampler groups indices, then <code>collate_fn</code> stacks</td><td>consecutive samples are grouped, then <code>collate_fn</code> stacks</td></tr>
+      <tr><td><b><code>len(loader)</code></b></td><td>known</td><td>unknown, unless you define it</td></tr>
+      <tr class="hl"><td><b>Workers</b></td><td>the main process hands out index batches: no duplicates</td><td>each worker runs its own <code>__iter__</code>: shard with <code>get_worker_info()</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Workers and speed</p>
+  <h2>What do workers change?</h2>
+  <div class="body fill">
+    <figure style="--h:560px">
+      <svg viewBox="0 0 1700 575" role="img" aria-label="Timeline without and with two workers">
+        <text style="font-family:var(--mono);" x="0" y="30" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">num_workers=0</text>
+        <text x="0" y="86" font-size="25" fill="#56716a" text-anchor="start" font-weight="600">main process</text>
+        <text x="0" y="162" font-size="25" fill="#56716a" text-anchor="start" font-weight="600">GPU</text>
+        <g class="a-grow" style="--d:0.00s;--t:.4s"><rect x="230" y="50" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="371.0" y="88" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">load 0</text></g>
+        <g class="a-grow" style="--d:0.54s;--t:.4s"><rect x="518" y="126" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="611.0" y="164" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">train 0</text></g>
+        <g class="a-grow" style="--d:0.90s;--t:.4s"><rect x="710" y="50" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="851.0" y="88" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">load 1</text></g>
+        <g class="a-grow" style="--d:1.44s;--t:.4s"><rect x="998" y="126" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1091.0" y="164" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">train 1</text></g>
+        <g class="a-grow" style="--d:1.80s;--t:.4s"><rect x="1190" y="50" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="1331.0" y="88" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">load 2</text></g>
+        <g class="a-grow" style="--d:2.34s;--t:.4s"><rect x="1478" y="126" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1571.0" y="164" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">train 2</text></g>
+        <g class="a-fade" style="--d:0.00s"><rect x="230" y="126" width="282" height="58" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3" stroke-dasharray="10 8"/><text x="377" y="164" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="600">waits</text></g>
+        <g class="a-fade" style="--d:0.90s"><rect x="710" y="126" width="282" height="58" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3" stroke-dasharray="10 8"/><text x="857" y="164" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="600">waits</text></g>
+        <g class="a-fade" style="--d:1.80s"><rect x="1190" y="126" width="282" height="58" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3" stroke-dasharray="10 8"/><text x="1337" y="164" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="600">waits</text></g>
+        <text style="font-family:var(--mono);" x="0" y="270" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">num_workers=2</text>
+        <text x="0" y="326" font-size="25" fill="#56716a" text-anchor="start" font-weight="600">worker 0</text>
+        <text x="0" y="402" font-size="25" fill="#56716a" text-anchor="start" font-weight="600">worker 1</text>
+        <text x="0" y="478" font-size="25" fill="#56716a" text-anchor="start" font-weight="600">GPU</text>
+        <g class="a-grow" style="--d:0.00s;--t:.4s"><rect x="230" y="290" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="371.0" y="328" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">load 0</text></g>
+        <g class="a-grow" style="--d:0.00s;--t:.4s"><rect x="230" y="366" width="282" height="58" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="371.0" y="404" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="600">load 1</text></g>
+        <g class="a-grow" style="--d:0.54s;--t:.4s"><rect x="518" y="290" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="659.0" y="328" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">load 2</text></g>
+        <g class="a-grow" style="--d:0.54s;--t:.4s"><rect x="518" y="366" width="282" height="58" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="659.0" y="404" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="600">load 3</text></g>
+        <g class="a-grow" style="--d:1.08s;--t:.4s"><rect x="806" y="290" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="947.0" y="328" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">load 4</text></g>
+        <g class="a-fade"><rect x="230" y="442" width="282" height="58" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3" stroke-dasharray="10 8"/><text x="377" y="480" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="600">waits</text></g>
+        <g class="a-grow" style="--d:0.54s;--t:.4s"><rect x="518" y="442" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="611.0" y="480" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">train 0</text></g>
+        <g class="a-grow" style="--d:0.90s;--t:.4s"><rect x="710" y="442" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="803.0" y="480" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">train 1</text></g>
+        <g class="a-grow" style="--d:1.26s;--t:.4s"><rect x="902" y="442" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="995.0" y="480" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">train 2</text></g>
+        <g class="a-grow" style="--d:1.62s;--t:.4s"><rect x="1094" y="442" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1187.0" y="480" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">train 3</text></g>
+        <g class="a-grow" style="--d:1.98s;--t:.4s"><rect x="1286" y="442" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1379.0" y="480" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">train 4</text></g>
+        <g>
+          <path d="M230 530 L1669.0 530.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1680,530 1663.6,522.7 1663.6,537.3" fill="#56716a"/>
+        </g>
+        <text x="1670" y="564" font-size="24" fill="#56716a" text-anchor="end" font-weight="600">time</text>
+      </svg>
+      <figcaption>Schematic: a batch takes 3 units to load and 2 units to train on</figcaption>
+    </figure>
+    <p class="center">Without workers the GPU waits for every batch. Workers load <em>in parallel</em> and <em>ahead of time</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Workers and speed</p>
+  <h2>Worker settings worth knowing</h2>
+  <div class="body">
+    <table>
+      <tr><th>Setting</th><th>What it does</th></tr>
+      <tr><td><code>num_workers=k</code></td><td>start with the number of CPU cores, <code>os.cpu_count()</code>, then measure; Colab has 2, and more workers than cores only adds memory and contention</td></tr>
+      <tr><td><code>prefetch_factor=2</code></td><td>batches each worker keeps ready; 2 is the default</td></tr>
+      <tr><td><code>persistent_workers=True</code></td><td>keep workers alive between epochs, instead of starting them again every epoch</td></tr>
+      <tr><td><code>pin_memory=True</code></td><td>page-locked memory: <code>.to("cuda", non_blocking=True)</code> then copies in the background</td></tr>
+    </table>
+    <div class="callout amber">Every worker holds its <em class="amber">own copy</em> of the dataset object. On Linux, fork shares the memory until someone writes to it.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Workers and speed</p>
+  <h2>Two workers, the same “random” numbers</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;">
+      <pre class="s"><code class="language-python">class Noisy(Dataset):
+    def __init__(self):
+        self.rng = np.random.default_rng(0)
+    def __len__(self):
+        return 4
+    def __getitem__(self, i):
+        w = get_worker_info().id
+        return w, self.rng.integers(100)</code></pre>
+      <figure>
+        <svg viewBox="0 0 700 330" role="img" aria-label="Two robots with identical dice results">
+          <g transform="translate(130 110)"><rect x="-52" y="-46" width="104" height="84" rx="22" fill="#fff" stroke="#1d5fae" stroke-width="6"/><circle cx="-20" cy="-8" r="8" fill="#1d5fae"/><circle cx="20" cy="-8" r="8" fill="#1d5fae"/><path d="M-16 14 q16 14 32 0" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"/><path d="M0 -46 V-66" stroke="#1d5fae" stroke-width="6"/><circle cx="0" cy="-74" r="9" fill="#1d5fae"/><rect x="-40" y="46" width="80" height="58" rx="16" fill="#edf4fc" stroke="#1d5fae" stroke-width="6"/></g>
+          <g transform="translate(500 110)"><rect x="-52" y="-46" width="104" height="84" rx="22" fill="#fff" stroke="#a85a00" stroke-width="6"/><circle cx="-20" cy="-8" r="8" fill="#a85a00"/><circle cx="20" cy="-8" r="8" fill="#a85a00"/><path d="M-16 14 q16 14 32 0" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round"/><path d="M0 -46 V-66" stroke="#a85a00" stroke-width="6"/><circle cx="0" cy="-74" r="9" fill="#a85a00"/><rect x="-40" y="46" width="80" height="58" rx="16" fill="#fff7e6" stroke="#a85a00" stroke-width="6"/></g>
+          <g class="a-pop" style="--d:.4s"><rect x="210" y="70" width="110" height="84" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="265" y="125" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="700">85</text></g>
+          <g class="a-pop" style="--d:.4s"><rect x="580" y="70" width="110" height="84" rx="12" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="635" y="125" font-size="40" fill="#a85a00" text-anchor="middle" font-weight="700">85</text></g>
+          <g class="a-pop" style="--d:1s"><rect x="210" y="170" width="110" height="84" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="265" y="225" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="700">63</text></g>
+          <g class="a-pop" style="--d:1s"><rect x="580" y="170" width="110" height="84" rx="12" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="635" y="225" font-size="40" fill="#a85a00" text-anchor="middle" font-weight="700">63</text></g>
+          <text x="200" y="310" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="600">worker 0</text>
+          <text x="570" y="310" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="600">worker 1</text>
+        </svg>
+        <figcaption>The output with two workers</figcaption>
+      </figure>
+    </div>
+    <div class="cols">
+      <div class="card green"><h4>Safe</h4><p><code>torch</code>, <code>random</code> and <code>np.random</code> are seeded differently in each worker, so <code>transforms.v2</code> is fine.</p></div>
+      <div class="card rose"><h4>The trap</h4><p>A generator <b>inside</b> the dataset is copied with its state. Re-seed it in <code>worker_init_fn</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Workers and speed</p>
+  <h2>How does a worker get your dataset?</h2>
+  <div class="body fill">
+    <figure style="--h:620px">
+      <svg viewBox="0 0 1700 590" role="img" aria-label="fork copies the process, spawn starts a new interpreter and pickles, forkserver forks from a clean server">
+        <text style="font-family:var(--mono);" x="250" y="34" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="700">fork</text>
+        <text style="font-family:var(--mono);" x="850" y="34" font-size="34" fill="#6a45b0" text-anchor="middle" font-weight="700">spawn</text>
+        <text style="font-family:var(--mono);" x="1450" y="34" font-size="34" fill="#a85a00" text-anchor="middle" font-weight="700">forkserver</text>
+        <g><rect x="0" y="60" width="500" height="190" rx="18" fill="#fff" stroke="#1d5fae" stroke-width="3"/><text x="250.0" y="98" font-size="25" fill="#1d5fae" text-anchor="middle" font-weight="700">notebook process</text></g>
+        <g>
+          <rect x="40" y="115" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="135.0" y="149.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g>
+          <rect x="270" y="115" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="365.0" y="149.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">your classes</text>
+        </g>
+        <g>
+          <rect x="40" y="182" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="135.0" y="216.1" font-size="23" fill="#b3364a" text-anchor="middle" font-weight="700">threads, locks</text>
+        </g>
+        <g>
+          <rect x="270" y="182" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="365.0" y="216.1" font-size="23" fill="#b3364a" text-anchor="middle" font-weight="700">CUDA state</text>
+        </g>
+        <g class="a-fade" style="--d:0.5s;">
+          <path d="M250 258 L250.0 375.0" fill="none" stroke="#1d5fae" stroke-width="4"/>
+          <polygon points="250,386 257.3,369.6 242.7,369.6" fill="#1d5fae"/>
+        </g>
+        <text class="a-fade" style="--d:0.5s;" x="270" y="330" font-size="24" fill="#1d5fae" text-anchor="start" font-weight="600">copy of everything</text>
+        <g class="a-up" style="--d:0.8s;"><rect x="0" y="390" width="500" height="190" rx="18" fill="#fff" stroke="#1d5fae" stroke-width="3"/><text x="250.0" y="428" font-size="25" fill="#1d5fae" text-anchor="middle" font-weight="700">worker</text></g>
+        <g class="a-up" style="--d:0.8s;">
+          <rect x="40" y="445" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="135.0" y="479.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g class="a-up" style="--d:0.8s;">
+          <rect x="270" y="445" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="365.0" y="479.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">your classes</text>
+        </g>
+        <g class="a-up" style="--d:0.8s;">
+          <rect x="40" y="512" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="135.0" y="546.0" font-size="23" fill="#b3364a" text-anchor="middle" font-weight="700">threads, locks</text>
+        </g>
+        <g class="a-up" style="--d:0.8s;">
+          <rect x="270" y="512" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="365.0" y="546.0" font-size="23" fill="#b3364a" text-anchor="middle" font-weight="700">CUDA state</text>
+        </g>
+        <g><rect x="600" y="60" width="500" height="190" rx="18" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="850.0" y="98" font-size="25" fill="#6a45b0" text-anchor="middle" font-weight="700">notebook process</text></g>
+        <g>
+          <rect x="640" y="145" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="735.0" y="179.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g>
+          <rect x="870" y="145" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="965.0" y="179.1" font-size="23" fill="#b3364a" text-anchor="middle" font-weight="700">your classes</text>
+        </g>
+        <g class="a-fade" style="--d:0.9s;">
+          <path d="M735 204 L735.0 375.0" fill="none" stroke="#6a45b0" stroke-width="4"/>
+          <polygon points="735,386 742.3,369.6 727.7,369.6" fill="#6a45b0"/>
+        </g>
+        <g class="a-pop" style="--d:1.1s;">
+          <rect x="620" y="270" width="230" height="64" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+          <text x="735.0" y="310.8" font-size="25" fill="#6a45b0" text-anchor="middle" font-weight="700">pickle</text>
+        </g>
+        <text class="a-fade" style="--d:1.2s;" x="870" y="312" font-size="24" fill="#56716a" text-anchor="start" font-weight="600">imports main module</text>
+        <g class="a-up" style="--d:0.6s;"><rect x="600" y="390" width="500" height="190" rx="18" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="850.0" y="428" font-size="25" fill="#6a45b0" text-anchor="middle" font-weight="700">new Python interpreter</text></g>
+        <g class="a-pop" style="--d:1.7s;">
+          <rect x="640" y="475" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="735.0" y="509.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g class="a-pop" style="--d:1.7s;">
+          <rect x="870" y="475" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="965.0" y="508.7" font-size="22" fill="#b3364a" text-anchor="middle" font-weight="700">must import it</text>
+        </g>
+        <g><rect x="1200" y="60" width="250" height="150" rx="18" fill="#fff" stroke="#a85a00" stroke-width="3"/><text x="1325.0" y="98" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="700">notebook</text></g>
+        <g>
+          <rect x="1230" y="125" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1325.0" y="159.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g class="a-up" style="--d:1.2s;"><rect x="1490" y="60" width="210" height="150" rx="18" fill="#fff" stroke="#a85a00" stroke-width="3"/><text x="1595.0" y="98" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="700">server</text></g>
+        <text class="a-fade" style="--d:1.2s;" x="1595" y="150" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">small, clean</text>
+        <g class="a-fade" style="--d:1.8s;">
+          <path d="M1595 216 L1595.0 375.0" fill="none" stroke="#a85a00" stroke-width="4"/>
+          <polygon points="1595,386 1602.3,369.6 1587.7,369.6" fill="#a85a00"/>
+        </g>
+        <text class="a-fade" style="--d:1.8s;" x="1578" y="310" font-size="25" fill="#a85a00" text-anchor="end" font-weight="600">fork</text>
+        <g class="a-fade" style="--d:2.2s;">
+          <path d="M1310 216 L1310.0 375.0" fill="none" stroke="#a85a00" stroke-width="4"/>
+          <polygon points="1310,386 1317.3,369.6 1302.7,369.6" fill="#a85a00"/>
+        </g>
+        <g class="a-pop" style="--d:2.3s;">
+          <rect x="1210" y="270" width="200" height="64" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1310.0" y="310.8" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="700">pickle</text>
+        </g>
+        <g class="a-up" style="--d:2s;"><rect x="1200" y="390" width="500" height="190" rx="18" fill="#fff" stroke="#a85a00" stroke-width="3"/><text x="1450.0" y="428" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="700">worker</text></g>
+        <g class="a-pop" style="--d:2.6s;">
+          <rect x="1240" y="475" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1335.0" y="509.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g class="a-pop" style="--d:2.6s;">
+          <rect x="1470" y="475" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1565.0" y="508.7" font-size="22" fill="#087d66" text-anchor="middle" font-weight="700">no old locks</text>
+        </g>
+      </svg>
+    </figure>
+    <p class="center">Each worker is a separate operating-system process: your code and data have to get in somehow.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Workers and speed</p>
+  <h2>fork, spawn, forkserver</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>Default for</th><th>Dataset passed by</th><th>Classes defined in a notebook</th></tr>
+      <tr><td><code>fork</code></td><td>Linux with Python ≤ 3.13</td><td>copied memory</td><td class="green"><b class="green">work</b></td></tr>
+      <tr><td><code>spawn</code></td><td>Windows, macOS</td><td>pickle</td><td><b class="rose">fail</b>: put them in a <code>.py</code> file</td></tr>
+      <tr><td><code>forkserver</code></td><td>Linux with Python ≥ 3.14</td><td>pickle</td><td><b class="rose">fail</b>: put them in a <code>.py</code> file</td></tr>
+    </table>
+    <div class="cols">
+      <div class="card blue"><h4>Fork: CPU work only</h4><p>A forked child cannot use CUDA once the parent has. Load, decode, augment, and return CPU tensors.</p></div>
+      <div class="card violet"><h4>Spawn: slow to start</h4><p>Every worker imports PyTorch again, so <code>persistent_workers=True</code> matters more.</p></div>
+    </div>
+    <pre class="s"><code class="language-python" style="font-size:26px">torch.multiprocessing.set_start_method("fork", force=True)   # what the notebook does on Linux</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CIFAR10 on the GPU</p>
+  <h2>A map-style dataset for CIFAR10</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;">
+      <pre class="s"><code class="language-python">class CIFAR10Dataset(Dataset):
+    def __init__(self, data, targets, transform=None):
+        self.data = data          # (N, 32, 32, 3) uint8
+        self.targets = targets
+        self.transform = transform
+    def __len__(self):
+        return len(self.data)
+    def __getitem__(self, i):
+        x = self.data[i]
+        if self.transform is not None:
+            x = self.transform(x)
+        return x, self.targets[i]</code></pre>
+      <div class="stack">
+        <pre class="s"><code class="language-python">train_loader = DataLoader(
+    train_ds, batch_size=512,
+    shuffle=True,
+    num_workers=2,
+    pin_memory=True,
+    persistent_workers=True)</code></pre>
+        <div class="card green"><h4>One batch</h4><p><code>(512, 3, 32, 32)</code> float32</p><p>50,000 / 512, rounded up: <em>98 batches</em> per epoch</p></div>
+      </div>
+    </div>
+    <p class="center">The transform runs inside <code>__getitem__</code>, one image at a time, on a CPU core.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CIFAR10 on the GPU</p>
+  <h2>Data augmentation: a new version every epoch</h2>
+  <div class="body fill">
+    <div class="strip">
+      <figure class="a-up" style="--d:0.0s"><img src="img/t0.webp" alt=""><figcaption><b>ToImage</b><br>CHW uint8</figcaption></figure>
+      <figure class="a-up" style="--d:0.3s"><img src="img/t1.webp" alt=""><figcaption><b>RandomCrop</b><br>reflect-pad by 4, cut 32×32</figcaption></figure>
+      <figure class="a-up" style="--d:0.6s"><img src="img/t2.webp" alt=""><figcaption><b>RandomHorizontalFlip</b><br>with probability ½</figcaption></figure>
+      <figure class="a-up" style="--d:0.9s"><div class="nums">0.0 … 0.8</div><figcaption><b>ToDtype</b><br>[0, 255] to [0, 1]</figcaption></figure>
+      <figure class="a-up" style="--d:1.2s"><div class="nums">−2.0 … 1.3</div><figcaption><b>Normalize</b><br>subtract mean, divide by std</figcaption></figure>
+    </div>
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;">
+      <pre class="s"><code class="language-python" style="line-height:1.42">train_tf = T.Compose([
+    T.ToImage(),
+    T.RandomCrop(32, padding=4, padding_mode="reflect"),
+    T.RandomHorizontalFlip(),
+    T.ToDtype(torch.float32, scale=True),
+    T.Normalize(mean, std),
+])</code></pre>
+      <div class="stack">
+        <p><code>T</code> is <code>torchvision.transforms.v2</code>, the new image transform API.</p>
+        <div class="card blue"><h4>Test images</h4><p>No crop, no flip: only <code>ToImage</code>, <code>ToDtype</code>, <code>Normalize</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CIFAR10 on the GPU</p>
+  <h2>CIFAR10 is small: move all of it to the GPU</h2>
+  <div class="body fill">
+    <figure style="--h:430px">
+      <svg viewBox="0 0 1700 400" role="img" aria-label="The whole dataset is copied to the GPU once; shuffling, batching and augmentation happen there">
+        <rect x="0" y="60" width="520" height="300" rx="26" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="260" y="104" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">CPU, 2 cores on Colab</text>
+        <g>
+          <rect x="60" y="150" width="400" height="130" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+          <text x="260.0" y="206.6" font-size="28" fill="#56716a" text-anchor="middle" font-weight="700">50,000 images</text>
+          <text x="260.0" y="243.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">uint8 array</text>
+        </g>
+        <g class="a-fade" style="--d:0.3s;">
+          <path d="M530 215 L939.0 215.0" fill="none" stroke="#087d66" stroke-width="7"/>
+          <polygon points="950,215 933.6,207.7 933.6,222.3" fill="#087d66"/>
+        </g>
+        <text class="a-fade" style="--d:0.3s;" x="740" y="192" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">once</text>
+        <text class="a-fade" style="--d:0.3s;" x="740" y="256" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">about 600 MB as float32</text>
+        <rect x="960" y="60" width="700" height="300" rx="26" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <text x="1310" y="104" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">T4, 15 GB</text>
+        <g class="a-pop" style="--d:0.9s;">
+          <rect x="990" y="150" width="150" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1065.0" y="207.8" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">shuffle</text>
+          <text x="1065.0" y="239.0" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">randperm</text>
+        </g>
+        <g class="a-pop" style="--d:1.2s;">
+          <rect x="1155" y="150" width="150" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1230.0" y="207.8" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">batch</text>
+          <text x="1230.0" y="239.0" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">X[j]</text>
+        </g>
+        <g class="a-pop" style="--d:1.5s;">
+          <rect x="1320" y="150" width="150" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1395.0" y="207.8" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">augment</text>
+          <text x="1395.0" y="239.0" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">crop, flip</text>
+        </g>
+        <g class="a-pop" style="--d:1.7999999999999998s;">
+          <rect x="1485" y="150" width="150" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1560.0" y="207.8" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">train</text>
+          <text x="1560.0" y="239.0" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">ResNet9</text>
+        </g>
+        <text x="1310" y="328" font-size="25" fill="#087d66" text-anchor="middle" font-weight="600">whole batches at a time, no workers</text>
+      </svg>
+    </figure>
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;">
+      <pre class="s"><code class="language-python">idx = torch.randperm(len(X), device=X.device)
+for i in range(0, len(X), batch_size):
+    j = idx[i:i + batch_size]
+    yield gpu_augment(X[j]), y[j]</code></pre>
+      <div class="callout"><code>GPULoader</code> wraps this with the interface of a <code>DataLoader</code>: iterate for batches, <code>len()</code> for their number. The training code takes either.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CIFAR10 on the GPU</p>
+  <h2>Crop and flip a whole batch at once</h2>
+  <div class="body fill">
+    <canvas data-demo="augment" width="1696" height="585"></canvas>
+    <p class="center">One indexing operation cuts all the crops. Click the picture for new random offsets.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 2</p>
+  <h1>A small ResNet, trained in fp16</h1>
+  <p class="sub">The model, mixed precision, and the details of a modern <code>fit()</code></p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">03-Modern-Training-Loop.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">Open in Colab</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ResNet9</p>
+  <h2>ResNet9: smaller images, more channels</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1700 495" role="img" aria-label="ResNet9 layers with tensor shapes">
+        <rect class="a-pop" style="--d:0.0s;" x="55" y="95" width="26" height="270" rx="8" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="68" y="410" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">input</text>
+        <text x="68" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">3×32×32</text>
+        <text x="68" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600"></text>
+        <g class="a-fade" style="--d:0.12s;">
+          <path d="M86.0 230 L172.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="183.0,230 166.6,222.7 166.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.12s;" x="188" y="95" width="44" height="270" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="210" y="410" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">conv</text>
+        <text x="210" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">64×32×32</text>
+        <text x="210" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">1.9K</text>
+        <g class="a-fade" style="--d:0.24s;">
+          <path d="M237.0 230 L307.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="318.0,230 301.6,222.7 301.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.24s;" x="323" y="95" width="58" height="270" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="352" y="410" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">conv</text>
+        <text x="352" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">128×32×32</text>
+        <text x="352" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">74K</text>
+        <g class="a-fade" style="--d:0.36s;">
+          <path d="M386.0 230 L449.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="460.0,230 443.6,222.7 443.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.36s;" x="465" y="140" width="58" height="180" rx="8" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="494" y="410" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700">pool</text>
+        <text x="494" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">128×16×16</text>
+        <text x="494" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600"></text>
+        <g class="a-fade" style="--d:0.48s;">
+          <path d="M528.0 230 L591.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="602.0,230 585.6,222.7 585.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.48s;" x="607" y="140" width="58" height="180" rx="8" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <path class="a-draw" style="--d:1.1s" pathLength="1" d="M585 230 V96 H687 V222" fill="none" stroke="#087d66" stroke-width="5"/>
+        <text x="636" y="84" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">+ x</text>
+        <text x="636" y="410" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">Residual</text>
+        <text x="636" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">128×16×16</text>
+        <text x="636" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">295K</text>
+        <g class="a-fade" style="--d:0.6s;">
+          <path d="M670.0 230 L723.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="734.0,230 717.6,222.7 717.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.6s;" x="739" y="140" width="78" height="180" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="778" y="410" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">conv</text>
+        <text x="778" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">256×16×16</text>
+        <text x="778" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">295K</text>
+        <g class="a-fade" style="--d:0.72s;">
+          <path d="M822.0 230 L865.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="876.0,230 859.6,222.7 859.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.72s;" x="881" y="172" width="78" height="115" rx="8" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="920" y="410" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700">pool</text>
+        <text x="920" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">256×8×8</text>
+        <text x="920" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600"></text>
+        <g class="a-fade" style="--d:0.84s;">
+          <path d="M964.0 230 L994.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1005.0,230 988.6,222.7 988.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.84s;" x="1010" y="172" width="104" height="115" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1062" y="410" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">conv</text>
+        <text x="1062" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">512×8×8</text>
+        <text x="1062" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">1.18M</text>
+        <g class="a-fade" style="--d:0.96s;">
+          <path d="M1119.0 230 L1136.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1147.0,230 1130.6,222.7 1130.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.96s;" x="1152" y="193" width="104" height="74" rx="8" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="1204" y="410" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700">pool</text>
+        <text x="1204" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">512×4×4</text>
+        <text x="1204" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600"></text>
+        <g class="a-fade" style="--d:1.08s;">
+          <path d="M1261.0 230 L1278.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1289.0,230 1272.6,222.7 1272.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:1.08s;" x="1294" y="193" width="104" height="74" rx="8" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <path class="a-draw" style="--d:1.7s" pathLength="1" d="M1272 230 V149 H1420 V222" fill="none" stroke="#087d66" stroke-width="5"/>
+        <text x="1346" y="137" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">+ x</text>
+        <text x="1346" y="410" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">Residual</text>
+        <text x="1346" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">512×4×4</text>
+        <text x="1346" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">4.72M</text>
+        <g class="a-fade" style="--d:1.2s;">
+          <path d="M1403.0 230 L1420.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1431.0,230 1414.6,222.7 1414.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:1.2s;" x="1436" y="212" width="104" height="36" rx="8" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="1488" y="410" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700">max pool</text>
+        <text x="1488" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">512×1×1</text>
+        <text x="1488" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600"></text>
+        <g class="a-fade" style="--d:1.3199999999999998s;">
+          <path d="M1545.0 230 L1592.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1603.0,230 1586.6,222.7 1586.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:1.3199999999999998s;" x="1608" y="170" width="44" height="120" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1630" y="410" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="700">Linear</text>
+        <text x="1630" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">10 classes</text>
+        <text x="1630" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">5.1K</text>
+      </svg>
+      <figcaption>Channels × height × width after each layer, with the number of parameters below. Box height follows the image size, width the channels.</figcaption>
+    </figure>
+    <div class="cols">
+      <div class="card blue"><h4>Shape</h4><p>The size halves at every <code>MaxPool2d</code>: 32, 16, 8, 4. The channels grow from 64 to 512.</p></div>
+      <div class="card green"><h4>Size</h4><p>6.6M parameters, 72% of them in the last residual block.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ResNet9</p>
+  <h2>Two ideas that make deep networks trainable</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.45fr;">
+      <figure style="--h:580px">
+        <svg viewBox="0 0 700 560" role="img" aria-label="A residual block: the input goes through two conv blocks and is added back">
+          <text style="font-family:var(--mono);" x="350" y="34" font-size="34" fill="#142b28" text-anchor="middle" font-weight="700">x</text>
+          <g class="a-fade">
+            <path d="M350 50 L350.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="350,116 357.3,99.6 342.7,99.6" fill="#56716a"/>
+          </g>
+          <g class="a-up" style="--d:0.2s;">
+            <rect x="165" y="120" width="370" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="350.0" y="161.9" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700">conv_bn</text>
+            <text x="350.0" y="197.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">Conv 3×3, BatchNorm, GELU</text>
+          </g>
+          <g class="a-up" style="--d:0.5s;">
+            <rect x="165" y="270" width="370" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="350.0" y="311.9" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700">conv_bn</text>
+            <text x="350.0" y="347.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">Conv 3×3, BatchNorm, GELU</text>
+          </g>
+          <g class="a-fade" style="--d:0.4s;">
+            <path d="M350 226 L350.0 253.0" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="350,264 357.3,247.6 342.7,247.6" fill="#56716a"/>
+          </g>
+          <g class="a-fade" style="--d:0.7s;">
+            <path d="M350 376 L350.0 425.0" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="350,436 357.3,419.6 342.7,419.6" fill="#56716a"/>
+          </g>
+          <circle class="a-pop" style="--d:.9s" cx="350" cy="466" r="28" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/>
+          <text x="350" y="478" font-size="38" fill="#087d66" text-anchor="middle" font-weight="700">+</text>
+          <path class="a-draw" style="--d:1.1s;--t:1.2s" pathLength="1" d="M350 78 H610 V466 H394" fill="none" stroke="#087d66" stroke-width="7"/>
+          <polygon class="a-fade" style="--d:2.2s" points="382,466 402,456 402,476" fill="#087d66"/>
+          <text x="632" y="280" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">skip</text>
+          <g class="a-fade" style="--d:1s;">
+            <path d="M350 496 L350.0 539.0" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="350,550 357.3,533.6 342.7,533.6" fill="#56716a"/>
+          </g>
+        </svg>
+      </figure>
+      <div class="stack">
+        <pre class="s"><code class="language-python">class Residual(nn.Module):
+    def __init__(self, c):
+        super().__init__()
+        self.block = nn.Sequential(
+            conv_bn(c, c), conv_bn(c, c))
+    def forward(self, x):
+        return x + self.block(x)</code></pre>
+        <div class="card blue"><h4>BatchNorm</h4><p>stabilizes training</p></div>
+        <div class="card green"><h4>Residual connection</h4><p>the block only learns a correction to <code>x</code></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ResNet9</p>
+  <h2>Let the computer draw it: torchview</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;">
+      <pre class=""><code class="language-python">from torchview import draw_graph
+
+draw_graph(resnet9(),
+           input_size=(1, 3, 32, 32),
+           depth=2,
+           expand_nested=True).visual_graph</code></pre>
+      <div class="stack">
+        <p><code>print(model)</code> lists the layers. <a href="https://github.com/mert-kurttutan/torchview">torchview</a> runs one fake input and draws how the data flows, with every tensor shape.</p>
+        <div class="card blue"><h4><code>depth</code></h4><p>how many levels of nested modules are opened up</p></div>
+        <div class="card green"><h4>Look for</h4><p>32 → 16 → 8 → 4, and the <code>add</code> node inside each <code>Residual</code> box</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mixed precision</p>
+  <h2>Three ways to spend the bits</h2>
+  <div class="body fill">
+    <figure style="--h:450px">
+      <svg viewBox="0 0 1696 440" role="img" aria-label="Bit layouts of float32, bfloat16 and float16">
+        <text style="font-family:var(--mono);" x="0" y="42" font-size="30" fill="#142b28" text-anchor="start" font-weight="700">float32</text>
+        <rect class="a-pop" style="--d:0.0s;" x="230" y="0" width="33" height="60" rx="6" fill="#fdf0f1" stroke="#b3364a" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.02s;" x="268" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.04s;" x="306" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.06s;" x="344" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.08s;" x="382" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.1s;" x="420" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.12s;" x="458" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.14s;" x="496" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.16s;" x="534" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.18s;" x="572" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.2s;" x="610" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.22s;" x="648" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.24s;" x="686" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.26s;" x="724" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.28s;" x="762" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.3s;" x="800" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.32s;" x="838" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.34s;" x="876" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.36s;" x="914" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.38s;" x="952" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.4s;" x="990" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.42s;" x="1028" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.44s;" x="1066" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.46s;" x="1104" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.48s;" x="1142" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.5s;" x="1180" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.52s;" x="1218" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.54s;" x="1256" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.56s;" x="1294" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.58s;" x="1332" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.6s;" x="1370" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.62s;" x="1408" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <text x="420.0" y="98" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">exponent 8</text>
+        <text x="1009.0" y="98" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">fraction 23</text>
+        <text style="font-family:var(--mono);" x="0" y="197" font-size="30" fill="#142b28" text-anchor="start" font-weight="700">bfloat16</text>
+        <rect class="a-pop" style="--d:0.6s;" x="230" y="155" width="33" height="60" rx="6" fill="#fdf0f1" stroke="#b3364a" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.62s;" x="268" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.64s;" x="306" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.66s;" x="344" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.68s;" x="382" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.7s;" x="420" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.72s;" x="458" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.74s;" x="496" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.76s;" x="534" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.78s;" x="572" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.8s;" x="610" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.82s;" x="648" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.84s;" x="686" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.86s;" x="724" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.88s;" x="762" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.9s;" x="800" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <text x="420.0" y="253" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">exponent 8</text>
+        <text x="705.0" y="253" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">fraction 7</text>
+        <text style="font-family:var(--mono);" x="0" y="352" font-size="30" fill="#142b28" text-anchor="start" font-weight="700">float16</text>
+        <rect class="a-pop" style="--d:1.0s;" x="230" y="310" width="33" height="60" rx="6" fill="#fdf0f1" stroke="#b3364a" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.02s;" x="268" y="310" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.04s;" x="306" y="310" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.06s;" x="344" y="310" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.08s;" x="382" y="310" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.1s;" x="420" y="310" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.12s;" x="458" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.14s;" x="496" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.16s;" x="534" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.18s;" x="572" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.2s;" x="610" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.22s;" x="648" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.24s;" x="686" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.26s;" x="724" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.28s;" x="762" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.3s;" x="800" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <text x="363.0" y="408" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">exponent 5</text>
+        <text x="648.0" y="408" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">fraction 10</text>
+        <text x="900" y="180" font-size="28" fill="#142b28" text-anchor="start" font-weight="600">same range as float32,</text>
+        <text x="900" y="220" font-size="28" fill="#142b28" text-anchor="start" font-weight="600">fewer digits</text>
+        <text x="900" y="335" font-size="28" fill="#142b28" text-anchor="start" font-weight="600">more digits than bf16,</text>
+        <text x="900" y="375" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">small range: overflow and underflow</text>
+      </svg>
+    </figure>
+    <table class="tight">
+      <tr><th></th><th class="r">largest number</th><th class="r">smallest normal number</th><th>fast on</th></tr>
+      <tr><td><code>float32</code></td><td class="r">3.4 × 10<sup>38</sup></td><td class="r">1.2 × 10<sup>−38</sup></td><td>everything</td></tr>
+      <tr><td><code>bfloat16</code></td><td class="r">3.4 × 10<sup>38</sup></td><td class="r">1.2 × 10<sup>−38</sup></td><td>A100, H100, RTX 30 series and newer</td></tr>
+      <tr class="hl"><td><code>float16</code></td><td class="r">65,504</td><td class="r">6.1 × 10<sup>−5</sup></td><td>also the <b>T4</b>, which has no native bf16</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mixed precision</p>
+  <h2>Small gradients vanish in fp16, so scale the loss</h2>
+  <div class="body fill">
+    <canvas data-demo="underflow" width="1696" height="600"></canvas>
+    <p class="center">Below about 3 × 10<sup>−8</sup>, fp16 rounds to 0. Scale up, then divide again in fp32 before the update.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mixed precision</p>
+  <h2>Automatic mixed precision in five lines</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;">
+      <pre class="s"><code class="language-python">scaler = torch.amp.GradScaler(device)
+
+for xb, yb in train_loader:
+    with torch.autocast(device, dtype=torch.float16):
+        loss = F.cross_entropy(model(xb), yb)
+    optimizer.zero_grad(set_to_none=True)
+    scaler.scale(loss).backward()
+    scaler.step(optimizer)
+    scaler.update()</code></pre>
+      <div class="stack">
+        <div class="card green" data-step="1"><h4><code>autocast</code></h4><p>matmul, conv: fp16; softmax, loss: fp32</p></div>
+        <div class="card violet" data-step="2"><h4><code>scaler.step</code></h4><p>unscales; skips the step on inf or NaN</p></div>
+        <div class="card amber" data-step="3"><h4><code>scaler.update</code></h4><p>adjusts the scale for the next step</p></div>
+      </div>
+    </div>
+    <div class="callout blue">On an A100, H100 or RTX 30 series and newer: bf16, and no scaler.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The training loop</p>
+  <h2>What else is in <code>fit()</code>?</h2>
+  <div class="body">
+    <table>
+      <tr><th>Line</th><th>Why</th></tr>
+      <tr><td><code>memory_format=torch.channels_last</code></td><td>the layout that Tensor Core convolutions prefer</td></tr>
+      <tr><td><code>AdamW(…, weight_decay=5e-4, fused=True)</code></td><td>updates all parameters in fused GPU kernels</td></tr>
+      <tr><td><code>OneCycleLR(…)</code></td><td>warm up, then decay; <code>scheduler.step()</code> after every <em>batch</em></td></tr>
+      <tr><td><code>label_smoothing=0.1</code></td><td>the target is a little less than 100% sure</td></tr>
+      <tr><td><code>zero_grad(set_to_none=True)</code></td><td>frees the gradients instead of filling them with zeros</td></tr>
+      <tr><td><code>.to(device, non_blocking=True)</code></td><td>copies a pinned batch while the CPU carries on</td></tr>
+      <tr><td><code>model.train()</code>, <code>model.eval()</code></td><td>BatchNorm and dropout behave differently in the two modes</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The training loop</p>
+  <h2>One-cycle learning rate</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;">
+      <canvas data-demo="onecycle" data-steps="980" data-max="0.002" data-pct="0.3" data-epochs="10" width="1080" height="560"></canvas>
+      <div class="stack">
+        <pre class="s"><code class="language-python">OneCycleLR(optimizer,
+  max_lr=2e-3,
+  total_steps=10 * 98)</code></pre>
+        <div class="card green"><h4>Warm up</h4><p>From 1/25 of the peak, in 30% of the steps.</p></div>
+        <div class="card blue"><h4>Cool down</h4><p>A long cosine to almost 0.</p></div>
+      </div>
+    </div>
+    <p class="src">Drawn from the formula of <code>torch.optim.lr_scheduler.OneCycleLR</code> with its default settings, 10 epochs of 98 batches</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The training loop</p>
+  <h2>Same model, same code, two loaders</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1.35fr;">
+      <div class="card rose stack">
+        <h3><code>DataLoader</code></h3>
+        <p>Augmentation by CPU workers, 2 epochs to try it.</p>
+        <p>With 2 CPU cores, Colab cannot prepare images as fast as the T4 trains on them: <em>the GPU waits</em>.</p>
+      </div>
+      <div class="card green stack">
+        <h3><code>GPULoader</code></h3>
+        <p>Data and augmentation on the GPU, 10 epochs.</p>
+        <div class="cols" style="--n:3;gap:16px">
+          <div><div class="num" style="font-size:78px">91%</div><p class="small muted">test accuracy</p></div>
+          <div><div class="num" style="font-size:78px">90 s</div><p class="small muted">for 10 epochs</p></div>
+          <div><div class="num" style="font-size:78px">5,500</div><p class="small muted">images per second</p></div>
+        </div>
+      </div>
+    </div>
+    <p class="src">About these numbers: ResNet9 on a Colab T4 with fp16 mixed precision</p>
+    <div class="callout">For data that does not fit in GPU memory, the <code>DataLoader</code> with workers is the standard approach.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The training loop</p>
+  <h2><span class="tag amber">Q</span> Which optimization pays off here?</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:4fr 1fr;">
+      <div class="stack">
+        <p>Run 2 epochs of each setting and compare the images per second:</p>
+        <table>
+          <tr><th>Setting</th><th>What it tests</th></tr>
+          <tr><td><code>amp=False</code></td><td>pure fp32</td></tr>
+          <tr><td><code>amp=True</code></td><td>fp16 mixed precision</td></tr>
+          <tr><td><code>amp=True, compile=True</code></td><td>plus <code>torch.compile</code>; read the second epoch, the first one includes compiling</td></tr>
+        </table>
+      </div>
+      <figure style="--h:330px">
+        <svg viewBox="0 0 220 230" role="img" aria-label="A stopwatch">
+          <g><circle cx="110" cy="130" r="82" fill="#fff" stroke="#a85a00" stroke-width="9"/><rect x="94" y="16" width="32" height="26" rx="6" fill="#a85a00"/><path d="M168 60 L186 42" stroke="#a85a00" stroke-width="12" stroke-linecap="round"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(0 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(30 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(60 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(90 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(120 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(150 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(180 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(210 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(240 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(270 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(300 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(330 110 130)"/><path class="hand" d="M110 130 V76" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><circle cx="110" cy="130" r="10" fill="#142b28"/></g>
+        </svg>
+      </figure>
+    </div>
+    <div class="callout amber"><b>Always measure.</b> On a T4, fp16 makes this model 3 to 4 times faster. <code>torch.compile</code> does not: cuDNN convolutions are already fast, and compiling helps more with large models or many small elementwise operations.</div>
+    <p class="src">Reference solution: <code>q_amp_benchmark.py</code> in the notebook folder</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The training loop</p>
+  <h2>Saving a checkpoint</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;">
+      <pre class="s"><code class="language-python">torch.save(model.state_dict(), "resnet9_cifar10.pt")
+
+model2 = resnet9().to(device,
+             memory_format=torch.channels_last)
+model2.load_state_dict(
+    torch.load("resnet9_cifar10.pt"))
+evaluate(model2)</code></pre>
+      <figure>
+        <svg viewBox="0 0 640 400" role="img" aria-label="What goes into a checkpoint">
+          <rect x="20" y="40" width="600" height="340" rx="24" fill="#fff" stroke="#087d66" stroke-width="3"/>
+          <text x="320" y="88" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">checkpoint</text>
+          <g class="a-pop" style="--d:0.1s;">
+            <rect x="60" y="115" width="240" height="105" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <text x="180.0" y="159.4" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">model</text>
+            <text x="180.0" y="194.5" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">state_dict()</text>
+          </g>
+          <g class="a-pop" style="--d:0.3s;">
+            <rect x="340" y="115" width="240" height="105" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+            <text x="460.0" y="159.4" font-size="27" fill="#56716a" text-anchor="middle" font-weight="700">optimizer</text>
+            <text x="460.0" y="194.5" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">state_dict()</text>
+          </g>
+          <g class="a-pop" style="--d:0.44999999999999996s;">
+            <rect x="60" y="245" width="240" height="105" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+            <text x="180.0" y="289.4" font-size="27" fill="#56716a" text-anchor="middle" font-weight="700">scheduler</text>
+            <text x="180.0" y="324.5" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">state_dict()</text>
+          </g>
+          <g class="a-pop" style="--d:0.6s;">
+            <rect x="340" y="245" width="240" height="105" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+            <text x="460.0" y="289.4" font-size="27" fill="#56716a" text-anchor="middle" font-weight="700">scaler</text>
+            <text x="460.0" y="324.5" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">state_dict()</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+    <div class="cols">
+      <div class="card green"><h4>To use the model</h4><p>Save its parameters.</p></div>
+      <div class="card "><h4>To resume training</h4><p>Save the optimizer, scheduler and scaler states as well.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The training loop</p>
+  <h2><span class="tag amber">Q</span> Test time augmentation</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.35fr;gap:60px">
+      <div class="stack">
+        <p class="big">At prediction time, show the model the image <em>and</em> its mirror image, and average the two outputs.</p>
+        <p>Does the test accuracy improve?</p>
+        <p class="muted">You can average the logits or the probabilities.</p>
+      </div>
+      <div class="tta">
+        <figure class="a-up"><img src="img/horse.webp" alt="a horse"><figcaption>image</figcaption></figure>
+        <figure class="a-up" style="--d:.3s"><img src="img/horse-flip.webp" alt="the same horse, mirrored"><figcaption>flipped</figcaption></figure>
+        <svg viewBox="0 0 620 560" role="img" aria-label="Both images go through the same model and the outputs are averaged">
+          <g>
+            <rect x="140" y="205" width="180" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="230.0" y="291.2" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700">model</text>
+          </g>
+          <g class="a-fade" style="--d:0.4s;">
+            <path d="M4 130 L136.0 191.4" fill="none" stroke="#1d5fae" stroke-width="4"/>
+            <polygon points="146,196 134.2,182.4 128.0,195.7" fill="#1d5fae"/>
+          </g>
+          <g class="a-fade" style="--d:0.6s;">
+            <path d="M4 430 L136.0 368.6" fill="none" stroke="#1d5fae" stroke-width="4"/>
+            <polygon points="146,364 128.0,364.3 134.2,377.6" fill="#1d5fae"/>
+          </g>
+          <g class="a-up" style="--d:.8s"><rect x="372" y="120" width="30" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/><rect x="372" y="146" width="90" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/><rect x="372" y="172" width="46" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/></g>
+          <g class="a-up" style="--d:.8s"><rect x="372" y="362" width="44" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/><rect x="372" y="388" width="72" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/><rect x="372" y="414" width="30" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/></g>
+          <g class="a-fade" style="--d:0.8s;">
+            <path d="M326 240 L358.4 185.5" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="364,176 349.3,186.4 361.9,193.9" fill="#56716a"/>
+          </g>
+          <g class="a-fade" style="--d:0.8s;">
+            <path d="M326 320 L358.4 374.5" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="364,384 361.9,366.1 349.3,373.6" fill="#56716a"/>
+          </g>
+          <g class="a-fade" style="--d:1s;">
+            <path d="M470 170 L505.4 217.2" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="512,226 508.0,208.4 496.3,217.3" fill="#56716a"/>
+          </g>
+          <g class="a-fade" style="--d:1s;">
+            <path d="M470 390 L505.4 342.8" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="512,334 496.3,342.7 508.0,351.6" fill="#56716a"/>
+          </g>
+          <g class="a-pop" style="--d:1.2s;">
+            <rect x="470" y="234" width="146" height="92" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <text x="543.0" y="289.8" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">average</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <p class="src">Reference solution: <code>q_tta.py</code> in the notebook folder</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">Part 3</p>
+  <h1>Transfer learning</h1>
+  <p class="sub">Standing on the shoulders of pretrained models</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/04-Transfer-Learning.ipynb">04-Transfer-Learning.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/04-Transfer-Learning.ipynb">Open in Colab</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transfer learning</p>
+  <h2>Few images? Borrow what others learned</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;">
+      <figure style="--h:700px">
+        <svg viewBox="0 0 760 640" role="img" aria-label="A small robot stands on the shoulder of a giant one and looks through a telescope">
+          <path d="M20 620 H740" stroke="#dbe8e2" stroke-width="8" stroke-linecap="round"/>
+          <g transform="translate(320 430) scale(1.42)">
+            <rect x="-60" y="-150" width="120" height="92" rx="26" fill="#fff" stroke="#087d66" stroke-width="8"/>
+            <circle cx="-24" cy="-108" r="10" fill="#087d66"/><circle cx="24" cy="-108" r="10" fill="#087d66"/>
+            <path d="M-18 -84 q18 16 36 0" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round"/>
+            <rect x="-118" y="-54" width="236" height="130" rx="30" fill="#eaf6f1" stroke="#087d66" stroke-width="8"/>
+            <path d="M-38 78 V130 M38 78 V130" stroke="#087d66" stroke-width="16" stroke-linecap="round"/>
+          </g>
+          <text x="320" y="470" font-size="40" fill="#087d66" text-anchor="middle" font-weight="700">1.2M</text>
+          <text x="320" y="508" font-size="26" fill="#087d66" text-anchor="middle" font-weight="600">photos</text>
+          <g>
+            <g transform="translate(452 266) scale(0.62)">
+              <rect x="-60" y="-150" width="120" height="92" rx="26" fill="#fff" stroke="#a85a00" stroke-width="8"/>
+              <circle cx="-24" cy="-108" r="10" fill="#a85a00"/><circle cx="24" cy="-108" r="10" fill="#a85a00"/>
+              <path d="M-18 -84 q18 16 36 0" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round"/>
+              <rect x="-74" y="-54" width="148" height="130" rx="30" fill="#fff7e6" stroke="#a85a00" stroke-width="8"/>
+              <path d="M-38 78 V130 M38 78 V130" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/>
+            </g>
+            <path d="M490 194 L568 158" stroke="#142b28" stroke-width="20" stroke-linecap="round"/><path d="M568 158 L610 139" stroke="#142b28" stroke-width="30" stroke-linecap="butt"/>
+          </g>
+          <path class="a-pop" style="--d:.6s" d="M694 60 l9 22 24 2 -18 15 6 23 -21 -13 -20 13 5 -23 -18 -15 24 -2z" fill="#f3b63c"/>
+        </svg>
+      </figure>
+      <div class="stack">
+        <p class="big">A model trained on ImageNet already knows edges, textures, eyes and fur.</p>
+        <div class="card green"><h4>The giant</h4><p>Pretrained on ImageNet: 1,000 classes, about 1.2 million training photos.</p></div>
+        <div class="card amber"><h4>You</h4><p>Your own classes, with perhaps 100 photos each.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transfer learning</p>
+  <h2>torchvision: the weights know their preprocessing</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;">
+      <pre class="s"><code class="language-python">from torchvision.models import (
+    resnet50, ResNet50_Weights)
+
+weights = ResNet50_Weights.DEFAULT
+model = resnet50(weights=weights).to(device).eval()
+preprocess = weights.transforms()
+
+with torch.no_grad():
+    logits = model(preprocess(img)[None].to(device))
+probs = logits.softmax(1)[0]
+idx = probs.argmax().item()
+weights.meta["categories"][idx], probs[idx].item()</code></pre>
+      <div class="stack">
+        <div class="card green" data-step="1"><h4><code>weights.transforms()</code></h4><p>resize, crop and normalize exactly as in training</p></div>
+        <div class="card blue" data-step="2"><h4><code>[None]</code></h4><p>adds the batch dimension</p></div>
+        <div class="card violet" data-step="3"><h4><code>weights.meta</code></h4><p>class names and more, from the same object</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transfer learning</p>
+  <h2><span class="tag amber">Q</span> The five most likely classes</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:70px">
+      <div class="stack">
+        <p class="big">Print the 5 most likely classes and their probabilities.</p>
+        <div class="card amber"><h4>Hint</h4><p><code>torch.topk</code></p></div>
+        <p>Then try other images. When the model is wrong, is the right answer among the five?</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 640 420" role="img" aria-label="Five empty bars waiting for class names">
+          <g class="a-up" style="--d:0.00s"><rect x="0" y="6" width="220" height="56" rx="10" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/><text x="110" y="43" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">?</text><rect x="240" y="6" width="380" height="56" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+          <g class="a-up" style="--d:0.12s"><rect x="0" y="88" width="220" height="56" rx="10" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/><text x="110" y="125" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">?</text><rect x="240" y="88" width="210" height="56" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+          <g class="a-up" style="--d:0.24s"><rect x="0" y="170" width="220" height="56" rx="10" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/><text x="110" y="207" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">?</text><rect x="240" y="170" width="130" height="56" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+          <g class="a-up" style="--d:0.36s"><rect x="0" y="252" width="220" height="56" rx="10" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/><text x="110" y="289" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">?</text><rect x="240" y="252" width="80" height="56" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+          <g class="a-up" style="--d:0.48s"><rect x="0" y="334" width="220" height="56" rx="10" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/><text x="110" y="371" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">?</text><rect x="240" y="334" width="46" height="56" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+        </svg>
+        <figcaption>A schematic answer: names on the left, probabilities on the right</figcaption>
+      </figure>
+    </div>
+    <p class="src">Reference solution: <code>q_top5.py</code> in the notebook folder</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transfer learning</p>
+  <h2>Oxford-IIIT Pet: 37 breeds, few photos</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.35fr;">
+      <figure style="--h:560px">
+        <svg viewBox="0 0 760 500" role="img" aria-label="A drawing of a cat and a dog">
+          <ellipse cx="380" cy="470" rx="350" ry="20" fill="#eef4f2"/>
+          <g class="a-bob"><path d="M120 450 q-20 -170 90 -190 q110 20 90 190 z" fill="#f3c98b" stroke="#142b28" stroke-width="7"/><path d="M118 132 L136 48 L192 96 H232 L288 48 L304 132 q14 130 -94 134 q-108 -4 -92 -134z" fill="#f3c98b" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><circle cx="172" cy="162" r="11" fill="#142b28"/><circle cx="248" cy="162" r="11" fill="#142b28"/><path d="M200 188 h20 l-10 12 z" fill="#b3364a"/><path d="M210 200 q-14 22 -30 8 M210 200 q14 22 30 8" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/><path d="M96 180 L146 188 M96 214 L146 206 M324 180 L274 188 M324 214 L274 206" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M300 440 q80 -10 60 -100" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round"/><path d="M160 80 l12 26 M248 80 l-12 26" stroke="#a85a00" stroke-width="7" stroke-linecap="round"/></g>
+          <g class="a-bob" style="--d:-1.5s"><path d="M446 450 q-16 -160 100 -180 q116 20 100 180 z" fill="#fff" stroke="#142b28" stroke-width="7"/><path d="M452 150 q-6 -88 94 -92 q100 4 94 92 q-2 126 -94 130 q-92 -4 -94 -130z" fill="#fff" stroke="#142b28" stroke-width="7"/><path d="M462 88 q-62 -4 -58 84 q4 50 40 38 q22 -60 30 -112z" fill="#a85a00" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><path d="M630 88 q62 -4 58 84 q-4 50 -40 38 q-22 -60 -30 -112z" fill="#a85a00" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><circle cx="510" cy="152" r="11" fill="#142b28"/><circle cx="582" cy="152" r="11" fill="#142b28"/><ellipse cx="546" cy="196" rx="20" ry="14" fill="#142b28"/><path d="M546 210 q-16 28 -38 10 M546 210 q16 28 38 10" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/><path d="M536 232 q10 40 22 2" fill="#e88a98" stroke="#142b28" stroke-width="5"/></g>
+        </svg>
+      </figure>
+      <div class="stack">
+        <div class="cols" style="--n:3;gap:24px">
+          <div><div class="num">37</div><p>cat and dog breeds</p></div>
+          <div><div class="num blue">3680</div><p>training photos</p></div>
+          <div><div class="num amber">≈100</div><p>photos per breed</p></div>
+        </div>
+        <pre class="s"><code class="language-python">from datasets import load_dataset
+pets = load_dataset("timm/oxford-iiit-pet")
+class_names = pets["train"].features["label"].names</code></pre>
+        <p>Training from scratch is hard. With a pretrained model it is easy.</p>
+      </div>
+    </div>
+    <p class="src">Dataset: O. M. Parkhi, A. Vedaldi, A. Zisserman, C. V. Jawahar, Cats and Dogs, CVPR 2012</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transfer learning</p>
+  <h2>timm: keep the backbone, replace the head</h2>
+  <div class="body fill">
+    <figure style="--h:360px">
+      <svg viewBox="0 0 1700 330" role="img" aria-label="ConvNeXt backbone keeps its pretrained weights; the 1000-class head is replaced by a 37-class head">
+        <g>
+          <rect x="0" y="95" width="170" height="130" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+          <text x="85.0" y="151.9" font-size="27" fill="#56716a" text-anchor="middle" font-weight="700">photo</text>
+          <text x="85.0" y="187.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">224×224</text>
+        </g>
+        <g class="a-fade">
+          <path d="M176 160 L221.0 160.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="232,160 215.6,152.7 215.6,167.3" fill="#56716a"/>
+        </g>
+        <g class="a-pop" style="--d:0.0s;">
+          <rect x="240" y="95" width="190" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="335.0" y="151.9" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">stage 1</text>
+          <text x="335.0" y="187.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">96 channels</text>
+        </g>
+        <g class="a-pop" style="--d:0.15s;">
+          <rect x="445" y="95" width="190" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="540.0" y="151.9" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">stage 2</text>
+          <text x="540.0" y="187.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">192 channels</text>
+        </g>
+        <g class="a-pop" style="--d:0.3s;">
+          <rect x="650" y="95" width="190" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="745.0" y="151.9" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">stage 3</text>
+          <text x="745.0" y="187.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">384 channels</text>
+        </g>
+        <g class="a-pop" style="--d:0.44999999999999996s;">
+          <rect x="855" y="95" width="190" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="950.0" y="151.9" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">stage 4</text>
+          <text x="950.0" y="187.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">768 channels</text>
+        </g>
+        <path d="M240 66 V50 H1045 V66" fill="none" stroke="#087d66" stroke-width="4"/>
+        <text x="642" y="34" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">backbone, pretrained</text>
+        <g class="a-fade">
+          <path d="M1051 160 L1101.0 160.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1112,160 1095.6,152.7 1095.6,167.3" fill="#56716a"/>
+        </g>
+        <g class="a-fade" opacity=".55"><rect x="1120" y="20" width="250" height="110" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3" stroke-dasharray="10 8"/><text x="1245" y="68" font-size="27" fill="#56716a" text-anchor="middle" font-weight="600">1000 classes</text><text x="1245" y="102" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">ImageNet head</text><path d="M1132 118 L1358 32" stroke="#b3364a" stroke-width="7"/></g>
+        <g class="a-pop" style="--d:0.9s;">
+          <rect x="1120" y="185" width="250" height="120" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1245.0" y="236.6" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">37 classes</text>
+          <text x="1245.0" y="273.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">new, random</text>
+        </g>
+        <text class="a-fade" style="font-family:var(--mono);--d:1.1s;" x="1400" y="238" font-size="26" fill="#a85a00" text-anchor="start" font-weight="700">768 × 37 + 37</text>
+        <text class="a-fade" style="--d:1.1s;" x="1400" y="274" font-size="26" fill="#a85a00" text-anchor="start" font-weight="600">= 28,453 weights</text>
+      </svg>
+    </figure>
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;">
+      <pre class="s"><code class="language-python">model = timm.create_model(
+    "convnext_tiny.fb_in22k_ft_in1k",
+    pretrained=True, num_classes=37)</code></pre>
+      <div class="stack">
+        <p><a href="https://github.com/huggingface/pytorch-image-models">timm</a> collects over a thousand image models with pretrained weights.</p>
+        <pre class="s"><code class="language-python">timm.list_models("convnext*", pretrained=True)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transfer learning</p>
+  <h2>Data: let the model describe its input</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;">
+      <pre class="s"><code class="language-python">data_cfg = timm.data.resolve_model_data_config(model)
+train_tf = timm.data.create_transform(
+    **data_cfg, is_training=True)
+test_tf  = timm.data.create_transform(
+    **data_cfg, is_training=False)
+
+train_ds = pets["train"].with_transform(
+    make_transform(train_tf))
+train_loader = DataLoader(
+    train_ds, batch_size=64, shuffle=True,
+    num_workers=NUM_WORKERS,
+    collate_fn=collate, drop_last=True)</code></pre>
+      <div class="stack">
+        <div class="card green"><h4><code>with_transform</code></h4><p>runs on every read: a new crop each epoch</p></div>
+        <div class="card blue"><h4><code>collate_fn</code></h4><p>stacks pictures and labels from 🤗 dicts</p></div>
+        <div class="card violet"><h4>Back to the <code>DataLoader</code></h4><p>workers decode and resize the photos</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transfer learning</p>
+  <h2>Two ways to train it</h2>
+  <div class="body fill">
+    <figure style="--h:400px">
+      <svg viewBox="0 0 1700 380" role="img" aria-label="Linear probing trains only the head; fine-tuning trains everything">
+        <text x="395" y="34" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">1. Linear probing</text>
+        <g class="a-pop" style="--d:0.0s;">
+          <rect x="0" y="80" width="136" height="190" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="68.0" y="183.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">stage 1</text>
+        </g>
+        <g class="a-pop" style="--d:0.5s" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"><path d="M68 200 V244" transform="rotate(0 68 222)"/><path d="M68 200 V244" transform="rotate(60 68 222)"/><path d="M68 200 V244" transform="rotate(120 68 222)"/></g>
+        <g class="a-pop" style="--d:0.1s;">
+          <rect x="150" y="80" width="136" height="190" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="218.0" y="183.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">stage 2</text>
+        </g>
+        <g class="a-pop" style="--d:0.6s" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"><path d="M218 200 V244" transform="rotate(0 218 222)"/><path d="M218 200 V244" transform="rotate(60 218 222)"/><path d="M218 200 V244" transform="rotate(120 218 222)"/></g>
+        <g class="a-pop" style="--d:0.2s;">
+          <rect x="300" y="80" width="136" height="190" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="368.0" y="183.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">stage 3</text>
+        </g>
+        <g class="a-pop" style="--d:0.7s" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"><path d="M368 200 V244" transform="rotate(0 368 222)"/><path d="M368 200 V244" transform="rotate(60 368 222)"/><path d="M368 200 V244" transform="rotate(120 368 222)"/></g>
+        <g class="a-pop" style="--d:0.30000000000000004s;">
+          <rect x="450" y="80" width="136" height="190" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="518.0" y="183.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">stage 4</text>
+        </g>
+        <g class="a-pop" style="--d:0.8s" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"><path d="M518 200 V244" transform="rotate(0 518 222)"/><path d="M518 200 V244" transform="rotate(60 518 222)"/><path d="M518 200 V244" transform="rotate(120 518 222)"/></g>
+        <g class="a-pop" style="--d:0.5s;">
+          <rect x="620" y="80" width="170" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="705.0" y="167.2" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="700">head</text>
+          <text x="705.0" y="201.0" font-size="24" fill="#142b28" text-anchor="middle" font-weight="500">37 classes</text>
+        </g>
+        <g class="a-fade" style="--d:1s;">
+          <path d="M784 320 L637.0 320.0" fill="none" stroke="#a85a00" stroke-width="7"/>
+          <polygon points="626,320 642.4,327.3 642.4,312.7" fill="#a85a00"/>
+        </g>
+        <text class="a-fade" style="--d:1s;" x="705" y="362" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="600">gradients</text>
+        <text x="1295" y="34" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700">2. Fine-tuning</text>
+        <g class="a-pop" style="--d:0.0s;">
+          <rect x="900" y="80" width="136" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="968.0" y="183.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="700">stage 1</text>
+        </g>
+        <g class="a-pop" style="--d:0.1s;">
+          <rect x="1050" y="80" width="136" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1118.0" y="183.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="700">stage 2</text>
+        </g>
+        <g class="a-pop" style="--d:0.2s;">
+          <rect x="1200" y="80" width="136" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1268.0" y="183.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="700">stage 3</text>
+        </g>
+        <g class="a-pop" style="--d:0.30000000000000004s;">
+          <rect x="1350" y="80" width="136" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1418.0" y="183.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="700">stage 4</text>
+        </g>
+        <g class="a-pop" style="--d:0.5s;">
+          <rect x="1520" y="80" width="170" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1605.0" y="167.2" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="700">head</text>
+          <text x="1605.0" y="201.0" font-size="24" fill="#142b28" text-anchor="middle" font-weight="500">37 classes</text>
+        </g>
+        <g class="a-fade" style="--d:1s;">
+          <path d="M1684 320 L917.0 320.0" fill="none" stroke="#a85a00" stroke-width="7"/>
+          <polygon points="906,320 922.4,327.3 922.4,312.7" fill="#a85a00"/>
+        </g>
+        <text class="a-fade" style="--d:1s;" x="1295" y="362" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="600">gradients</text>
+      </svg>
+    </figure>
+    <div class="cols">
+      <div class="stack">
+        <pre class="s"><code class="language-python">for p in model.parameters():
+    p.requires_grad = False
+head = model.get_classifier()
+for p in head.parameters():
+    p.requires_grad = True</code></pre>
+        <p>Fast, and less prone to overfitting.</p>
+      </div>
+      <div class="stack">
+        <pre class="s"><code class="language-python">for p in model.parameters():
+    p.requires_grad = True
+fit(model, model.parameters(),
+    epochs=3, lr=1e-4)</code></pre>
+        <p>With a <em>smaller</em> learning rate, usually a bit better.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transfer learning</p>
+  <h2>The same <code>fit()</code>, other settings</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>ResNet9 from scratch</th><th>Linear probing</th><th>Fine-tuning</th></tr>
+      <tr><td>Trained parameters</td><td>6.6M</td><td>28,453</td><td>all of ConvNeXt-Tiny</td></tr>
+      <tr><td>Epochs</td><td>10</td><td>2</td><td>3</td></tr>
+      <tr class="hl"><td>Peak learning rate</td><td>2 × 10<sup>−3</sup></td><td>1 × 10<sup>−3</sup></td><td><b>1 × 10<sup>−4</sup></b></td></tr>
+      <tr><td>Weight decay</td><td>5 × 10<sup>−4</sup></td><td>0.05</td><td>0.05</td></tr>
+      <tr><td>Warm-up</td><td>30% of the steps</td><td>10%</td><td>10%</td></tr>
+      <tr><td>Batch size</td><td>512</td><td>64</td><td>64</td></tr>
+    </table>
+    <div class="callout">Pretrained weights are already good. Large steps would <em>destroy</em> what they already know.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transfer learning</p>
+  <h2><span class="tag amber">Q</span> DINOv2 features and a classic classifier</h2>
+  <div class="body fill">
+    <figure style="--h:260px">
+      <svg viewBox="0 0 1700 240" role="img" aria-label="Photos go through a frozen DINOv2, features go to logistic regression">
+        <g class="a-pop" style="--d:0.0s;">
+          <rect x="0" y="50" width="230" height="130" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+          <text x="115.0" y="106.9" font-size="27" fill="#56716a" text-anchor="middle" font-weight="700">photos</text>
+          <text x="115.0" y="142.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">no labels needed</text>
+        </g>
+        <g class="a-pop" style="--d:0.25s;">
+          <rect x="320" y="50" width="380" height="130" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+          <text x="510.0" y="106.9" font-size="27" fill="#6a45b0" text-anchor="middle" font-weight="700">DINOv2-small</text>
+          <text x="510.0" y="142.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">frozen Vision Transformer</text>
+        </g>
+        <g class="a-pop" style="--d:0.5s;">
+          <rect x="790" y="50" width="340" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="960.0" y="106.9" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">pooler_output</text>
+          <text x="960.0" y="142.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">one vector per photo</text>
+        </g>
+        <g class="a-pop" style="--d:0.75s;">
+          <rect x="1220" y="50" width="460" height="130" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="1450.0" y="106.9" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700">LogisticRegression</text>
+          <text x="1450.0" y="142.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">scikit-learn, with labels</text>
+        </g>
+        <g class="a-fade" style="--d:0.2s;">
+          <path d="M236 115 L303.0 115.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="314,115 297.6,107.7 297.6,122.3" fill="#56716a"/>
+        </g>
+        <g class="a-fade" style="--d:0.45s;">
+          <path d="M706 115 L773.0 115.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="784,115 767.6,107.7 767.6,122.3" fill="#56716a"/>
+        </g>
+        <g class="a-fade" style="--d:0.7s;">
+          <path d="M1136 115 L1203.0 115.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1214,115 1197.6,107.7 1197.6,122.3" fill="#56716a"/>
+        </g>
+      </svg>
+    </figure>
+    <div class="cols mid" style="grid-template-columns:1fr 1.5fr;gap:60px">
+      <div class="stack">
+        <p><a href="https://huggingface.co/facebook/dinov2-small">DINOv2</a> was trained with self-supervised learning: it <em>never saw any labels</em>, yet its features are extremely useful.</p>
+      </div>
+      <ol>
+        <li>Load <code>facebook/dinov2-small</code> with <code>AutoImageProcessor</code> and <code>AutoModel</code> from <code>transformers</code>.</li>
+        <li>Take the <code>pooler_output</code> (the CLS token features) of each image.</li>
+        <li>Train scikit-learn’s <code>LogisticRegression</code> and check the test accuracy.</li>
+      </ol>
+    </div>
+    <p class="src">Reference solution: <code>q_dinov2.py</code> in the notebook folder</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>Before you train the next model</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;">
+      <div class="card green"><h3>Data</h3><ul>
+        <li>Can you index it? Map-style.</li>
+        <li>A stream? Shard it, and buffer the shuffle.</li>
+        <li>Fits on the GPU? Keep it there.</li>
+      </ul></div>
+      <div class="card blue"><h3>Loop</h3><ul>
+        <li>T4: fp16 with <code>GradScaler</code>.</li>
+        <li>Newer GPU: bf16 without it.</li>
+        <li>Step the schedule once per batch.</li>
+      </ul></div>
+      <div class="card amber"><h3>Model</h3><ul>
+        <li>Few images? Start pretrained.</li>
+        <li>Train the head first.</li>
+        <li>Then everything, with a small learning rate.</li>
+      </ul></div>
+    </div>
+    <div class="callout">Images per second is one line of code. Print it, change one thing, and look again.</div>
+    <p class="src">Further reading: <a href="https://docs.pytorch.org/docs/stable/data.html">torch.utils.data</a> · <a href="https://docs.pytorch.org/tutorials/beginner/basics/data_tutorial.html">Datasets and DataLoaders tutorial</a> · <a href="https://docs.python.org/3/library/multiprocessing.html#contexts-and-start-methods">multiprocessing start methods</a> · <a href="https://huggingface.co/docs/datasets/stream">🤗 datasets streaming</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

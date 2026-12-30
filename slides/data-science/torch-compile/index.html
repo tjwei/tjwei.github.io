@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>torch.compile and Friends｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · torch.compile and Friends">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+  .art{position:absolute!important;right:110px;z-index:1}
+  .art svg{display:block;width:100%;height:auto}
+  .body>pre,.stack>pre{flex:none}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>torch.compile<br>and Friends</h1>
+  <p class="sub">How the compiler works,<br>what can go wrong, and other<br>advanced PyTorch tools</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+  <div class="art" style="width:780px;right:90px">
+    <svg viewBox="0 0 780 520" role="img" aria-label="A friendly machine on a conveyor belt turns a page of Python code into one compact chip">
+      <!-- belt -->
+      <rect x="10" y="400" width="760" height="44" rx="22" fill="#eef4f2" stroke="#142b28" stroke-width="5"/>
+      <g fill="#fff" stroke="#142b28" stroke-width="5"><circle cx="34" cy="422" r="11"/><circle cx="212" cy="422" r="11"/><circle cx="390" cy="422" r="11"/><circle cx="568" cy="422" r="11"/><circle cx="746" cy="422" r="11"/></g>
+      <path d="M110 446v60M670 446v60M80 506h60M640 506h60" stroke="#142b28" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <!-- page of code going in -->
+      <g class="a-fade">
+        <path d="M30 236h104l36 36v128H30z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M134 236v36h36" fill="#eaf6f1" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M50 278h46M50 304h84M66 330h70M66 356h52M50 380h40" stroke-width="9" stroke-linecap="round" stroke="#087d66" fill="none"/>
+        <path d="M66 330h26M50 278h18" stroke-width="9" stroke-linecap="round" stroke="#6a45b0" fill="none"/>
+      </g>
+      <!-- the machine -->
+      <rect x="236" y="140" width="300" height="262" rx="34" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+      <path d="M236 316h-26a14 14 0 0 1-14-14v-26a14 14 0 0 1 14-14h26M536 316h26a14 14 0 0 0 14-14v-26a14 14 0 0 0-14-14h-26" fill="#bfe0d3" stroke="#142b28" stroke-width="6"/>
+      <path d="M300 140V84h52v56" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+      <g class="a-bob" fill="#fff" stroke="#142b28" stroke-width="5"><circle cx="330" cy="48" r="17"/><circle cx="366" cy="22" r="12"/></g>
+      <rect x="278" y="180" width="216" height="104" rx="26" fill="#fff" stroke="#142b28" stroke-width="5"/>
+      <g fill="#142b28"><ellipse cx="342" cy="224" rx="11" ry="15"/><ellipse cx="430" cy="224" rx="11" ry="15"/></g>
+      <path d="M364 250q22 20 44 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+      <g fill="#f2c9cf"><circle cx="314" cy="250" r="11"/><circle cx="458" cy="250" r="11"/></g>
+      <g stroke="#142b28" stroke-width="5"><circle cx="318" cy="342" r="24" fill="#f3dba8"/><circle cx="386" cy="342" r="24" fill="#c6dcf3"/><circle cx="454" cy="342" r="24" fill="#dccff2"/></g>
+      <path d="M318 342l12-14M386 342v-18M454 342l14 11" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+      <!-- the compact result -->
+      <g class="a-pop" style="--d:.5s">
+        <path d="M622 330h-18M622 360h-18M730 330h18M730 360h18M650 298v-18M676 298v-18M702 298v-18" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+        <rect x="622" y="298" width="108" height="100" rx="16" fill="#087d66" stroke="#142b28" stroke-width="6"/>
+        <path d="M682 312l-26 38h18l-8 32 30-42h-18z" fill="#fff"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Outline</p>
+  <h2>Ten tools, one question: where does the time go?</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h3>The compiler</h3><ol><li>Eager mode vs. graphs</li><li>How <code>torch.compile</code> works</li><li>Guards and recompilation</li><li>Graph breaks</li><li>Compile options</li></ol></div>
+      <div class="card blue"><h3>Whole-model tools</h3><ol start="6"><li><code>torch.export</code></li><li><code>torch.func</code></li></ol></div>
+      <div class="card amber"><h3>Speed and memory</h3><ol start="8"><li>Activation checkpointing</li><li><code>torch.profiler</code></li><li>FlexAttention</li></ol></div>
+    </div>
+    <p class="row"><span class="tag">Notebook</span> <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/07-Advanced-PyTorch.ipynb">05-pytorch/07-Advanced-PyTorch.ipynb</a> <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/07-Advanced-PyTorch.ipynb">Open in Colab</a> <span class="muted">runs on a T4, a TPU or a CPU</span></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>Eager mode<br>vs. graphs</h1>
+  <p class="sub">Why compile at all?</p>
+  <div class="art" style="width:620px;right:130px">
+    <svg viewBox="0 0 620 420" role="img" aria-label="A cook carries one ingredient at a time from a far shelf; a second cook carries a full tray">
+      <path d="M20 390h580" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+      <!-- one parcel at a time -->
+      <g stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="120" cy="130" r="42" fill="#fff"/>
+        <path d="M80 330q-6-140 40-150q46 10 40 150z" fill="#f3dba8"/>
+        <path d="M104 330v58M136 330v58M150 220l62 14" fill="none"/>
+        <rect x="210" y="206" width="46" height="46" rx="8" fill="#fdf0f1"/>
+        <path d="M106 146q14-9 28 0" fill="none"/>
+      </g>
+      <g fill="#142b28"><circle cx="106" cy="126" r="5"/><circle cx="134" cy="126" r="5"/></g>
+      <!-- a full tray -->
+      <g stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" class="a-bob">
+        <circle cx="400" cy="130" r="42" fill="#fff"/>
+        <path d="M360 330q-6-140 40-150q46 10 40 150z" fill="#bfe0d3"/>
+        <path d="M384 330v52M416 330v52M430 220l34 26" fill="none"/>
+        <path d="M456 250h142" stroke-width="9"/>
+        <rect x="466" y="200" width="42" height="46" rx="8" fill="#eaf6f1"/><rect x="512" y="200" width="42" height="46" rx="8" fill="#edf4fc"/><rect x="558" y="200" width="36" height="46" rx="8" fill="#f4effc"/>
+        <path d="M384 144q16 14 32 0" fill="none"/>
+      </g>
+      <g fill="#142b28" class="a-bob"><circle cx="386" cy="124" r="5"/><circle cx="414" cy="124" r="5"/></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">1 · Eager mode vs. graphs</p>
+  <h2>Eager mode: every line launches a kernel, right now</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.18fr 1fr">
+      <pre class="l"><code class="language-python">h = x @ W         # one kernel
+h = h + b         # one kernel
+print(h.mean())   # look at any time
+y = torch.relu(h) # one kernel</code></pre>
+      <div class="callout">This is why PyTorch feels like NumPy and is <em>easy to debug</em>.</div>
+    </div>
+    <div class="cols" style="--n:3">
+      <div class="card amber" data-step="1"><h4>Python overhead</h4><p>Interpreter plus dispatcher: a few microseconds per operation. With small tensors the GPU sits idle.</p></div>
+      <div class="card rose" data-step="2"><h4>No fusion</h4><p>Each kernel reads its input from memory and writes its output back.</p></div>
+      <div class="card violet" data-step="3"><h4>No global view</h4><p>Each operation is optimized on its own, never as part of the whole.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">1 · Eager mode vs. graphs</p>
+  <h2><code>y = torch.relu(x * 2 + 1)</code>: three kernels, or one</h2>
+  <div class="body fill">
+    <canvas data-demo="kernels" width="1696" height="650"></canvas>
+    <p class="center"><span class="blue"><b class="blue">Blue</b> reads</span>, <span class="rose"><b class="rose">red</b> writes</span>. Memory traffic, not arithmetic, is often the real limit.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">1 · Eager mode vs. graphs</p>
+  <h2>The same function, measured</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card stack">
+        <h3>20 million numbers</h3>
+        <svg viewBox="0 0 720 230" role="img" aria-label="Eager 64 milliseconds, compiled 23 milliseconds">
+          <text x="0" y="66" font-size="28" fill="#56716a">eager</text><rect class="a-grow" x="150" y="30" width="440" height="56" rx="8" fill="#d6e0dd"/><text x="606" y="68" font-size="32" font-weight="700" fill="#142b28">64 ms</text>
+          <text x="0" y="166" font-size="28" fill="#56716a">compiled</text><rect class="a-grow" x="150" y="130" width="158" height="56" rx="8" fill="#087d66"/><text x="324" y="168" font-size="32" font-weight="700" fill="#087d66">23 ms</text>
+        </svg>
+        <p>Fusion wins: one pass over the memory.</p>
+      </div>
+      <div class="card stack">
+        <h3>8 numbers</h3>
+        <svg viewBox="0 0 720 230" role="img" aria-label="Eager 5 microseconds, compiled 10 microseconds">
+          <text x="0" y="66" font-size="28" fill="#56716a">eager</text><rect class="a-grow" x="150" y="30" width="220" height="56" rx="8" fill="#d6e0dd"/><text x="386" y="68" font-size="32" font-weight="700" fill="#142b28">5 µs</text>
+          <text x="0" y="166" font-size="28" fill="#56716a">compiled</text><rect class="a-grow" x="150" y="130" width="440" height="56" rx="8" fill="#a85a00"/><text x="606" y="168" font-size="32" font-weight="700" fill="#a85a00">10 µs</text>
+        </svg>
+        <p>Too little work: entering the compiled code costs more than it saves.</p>
+      </div>
+    </div>
+    <p class="src center">torch.relu(x * 2 + 1), PyTorch 2.16, one core of a cloud CPU</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">1 · Eager mode vs. graphs</p>
+  <h2>The offer: keep writing normal PyTorch</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python" style="font-size:46px">model = torch.compile(model)   # PyTorch 2.0+</code></pre>
+    <p class="big">A compiler that sees the whole computation as a <em>graph</em> can</p>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h3>fuse</h3><p>operations into fewer kernels</p></div>
+      <div class="card blue"><h3 class="blue">skip</h3><p>the Python between operations</p></div>
+      <div class="card violet"><h3 class="violet">choose</h3><p>better kernels for the whole job</p></div>
+    </div>
+    <p class="muted">It also works on a single function, with the decorator <code>@torch.compile</code>. Code examples for whole training steps: <a href="../pytorch-optimization/">PyTorch Optimization</a>.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>How torch.compile<br>works</h1>
+  <p class="sub">Three stations on one assembly line:<br>Dynamo, AOTAutograd, Inductor</p>
+  <div class="art" style="width:620px;right:130px">
+    <svg viewBox="0 0 620 380" role="img" aria-label="A magnifying glass reads a listing of bytecode">
+      <g stroke="#142b28" stroke-width="5" stroke-linejoin="round"><path d="M40 20h300l60 60v280H40z" fill="#fff"/><path d="M340 20v60h60" fill="#eaf6f1"/></g>
+      <g stroke-width="12" stroke-linecap="round" fill="none"><path d="M84 90h90M196 90h70M84 134h60M166 134h130M84 178h110M84 222h70M176 222h150M84 266h90M84 310h50M156 310h90" stroke="#dbe8e2"/><path d="M84 90h40M84 178h40M84 266h40" stroke="#dccff2"/></g>
+      <g class="a-bob"><path d="M452 296l90 72" stroke="#142b28" stroke-width="30" stroke-linecap="round"/><path d="M452 296l90 72" stroke="#f3dba8" stroke-width="18" stroke-linecap="round"/><circle cx="376" cy="222" r="104" fill="#eaf6f1" stroke="#142b28" stroke-width="8"/><g font-size="25" font-weight="700" fill="#087d66" text-anchor="middle"><text x="376" y="184" style="font-family:var(--mono)">LOAD_FAST</text><text x="376" y="230" style="font-family:var(--mono)" fill="#6a45b0">BINARY_OP</text><text x="376" y="276" style="font-family:var(--mono)">CALL</text></g></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">2 · How it works</p>
+  <h2>From Python code to fast kernels</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 700" style="--h:720px" role="img" aria-label="Python code goes through TorchDynamo, AOTAutograd and a backend and becomes cached compiled code">
+        <defs><marker id="ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1l10 5-10 5z" fill="#56716a"/></marker></defs>
+        <!-- products on the belt -->
+        <path d="M20 470H1676" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+        <path class="a-flow" d="M20 492H1676" stroke="#bfe0d3" stroke-width="8" fill="none"/>
+        <g font-size="25" text-anchor="middle" fill="#142b28">
+          <g><path d="M34 322h118l32 32v112H34z" fill="#fff" stroke="#142b28" stroke-width="4"/><path d="M58 366h58M58 392h92M74 418h70M58 444h50" stroke="#6a45b0" stroke-width="8" stroke-linecap="round"/><text x="109" y="545" font-weight="700">your code</text></g>
+          <g data-step="1"><g fill="#eaf6f1" stroke="#087d66" stroke-width="4"><circle cx="558" cy="330" r="22"/><circle cx="558" cy="392" r="22"/><circle cx="558" cy="446" r="18"/></g><path d="M558 352v18M558 414v14" stroke="#087d66" stroke-width="5"/><text x="558" y="545" font-weight="700">FX graph</text><text x="558" y="580" fill="#56716a" font-size="23">forward</text></g>
+          <g data-step="2"><g stroke-width="4"><g fill="#eaf6f1" stroke="#087d66"><circle cx="984" cy="322" r="15"/><circle cx="984" cy="366" r="15"/><circle cx="984" cy="410" r="15"/><circle cx="984" cy="450" r="13"/></g><g fill="#fff7e6" stroke="#a85a00"><circle cx="1050" cy="322" r="15"/><circle cx="1050" cy="366" r="15"/><circle cx="1050" cy="410" r="15"/><circle cx="1050" cy="450" r="13"/></g></g><path d="M999 450h38" stroke="#56716a" stroke-width="4"/><text x="1017" y="545" font-weight="700">primitive ops</text><text x="1017" y="580" fill="#56716a" font-size="23">forward + backward</text></g>
+          <g data-step="3"><rect x="1534" y="352" width="112" height="104" rx="16" fill="#087d66" stroke="#142b28" stroke-width="4"/><path d="M1596 366l-28 40h20l-8 36 32-46h-20z" fill="#fff"/><text x="1590" y="545" font-weight="700">fast code</text><text x="1590" y="580" fill="#56716a" font-size="23">cached, reused</text></g>
+        </g>
+        <!-- stations -->
+        <g data-step="1"><rect x="214" y="60" width="260" height="410" rx="28" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><text x="344" y="120" font-size="32" font-weight="750" fill="#087d66" text-anchor="middle">TorchDynamo</text>
+          <g font-size="24" fill="#142b28" text-anchor="middle"><text x="344" y="180">reads the Python</text><text x="344" y="212">bytecode, records</text><text x="344" y="244">operations, and</text><text x="344" y="276">installs guards</text></g>
+          <circle cx="330" cy="370" r="40" fill="#fff" stroke="#087d66" stroke-width="7"/><path d="M360 400l34 34" stroke="#087d66" stroke-width="12" stroke-linecap="round"/><path d="M312 362h36M312 380h24" stroke="#6a45b0" stroke-width="6" stroke-linecap="round"/></g>
+        <g data-step="2"><rect x="642" y="60" width="270" height="410" rx="28" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><text x="777" y="120" font-size="32" font-weight="750" fill="#a85a00" text-anchor="middle">AOTAutograd</text>
+          <g font-size="24" fill="#142b28" text-anchor="middle"><text x="777" y="180">traces the backward</text><text x="777" y="212">pass in advance, and</text><text x="777" y="244">splits big ops into</text><text x="777" y="276">~250 primitive ones</text></g>
+          <path d="M717 356h100M737 336l-22 20 22 20M837 410h-100M817 390l22 20-22 20" fill="none" stroke="#a85a00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g data-step="3"><rect x="1122" y="60" width="356" height="410" rx="28" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><text x="1300" y="120" font-size="32" font-weight="750" fill="#1d5fae" text-anchor="middle">backend</text>
+          <g font-size="24" fill="#142b28"><text x="1148" y="186" font-weight="700" style="font-family:var(--mono)">"inductor"</text><text x="1318" y="186">default</text><text x="1148" y="222">Triton kernels (GPU),</text><text x="1148" y="254">C++ and OpenMP (CPU)</text><text x="1148" y="312" font-weight="700" style="font-family:var(--mono)">"tpu"</text><text x="1148" y="348">XLA, for TPUs</text></g>
+          <path d="M1240 420h120" stroke="#1d5fae" stroke-width="10" stroke-linecap="round"/><circle cx="1262" cy="420" r="16" fill="#fff" stroke="#1d5fae" stroke-width="7"/><circle cx="1330" cy="420" r="16" fill="#fff" stroke="#1d5fae" stroke-width="7"/></g>
+        <text x="848" y="668" font-size="27" fill="#56716a" text-anchor="middle">The result is cached, so the next call goes straight to the fast code.</text>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">2 · How it works</p>
+  <h2>TorchDynamo does not try to understand all of Python</h2>
+  <div class="body">
+    <p class="big">It runs your function under a <em>bytecode interpreter</em>, and sorts what it sees:</p>
+    <div class="cols">
+      <div class="card green stack"><h3>PyTorch operations</h3><p><code>x @ w</code>, <code>h * 2</code>, <code>torch.relu(h)</code></p><p class="big"><b class="green">recorded</b> into the graph</p></div>
+      <div class="card amber stack"><h3>Ordinary Python</h3><p>loops, <code>if</code> on Python values, function calls</p><p class="big"><b class="amber">executed</b> while tracing, then gone</p></div>
+    </div>
+    <div class="callout" data-step="1">A <code>for</code> loop over 6 layers becomes <em>6 copies of the layer</em> in the graph.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">2 · How it works</p>
+  <h2>Watch a loop disappear</h2>
+  <div class="body fill">
+    <canvas data-demo="unroll" width="1696" height="540"></canvas>
+    <p class="center muted">Each operation is recorded as Dynamo runs into it. Click the picture to play it again.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">2 · How it works</p>
+  <h2>See it yourself: a backend that only prints the graph</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1.02fr 1fr">
+      <div class="stack">
+        <h4>A backend is a function that receives the graph</h4>
+        <pre class="s"><code class="language-python">def show_graph_backend(gm, example_inputs):
+    print(gm.code)
+    return gm.forward   # run it as it is
+
+def f(x, w):
+    h = x @ w
+    for _ in range(2):
+        h = torch.relu(h * 2 + 1)
+    return h.sum()
+
+f_compiled = torch.compile(
+    f, backend=show_graph_backend)
+f_compiled(x, w)</code></pre>
+      </div>
+      <div class="stack">
+        <h4>What it prints</h4>
+        <pre class="s"><code class="language-python">def forward(self, L_x_, L_w_):
+    h = l_x_ @ l_w_
+    mul = h * 2
+    add = mul + 1
+    h_1 = torch.relu(add)
+    mul_1 = h_1 * 2
+    add_1 = mul_1 + 1
+    h_2 = torch.relu(add_1)
+    sum_1 = h_2.sum()
+    return (sum_1,)</code></pre>
+        <p class="src">PyTorch 2.16; the lines that rename the inputs and free each variable are left out</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Guards and<br>recompilation</h1>
+  <p class="sub">When is the old compiled code still valid?</p>
+  <div class="art" style="width:640px;right:130px">
+    <svg viewBox="0 0 640 440" role="img" aria-label="A guard at a checkpoint looks at the size of an arriving tensor">
+      <path d="M20 410h600" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+      <g stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="420" y="130" width="150" height="280" fill="#eaf6f1"/><path d="M400 130l95-64 95 64z" fill="#087d66"/><rect x="444" y="168" width="102" height="96" rx="10" fill="#fff"/>
+        <circle cx="495" cy="222" r="30" fill="#fff"/><path d="M462 208q33-34 66 0z" fill="#1d5fae"/><path d="M484 236q11 8 22 0" fill="none"/>
+        <rect x="452" y="264" width="86" height="0"/>
+        <rect x="396" y="286" width="24" height="124" fill="#f3dba8"/>
+      </g>
+      <g fill="#142b28"><circle cx="485" cy="221" r="4.5"/><circle cx="505" cy="221" r="4.5"/></g>
+      <!-- barrier -->
+      <g><rect x="180" y="296" width="224" height="24" rx="12" fill="#fff" stroke="#142b28" stroke-width="5"/><path d="M210 298l-12 20M262 298l-12 20M314 298l-12 20M366 298l-12 20" stroke="#b3364a" stroke-width="14"/></g>
+      <!-- the tensor -->
+      <g class="a-bob"><g fill="#edf4fc" stroke="#1d5fae" stroke-width="5"><rect x="34" y="220" width="56" height="56" rx="8"/><rect x="90" y="220" width="56" height="56" rx="8"/><rect x="34" y="276" width="56" height="56" rx="8"/><rect x="90" y="276" width="56" height="56" rx="8"/></g><g fill="#142b28"><circle cx="76" cy="268" r="6"/><circle cx="106" cy="268" r="6"/></g><path d="M80 288q11 9 22 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M62 334v52M118 334v52" stroke="#1d5fae" stroke-width="8" stroke-linecap="round"/><path d="M46 388h22M108 388h22" stroke="#1d5fae" stroke-width="8" stroke-linecap="round"/></g>
+      <g class="a-pop" style="--d:.5s"><path d="M236 60h140a18 18 0 0 1 18 18v54a18 18 0 0 1-18 18h-6l26 34-60-34H236a18 18 0 0 1-18-18V78a18 18 0 0 1 18-18z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/><text x="306" y="115" font-size="30" font-weight="700" text-anchor="middle" fill="#142b28">shape?</text></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">3 · Guards and recompilation</p>
+  <h2>A compiled graph is valid only under its assumptions</h2>
+  <div class="body">
+    <div class="cols" style="--n:4;gap:24px">
+      <div class="card"><h4>Tensors</h4><p>shape, dtype, device</p></div>
+      <div class="card"><h4>Python values</h4><p>variables used in an <code>if</code></p></div>
+      <div class="card"><h4>Model mode</h4><p><code>train()</code> or <code>eval()</code></p></div>
+      <div class="card"><h4>And so on</h4><p>whatever tracing relied on</p></div>
+    </div>
+    <p class="big center">Dynamo writes each assumption down as a <em>guard</em>, and checks them (cheaply) at every call.</p>
+    <div class="cols">
+      <div class="callout" data-step="1"><b>All pass:</b> reuse the cached compiled code.</div>
+      <div class="callout amber" data-step="2"><b>One fails:</b> recompile for the new situation, and cache that too.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">3 · Guards and recompilation</p>
+  <h2>Five calls, three compilations</h2>
+  <div class="body fill">
+    <canvas data-demo="guards" width="1696" height="560"></canvas>
+    <p class="center">The first size change makes that dimension <em>dynamic</em>, so size 16 reuses version 1.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">3 · Guards and recompilation</p>
+  <h2>Ask PyTorch why it recompiled</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1.12fr">
+      <div class="stack">
+        <h4>Turn on the log</h4>
+        <pre class="s"><code class="language-python">torch._logging.set_logs(recompiles=True)
+
+@torch.compile(backend="eager")
+def scale(x):
+    return x * 2
+
+scale(torch.randn(4))
+scale(torch.randn(4))
+scale(torch.randn(8))
+scale(torch.randn(16))
+scale(torch.randn(16,
+      dtype=torch.float64))</code></pre>
+      </div>
+      <div class="stack">
+        <h4>What it says</h4>
+        <pre class="s"><code>Recompiling function scale
+  triggered by the following guard failure(s):
+  - 0/0: tensor 'x' size mismatch
+         at index 0. expected 4, actual 8
+
+Recompiling function scale
+  triggered by the following guard failure(s):
+  - 0/1: tensor 'x' dtype mismatch.
+         expected Float, actual Double</code></pre>
+        <p>Outside a notebook: <code>TORCH_LOGS="recompiles" python train.py</code></p>
+        <p class="src">log lines of PyTorch 2.16, shortened</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">3 · Guards and recompilation</p>
+  <h2>How should it treat shapes?</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:31%">Setting</th><th>What happens</th><th style="width:30%">Good for</th></tr>
+      <tr><td><code>dynamic=False</code></td><td>Always specialize on exact shapes: the fastest code, one compilation per shape</td><td>fixed shapes</td></tr>
+      <tr class="hl"><td><code>dynamic=None</code> (default)</td><td>Start static, become dynamic when a shape changes</td><td>most code</td></tr>
+      <tr><td><code>dynamic=True</code></td><td>Shapes are symbolic from the start</td><td>shapes that always vary</td></tr>
+    </table>
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr">
+      <pre><code class="language-python">torch._dynamo.mark_dynamic(x, 0)</code></pre>
+      <p>says in advance that dimension 0 of <code>x</code> will vary.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">3 · Guards and recompilation</p>
+  <h2>There is a limit: 8 compilations per function</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr">
+      <figure>
+        <svg viewBox="0 0 960 620" style="--h:640px" role="img" aria-label="With dynamic=False the number of compilations grows to 8 and stops; the default needs 2">
+          <g stroke="#dbe8e2" stroke-width="2"><path d="M100 520H940M100 406H940M100 292H940M100 178H940M100 64H940"/></g>
+          <g font-size="24" fill="#56716a" text-anchor="end"><text x="84" y="528">0</text><text x="84" y="414">2</text><text x="84" y="300">4</text><text x="84" y="186">6</text><text x="84" y="72">8</text></g>
+          <g font-size="24" fill="#56716a" text-anchor="middle"><text x="130" y="556">2</text><text x="250" y="556">4</text><text x="370" y="556">6</text><text x="490" y="556">8</text><text x="610" y="556">10</text><text x="730" y="556">12</text><text x="850" y="556">14</text><text x="520" y="602">length of the input in each call</text></g>
+          <rect x="580" y="64" width="360" height="456" fill="#fdf0f1"/>
+          <text x="760" y="250" font-size="27" font-weight="700" fill="#b3364a" text-anchor="middle">gives up:</text><text x="760" y="284" font-size="27" font-weight="700" fill="#b3364a" text-anchor="middle">runs in eager mode</text>
+          <path class="a-draw" pathLength="1" style="--t:1.4s" d="M100 463H160V406H220V349H280V292H340V235H400V178H460V121H520V64H940" fill="none" stroke="#b3364a" stroke-width="7" stroke-linejoin="round"/>
+          <path class="a-draw" pathLength="1" style="--t:1.4s" d="M100 463H160V406H940" fill="none" stroke="#087d66" stroke-width="7" stroke-linejoin="round"/>
+          <text x="140" y="110" font-size="28" font-weight="700" fill="#b3364a">dynamic=False</text><text x="560" y="446" font-size="28" font-weight="700" fill="#087d66">default: 2 compilations</text>
+        </svg>
+        <figcaption>compilations of <code>f(x) = x * 2</code> for lengths 2, 3, ... 15, counted with PyTorch 2.16</figcaption>
+      </figure>
+      <div class="stack">
+        <p>After <code>recompile_limit</code>, Dynamo stops compiling and runs the function in eager mode. The program still works, only slower.</p>
+        <pre class="s"><code>torch._dynamo hit
+  config.recompile_limit (8)
+  function: 'f'
+  last reason: 0/7: tensor 'x'
+    size mismatch at index 0.
+    expected 9, actual 10</code></pre>
+        <p class="muted">One log message like this is easy to miss. <code>TORCH_LOGS="recompiles"</code> is how you notice early.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">3 · Guards and recompilation</p>
+  <h2>Text comes in every length</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3">
+      <div class="card rose stack"><h3>As it comes</h3>
+        <svg viewBox="0 0 440 300" role="img" aria-label="Six different lengths"><g fill="#b3364a"><rect x="0" y="10" width="110" height="34" rx="6"/><rect x="0" y="58" width="250" height="34" rx="6"/><rect x="0" y="106" width="80" height="34" rx="6"/><rect x="0" y="154" width="390" height="34" rx="6"/><rect x="0" y="202" width="180" height="34" rx="6"/><rect x="0" y="250" width="300" height="34" rx="6"/></g></svg>
+        <p>6 texts, <b>6 shapes</b></p></div>
+      <div class="card green stack"><h3>Pad to one length</h3>
+        <svg viewBox="0 0 440 300" role="img" aria-label="All padded to the longest"><g fill="#fff" stroke="#bfe0d3" stroke-width="3"><rect x="2" y="10" width="416" height="34" rx="6"/><rect x="2" y="58" width="416" height="34" rx="6"/><rect x="2" y="106" width="416" height="34" rx="6"/><rect x="2" y="154" width="416" height="34" rx="6"/><rect x="2" y="202" width="416" height="34" rx="6"/><rect x="2" y="250" width="416" height="34" rx="6"/></g><g fill="#087d66"><rect x="0" y="10" width="110" height="34" rx="6"/><rect x="0" y="58" width="250" height="34" rx="6"/><rect x="0" y="106" width="80" height="34" rx="6"/><rect x="0" y="154" width="390" height="34" rx="6"/><rect x="0" y="202" width="180" height="34" rx="6"/><rect x="0" y="250" width="300" height="34" rx="6"/></g></svg>
+        <p><b>1 shape</b>, some wasted work</p></div>
+      <div class="card blue stack"><h3>Pad to buckets</h3>
+        <svg viewBox="0 0 440 300" role="img" aria-label="Padded to two bucket lengths"><g fill="#fff" stroke="#c6dcf3" stroke-width="3"><rect x="2" y="10" width="198" height="34" rx="6"/><rect x="2" y="58" width="416" height="34" rx="6"/><rect x="2" y="106" width="198" height="34" rx="6"/><rect x="2" y="154" width="416" height="34" rx="6"/><rect x="2" y="202" width="198" height="34" rx="6"/><rect x="2" y="250" width="416" height="34" rx="6"/></g><g fill="#1d5fae"><rect x="0" y="10" width="110" height="34" rx="6"/><rect x="0" y="58" width="250" height="34" rx="6"/><rect x="0" y="106" width="80" height="34" rx="6"/><rect x="0" y="154" width="390" height="34" rx="6"/><rect x="0" y="202" width="180" height="34" rx="6"/><rect x="0" y="250" width="300" height="34" rx="6"/></g></svg>
+        <p><b>2 shapes</b>, less waste</p></div>
+    </div>
+    <p class="center">Also drop the last incomplete batch. On a TPU this matters even more: every new shape is an XLA compilation (<a href="../pytorch-tpu/">PyTorch on a TPU</a>).</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>Graph breaks</h1>
+  <p class="sub">When Dynamo meets something<br>it cannot put into a graph</p>
+  <div class="art" style="width:660px;right:120px">
+    <svg viewBox="0 0 660 320" role="img" aria-label="Scissors cut a ribbon of connected graph nodes">
+      <g stroke-width="5" stroke="#087d66" fill="#eaf6f1"><path d="M60 210H270M420 210H610" stroke-width="8"/><circle cx="60" cy="210" r="36"/><circle cx="170" cy="210" r="36"/><circle cx="510" cy="210" r="36"/><circle cx="615" cy="210" r="36"/></g>
+      <path d="M270 210l24-14M420 210l-24 16" stroke="#087d66" stroke-width="8" stroke-linecap="round"/>
+      <g class="a-bob" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round">
+        <path d="M322 250L392 92M370 250L300 92" stroke="#56716a" stroke-width="14"/>
+        <circle cx="290" cy="60" r="34" stroke="#b3364a" stroke-width="13"/><circle cx="402" cy="60" r="34" stroke="#b3364a" stroke-width="13"/>
+        <circle cx="346" cy="196" r="7" fill="#142b28"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">4 · Graph breaks</p>
+  <h2>It does not fail. It falls back to Python and starts again</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 610" style="--h:620px" role="img" aria-label="One function becomes three compiled graphs with two pieces of Python in between">
+        <g style="font-family:var(--mono)" font-size="30">
+          <text x="0" y="60" fill="#142b28" style="font-family:var(--mono);white-space:pre">def with_breaks(x):</text>
+          <g data-step="1"><rect x="40" y="86" width="620" height="60" rx="10" fill="#eaf6f1"/></g><text x="60" y="126" fill="#142b28" style="font-family:var(--mono);white-space:pre">y = x.sin()</text>
+          <g data-step="2"><rect x="40" y="156" width="620" height="60" rx="10" fill="#fdf0f1"/></g><text x="60" y="196" fill="#142b28" style="font-family:var(--mono);white-space:pre">if y.sum() &gt; 0:</text>
+          <g data-step="3"><rect x="40" y="226" width="620" height="60" rx="10" fill="#eaf6f1"/></g><text x="60" y="266" fill="#142b28" style="font-family:var(--mono);white-space:pre">    y = y * 2</text>
+          <g data-step="4"><rect x="40" y="296" width="620" height="60" rx="10" fill="#fdf0f1"/></g><text x="60" y="336" fill="#142b28" style="font-family:var(--mono);white-space:pre">scale = y.abs().max().item()</text>
+          <g data-step="5"><rect x="40" y="366" width="620" height="60" rx="10" fill="#eaf6f1"/></g><text x="60" y="406" fill="#142b28" style="font-family:var(--mono);white-space:pre">return y.cos() / scale</text>
+        </g>
+        <g font-size="27" text-anchor="middle">
+          <g data-step="1"><rect x="960" y="20" width="300" height="86" rx="18" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1110" y="72" font-weight="700" fill="#087d66">graph 1</text></g>
+          <g data-step="2"><path d="M1110 106v28" stroke="#56716a" stroke-width="5"/><rect x="960" y="134" width="300" height="86" rx="18" fill="#fdf0f1" stroke="#b3364a" stroke-width="4" stroke-dasharray="12 9"/><text x="1110" y="186" font-weight="700" fill="#b3364a">Python decides</text><text x="1290" y="172" text-anchor="start" font-size="25" fill="#56716a">a Python if needs a real</text><text x="1290" y="204" text-anchor="start" font-size="25" fill="#56716a">True or False: wait for the GPU</text></g>
+          <g data-step="3"><path d="M1110 220v28" stroke="#56716a" stroke-width="5"/><rect x="960" y="248" width="300" height="86" rx="18" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1110" y="300" font-weight="700" fill="#087d66">graph 2</text></g>
+          <g data-step="4"><path d="M1110 334v28" stroke="#56716a" stroke-width="5"/><rect x="960" y="362" width="300" height="86" rx="18" fill="#fdf0f1" stroke="#b3364a" stroke-width="4" stroke-dasharray="12 9"/><text x="1110" y="414" font-weight="700" fill="#b3364a">.item()</text><text x="1290" y="414" text-anchor="start" font-size="25" fill="#56716a">tensor to Python number</text></g>
+          <g data-step="5"><path d="M1110 448v28" stroke="#56716a" stroke-width="5"/><rect x="960" y="476" width="300" height="86" rx="18" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1110" y="528" font-weight="700" fill="#087d66">graph 3</text></g>
+        </g>
+      </svg>
+    </figure>
+    <p class="center">Still correct, but the graphs are small, there is less to fuse, and every break is <em>a trip back to Python</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">4 · Graph breaks</p>
+  <h2>Common causes</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card rose stack"><h3>Tensor to Python</h3><p><code>.item()</code> &nbsp; <code>.tolist()</code><br><code>if tensor &gt; 0:</code></p><p class="muted">The value exists only after the GPU has computed it.</p></div>
+      <div class="card amber stack"><h3>Untraceable code</h3><p>Some third-party libraries, C extensions, NumPy on tensors in some cases</p><p class="muted">There is no Python bytecode to follow.</p></div>
+      <div class="card violet stack"><h3>Shape depends on data</h3><p><code>torch.nonzero(x)</code><br><code>x[x &gt; 0]</code></p><p class="muted">How long is the result? It depends on the numbers.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">4 · Graph breaks</p>
+  <h2>Count them with <code>torch._dynamo.explain</code></h2>
+  <div class="body">
+    <pre><code class="language-python">explanation = torch._dynamo.explain(with_breaks)(torch.randn(10))
+print("graphs:", explanation.graph_count,
+      " graph breaks:", explanation.graph_break_count)
+for reason in explanation.break_reasons:
+    print(" -", reason.reason.split("\n")[0][:150])</code></pre>
+    <pre><code>graphs: 3  graph breaks: 2
+ - generic_jump TensorVariable()
+ - Unsupported Tensor.item() call with capture_scalar_outputs=False</code></pre>
+    <p><code>generic_jump TensorVariable()</code> is Dynamo’s way of saying: a Python <code>if</code> whose condition is a tensor.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">4 · Graph breaks</p>
+  <h2>The same logic, as tensor operations</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="stack">
+        <h4 class="rose">3 graphs, 2 breaks</h4>
+        <pre style="border-left-color:var(--rose)"><code class="language-python">def with_breaks(x):
+    y = x.sin()
+    if y.sum() > 0:
+        y = y * 2
+    scale = y.abs().max().item()
+    return y.cos() / scale</code></pre>
+      </div>
+      <div class="stack" data-step="1">
+        <h4>1 graph, 0 breaks</h4>
+        <pre><code class="language-python">def without_breaks(x):
+    y = x.sin()
+    y = torch.where(y.sum() > 0,
+                    y * 2, y)
+    scale = y.abs().max()
+    return y.cos() / scale</code></pre>
+      </div>
+    </div>
+    <div class="callout" data-step="1"><code>torch.where</code> computes both sides and selects. <code>scale</code> stays a tensor.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">4 · Graph breaks</p>
+  <h2>Three ways to get rid of them</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Rewrite the branch</h4><p><code>torch.where</code>, or <code>torch.cond</code> when only one side should run</p></div>
+      <div class="card blue"><h4>Move it outside</h4><p>Log every N steps, and call <code>.item()</code> outside the compiled model</p></div>
+      <div class="card rose"><h4>Make breaks an error</h4><p><code>fullgraph=True</code> tells you exactly where each one is</p></div>
+    </div>
+    <div class="stack" style="gap:12px">
+      <h4 class="rose">What <code>torch.compile(with_breaks, fullgraph=True)(x)</code> says</h4>
+      <pre class="s" style="border-left-color:var(--rose)"><code>Unsupported: Data-dependent branching
+  Dynamo does not support tracing dynamic control flow.
+      # in with_breaks, code: if y.sum() > 0:
+  Hint: Use `torch.cond` to express dynamic control flow.</code></pre>
+      <p class="src">error message of PyTorch 2.16, shortened</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">5</p>
+  <h1>Compile options</h1>
+  <p class="sub">Modes, compile time, and when it is worth it</p>
+  <div class="art" style="width:520px;right:150px">
+    <svg viewBox="0 0 520 330" role="img" aria-label="A control panel with three sliders and a smiling dial">
+      <rect x="10" y="10" width="500" height="310" rx="34" fill="#f6f9f8" stroke="#142b28" stroke-width="6"/>
+      <g stroke="#142b28" stroke-width="10" stroke-linecap="round"><path d="M70 60v210M150 60v210M230 60v210"/></g>
+      <g stroke="#142b28" stroke-width="5"><rect class="a-bob" x="42" y="96" width="56" height="34" rx="10" fill="#bfe0d3"/><rect class="a-bob" style="--d:.5s" x="122" y="188" width="56" height="34" rx="10" fill="#c6dcf3"/><rect class="a-bob" style="--d:1s" x="202" y="138" width="56" height="34" rx="10" fill="#dccff2"/><circle cx="386" cy="164" r="86" fill="#fff"/></g>
+      <path d="M386 164l46-50" stroke="#b3364a" stroke-width="10" stroke-linecap="round"/><g fill="#142b28"><circle cx="386" cy="164" r="10"/><circle cx="356" cy="144" r="7"/><circle cx="410" cy="158" r="7"/></g><path d="M354 198q32 24 64 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+      <g stroke="#56716a" stroke-width="5" stroke-linecap="round"><path d="M386 88v10M310 164h10M452 164h10"/></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">5 · Compile options</p>
+  <h2>Four knobs</h2>
+  <div class="body fill">
+    <pre><code class="language-python">torch.compile(model,
+              backend="inductor",  # the compiler
+              mode=None,           # how hard to try
+              fullgraph=False,     # True: breaks are errors
+              dynamic=None)        # shapes, section 3</code></pre>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4><code>"default"</code></h4><p>A good balance of compile time and speed</p></div>
+      <div class="card blue"><h4><code>"reduce-overhead"</code></h4><p>Adds CUDA Graphs: for small batches and LLM generation</p></div>
+      <div class="card violet"><h4><code>"max-autotune"</code></h4><p>Benchmarks several kernels, keeps the fastest: for long runs or deployment</p></div>
+    </div>
+    <p class="muted">For debugging, <code>backend="eager"</code> or <code>"aot_eager"</code> stops after the first or second station.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">5 · Compile options</p>
+  <h2><code>reduce-overhead</code>: record the launches, then replay them</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 560" style="--h:570px" role="img" aria-label="Without CUDA Graphs every kernel waits for its own launch; with CUDA Graphs one launch replays them all">
+        <g font-size="28" fill="#142b28" font-weight="700"><text x="0" y="44">Launch every kernel</text><text x="0" y="334">CUDA Graph: one launch</text></g>
+        <g font-size="25" fill="#56716a"><text x="0" y="114">CPU</text><text x="0" y="194">GPU</text><text x="0" y="404">CPU</text><text x="0" y="484">GPU</text></g>
+        <g fill="#fff7e6" stroke="#a85a00" stroke-width="3">
+          <rect class="a-fade" style="--d:0s" x="90" y="78" width="180" height="56" rx="8"/><rect class="a-fade" style="--d:.35s" x="280" y="78" width="180" height="56" rx="8"/><rect class="a-fade" style="--d:.7s" x="470" y="78" width="180" height="56" rx="8"/><rect class="a-fade" style="--d:1.05s" x="660" y="78" width="180" height="56" rx="8"/><rect class="a-fade" style="--d:1.4s" x="850" y="78" width="180" height="56" rx="8"/><rect class="a-fade" style="--d:1.75s" x="1040" y="78" width="180" height="56" rx="8"/><rect class="a-fade" x="90" y="368" width="180" height="56" rx="8"/>
+        </g>
+        <g font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650"><text x="180" y="115">launch 1</text><text x="370" y="115">launch 2</text><text x="560" y="115">launch 3</text><text x="750" y="115">launch 4</text><text x="940" y="115">launch 5</text><text x="1130" y="115">launch 6</text><text x="180" y="405">replay</text></g>
+        <g fill="#087d66">
+          <rect class="a-fade" style="--d:.35s" x="280" y="158" width="80" height="56" rx="8"/><rect class="a-fade" style="--d:.7s" x="470" y="158" width="80" height="56" rx="8"/><rect class="a-fade" style="--d:1.05s" x="660" y="158" width="80" height="56" rx="8"/><rect class="a-fade" style="--d:1.4s" x="850" y="158" width="80" height="56" rx="8"/><rect class="a-fade" style="--d:1.75s" x="1040" y="158" width="80" height="56" rx="8"/><rect class="a-fade" style="--d:2.1s" x="1230" y="158" width="80" height="56" rx="8"/>
+          <rect class="a-fade" style="--d:.35s" x="280" y="448" width="80" height="56" rx="8"/><rect class="a-fade" style="--d:.45s" x="364" y="448" width="80" height="56" rx="8"/><rect class="a-fade" style="--d:.55s" x="448" y="448" width="80" height="56" rx="8"/><rect class="a-fade" style="--d:.65s" x="532" y="448" width="80" height="56" rx="8"/><rect class="a-fade" style="--d:.75s" x="616" y="448" width="80" height="56" rx="8"/><rect class="a-fade" style="--d:.85s" x="700" y="448" width="80" height="56" rx="8"/>
+        </g>
+        <g font-size="25" fill="#fff" text-anchor="middle" font-weight="700"><text x="320" y="195">k1</text><text x="510" y="195">k2</text><text x="700" y="195">k3</text><text x="890" y="195">k4</text><text x="1080" y="195">k5</text><text x="1270" y="195">k6</text><text x="320" y="485">k1</text><text x="404" y="485">k2</text><text x="488" y="485">k3</text><text x="572" y="485">k4</text><text x="656" y="485">k5</text><text x="740" y="485">k6</text></g>
+        <path d="M1310 140v90M780 430v90" stroke="#142b28" stroke-width="4" stroke-dasharray="8 7"/><g font-size="26" fill="#142b28"><text x="1330" y="196">done; the GPU waited</text><text x="800" y="486">done</text></g>
+      </svg>
+      <figcaption>schematic timeline with short kernels, as in a small batch or one generated token</figcaption>
+    </figure>
+    <p class="center">Needs <em>static shapes</em>, and some extra memory.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">5 · Compile options</p>
+  <h2>Regional compilation: compile one block, not N copies</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr">
+      <div class="stack">
+        <p>A Transformer: one block, N times.</p>
+        <pre><code class="language-python"># whole model: N copies in one graph
+model.compile()
+
+# one block, reused N times
+for block in model.blocks:
+    block.compile()</code></pre>
+        <div class="callout">Almost the same speed, a <em>fraction of the compile time</em>.</div>
+      </div>
+      <figure>
+        <svg viewBox="0 0 860 560" style="--h:580px" role="img" aria-label="Whole model: 31 seconds for 12 blocks, 53 for 36. Regional: 25 and 20 seconds">
+          <text x="0" y="28" font-size="27" font-weight="700" fill="#a85a00">whole model: every block is compiled</text>
+          <g><rect x="0" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><rect x="70" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><rect x="140" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><rect x="210" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><rect x="280" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><rect x="350" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><rect x="420" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><rect x="490" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><rect x="560" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><rect x="630" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><rect x="700" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><rect x="770" y="46" width="60" height="46" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+          <text x="0" y="148" font-size="25" fill="#56716a">12 blocks</text><rect class="a-grow" x="140" y="112" width="326" height="50" rx="7" fill="#a85a00"/><text x="480" y="149" font-size="30" font-weight="700" fill="#a85a00">31 s</text>
+          <text x="0" y="208" font-size="25" fill="#56716a">36 blocks</text><rect class="a-grow" x="140" y="172" width="556" height="50" rx="7" fill="#a85a00"/><text x="710" y="209" font-size="30" font-weight="700" fill="#a85a00">53 s</text>
+          <text x="0" y="318" font-size="27" font-weight="700" fill="#087d66">regional: compile once, use it for every block</text>
+          <g><rect x="0" y="336" width="60" height="46" rx="8" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><rect x="70" y="336" width="60" height="46" rx="8" fill="none" stroke="#bfe0d3" stroke-width="3" stroke-dasharray="7 6"/><rect x="140" y="336" width="60" height="46" rx="8" fill="none" stroke="#bfe0d3" stroke-width="3" stroke-dasharray="7 6"/><rect x="210" y="336" width="60" height="46" rx="8" fill="none" stroke="#bfe0d3" stroke-width="3" stroke-dasharray="7 6"/><rect x="280" y="336" width="60" height="46" rx="8" fill="none" stroke="#bfe0d3" stroke-width="3" stroke-dasharray="7 6"/><rect x="350" y="336" width="60" height="46" rx="8" fill="none" stroke="#bfe0d3" stroke-width="3" stroke-dasharray="7 6"/><rect x="420" y="336" width="60" height="46" rx="8" fill="none" stroke="#bfe0d3" stroke-width="3" stroke-dasharray="7 6"/><rect x="490" y="336" width="60" height="46" rx="8" fill="none" stroke="#bfe0d3" stroke-width="3" stroke-dasharray="7 6"/><rect x="560" y="336" width="60" height="46" rx="8" fill="none" stroke="#bfe0d3" stroke-width="3" stroke-dasharray="7 6"/><rect x="630" y="336" width="60" height="46" rx="8" fill="none" stroke="#bfe0d3" stroke-width="3" stroke-dasharray="7 6"/><rect x="700" y="336" width="60" height="46" rx="8" fill="none" stroke="#bfe0d3" stroke-width="3" stroke-dasharray="7 6"/><rect x="770" y="336" width="60" height="46" rx="8" fill="none" stroke="#bfe0d3" stroke-width="3" stroke-dasharray="7 6"/></g>
+          <text x="0" y="438" font-size="25" fill="#56716a">12 blocks</text><rect class="a-grow" x="140" y="402" width="262" height="50" rx="7" fill="#087d66"/><text x="416" y="439" font-size="30" font-weight="700" fill="#087d66">25 s</text>
+          <text x="0" y="498" font-size="25" fill="#56716a">36 blocks</text><rect class="a-grow" x="140" y="462" width="210" height="50" rx="7" fill="#087d66"/><text x="364" y="499" font-size="30" font-weight="700" fill="#087d66">20 s</text>
+        </svg>
+        <figcaption>CPU time of the first training step, compilation included:<br>small Transformer blocks (width 128), PyTorch 2.16 on a cloud CPU</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">5 · Compile options</p>
+  <h2>Compilation has a price. Measure</h2>
+  <div class="body">
+    <p class="big">The first call, and every recompilation, takes <em>seconds to minutes</em>. So ignore the first epoch when you time a run.</p>
+    <div class="cols">
+      <div class="card green stack"><h3>It helps most with</h3><ul><li>many small elementwise operations: normalization, activations, attention variants, custom losses</li><li>a lot of Python overhead</li></ul></div>
+      <div class="card rose stack"><h3>It may not help at all</h3><p>ResNet9 on a Colab T4 got <b>no speed-up</b>: cuDNN convolutions were already the bottleneck.</p><p class="small">See <a href="../pytorch-training-2026/">A Modern Training Loop</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">5 · Compile options</p>
+  <h2>Good to know</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:26%">Topic</th><th>What to do</th></tr>
+      <tr><td><b>Caching</b></td><td>Compiled kernels stay on disk in <code>/tmp/torchinductor_&lt;user&gt;</code>, so a second run compiles much faster</td></tr>
+      <tr><td><b>Another machine</b></td><td>Move that cache with <code>torch.compiler.save_cache_artifacts()</code> and <code>load_cache_artifacts()</code></td></tr>
+      <tr><td><b>Saving weights</b></td><td>The compiled model shares its parameters with the original: save <code>model.state_dict()</code> as usual</td></tr>
+      <tr><td><b>🤗 generate</b></td><td>A static KV cache, <code>cache_implementation="static"</code>, keeps the shapes fixed so that the forward pass can be compiled</td></tr>
+      <tr><td><b>🤗 Trainer</b></td><td>Set <code>torch_compile=True</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">6 and 7</p>
+  <h1>Whole-model tools</h1>
+  <p class="sub">torch.export takes the model out of Python;<br>torch.func turns functions into new functions</p>
+  <div class="art" style="width:560px;right:130px">
+    <svg viewBox="0 0 560 360" role="img" aria-label="A model packed in a suitcase, ready to travel">
+      <path d="M20 340h520" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+      <g class="a-bob"><path d="M210 96V56a18 18 0 0 1 18-18h104a18 18 0 0 1 18 18v40" fill="none" stroke="#142b28" stroke-width="12"/>
+      <rect x="110" y="96" width="340" height="216" rx="28" fill="#edf4fc" stroke="#142b28" stroke-width="6"/>
+      <path d="M160 96v216M400 96v216" stroke="#142b28" stroke-width="5"/>
+      <g stroke="#1d5fae" stroke-width="5"><path fill="none" d="M212 160l68 46-68 48M212 160l68-8M212 254l68 8M280 152l66 54M280 206h66M280 262l66-56"/><g fill="#fff"><circle cx="212" cy="160" r="17"/><circle cx="212" cy="254" r="17"/><circle cx="280" cy="152" r="17"/><circle cx="280" cy="206" r="17"/><circle cx="280" cy="262" r="17"/><circle cx="346" cy="206" r="17"/></g></g>
+      <rect x="400" y="240" width="96" height="50" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="4" transform="rotate(-8 448 265)"/><text x="449" y="275" font-size="25" font-weight="700" text-anchor="middle" fill="#a85a00" transform="rotate(-8 448 265)">.pt2</text></g>
+      <g fill="#142b28"><circle cx="170" cy="326" r="13"/><circle cx="390" cy="326" r="13"/></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">6 · torch.export</p>
+  <h2>Just in time, or ahead of time</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green stack"><h3><code>torch.compile</code></h3><p class="big">Works inside your Python program</p><p>Compiles while running, and falls back to Python whenever it has to.</p></div>
+      <div class="card blue stack"><h3><code>torch.export</code></h3><p class="big">Takes the whole model with it</p><p>One graph, captured in advance. A graph break is an error that you have to fix.</p></div>
+    </div>
+    <p class="big center">Use export to run the model where there is <em>no Python</em>: a server, a phone, another runtime.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">6 · torch.export</p>
+  <h2>Export a small network</h2>
+  <div class="body">
+    <pre><code class="language-python">class SmallNet(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.fc1, self.fc2 = nn.Linear(8, 16), nn.Linear(16, 2)
+    def forward(self, x):
+        return self.fc2(torch.relu(self.fc1(x)))
+
+batch = torch.export.Dim("batch")      # the batch size may vary
+ep = torch.export.export(net, (torch.randn(4, 8),),
+                         dynamic_shapes={"x": {0: batch}})</code></pre>
+    <p>Traced with a batch of 4. Because dimension 0 is declared dynamic, <code>ep.module()</code> also takes a batch of 10 and returns shape <code>[10, 2]</code>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">6 · torch.export</p>
+  <h2>What is left: a pure graph</h2>
+  <div class="body">
+    <pre style="border-left-color:var(--blue)"><code class="language-python"># print(ep.graph_module.code)
+def forward(self, p_fc1_weight, p_fc1_bias, p_fc2_weight, p_fc2_bias, x):
+    linear = torch.ops.aten.linear.default(x, p_fc1_weight, p_fc1_bias)
+    relu = torch.ops.aten.relu.default(linear)
+    linear_1 = torch.ops.aten.linear.default(relu, p_fc2_weight, p_fc2_bias)
+    return (linear_1,)</code></pre>
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4>No <code>self.fc1</code></h4><p>the weights became inputs of the graph</p></div>
+      <div class="card green"><h4>Only ATen operations</h4><p>the standard operators of PyTorch</p></div>
+      <div class="card amber"><h4>No class, no Python</h4><p>nothing of <code>SmallNet</code> is needed to run it</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">6 · torch.export</p>
+  <h2>Where an exported program can go</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 1696 470" style="--h:500px" role="img" aria-label="An ExportedProgram can be saved, compiled with AOTInductor, or converted with ExecuTorch">
+        <rect x="0" y="130" width="430" height="190" rx="24" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><text x="215" y="212" font-size="34" font-weight="750" fill="#1d5fae" text-anchor="middle">ExportedProgram</text><text x="215" y="262" font-size="27" fill="#142b28" text-anchor="middle">graph + weights</text>
+        <g fill="none" stroke="#56716a" stroke-width="5" marker-end="url(#ar)"><path class="a-draw" pathLength="1" d="M436 200C560 200 540 66 676 66"/><path class="a-draw" pathLength="1" d="M436 226H676"/><path class="a-draw" pathLength="1" d="M436 252C560 252 540 394 676 394"/></g>
+        <g stroke-width="4"><rect x="690" y="10" width="1000" height="112" rx="20" fill="#f6f9f8" stroke="#dbe8e2"/><rect x="690" y="174" width="1000" height="112" rx="20" fill="#eaf6f1" stroke="#087d66"/><rect x="690" y="338" width="1000" height="112" rx="20" fill="#fff7e6" stroke="#a85a00"/></g>
+        <g font-size="32" font-weight="700"><text x="724" y="77" fill="#142b28" style="font-family:var(--mono)">torch.export.save</text><text x="724" y="241" fill="#087d66">AOTInductor</text><text x="724" y="405" fill="#a85a00">ExecuTorch</text></g>
+        <g font-size="28" fill="#2b423e"><text x="1110" y="77">a file to load later</text><text x="1110" y="241">a standalone compiled library</text><text x="1110" y="405">mobile and edge devices</text></g>
+      </svg>
+    </figure>
+    <p class="center muted">Anything export cannot capture is an error, so what you ship is always complete.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">7 · torch.func</p>
+  <h2>Functions in, functions out</h2>
+  <div class="body">
+    <p>Inspired by JAX: treat a model as a <em>pure function of its parameters</em>, then transform that function.</p>
+    <table>
+      <tr><th style="width:43%">Transform</th><th>What the new function does</th></tr>
+      <tr><td><code>grad(f)</code></td><td>returns the gradient of <code>f</code></td></tr>
+      <tr><td><code>vmap(f)</code></td><td>runs <code>f</code> on every element of a batch, as one batched computation</td></tr>
+      <tr><td><code>jacrev</code>, <code>jacfwd</code>, <code>hessian</code></td><td>Jacobians and Hessians</td></tr>
+      <tr><td><code>functional_call(model, params, inputs)</code></td><td>calls a module with the parameters you hand it</td></tr>
+    </table>
+    <p class="muted">The original, side by side: <em data-later="jax-quick-tour">JAX in One Lecture</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">7 · torch.func</p>
+  <h2>One gradient per example</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr">
+      <div class="stack">
+        <p><code>backward()</code> only sums over the batch. Differential privacy needs every gradient.</p>
+        <pre class="s"><code class="language-python">def loss_one(params, x, y):   # ONE example
+    pred = functional_call(model, params,
+                           (x[None],))
+    return F.mse_loss(pred, y[None])
+
+per_sample = vmap(
+    grad(loss_one), in_dims=(None, 0, 0)
+)(params, X, y)
+# weight: (32, 1, 5)   bias: (32, 1)</code></pre>
+        <p class="big">Read it inside out: gradient of one loss, then <em>map over the batch</em>.</p>
+      </div>
+      <figure><canvas data-demo="persample" width="860" height="620"></canvas><figcaption>computed for <code>nn.Linear(5, 1)</code>: red positive, blue negative</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">8, 9 and 10</p>
+  <h1>Memory, time,<br>and attention</h1>
+  <p class="sub">Checkpointing, the profiler, and FlexAttention</p>
+  <div class="art" style="width:560px;right:140px">
+    <svg viewBox="0 0 560 420" role="img" aria-label="A stopwatch looking for the slowest bar">
+      <path d="M20 400h520" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+      <g stroke="#142b28" stroke-width="5"><rect class="a-rise" x="330" y="300" width="50" height="98" rx="8" fill="#c6dcf3"/><rect class="a-rise" x="394" y="120" width="50" height="278" rx="8" fill="#f2c9cf"/><rect class="a-rise" x="458" y="250" width="50" height="148" rx="8" fill="#f3dba8"/></g>
+      <g stroke="#142b28" stroke-width="6" stroke-linecap="round"><rect x="142" y="78" width="48" height="36" rx="8" fill="#bfe0d3"/><path d="M242 134l22-22" stroke-width="16"/><circle cx="166" cy="236" r="122" fill="#eaf6f1"/><circle cx="166" cy="236" r="92" fill="#fff"/><path d="M166 160v12M166 300v12M90 236h12M230 236h12"/><path d="M110 356l-20 42M222 356l20 42" stroke-width="10"/><path d="M138 268q28 22 56 0" fill="none"/></g>
+      <g fill="#142b28"><ellipse cx="140" cy="224" rx="8" ry="11"/><ellipse cx="192" cy="224" rx="8" ry="11"/></g>
+      <path d="M296 214C340 190 360 170 384 150" fill="none" stroke="#b3364a" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 16"/>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">8 · Activation checkpointing</p>
+  <h2>Forget the activations, compute them again later</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <figure><canvas data-demo="ckpt" width="970" height="600"></canvas><figcaption>activations in memory: 16 Linear + GELU layers, 2 saved tensors per layer</figcaption></figure>
+      <div class="stack">
+        <p>The backward pass needs every layer’s outputs. In deep networks and long sequences, <em>activations</em>, not weights, usually fill the GPU.</p>
+        <div class="card green"><h4>Checkpointing</h4><p>Keep only the inputs of selected blocks and <b>recompute</b> their insides during backward.</p></div>
+        <div class="card amber"><h4>The trade</h4><p>Typically about 20 to 30% more time, for much less memory.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">8 · Activation checkpointing</p>
+  <h2>One line in the forward pass</h2>
+  <div class="body fill">
+    <pre><code class="language-python">from torch.utils.checkpoint import checkpoint
+
+def forward(self, x):
+    for layer in self.layers:
+        x = checkpoint(layer, x, use_reentrant=False)   # was: x = layer(x)
+    return x</code></pre>
+    <div class="cols">
+      <div class="card green"><h4>🤗 Transformers</h4><p><code>model.gradient_checkpointing_enable()</code><br>TRL’s <code>SFTConfig</code> turns it on by default.</p></div>
+      <div class="card blue"><h4>Try it on a T4</h4><p>The notebook prints the peak memory of a 16-layer network with and without checkpointing.</p></div>
+    </div>
+    <p class="big center">Often the difference between “out of memory” and a <em>model that fits</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">9 · torch.profiler</p>
+  <h2>Before you optimize, measure where the time goes</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr">
+      <pre class="s"><code class="language-python">from torch.profiler import (
+    profile, ProfilerActivity)
+
+model = nn.Sequential(
+    nn.Linear(1024, 4096), nn.GELU(),
+    nn.Linear(4096, 1024))
+x = torch.randn(256, 1024)
+
+with profile(activities=[
+        ProfilerActivity.CPU]) as prof:
+    for _ in range(5):
+        model(x).sum().backward()
+
+print(prof.key_averages().table(
+    sort_by="cpu_time_total"))</code></pre>
+      <figure>
+        <svg viewBox="0 0 860 560" style="--h:580px" role="img" aria-label="Self CPU time: mm 148 ms, addmm 93 ms, add_ 10 ms, gelu_backward 8 ms, gelu 5 ms, copy_ 4 ms">
+          <text x="0" y="30" font-size="28" font-weight="700" fill="#142b28">self CPU time, 5 forward + backward passes</text>
+          <g font-size="26" fill="#142b28"><g><text x="0" y="108" style="font-family:var(--mono)">mm</text><text x="0" y="188" style="font-family:var(--mono)">addmm</text><text x="0" y="268" style="font-family:var(--mono)">add_</text><text x="0" y="348" style="font-family:var(--mono)">gelu_backward</text><text x="0" y="428" style="font-family:var(--mono)">gelu</text><text x="0" y="508" style="font-family:var(--mono)">copy_</text></g></g>
+          <g><rect class="a-grow" x="240" y="74" width="444" height="50" rx="7" fill="#087d66"/><rect class="a-grow" x="240" y="154" width="281" height="50" rx="7" fill="#087d66"/><rect class="a-grow" x="240" y="234" width="31" height="50" rx="7" fill="#9fb8b0"/><rect class="a-grow" x="240" y="314" width="25" height="50" rx="7" fill="#9fb8b0"/><rect class="a-grow" x="240" y="394" width="14" height="50" rx="7" fill="#9fb8b0"/><rect class="a-grow" x="240" y="474" width="13" height="50" rx="7" fill="#9fb8b0"/></g>
+          <g font-size="28" font-weight="700" fill="#142b28"><text x="700" y="109">148 ms</text><text x="537" y="189">93 ms</text><text x="287" y="269">10 ms</text><text x="281" y="349">8 ms</text><text x="270" y="429">5 ms</text><text x="269" y="509">4 ms</text></g>
+        </svg>
+        <figcaption>two cores of a cloud CPU, 276 ms in total:<br>the matrix multiplications, as expected</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">9 · torch.profiler</p>
+  <h2>Three things to look for</h2>
+  <div class="body fill">
+    <div class="stack" style="gap:26px">
+      <div class="cols mid" style="grid-template-columns:1fr 1.25fr"><div><h3>One big operation</h3><p>Usually a matrix multiplication. Good: that is real work.</p></div>
+        <svg viewBox="0 0 900 130" role="img" aria-label="One long kernel fills the GPU row"><g font-size="24" fill="#56716a"><text x="0" y="50">CPU</text><text x="0" y="104">GPU</text></g><rect x="80" y="22" width="70" height="40" rx="6" fill="#f3dba8"/><rect x="158" y="76" width="560" height="40" rx="6" fill="#087d66"/><rect x="724" y="76" width="60" height="40" rx="6" fill="#5bb39b"/><rect x="790" y="76" width="90" height="40" rx="6" fill="#5bb39b"/></svg></div>
+      <div class="cols mid" style="grid-template-columns:1fr 1.25fr"><div><h3>Gaps where the GPU is idle</h3><p>The CPU is the bottleneck: Python, data loading, or an <code>.item()</code> every step.</p></div>
+        <svg viewBox="0 0 900 130" role="img" aria-label="Short kernels separated by long gaps while the CPU works"><g font-size="24" fill="#56716a"><text x="0" y="50">CPU</text><text x="0" y="104">GPU</text></g><g fill="#f3dba8"><rect x="80" y="22" width="230" height="40" rx="6"/><rect x="370" y="22" width="210" height="40" rx="6"/><rect x="640" y="22" width="190" height="40" rx="6"/></g><g fill="#087d66"><rect x="314" y="76" width="54" height="40" rx="6"/><rect x="584" y="76" width="54" height="40" rx="6"/><rect x="834" y="76" width="54" height="40" rx="6"/></g><g fill="none" stroke="#b3364a" stroke-width="3" stroke-dasharray="9 7"><rect x="82" y="78" width="226" height="36" rx="6"/><rect x="374" y="78" width="204" height="36" rx="6"/><rect x="644" y="78" width="184" height="36" rx="6"/></g></svg></div>
+      <div class="cols mid" style="grid-template-columns:1fr 1.25fr"><div><h3>Many tiny kernels</h3><p>Candidates for fusion with <code>torch.compile</code>.</p></div>
+        <svg viewBox="0 0 900 130" role="img" aria-label="Many short kernels"><g font-size="24" fill="#56716a"><text x="0" y="50">CPU</text><text x="0" y="104">GPU</text></g><path d="M80 42H860" stroke="#f3dba8" stroke-width="40" stroke-dasharray="30 8"/><path d="M118 96H888" stroke="#087d66" stroke-width="40" stroke-dasharray="14 24"/></svg></div>
+    </div>
+    <p class="center"><code>prof.export_chrome_trace("trace.json")</code> saves the real timeline behind sketches like these: open it in <a href="https://ui.perfetto.dev">Perfetto</a>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">10 · FlexAttention</p>
+  <h2>Write the attention variant, get the fused kernel</h2>
+  <div class="body">
+    <p>Causal, sliding window, ALiBi, document masks: a hand-written kernel for each is hard.</p>
+    <pre><code class="language-python">def score_mod(score, b, h, q_idx, kv_idx):       # changes ONE score
+    return score + bias[h] * (kv_idx - q_idx)    # ALiBi-style
+
+def sliding_window(b, h, q_idx, kv_idx):         # may ONE position be seen?
+    return (q_idx >= kv_idx) & (q_idx - kv_idx < 64)</code></pre>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>You write</h4><p>a small Python function for one score or one position</p></div>
+      <div class="card blue"><h4><code>torch.compile</code></h4><p>generates a fused kernel from it</p></div>
+      <div class="card violet"><h4><code>create_block_mask</code></h4><p>finds the blocks that are completely masked, so they are skipped</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">10 · FlexAttention</p>
+  <h2>Skip what is masked: 1024 tokens in blocks of 128</h2>
+  <div class="body fill">
+    <canvas data-demo="flex" width="1696" height="630"></canvas>
+    <p class="center">Gray blocks are <em>never computed</em>: 44% for causal, 77% for the sliding window.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">10 · FlexAttention</p>
+  <h2>Using it</h2>
+  <div class="body fill">
+    <pre><code class="language-python" style="line-height:1.42">from torch.nn.attention.flex_attention import flex_attention, create_block_mask
+
+def causal(b, h, q_idx, kv_idx):
+    return q_idx >= kv_idx
+
+block_mask = create_block_mask(causal, B=None, H=None,
+                               Q_LEN=T, KV_LEN=T, device=device)
+flex = torch.compile(flex_attention)
+out = flex(q, k, v, block_mask=block_mask)
+
+ref = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+torch.allclose(out, ref, atol=1e-3)     # True</code></pre>
+    <div class="callout">For plain causal attention, the result matches PyTorch’s built-in version. Change <code>causal</code> to any rule you like.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>Which tool for what?</h2>
+  <div class="body fill">
+    <table class="tight" style="font-size:29px">
+      <tr><th style="width:46%">Tool</th><th>What it is for</th></tr>
+      <tr><td><code>torch.compile</code></td><td>speed: capture graphs at run time, fuse them, fall back to Python when needed</td></tr>
+      <tr><td>guards, <code>dynamic=</code>, <code>TORCH_LOGS="recompiles"</code></td><td>understand and avoid recompilation</td></tr>
+      <tr><td><code>torch._dynamo.explain</code>, <code>fullgraph=True</code></td><td>find graph breaks</td></tr>
+      <tr><td><code>"reduce-overhead"</code>, <code>"max-autotune"</code></td><td>CUDA Graphs for small batches; autotuning for maximum speed</td></tr>
+      <tr><td><code>torch.export</code></td><td>the whole model as a graph, ahead of time, for deployment</td></tr>
+      <tr><td><code>torch.func</code></td><td>per-sample gradients, Jacobians, vectorization</td></tr>
+      <tr><td>activation checkpointing</td><td>trade compute for memory</td></tr>
+      <tr><td><code>torch.profiler</code></td><td>find out where the time actually goes</td></tr>
+      <tr><td>FlexAttention</td><td>custom attention variants with fused-kernel speed</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>Further reading</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green stack"><h3>The compiler</h3><ul>
+        <li><a href="https://docs.pytorch.org/tutorials/intermediate/torch_compile_tutorial.html">Introduction to torch.compile</a></li>
+        <li><a href="https://docs.pytorch.org/docs/stable/torch.compiler.html">torch.compiler documentation</a>, with a troubleshooting guide</li>
+        <li><a href="https://docs.pytorch.org/docs/stable/torch.compiler_dynamo_deepdive.html">Dynamo deep dive</a></li>
+        <li><a href="https://docs.pytorch.org/docs/stable/export.html">torch.export</a> and <a href="https://docs.pytorch.org/docs/stable/torch.compiler_aot_inductor.html">AOTInductor</a></li></ul></div>
+      <div class="card blue stack"><h3>The friends</h3><ul>
+        <li><a href="https://docs.pytorch.org/docs/stable/func.html">torch.func</a></li>
+        <li><a href="https://docs.pytorch.org/docs/stable/checkpoint.html">Activation checkpointing</a></li>
+        <li><a href="https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html">Profiler tutorial</a></li>
+        <li><a href="https://pytorch.org/blog/flexattention/">FlexAttention blog post</a> and <a href="https://docs.pytorch.org/docs/stable/nn.attention.flex_attention.html">API</a></li></ul></div>
+    </div>
+    <p class="row"><span class="tag">Notebook</span> <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/07-Advanced-PyTorch.ipynb">05-pytorch/07-Advanced-PyTorch.ipynb</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="persample.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

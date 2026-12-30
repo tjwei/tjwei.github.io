@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyTorch on a TPU｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · PyTorch on a TPU">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1 style="max-width:900px">PyTorch on a TPU</h1>
+  <p class="sub" style="max-width:860px">No T4 available? The same PyTorch code, with a few surprises, on Colab’s other accelerator</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+  <svg viewBox="-3 -3 718 718" role="img" aria-label="A smiling TPU chip" style="position:absolute;right:120px;top:190px;width:680px">
+    <path d="M190 118 V66 M190 594 V646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/><path d="M118 190 H66 M594 190 H646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/>
+    <path d="M248 118 V66 M248 594 V646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/><path d="M118 248 H66 M594 248 H646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/>
+    <path d="M306 118 V66 M306 594 V646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/><path d="M118 306 H66 M594 306 H646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/>
+    <path d="M364 118 V66 M364 594 V646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/><path d="M118 364 H66 M594 364 H646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/>
+    <path d="M422 118 V66 M422 594 V646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/><path d="M118 422 H66 M594 422 H646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/>
+    <path d="M480 118 V66 M480 594 V646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/><path d="M118 480 H66 M594 480 H646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/>
+    <path d="M538 118 V66 M538 594 V646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/><path d="M118 538 H66 M594 538 H646" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/>
+    <rect x="118" y="118" width="476" height="476" rx="46" fill="#eaf6f1" stroke="#087d66" stroke-width="8"/>
+    <rect x="188" y="178" width="46" height="46" rx="9" fill="#087d66" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.20s"/>
+    <rect x="240" y="178" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.25s"/>
+    <rect x="292" y="178" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.30s"/>
+    <rect x="344" y="178" width="46" height="46" rx="9" fill="#087d66" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.35s"/>
+    <rect x="396" y="178" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.40s"/>
+    <rect x="448" y="178" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.45s"/>
+    <rect x="500" y="178" width="46" height="46" rx="9" fill="#ffffff" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.50s"/>
+    <rect x="188" y="230" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.25s"/>
+    <rect x="240" y="230" width="46" height="46" rx="9" fill="#087d66" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.30s"/>
+    <rect x="292" y="230" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.35s"/>
+    <rect x="344" y="230" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.40s"/>
+    <rect x="396" y="230" width="46" height="46" rx="9" fill="#ffffff" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.45s"/>
+    <rect x="448" y="230" width="46" height="46" rx="9" fill="#087d66" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.50s"/>
+    <rect x="500" y="230" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.55s"/>
+    <rect x="188" y="282" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.30s"/>
+    <rect x="500" y="282" width="46" height="46" rx="9" fill="#087d66" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.60s"/>
+    <rect x="188" y="334" width="46" height="46" rx="9" fill="#ffffff" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.35s"/>
+    <rect x="500" y="334" width="46" height="46" rx="9" fill="#ffffff" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.65s"/>
+    <rect x="188" y="386" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.40s"/>
+    <rect x="500" y="386" width="46" height="46" rx="9" fill="#087d66" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.70s"/>
+    <rect x="188" y="438" width="46" height="46" rx="9" fill="#087d66" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.45s"/>
+    <rect x="240" y="438" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.50s"/>
+    <rect x="292" y="438" width="46" height="46" rx="9" fill="#ffffff" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.55s"/>
+    <rect x="344" y="438" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.60s"/>
+    <rect x="396" y="438" width="46" height="46" rx="9" fill="#087d66" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.65s"/>
+    <rect x="448" y="438" width="46" height="46" rx="9" fill="#ffffff" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.70s"/>
+    <rect x="500" y="438" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.75s"/>
+    <rect x="188" y="490" width="46" height="46" rx="9" fill="#ffffff" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.50s"/>
+    <rect x="240" y="490" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.55s"/>
+    <rect x="292" y="490" width="46" height="46" rx="9" fill="#087d66" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.60s"/>
+    <rect x="344" y="490" width="46" height="46" rx="9" fill="#ffffff" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.65s"/>
+    <rect x="396" y="490" width="46" height="46" rx="9" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.70s"/>
+    <rect x="448" y="490" width="46" height="46" rx="9" fill="#087d66" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.75s"/>
+    <rect x="500" y="490" width="46" height="46" rx="9" fill="#ffffff" stroke="#bfe0d3" stroke-width="3" class="a-pop" style="--d:0.80s"/>
+    <rect x="240" y="282" width="254" height="154" rx="30" fill="#ffffff" stroke="#087d66" stroke-width="5"/><circle cx="312" cy="342" r="14" fill="#142b28"/><circle cx="422" cy="342" r="14" fill="#142b28"/><path d="M322 382 Q367 420 412 382" fill="none" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><circle cx="284" cy="378" r="13" fill="#f2c9cf"/><circle cx="450" cy="378" r="13" fill="#f2c9cf"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>Open the notebook, on a TPU this time</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:50px">
+      <div class="stack" style="gap:28px">
+        <ol style="font-size:40px">
+          <li>Open <b>06-PyTorch-on-TPU</b> on <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/06-PyTorch-on-TPU.ipynb">Colab</a> (or read it on <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/06-PyTorch-on-TPU.ipynb">GitHub</a>)</li>
+          <li><code>Runtime → Change runtime type</code></li>
+          <li>Choose <em>v5e-1 TPU</em></li>
+        </ol>
+        <p>The runtime already has <code>torch</code> and <code>torch_tpu</code>. There is nothing to install.</p>
+      </div>
+      <div class="stack">
+        <div class="card green"><h4>Free tier</h4><p>one TPU v5e chip: <code>v5e-1</code></p></div>
+        <div class="card blue"><h4>Paid plans</h4><p>also <code>v6e-1</code></p></div>
+        <div class="card amber"><h4>In this deck</h4><p>examples from the earlier notebooks, compared with the T4</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>A TPU is just another device</h2>
+  <div class="body">
+    <div class="center row" style="justify-content:center;gap:44px;flex-wrap:nowrap">
+      <div class="card blue" style="padding:40px 60px"><p class="mono" style="font-size:62px;font-weight:700;color:var(--blue)">"cuda"</p><p class="muted">NVIDIA GPU</p></div>
+      <div class="card green" style="padding:40px 60px"><p class="mono" style="font-size:62px;font-weight:700;color:var(--green)">"tpu"</p><p class="muted">Tensor Processing Unit</p></div>
+      <div class="card" style="padding:40px 60px"><p class="mono" style="font-size:62px;font-weight:700;color:var(--ink)">"mps"</p><p class="muted">Apple GPU</p></div>
+    </div>
+    <div class="callout">Since October 2026, PyTorch runs on Colab TPUs <em>natively</em> through TorchTPU.</div>
+    <p class="src"><a href="https://github.com/google-pytorch/torch_tpu">google-pytorch/torch_tpu</a>. Many tutorials still show the older way, <a href="https://docs.pytorch.org/xla/">PyTorch/XLA</a>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>T4 and TPU v5e side by side</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:27%"></th><th style="width:33%">T4 GPU</th><th>TPU v5e, one chip</th></tr>
+      <tr><td><b>Memory</b></td><td>15 GB</td><td>16 GB</td></tr>
+      <tr><td><b>Fast low precision</b></td><td>fp16 (Tensor Cores)</td><td><em>bf16</em> (matrix units, “MXU”)</td></tr>
+      <tr><td><b>Mixed precision</b></td><td><code>autocast(float16)</code> + <code>GradScaler</code></td><td><code>autocast(bfloat16)</code>, no <code>GradScaler</code></td></tr>
+      <tr><td><b>How code runs</b></td><td>CUDA kernels, op by op</td><td>ops compiled by XLA; <code>torch.compile(backend="tpu")</code> compiles whole graphs</td></tr>
+      <tr><td><b>Host CPU on Colab</b></td><td>2 cores</td><td>many more (24 when the notebook was written)</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>What is different about a TPU?</h1>
+  <p class="sub">Matrix units, a compiler, and another number format</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Hardware</p>
+  <h2>A matrix unit: numbers flow through a grid</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1140px 1fr;gap:44px">
+      <canvas data-demo="systolic" width="1140" height="720"></canvas>
+      <div class="stack">
+        <p>Each cell multiplies, adds, and passes the sum down.</p>
+        <p>No trip to memory in between.</p>
+        <div class="card green"><h4>TPU v5e</h4><p>128 × 128 blocks in bf16</p></div>
+        <p class="src">A schematic 3 × 3 unit. The products and sums on screen are real.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Hardware</p>
+  <h2>Sizes that fit the hardware</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 366" role="img" aria-label="Matrices of width 128, 100 and 130 on tiles of 128">
+        <rect x="60" y="70" width="230" height="230" fill="#f1f5f3" stroke="#56716a" stroke-width="3" stroke-dasharray="9 7"/>
+        <rect x="60" y="70" width="230" height="230" fill="#087d66" opacity=".78" class="a-grow"/>
+        <text x="175" y="42" font-size="34" fill="#087d66" text-anchor="middle" font-weight="700">128 wide</text>
+        <text x="175" y="346" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">one block, full</text>
+        <rect x="480" y="70" width="230" height="230" fill="#f1f5f3" stroke="#56716a" stroke-width="3" stroke-dasharray="9 7"/>
+        <rect x="480" y="70" width="180" height="230" fill="#a85a00" opacity=".78" class="a-grow"/>
+        <text x="595" y="42" font-size="34" fill="#a85a00" text-anchor="middle" font-weight="700">100 wide</text>
+        <text x="595" y="346" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">one block, 22% padding</text>
+        <rect x="980" y="70" width="230" height="230" fill="#f1f5f3" stroke="#56716a" stroke-width="3" stroke-dasharray="9 7"/>
+        <rect x="1210" y="70" width="230" height="230" fill="#f1f5f3" stroke="#56716a" stroke-width="3" stroke-dasharray="9 7"/>
+        <rect x="980" y="70" width="234" height="230" fill="#b3364a" opacity=".78" class="a-grow"/>
+        <text x="1210" y="42" font-size="34" fill="#b3364a" text-anchor="middle" font-weight="700">130 wide</text>
+        <text x="1210" y="346" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">two blocks, the second nearly empty</text>
+      </svg>
+      <figcaption>Schematic: the dashed squares are 128 × 128 blocks, the empty part is padding</figcaption>
+    </figure>
+    <div class="cols">
+      <div class="card green"><h4>Best</h4><p>Dimensions that are multiples of <b>128</b>, or at least of <b>8</b></p></div>
+      <div class="card blue"><h4>Runs very fast</h4><p>Large dense layers, convolutions, and attention</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Compiler</p>
+  <h2>Code is compiled, not launched op by op</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 566" role="img" aria-label="A GPU launches one kernel per operation, a TPU compiles for the shapes it sees">
+        <text x="0" y="40" font-size="34" fill="#1d5fae" text-anchor="start" font-weight="700">GPU, eager mode</text>
+        <rect x="0" y="70" width="190" height="80" rx="14" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="95" y="119.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">x @ W</text>
+        <path d="M194 110 L275.0 110.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="290.0,110.0 275.0,118.6 275.0,101.4" fill="#56716a"/>
+        <rect x="300" y="70" width="190" height="80" rx="14" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="395" y="119.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">+ b</text>
+        <path d="M494 110 L575.0 110.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="590.0,110.0 575.0,118.6 575.0,101.4" fill="#56716a"/>
+        <rect x="600" y="70" width="190" height="80" rx="14" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="695" y="119.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">relu</text>
+        <path d="M95 154 L95.0 171.0" fill="none" stroke="#1d5fae" stroke-width="4"/><polygon points="95.0,186.0 86.4,171.0 103.6,171.0" fill="#1d5fae"/>
+        <rect x="0" y="190" width="190" height="62" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="95" y="230.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">kernel</text>
+        <path d="M395 154 L395.0 171.0" fill="none" stroke="#1d5fae" stroke-width="4"/><polygon points="395.0,186.0 386.4,171.0 403.6,171.0" fill="#1d5fae"/>
+        <rect x="300" y="190" width="190" height="62" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="395" y="230.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">kernel</text>
+        <path d="M695 154 L695.0 171.0" fill="none" stroke="#1d5fae" stroke-width="4"/><polygon points="695.0,186.0 686.4,171.0 703.6,171.0" fill="#1d5fae"/>
+        <rect x="600" y="190" width="190" height="62" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="695" y="230.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">kernel</text>
+        <text x="860" y="120" font-size="27" fill="#56716a" text-anchor="start" font-weight="500">each operation starts a</text>
+        <text x="860" y="156" font-size="27" fill="#56716a" text-anchor="start" font-weight="500">ready-made CUDA kernel</text>
+        <path d="M0 296 H1660" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="0" y="356" font-size="34" fill="#087d66" text-anchor="start" font-weight="700">TPU</text>
+        <rect x="0" y="386" width="490" height="80" rx="14" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="245" y="435.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">x @ W    + b    relu</text>
+        <path d="M496 426 L543.0 426.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="560.0,426.0 543.0,435.5 543.0,416.5" fill="#56716a"/>
+        <rect x="568" y="372" width="260" height="108" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="698" y="418.71" font-size="27" fill="#b3364a" text-anchor="middle" font-weight="650">XLA compiler</text>
+        <text x="698" y="452.19" font-size="27" fill="#b3364a" text-anchor="middle" font-weight="650">for these shapes</text>
+        <path d="M834 426 L881.0 426.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="898.0,426.0 881.0,435.5 881.0,416.5" fill="#56716a"/>
+        <rect x="906" y="372" width="280" height="108" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1046" y="418.71" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">one program</text>
+        <text x="1046" y="452.19" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">for the TPU</text>
+        <text x="1220" y="404" font-size="27" fill="#b3364a" text-anchor="start" font-weight="700">first call: slow</text>
+        <text x="1220" y="440" font-size="27" fill="#087d66" text-anchor="start" font-weight="700">same shapes again: fast</text>
+        <text x="568" y="524" font-size="27" fill="#56716a" text-anchor="start" font-weight="500">torch.compile(model, backend="tpu") hands over whole graphs</text>
+      </svg>
+    </figure>
+    <div class="callout">The first call of anything is slow, and <em>changing shapes means compiling again</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Compiler</p>
+  <h2>Every new shape costs a compilation</h2>
+  <div class="body fill">
+    <canvas data-demo="shapes" width="1660" height="436"></canvas>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Pad text</h4><p>to a fixed length, or to a few “bucket” lengths</p></div>
+      <div class="card green"><h4>Drop the last batch</h4><p><code>drop_last=True</code>, it is smaller than the others</p></div>
+      <div class="card green"><h4>No shape logic in Python</h4><p>avoid code whose tensor sizes depend on the data</p></div>
+    </div>
+    <p class="src">Schematic run times. The ten batches have sequence lengths 37, 52, 37, 81, 64, 113, 90, 52, 101, 45.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Number formats</p>
+  <h2>bf16: the range of fp32 in half the space</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 306" role="img" aria-label="Bit layouts of fp32, bf16 and fp16">
+        <text x="217" y="28" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="700">sign</text>
+        <text x="370" y="28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">exponent: range</text>
+        <text x="900" y="28" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">fraction: precision</text>
+        <text x="170" y="84" font-size="32" fill="#142b28" text-anchor="end" font-weight="700">fp32</text>
+        <rect x="200" y="48" width="30" height="50" rx="6" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect x="234" y="48" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="268" y="48" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="302" y="48" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="336" y="48" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="370" y="48" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="404" y="48" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="438" y="48" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="472" y="48" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="506" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="540" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="574" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="608" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="642" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="676" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="710" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="744" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="778" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="812" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="846" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="880" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="914" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="948" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="982" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1016" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1050" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1084" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1118" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1152" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1186" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1220" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1254" y="48" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="170" y="170" font-size="32" fill="#142b28" text-anchor="end" font-weight="700">bf16</text>
+        <rect x="200" y="134" width="30" height="50" rx="6" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect x="234" y="134" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="268" y="134" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="302" y="134" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="336" y="134" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="370" y="134" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="404" y="134" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="438" y="134" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="472" y="134" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="506" y="134" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="540" y="134" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="574" y="134" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="608" y="134" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="642" y="134" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="676" y="134" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="710" y="134" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="170" y="256" font-size="32" fill="#142b28" text-anchor="end" font-weight="700">fp16</text>
+        <rect x="200" y="220" width="30" height="50" rx="6" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect x="234" y="220" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="268" y="220" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="302" y="220" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="336" y="220" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="370" y="220" width="30" height="50" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect x="404" y="220" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="438" y="220" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="472" y="220" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="506" y="220" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="540" y="220" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="574" y="220" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="608" y="220" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="642" y="220" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="676" y="220" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="710" y="220" width="30" height="50" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="790" y="168" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">same range as fp32, fewer digits</text>
+        <text x="790" y="254" font-size="28" fill="#a85a00" text-anchor="start" font-weight="700">more digits, small range</text>
+      </svg>
+    </figure>
+    <figure>
+      <svg viewBox="-3 -3 1666 256" role="img" aria-label="Ranges of the three formats on a logarithmic scale">
+        <path d="M200 16 V186" stroke="#dbe8e2" stroke-width="2"/><text x="200" y="222" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">10⁻⁴⁰</text>
+        <path d="M362 16 V186" stroke="#dbe8e2" stroke-width="2"/><text x="362.5" y="222" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">10⁻³⁰</text>
+        <path d="M525 16 V186" stroke="#dbe8e2" stroke-width="2"/><text x="525" y="222" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">10⁻²⁰</text>
+        <path d="M688 16 V186" stroke="#dbe8e2" stroke-width="2"/><text x="687.5" y="222" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">10⁻¹⁰</text>
+        <path d="M850 16 V186" stroke="#dbe8e2" stroke-width="2"/><text x="850" y="222" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">10⁰</text>
+        <path d="M1012 16 V186" stroke="#dbe8e2" stroke-width="2"/><text x="1012.5" y="222" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">10¹⁰</text>
+        <path d="M1175 16 V186" stroke="#dbe8e2" stroke-width="2"/><text x="1175" y="222" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">10²⁰</text>
+        <path d="M1338 16 V186" stroke="#dbe8e2" stroke-width="2"/><text x="1337.5" y="222" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">10³⁰</text>
+        <path d="M1500 16 V186" stroke="#dbe8e2" stroke-width="2"/><text x="1500" y="222" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">10⁴⁰</text>
+        <text x="170" y="47" font-size="30" fill="#142b28" text-anchor="end" font-weight="700">fp32</text><rect x="234" y="20" width="1242" height="36" rx="8" fill="#1d5fae" class="a-grow"/>
+        <text x="170" y="103" font-size="30" fill="#142b28" text-anchor="end" font-weight="700">bf16</text><rect x="234" y="76" width="1242" height="36" rx="8" fill="#087d66" class="a-grow"/>
+        <text x="170" y="159" font-size="30" fill="#142b28" text-anchor="end" font-weight="700">fp16</text><rect x="782" y="132" width="147" height="36" rx="8" fill="#a85a00" class="a-grow"/>
+        <text x="944.325" y="159" font-size="26" fill="#a85a00" text-anchor="start" font-weight="700">a gradient of 10⁻⁸ becomes 0</text>
+      </svg>
+      <figcaption>Normal positive numbers each format can represent</figcaption>
+    </figure>
+    <div class="callout" style="padding:20px 38px">Tiny gradients survive in bf16, so mixed precision on a TPU needs <em>no GradScaler</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Code</p>
+  <h2>Ask PyTorch which accelerator is there</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.55fr 1fr;gap:40px">
+      <pre class=""><code class="language-python" style="font-size:28px">acc = torch.accelerator.current_accelerator()
+device = acc.type if acc is not None else "cpu"
+
+def sync():
+    if acc is not None:
+        torch.accelerator.synchronize()
+
+# bf16 on TPUs, fp16 on a T4
+AMP_DTYPE = torch.bfloat16 if device == "tpu" \
+            else torch.float16</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>Device-agnostic</h4><p>The same file runs on <code>cuda</code>, <code>tpu</code>, <code>mps</code> or the CPU.</p></div>
+        <div class="card blue"><h4>Before you time anything</h4><p><code>synchronize()</code> waits until the queued work has finished, like <code>torch.cuda.synchronize()</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>The earlier examples, on a TPU</h1>
+  <p class="sub">Matrix multiplication, MNIST, CIFAR10, GPT, and an LLM</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Matrix multiplication</p>
+  <h2>4096 × 4096, about five times faster</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1666 306" role="img" aria-label="Matrix multiplication speed: about 30 against about 160 TFLOPS">
+        <text x="300" y="92" font-size="32" fill="#1d5fae" text-anchor="end" font-weight="700">T4, fp16</text>
+        <rect x="330" y="44" width="198" height="76" rx="12" fill="#1d5fae" class="a-grow"/>
+        <text x="548" y="94" font-size="34" fill="#1d5fae" text-anchor="start" font-weight="700">~30 TFLOPS</text>
+        <text x="300" y="212" font-size="32" fill="#087d66" text-anchor="end" font-weight="700">TPU v5e-1, bf16</text>
+        <rect x="330" y="164" width="1056" height="76" rx="12" fill="#087d66" class="a-grow" style="--t:1.2s"/>
+        <text x="1406" y="214" font-size="34" fill="#087d66" text-anchor="start" font-weight="700">~160 TFLOPS</text>
+      </svg>
+      <figcaption>Both on Colab, from the notebook (November 2026)</figcaption>
+    </figure>
+    <div class="cols">
+      <div class="card green"><h4>Warm up first</h4><p>The first call also compiles the operation, so it must stay outside the timed loop.</p></div>
+      <div class="card amber"><h4>Even fp32 is fast</h4><p>By default the TPU computes fp32 products with bf16 passes inside. Slightly less precise, the same idea as TF32 on newer NVIDIA GPUs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">MNIST</p>
+  <h2>The CNN from notebook 02: only the device changed</h2>
+  <div class="body">
+    <pre class=""><code class="language-python">perm = torch.randperm(len(train_X), device=device)
+for i in range(0, len(train_X) - batch_size + 1, batch_size):   # drop the last one
+    idx = perm[i:i + batch_size]
+    loss = F.cross_entropy(model(train_X[idx]), train_y[idx])
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()</code></pre>
+    <div class="cols">
+      <div class="card green"><h4>What stays</h4><p>Model, loss, optimizer, training loop. The whole dataset sits on the TPU.</p></div>
+      <div class="card rose"><h4>What to expect</h4><p>The first epoch is slower. Each new operation and each new shape is compiled when it is first used.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CIFAR10</p>
+  <h2>Surprise 1: a missing operator</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:50px">
+      <div class="stack" style="gap:28px">
+        <p class="big">ResNet9 ends with <code>nn.AdaptiveMaxPool2d(1)</code>. TorchTPU 0.2 has no backward pass for it.</p>
+        <p>You get a <code>RuntimeError</code> that names the operator. Annoying, but honest.</p>
+        <div class="card green"><h4>Workaround</h4><p>The input is always 4 × 4, so <code>nn.MaxPool2d(4)</code> computes exactly the same thing, and it is supported.</p></div>
+      </div>
+      <figure>
+        <svg viewBox="-3 -3 706 336" role="img" aria-label="A path of stones with one missing, a plank covers the gap">
+          <ellipse cx="70" cy="250" rx="56" ry="24" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/>
+          <ellipse cx="210" cy="250" rx="56" ry="24" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/>
+          <ellipse cx="490" cy="250" rx="56" ry="24" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/>
+          <ellipse cx="630" cy="250" rx="56" ry="24" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/>
+          <ellipse cx="350" cy="250" rx="56" ry="24" fill="none" stroke="#b3364a" stroke-width="4" stroke-dasharray="9 8"/>
+          <path d="M180 224 H520" stroke="#a85a00" stroke-width="16" stroke-linecap="round" class="a-draw" pathLength="1" style="--d:.5s"/>
+          <text x="350" y="196" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">MaxPool2d(4)</text>
+          <text x="350" y="316" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">AdaptiveMaxPool2d(1).backward()</text>
+          <g class="a-fade" style="--d:1.2s"><rect x="86" y="130" width="76" height="70" rx="14" fill="#ffffff" stroke="#087d66" stroke-width="5"/><circle cx="112" cy="158" r="6" fill="#142b28"/><circle cx="138" cy="158" r="6" fill="#142b28"/><path d="M112 176 Q125 188 138 176" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round"/><path d="M106 200 V224 M142 200 V224" stroke="#087d66" stroke-width="8" stroke-linecap="round"/></g>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CIFAR10</p>
+  <h2>Surprise 2: a bug without an error message</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:900px 1fr;gap:50px">
+      <canvas data-demo="batchnorm" width="900" height="560"></canvas>
+      <div class="stack">
+        <p>In TorchTPU 0.2, <b>BatchNorm never updates its running statistics</b>: the mean stays 0 and the variance stays 1.</p>
+        <div class="card green"><h4><code>train()</code></h4><p>uses the current batch, so the loss looks fine</p></div>
+        <div class="card rose"><h4><code>eval()</code></h4><p>uses the running values, so test accuracy collapses</p></div>
+      </div>
+    </div>
+    <p class="src">The running mean during 20 batches with true mean 5. Green: PyTorch’s update rule with momentum 0.1.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CIFAR10</p>
+  <h2>The repair: measure the statistics again</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1666 256" role="img" aria-label="Recalibration in four steps">
+        <g class="a-up" style="--d:0.0s"><rect x="0" y="40" width="360" height="140" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="180" y="102.17" font-size="29" fill="#1d5fae" text-anchor="middle" font-weight="650">hook the input of</text>
+        <text x="180" y="138.13" font-size="29" fill="#1d5fae" text-anchor="middle" font-weight="650">every BatchNorm</text></g>
+        <path d="M368 110 L399.0 110.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="416.0,110.0 399.0,119.5 399.0,100.5" fill="#56716a"/>
+        <g class="a-up" style="--d:0.2s"><rect x="424" y="40" width="360" height="140" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="604" y="102.17" font-size="29" fill="#087d66" text-anchor="middle" font-weight="650">run 20 training</text>
+        <text x="604" y="138.13" font-size="29" fill="#087d66" text-anchor="middle" font-weight="650">batches</text></g>
+        <path d="M792 110 L823.0 110.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="840.0,110.0 823.0,119.5 823.0,100.5" fill="#56716a"/>
+        <g class="a-up" style="--d:0.4s"><rect x="848" y="40" width="360" height="140" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1028" y="102.17" font-size="29" fill="#a85a00" text-anchor="middle" font-weight="650">average mean and</text>
+        <text x="1028" y="138.13" font-size="29" fill="#a85a00" text-anchor="middle" font-weight="650">mean of squares</text></g>
+        <path d="M1216 110 L1247.0 110.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1264.0,110.0 1247.0,119.5 1247.0,100.5" fill="#56716a"/>
+        <g class="a-up" style="--d:0.6000000000000001s"><rect x="1272" y="40" width="360" height="140" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="1452" y="102.17" font-size="29" fill="#6a45b0" text-anchor="middle" font-weight="650">copy into running_mean</text>
+        <text x="1452" y="138.13" font-size="29" fill="#6a45b0" text-anchor="middle" font-weight="650">and running_var</text></g>
+      </svg>
+    </figure>
+    <pre class=""><code class="language-python">mean = sums[m][0] / n_batches
+m.running_mean.copy_(mean)
+m.running_var.copy_(sums[m][1] / n_batches - mean ** 2)      # E[x²] - E[x]²</code></pre>
+    <p>Recomputing BatchNorm statistics is also a standard trick after weight averaging: see <code>torch.optim.swa_utils.update_bn</code>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CIFAR10</p>
+  <h2>ResNet9: about twice as fast, same accuracy</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.2fr;gap:50px">
+      <figure>
+        <svg viewBox="-3 -3 766 436" role="img" aria-label="Seconds per epoch: 9 on the T4, 4.8 on the TPU">
+          <path d="M90 370 H740" stroke="#dbe8e2" stroke-width="2"/><text x="74" y="378" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">0</text>
+          <path d="M90 302 H740" stroke="#dbe8e2" stroke-width="2"/><text x="74" y="310" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">2</text>
+          <path d="M90 234 H740" stroke="#dbe8e2" stroke-width="2"/><text x="74" y="242" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">4</text>
+          <path d="M90 166 H740" stroke="#dbe8e2" stroke-width="2"/><text x="74" y="174" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">6</text>
+          <path d="M90 98 H740" stroke="#dbe8e2" stroke-width="2"/><text x="74" y="106" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">8</text>
+          <path d="M90 30 H740" stroke="#dbe8e2" stroke-width="2"/><text x="74" y="38" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">10</text>
+          <rect x="170" y="64" width="170" height="306" rx="10" fill="#1d5fae" class="a-rise"/><rect x="480" y="207" width="170" height="163" rx="10" fill="#087d66" class="a-rise" style="--d:.3s"/>
+          <text x="255" y="50" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="750">9 s</text>
+          <text x="565" y="192.8" font-size="34" fill="#087d66" text-anchor="middle" font-weight="750">4.8 s</text>
+          <text x="255" y="412" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">T4</text>
+          <text x="565" y="412" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">TPU v5e-1</text>
+        </svg>
+        <figcaption>Seconds per epoch on Colab, from the notebook</figcaption>
+      </figure>
+      <div class="stack">
+        <pre class=""><code class="language-python">train_model = torch.compile(model,
+                            backend="tpu")</code></pre>
+        <p>Forward and backward pass become <em>one optimized XLA program</em>. The first epoch includes the compilation.</p>
+        <div class="card green"><h4>Two changes to the loop</h4><p>bf16 autocast without <code>GradScaler</code>, and every batch has the same shape.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">GPT</p>
+  <h2>A race: the character-level GPT</h2>
+  <div class="body fill">
+    <canvas data-demo="race" width="1660" height="420"></canvas>
+    <div class="cols">
+      <div class="callout" style="font-size:36px"><em>2.5 times faster</em>, with <code>torch.compile</code>, bf16, and blocks that always have 256 characters.</div>
+      <p>The model is the one from <a href="../attention-gpt/">Attention and GPT from Scratch</a>: 6 layers, 384 dimensions, 10.7M parameters.</p>
+    </div>
+    <p class="src">Training times on Colab from the notebook: about 185 s and 74 s. The animation runs 20 times faster than real time.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LLM</p>
+  <h2>An LLM on the TPU: it works, but it does not shine</h2>
+  <div class="body fill">
+    <pre class=""><code class="language-python">llm = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3-0.6B",
+                                           dtype=torch.bfloat16, device_map="tpu")</code></pre>
+    <figure>
+      <svg viewBox="-3 -3 1666 306" role="img" aria-label="When generating text, every step has a longer sequence">
+        <rect x="300" y="40" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.00s"/>
+        <rect x="330" y="40" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.00s"/>
+        <rect x="360" y="40" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.00s"/>
+        <rect x="390" y="40" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.00s"/>
+        <rect x="420" y="40" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.00s"/>
+        <rect x="450" y="40" width="26" height="40" rx="5" fill="#087d66" class="a-fade" style="--d:0.00s"/>
+        <text x="280" y="69" font-size="27" fill="#56716a" text-anchor="end" font-weight="500">length 101</text>
+        <text x="620" y="69" font-size="27" fill="#b3364a" text-anchor="start" font-weight="700">new shape</text>
+        <rect x="300" y="98" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.35s"/>
+        <rect x="330" y="98" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.35s"/>
+        <rect x="360" y="98" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.35s"/>
+        <rect x="390" y="98" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.35s"/>
+        <rect x="420" y="98" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.35s"/>
+        <rect x="450" y="98" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.35s"/>
+        <rect x="480" y="98" width="26" height="40" rx="5" fill="#087d66" class="a-fade" style="--d:0.35s"/>
+        <text x="280" y="127" font-size="27" fill="#56716a" text-anchor="end" font-weight="500">length 102</text>
+        <text x="620" y="127" font-size="27" fill="#b3364a" text-anchor="start" font-weight="700">new shape</text>
+        <rect x="300" y="156" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.70s"/>
+        <rect x="330" y="156" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.70s"/>
+        <rect x="360" y="156" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.70s"/>
+        <rect x="390" y="156" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.70s"/>
+        <rect x="420" y="156" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.70s"/>
+        <rect x="450" y="156" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.70s"/>
+        <rect x="480" y="156" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:0.70s"/>
+        <rect x="510" y="156" width="26" height="40" rx="5" fill="#087d66" class="a-fade" style="--d:0.70s"/>
+        <text x="280" y="185" font-size="27" fill="#56716a" text-anchor="end" font-weight="500">length 103</text>
+        <text x="620" y="185" font-size="27" fill="#b3364a" text-anchor="start" font-weight="700">new shape</text>
+        <rect x="300" y="214" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:1.05s"/>
+        <rect x="330" y="214" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:1.05s"/>
+        <rect x="360" y="214" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:1.05s"/>
+        <rect x="390" y="214" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:1.05s"/>
+        <rect x="420" y="214" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:1.05s"/>
+        <rect x="450" y="214" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:1.05s"/>
+        <rect x="480" y="214" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:1.05s"/>
+        <rect x="510" y="214" width="26" height="40" rx="5" fill="#cfe4dc" class="a-fade" style="--d:1.05s"/>
+        <rect x="540" y="214" width="26" height="40" rx="5" fill="#087d66" class="a-fade" style="--d:1.05s"/>
+        <text x="280" y="243" font-size="27" fill="#56716a" text-anchor="end" font-weight="500">length 104</text>
+        <text x="620" y="243" font-size="27" fill="#b3364a" text-anchor="start" font-weight="700">new shape</text>
+        <text x="840" y="90" font-size="31" fill="#142b28" text-anchor="start" font-weight="650">Each new token: a small computation</text>
+        <text x="840" y="134" font-size="31" fill="#142b28" text-anchor="start" font-weight="650">with a new sequence length.</text>
+        <text x="840" y="204" font-size="31" fill="#1d5fae" text-anchor="start" font-weight="650">A GPU’s ready-made kernels like that.</text>
+        <text x="840" y="248" font-size="31" fill="#b3364a" text-anchor="start" font-weight="650">A compiler does not.</text>
+      </svg>
+    </figure>
+    <p>Keep eager mode for generation. The usual GPU trick, a static KV cache with <code>torch.compile</code>, did not work with TorchTPU 0.2 when the notebook was written.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LLM</p>
+  <h2>LoRA fine-tuning: bring your own loop</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.55fr 1fr;gap:40px">
+      <pre class="s"><code class="language-python">lora_model = get_peft_model(llm, LoraConfig(
+    r=16, lora_alpha=32, target_modules="all-linear",
+    task_type="CAUSAL_LM"))
+enc = tokenizer(texts, padding="max_length", max_length=48,
+                truncation=True, return_tensors="pt")
+labels = enc.input_ids.masked_fill(
+    enc.attention_mask == 0, -100)     # no loss on padding
+
+for i in range(0, len(texts), 32):
+    ...                                # batch -&gt; device
+    loss = lora_model(**batch).loss
+    loss.backward()
+    optimizer.step(); optimizer.zero_grad()</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>Works</h4><p>PEFT with a plain loop</p></div>
+        <div class="card rose"><h4>Does not work</h4><p>🤗 <code>Trainer</code> and TRL: the batches stay on the CPU</p></div>
+        <div class="card amber"><h4>Fixed length</h4><p>All padded to 48 tokens</p></div>
+      </div>
+    </div>
+    <p>The task: Qwen3-0.6B learns to answer additions as <code>123 + 456 = 579</code>.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Should you use it?</h1>
+  <p class="sub">What worked, what did not, and a rule of thumb</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Verdict</p>
+  <h2>What we tested</h2>
+  <div class="body fill">
+    <table class="tight" style="font-size:29px">
+      <tr><th style="width:62%">On a Colab TPU v5e-1</th><th>Works?</th></tr>
+      <tr><td>Plain PyTorch: tensors, autograd, optimizers, <code>nn</code> layers, SDPA attention</td><td><b class="green">✓</b></td></tr>
+      <tr><td><code>torch.compile(backend="tpu")</code>, bf16 autocast</td><td><b class="green">✓</b></td></tr>
+      <tr><td>🤗 <code>from_pretrained(..., device_map="tpu")</code>, <code>generate</code></td><td><b class="green">✓</b> eager</td></tr>
+      <tr><td>PEFT LoRA with your own training loop</td><td><b class="green">✓</b></td></tr>
+      <tr><td><code>AdaptiveMaxPool2d</code> backward</td><td><b class="rose">✗</b> use <code>MaxPool2d</code></td></tr>
+      <tr><td>BatchNorm running statistics</td><td><b class="rose">✗</b> recalibrate</td></tr>
+      <tr><td>Static KV cache + <code>torch.compile</code> for generation</td><td><b class="rose">✗</b></td></tr>
+      <tr><td>🤗 <code>Trainer</code>, and TRL built on it</td><td><b class="rose">✗</b> batches stay on the CPU</td></tr>
+      <tr><td><code>bitsandbytes</code> 4-bit, FlashAttention, Triton kernels, FlexAttention</td><td><b class="rose">✗</b> CUDA/Triton only</td></tr>
+    </table>
+    <p class="src">torch 2.14, TorchTPU 0.2, transformers 5.22, November 2026.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Verdict</p>
+  <h2>Pros and cons</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green"><h3>Pros</h3>
+        <ul style="margin-top:14px">
+          <li><b>Speed</b> for large dense work with fixed shapes: 2 to 5 times a T4</li>
+          <li><b>Same PyTorch code</b>, nothing to install</li>
+          <li><b>bf16</b> without <code>GradScaler</code>, and many CPU cores for data loading</li>
+          <li><b>Often free</b> when no T4 is</li>
+          <li><b>Scales</b> to multi-chip TPU pods on Google Cloud</li>
+        </ul></div>
+      <div class="card rose"><h3>Cons</h3>
+        <ul style="margin-top:14px">
+          <li><b>Young backend</b>: missing operators, silent bugs</li>
+          <li><b>Compilation</b>: slow first steps, again for every new shape</li>
+          <li><b>High-level tools lag behind</b>: no <code>Trainer</code>, slow token-by-token generation</li>
+          <li><b>No CUDA ecosystem</b></li>
+          <li><b>Fewer answers online</b>, so debugging takes longer</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Verdict</p>
+  <h2>Rule of thumb on Colab</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1666 476" role="img" aria-label="Decision: T4 when you can get one, TPU otherwise or for heavy fixed-shape training">
+        <rect x="580" y="0" width="500" height="100" rx="14" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="830" y="62.6" font-size="36" fill="#142b28" text-anchor="middle" font-weight="650">Can you get a T4?</text>
+        <path d="M700 106 L455.9 199.9" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="440.0,206.0 452.5,191.0 459.3,208.8" fill="#56716a"/>
+        <text x="520" y="146" font-size="32" fill="#1d5fae" text-anchor="end" font-weight="700">yes</text>
+        <path d="M960 106 L1204.1 199.9" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1220.0,206.0 1200.7,208.8 1207.5,191.0" fill="#56716a"/>
+        <text x="1140" y="146" font-size="32" fill="#087d66" text-anchor="start" font-weight="700">no</text>
+        <rect x="120" y="214" width="560" height="110" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="400" y="283.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650">Use the T4</text>
+        <text x="400" y="366" font-size="27" fill="#56716a" text-anchor="middle" font-weight="500">everything in this course was written for it</text>
+        <rect x="980" y="214" width="560" height="110" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1260" y="283.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650">Use the TPU</text>
+        <text x="1260" y="366" font-size="27" fill="#56716a" text-anchor="middle" font-weight="500">plain PyTorch loop, fixed shapes, bf16</text>
+        <path d="M690 270 H966" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+        <polygon points="976,270 958,260 958,280" fill="#a85a00"/>
+        <text x="830" y="250" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="700">heavy training</text>
+        <text x="830" y="304" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="700">of standard models</text>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Checklist</p>
+  <h2>Before you press Run on a TPU</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;gap:24px">
+      <div class="card green"><h4>1 · bf16, not fp16</h4><p>and no <code>GradScaler</code></p></div>
+      <div class="card green"><h4>2 · Fixed shapes</h4><p><code>drop_last=True</code>, pad to fixed lengths or buckets</p></div>
+      <div class="card green"><h4>3 · Compile training</h4><p><code>backend="tpu"</code>; stay eager for code whose shapes keep changing</p></div>
+      <div class="card amber"><h4>4 · Synchronize rarely</h4><p><code>loss.item()</code> and <code>print</code> make the CPU wait: every N steps, not every step</p></div>
+      <div class="card rose"><h4>5 · Check the results</h4><p>look at accuracy, not only at whether the code runs</p></div>
+      <div class="card blue"><h4>6 · No GPU-only libraries</h4><p>nothing built on CUDA or Triton, and 16 GB of memory, like a T4</p></div>
+    </div>
+    <div class="callout" style="font-size:36px">A missing operator raises an error. A bug may only show up as a <em>wrong number</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Further reading</p>
+  <h2>Where to look next</h2>
+  <div class="body">
+    <ul style="font-size:38px;gap:.75em">
+      <li><a href="https://github.com/google-pytorch/torch_tpu">TorchTPU on GitHub</a>, the native PyTorch backend used here</li>
+      <li><a href="https://huggingface.co/blog/hf-torchtpu">Hugging Face and TorchTPU</a>: Transformers and Diffusers on TPUs</li>
+      <li><a href="https://docs.pytorch.org/docs/stable/accelerator.html"><code>torch.accelerator</code></a>: device-agnostic PyTorch code</li>
+      <li><a href="https://github.com/googlecolab/colabtools/issues/5566">Colab: TPU v5e-1 in the free tier</a></li>
+      <li><a href="https://docs.pytorch.org/xla/">PyTorch/XLA</a>: the older way, still common in tutorials</li>
+    </ul>
+    <p>More on compilers, guards and recompilation: <a href="../torch-compile/">torch.compile and Friends</a>.</p>
+    <p class="src">Notebook: <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/06-PyTorch-on-TPU.ipynb">06-PyTorch-on-TPU.ipynb</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

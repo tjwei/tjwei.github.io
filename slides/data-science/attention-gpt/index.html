@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention and GPT from Scratch｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · Attention and GPT from Scratch">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1 style="max-width:940px">Attention and GPT from Scratch</h1>
+  <p class="sub" style="max-width:860px">Self-attention, a Transformer, and a small language model that writes Shakespeare one character at a time</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b></p>
+  <svg viewBox="-3 -3 786 686" role="img" aria-label="A typewriter writing: To be, or not to b" style="position:absolute;right:96px;top:200px;width:780px">
+    <g class="a-fade">
+    <rect x="190" y="10" width="400" height="290" rx="8" fill="#ffffff" stroke="#dbe8e2" stroke-width="4"/>
+    <text x="222" y="72" font-size="30" fill="#56716a" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">ROMEO:</text>
+    <text x="222" y="120" font-size="30" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">To be, or not</text>
+    <text x="222" y="168" font-size="30" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">to b</text>
+    </g>
+    <g class="a-pop" style="--d:1.1s"><rect x="298" y="138" width="34" height="42" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="315" y="168" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">e</text></g>
+    <g class="a-pop" style="--d:1.30s"><rect x="370" y="140" width="190" height="24" rx="6" fill="#087d66"/><text x="352" y="160" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">e</text></g>
+    <g class="a-pop" style="--d:1.45s"><rect x="370" y="176" width="32" height="24" rx="6" fill="#b9d3ca"/><text x="352" y="196" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">u</text></g>
+    <g class="a-pop" style="--d:1.60s"><rect x="370" y="212" width="22" height="24" rx="6" fill="#b9d3ca"/><text x="352" y="232" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">o</text></g>
+    <rect x="120" y="262" width="540" height="62" rx="31" fill="#142b28"/><circle cx="112" cy="293" r="34" fill="#a85a00"/><circle cx="668" cy="293" r="34" fill="#a85a00"/><rect x="180" y="282" width="420" height="10" rx="5" fill="#3d5a54"/>
+    <path d="M150 324 H630 L720 620 Q724 648 696 648 H84 Q56 648 60 620 Z" fill="#eaf6f1" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="210" y="346" width="360" height="56" rx="14" fill="#ffffff" stroke="#087d66" stroke-width="4"/>
+    <text x="390" y="384" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">next character</text>
+    <g class="a-pop" style="--d:0.30s"><circle cx="172" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="172" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">Q</text></g>
+    <g class="a-pop" style="--d:0.34s"><circle cx="236" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="236" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">W</text></g>
+    <g class="a-pop" style="--d:0.38s"><circle cx="300" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="300" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">E</text></g>
+    <g class="a-pop" style="--d:0.42s"><circle cx="364" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="364" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">R</text></g>
+    <g class="a-pop" style="--d:0.46s"><circle cx="428" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="428" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">T</text></g>
+    <g class="a-pop" style="--d:0.50s"><circle cx="492" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="492" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">Y</text></g>
+    <g class="a-pop" style="--d:0.54s"><circle cx="556" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="556" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">U</text></g>
+    <g class="a-pop" style="--d:0.58s"><circle cx="620" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="620" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">I</text></g>
+    <g class="a-pop" style="--d:0.62s"><circle cx="204" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="204" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">A</text></g>
+    <g class="a-pop" style="--d:0.66s"><circle cx="268" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="268" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">S</text></g>
+    <g class="a-pop" style="--d:0.70s"><circle cx="332" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="332" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">D</text></g>
+    <g class="a-pop" style="--d:0.74s"><circle cx="396" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="396" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">F</text></g>
+    <g class="a-pop" style="--d:0.78s"><circle cx="460" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="460" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">G</text></g>
+    <g class="a-pop" style="--d:0.82s"><circle cx="524" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="524" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">H</text></g>
+    <g class="a-pop" style="--d:0.86s"><circle cx="588" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="588" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">J</text></g>
+    <g class="a-pop" style="--d:0.94s"><circle cx="236" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="236" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">Z</text></g>
+    <g class="a-pop" style="--d:0.98s"><circle cx="300" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="300" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">X</text></g>
+    <g class="a-pop" style="--d:1.02s"><circle cx="364" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="364" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">C</text></g>
+    <g class="a-pop" style="--d:1.06s"><circle cx="428" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="428" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">V</text></g>
+    <g class="a-pop" style="--d:1.10s"><circle cx="492" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="492" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">B</text></g>
+    <g class="a-pop" style="--d:1.14s"><circle cx="556" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="556" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">N</text></g>
+    <rect x="240" y="612" width="300" height="22" rx="11" fill="#087d66"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>Open the notebook</h2>
+  <div class="body">
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card green"><div class="num" style="font-size:72px">1</div><h3>Data</h3><p class="muted">Characters in, next character out, and a bigram baseline</p></div>
+      <div class="card blue"><div class="num blue" style="font-size:72px">2</div><h3>Self-attention</h3><p class="muted">From averaging the past to Q, K and V</p></div>
+      <div class="card violet"><div class="num violet" style="font-size:72px">3</div><h3>Transformer</h3><p class="muted">Heads, blocks, and a whole GPT</p></div>
+      <div class="card amber"><div class="num amber" style="font-size:72px">4</div><h3>Train and sample</h3><p class="muted">Loss curves, temperature, top-k</p></div>
+    </div>
+    <div class="callout"><b>05-Attention-and-GPT</b>: <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/05-Attention-and-GPT.ipynb">read it on GitHub</a> or <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/05-Attention-and-GPT.ipynb">run it on Colab</a> with a T4 GPU.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>The whole job: predict the next character</h2>
+  <div class="body fill">
+    <canvas data-demo="typing" width="1640" height="520"></canvas>
+    <p>A model gives every character a probability. Pick one, append it, and ask again. ChatGPT works on the same principle, at a much larger scale.</p>
+    <p class="src">A real run of the small GPT trained for this deck: 0.6M parameters, 1,500 steps on a cloud CPU, temperature 0.5.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>Data and a baseline</h1>
+  <p class="sub">Tiny Shakespeare, a tokenizer with 65 characters, and the simplest model that can write</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Data</p>
+  <h2>Tiny Shakespeare</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:.82fr 1fr;gap:56px">
+      <div class="stack">
+        <pre style="white-space:pre"><code style="font-size:31px">First Citizen:
+Before we proceed any further,
+hear me speak.
+
+All:
+Speak, speak.</code></pre>
+        <div class="row" style="flex-wrap:nowrap;gap:50px"><div><div class="num" style="font-size:66px">1,115,394</div><p class="muted">characters</p></div><div><div class="num blue" style="font-size:66px">65</div><p class="muted">different ones</p></div></div>
+      </div>
+      <figure style="--h:560px">
+        <svg viewBox="-3 -3 826 476" role="img" aria-label="How often each character appears in Tiny Shakespeare">
+          <rect x="4" y="30" width="40" height="370" rx="6" fill="#9cc9bb" class="a-rise" style="--d:0.00s"/><text x="24" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">␣</text>
+          <rect x="55" y="194" width="40" height="206" rx="6" fill="#087d66" class="a-rise" style="--d:0.04s"/><text x="75" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">e</text>
+          <rect x="106" y="254" width="40" height="146" rx="6" fill="#087d66" class="a-rise" style="--d:0.08s"/><text x="126" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">t</text>
+          <rect x="157" y="257" width="40" height="143" rx="6" fill="#087d66" class="a-rise" style="--d:0.12s"/><text x="177" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">o</text>
+          <rect x="208" y="279" width="40" height="121" rx="6" fill="#087d66" class="a-rise" style="--d:0.16s"/><text x="228" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">a</text>
+          <rect x="259" y="288" width="40" height="112" rx="6" fill="#087d66" class="a-rise" style="--d:0.20s"/><text x="279" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">h</text>
+          <rect x="310" y="292" width="40" height="108" rx="6" fill="#087d66" class="a-rise" style="--d:0.24s"/><text x="330" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">s</text>
+          <rect x="361" y="294" width="40" height="106" rx="6" fill="#087d66" class="a-rise" style="--d:0.28s"/><text x="381" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">r</text>
+          <rect x="412" y="294" width="40" height="106" rx="6" fill="#087d66" class="a-rise" style="--d:0.32s"/><text x="432" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">n</text>
+          <rect x="463" y="301" width="40" height="99" rx="6" fill="#087d66" class="a-rise" style="--d:0.36s"/><text x="483" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">i</text>
+          <rect x="514" y="313" width="40" height="87" rx="6" fill="#087d66" class="a-rise" style="--d:0.40s"/><text x="534" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">↵</text>
+          <rect x="565" y="327" width="40" height="73" rx="6" fill="#087d66" class="a-rise" style="--d:0.44s"/><text x="585" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">l</text>
+          <rect x="616" y="332" width="40" height="68" rx="6" fill="#087d66" class="a-rise" style="--d:0.48s"/><text x="636" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">d</text>
+          <rect x="667" y="342" width="40" height="58" rx="6" fill="#087d66" class="a-rise" style="--d:0.52s"/><text x="687" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">u</text>
+          <rect x="718" y="352" width="40" height="48" rx="6" fill="#087d66" class="a-rise" style="--d:0.56s"/><text x="738" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">m</text>
+          <rect x="769" y="355" width="40" height="45" rx="6" fill="#087d66" class="a-rise" style="--d:0.60s"/><text x="789" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">y</text>
+          <text x="76" y="30" font-size="24" fill="#56716a" text-anchor="start" font-weight="500">169,892 spaces</text>
+        </svg>
+        <figcaption>The 16 most frequent characters, counted from the file</figcaption>
+      </figure>
+    </div>
+    <p>First 90% of the text for training, last 10% for validation.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Data</p>
+  <h2>The simplest tokenizer: one ID per character</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 336" role="img" aria-label="Hello becomes five integers and comes back">
+        <g class="a-pop" style="--d:0.0s"><rect x="60" y="20" width="126" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="123" y="86.1" font-size="46" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">H</text></g>
+        <path d="M123 132 L123.0 181.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="123.0,196.0 114.4,181.0 131.6,181.0" fill="#56716a"/>
+        <g class="a-pop" style="--d:0.5s"><rect x="60" y="204" width="126" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="123" y="268" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">20</text></g>
+        <g class="a-pop" style="--d:0.1s"><rect x="210" y="20" width="126" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="273" y="86.1" font-size="46" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text></g>
+        <path d="M273 132 L273.0 181.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="273.0,196.0 264.4,181.0 281.6,181.0" fill="#56716a"/>
+        <g class="a-pop" style="--d:0.6s"><rect x="210" y="204" width="126" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="273" y="268" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">43</text></g>
+        <g class="a-pop" style="--d:0.2s"><rect x="360" y="20" width="126" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="423" y="86.1" font-size="46" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">l</text></g>
+        <path d="M423 132 L423.0 181.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="423.0,196.0 414.4,181.0 431.6,181.0" fill="#56716a"/>
+        <g class="a-pop" style="--d:0.7s"><rect x="360" y="204" width="126" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="423" y="268" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">50</text></g>
+        <g class="a-pop" style="--d:0.30000000000000004s"><rect x="510" y="20" width="126" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="573" y="86.1" font-size="46" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">l</text></g>
+        <path d="M573 132 L573.0 181.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="573.0,196.0 564.4,181.0 581.6,181.0" fill="#56716a"/>
+        <g class="a-pop" style="--d:0.8s"><rect x="510" y="204" width="126" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="573" y="268" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">50</text></g>
+        <g class="a-pop" style="--d:0.4s"><rect x="660" y="20" width="126" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="723" y="86.1" font-size="46" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">o</text></g>
+        <path d="M723 132 L723.0 181.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="723.0,196.0 714.4,181.0 731.6,181.0" fill="#56716a"/>
+        <g class="a-pop" style="--d:0.9s"><rect x="660" y="204" width="126" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="723" y="268" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">53</text></g>
+        <text x="880" y="60" font-size="34" fill="#087d66" text-anchor="start" font-weight="700">encode</text>
+        <text x="880" y="104" font-size="28" fill="#56716a" text-anchor="start" font-weight="500">look up each character in a dictionary</text>
+        <text x="880" y="244" font-size="34" fill="#1d5fae" text-anchor="start" font-weight="700">decode</text>
+        <text x="880" y="288" font-size="28" fill="#56716a" text-anchor="start" font-weight="500">look up each number and join</text>
+      </svg>
+    </figure>
+    <pre class=""><code class="language-python">chars = sorted(set(text))                      # 65 characters
+stoi = {c: i for i, c in enumerate(chars)}
+itos = {i: c for i, c in enumerate(chars)}
+encode = lambda s: [stoi[c] for c in s]
+decode = lambda l: "".join(itos[i] for i in l)</code></pre>
+    <p class="muted">Real LLMs use subword tokenizers such as BPE. They appear in the next unit.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Data</p>
+  <h2>The target is the input, shifted by one</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 356" role="img" aria-label="Input and target are the same text, shifted by one character">
+        <text x="0" y="82" font-size="34" fill="#087d66" text-anchor="start" font-weight="700">input x</text>
+        <text x="0" y="282" font-size="34" fill="#1d5fae" text-anchor="start" font-weight="700">target y</text>
+        <rect x="210" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="285" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text>
+        <rect x="392" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="467" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">p</text>
+        <rect x="574" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="649" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text>
+        <rect x="756" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="831" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">a</text>
+        <rect x="938" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1013" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">k</text>
+        <rect x="1120" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1195" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">,</text>
+        <rect x="1302" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1377" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">␣</text>
+        <rect x="1484" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1559" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text>
+        <g data-step="1"><path d="M285 126 L285.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="285.0,216.0 276.4,201.0 293.6,201.0" fill="#56716a"/>
+        <rect x="210" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="285" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">p</text></g>
+        <g data-step="1"><path d="M467 126 L467.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="467.0,216.0 458.4,201.0 475.6,201.0" fill="#56716a"/>
+        <rect x="392" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="467" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text></g>
+        <g data-step="1"><path d="M649 126 L649.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="649.0,216.0 640.4,201.0 657.6,201.0" fill="#56716a"/>
+        <rect x="574" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="649" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">a</text></g>
+        <g data-step="2"><path d="M831 126 L831.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="831.0,216.0 822.4,201.0 839.6,201.0" fill="#56716a"/>
+        <rect x="756" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="831" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">k</text></g>
+        <g data-step="2"><path d="M1013 126 L1013.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1013.0,216.0 1004.4,201.0 1021.6,201.0" fill="#56716a"/>
+        <rect x="938" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1013" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">,</text></g>
+        <g data-step="2"><path d="M1195 126 L1195.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1195.0,216.0 1186.4,201.0 1203.6,201.0" fill="#56716a"/>
+        <rect x="1120" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1195" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">␣</text></g>
+        <g data-step="2"><path d="M1377 126 L1377.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1377.0,216.0 1368.4,201.0 1385.6,201.0" fill="#56716a"/>
+        <rect x="1302" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1377" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text></g>
+        <g data-step="2"><path d="M1559 126 L1559.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1559.0,216.0 1550.4,201.0 1567.6,201.0" fill="#56716a"/>
+        <rect x="1484" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1559" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">p</text></g>
+      </svg>
+    </figure>
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr">
+      <pre class="s"><code class="language-python">ix = torch.randint(len(d) - block_size - 1, (batch_size,))
+x = torch.stack([d[i:i + block_size] for i in ix])
+y = torch.stack([d[i + 1:i + block_size + 1] for i in ix])</code></pre>
+      <div class="callout" style="font-size:34px">A block of 256 characters gives <em>256 predictions</em> to learn from, each with a longer context.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Baseline</p>
+  <h2>Bigram: only the previous character matters</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <pre class="s"><code class="language-python">class Bigram(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.table = nn.Embedding(vocab_size, vocab_size)
+    def forward(self, idx, targets=None):
+        logits = self.table(idx)          # (B, T, vocab)
+        loss = None if targets is None else \
+            F.cross_entropy(logits.view(-1, vocab_size),
+                            targets.view(-1))
+        return logits, loss</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>The whole model is a table</h4><p>Row: the character we just saw. Column: a score for each possible next one.</p></div>
+        <div class="card blue"><h4>Parameters</h4><p>\(65 \times 65 = 4225\) numbers</p></div>
+        <p class="muted">The same cross entropy as in MNIST, now with 65 classes at every position.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Baseline</p>
+  <h2>What the trained table knows</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:780px 1fr;gap:64px">
+      <canvas data-demo="bigram" width="780" height="760"></canvas>
+      <div class="stack">
+        <p class="big">Each row is a probability distribution over the next character.</p>
+        <div class="card rose"><h4>After q comes u</h4><p>98% of the time. The model found this rule from data alone.</p></div>
+        <div class="card"><p>After <code>t</code>, the favorite is <code>h</code> (35%). After a comma: a space (69%) or a new line (29%).</p></div>
+        <p class="src">Rows: previous character. Columns: next character. Lower-case letters and punctuation of the 65 × 65 table, after 3,000 training steps. ␣ is a space, ↵ a new line.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Baseline</p>
+  <h2>Generate: predict, sample, append, repeat</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.32fr;gap:50px">
+      <figure style="--h:600px">
+        <svg viewBox="-3 -3 806 606" role="img" aria-label="The generation loop">
+          <rect x="250" y="10" width="300" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="400" y="69.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="650">context</text>
+          <path d="M550 70 L639.1 176.9" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="650.0,190.0 631.8,183.0 646.4,170.9" fill="#56716a"/>
+          <rect x="510" y="200" width="280" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="650" y="240.44" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">logits of the</text>
+          <text x="650" y="275.16" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">last position</text>
+          <path d="M650 300 L607.0 394.5" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="600.0,410.0 598.4,390.6 615.7,398.5" fill="#56716a"/>
+          <rect x="430" y="420" width="280" height="96" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="570" y="460.44" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">÷ temperature</text>
+          <text x="570" y="495.16" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">softmax</text>
+          <path d="M424 468 L355.0 468.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="338.0,468.0 355.0,458.5 355.0,477.5" fill="#56716a"/>
+          <rect x="60" y="420" width="270" height="96" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="195" y="478.5" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="650">sample one</text>
+          <path d="M170 414 L195.5 321.4" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="200.0,305.0 204.6,323.9 186.3,318.9" fill="#56716a"/>
+          <rect x="40" y="200" width="280" height="96" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+          <text x="180" y="258.5" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="650">append it</text>
+          <path d="M180 194 L250.0 124.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="262.0,112.0 256.7,130.7 243.3,117.3" fill="#56716a"/>
+        </svg>
+      </figure>
+      <pre class="s"><code class="language-python">@torch.no_grad()
+def generate(model, idx, max_new_tokens,
+             temperature=1.0, block_size=None):
+    model.eval()
+    for _ in range(max_new_tokens):
+        idx_cond = idx if block_size is None \
+                   else idx[:, -block_size:]
+        logits, _ = model(idx_cond)
+        logits = logits[:, -1, :].float() / temperature
+        probs = F.softmax(logits, dim=-1)
+        next_id = torch.multinomial(probs, num_samples=1)
+        idx = torch.cat([idx, next_id], dim=1)
+    return idx</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Baseline</p>
+  <h2>A bigram model writes like this</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:50px">
+      <pre><code style="font-size:33px">By
+M:
+The uspl, thartie, by f ces.
+Bowin'sanvif tearaicadeemotiraim. s,
+aroflfo aiee, hees n, grit ofustelor d:
+By cerisbeatsishisot therdvees me y!</code></pre>
+      <div class="stack">
+        <div class="row" style="gap:54px;flex-wrap:nowrap"><div><div class="num" style="color:var(--muted);font-size:84px">4.17</div><p class="muted">loss of a pure guess, \(\ln 65\)</p></div><div><div class="num" style="font-size:84px">2.48</div><p class="muted">bigram, validation loss</p></div></div>
+        <p>Spaces, line breaks and pairs of letters look about right. Words do not, because the model forgets everything except one character.</p>
+      </div>
+    </div>
+    <p class="src">Trained with the notebook’s settings (3,000 steps, batch 64, AdamW) for this deck.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>Self-attention</h1>
+  <p class="sub">Let every position consult everything written before it</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>First idea: average the whole past</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:660px 1fr;gap:64px">
+      <canvas data-demo="average" width="660" height="610"></canvas>
+      <div class="stack">
+        <pre class=""><code class="language-python">T = 5
+mask = torch.tril(torch.ones(T, T))
+w = torch.zeros(T, T).masked_fill(
+        mask == 0, float("-inf"))
+w = F.softmax(w, dim=-1)</code></pre>
+        <p><b>Lower triangle:</b> position \(t\) sees positions \(0 \ldots t\).</p>
+        <p><b>Upper triangle:</b> \(-\infty\) becomes weight 0. This is the <em>causal mask</em>: no peeking at the future.</p>
+        <p class="muted">One matrix product <code>w @ x</code> averages for all positions at once.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>Attention: let the data decide the weights</h2>
+  <div class="body fill">
+    <figure style="--h:420px">
+      <svg viewBox="-3 -3 1666 426" role="img" aria-label="A reader with a question compares it with the labels on a shelf and mixes the contents">
+        <circle cx="150" cy="150" r="52" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><circle cx="134" cy="144" r="6" fill="#142b28"/><circle cx="168" cy="144" r="6" fill="#142b28"/><path d="M134 170 Q151 184 168 170" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M72 340 Q74 220 150 220 Q226 220 228 340 Z" fill="#087d66"/>
+        <path d="M232 40 H470 Q490 40 490 60 V120 Q490 140 470 140 H262 L222 168 L236 134 V60 Q236 40 256 40 Z" fill="#fff" stroke="#b3364a" stroke-width="4"/>
+        <text x="362" y="82" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">“who was</text>
+        <text x="362" y="116" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">speaking?”</text>
+        <g class="a-up" style="--d:0.1s"><rect x="620" y="120" width="78" height="210" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><rect x="625" y="142" width="68" height="34" rx="5" fill="#fff" stroke="#1d5fae" stroke-width="3"/><text x="659" y="166" font-size="20" fill="#1d5fae" text-anchor="middle" font-weight="700">noun</text></g>
+        <g class="a-up" style="--d:0.2s"><rect x="706" y="90" width="78" height="240" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><rect x="711" y="112" width="68" height="34" rx="5" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="745" y="136" font-size="20" fill="#6a45b0" text-anchor="middle" font-weight="700">name</text></g>
+        <g class="a-up" style="--d:0.3s"><rect x="792" y="140" width="78" height="190" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><rect x="797" y="162" width="68" height="34" rx="5" fill="#fff" stroke="#1d5fae" stroke-width="3"/><text x="831" y="186" font-size="20" fill="#1d5fae" text-anchor="middle" font-weight="700">verb</text></g>
+        <g class="a-up" style="--d:0.4s"><rect x="878" y="104" width="78" height="226" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><rect x="883" y="126" width="68" height="34" rx="5" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="917" y="150" font-size="20" fill="#6a45b0" text-anchor="middle" font-weight="700">name</text></g>
+        <g class="a-up" style="--d:0.5s"><rect x="964" y="130" width="78" height="200" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><rect x="969" y="152" width="68" height="34" rx="5" fill="#fff" stroke="#1d5fae" stroke-width="3"/><text x="1003" y="176" font-size="20" fill="#1d5fae" text-anchor="middle" font-weight="700">the</text></g>
+        <rect x="596" y="330" width="470" height="18" rx="6" fill="#a85a00"/>
+        <path d="M500 150 L584.2 183.7" fill="none" stroke="#b3364a" stroke-width="5"/><polygon points="600.0,190.0 580.7,192.5 587.7,174.9" fill="#b3364a"/>
+        <path d="M1080 230 L1183.0 230.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1200.0,230.0 1183.0,239.5 1183.0,220.5" fill="#56716a"/>
+        <path d="M1230 170 H1400 L1384 330 H1246 Z" fill="#fff" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/><path d="M1240 238 Q1278 218 1315 238 T1391 238 L1384 326 H1248 Z" fill="#eaf6f1"/>
+        <text x="1315" y="292" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">mix</text>
+        <text x="362" y="214" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="700">query</text>
+        <text x="831" y="390" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">keys on the labels, values inside</text>
+        <text x="1315" y="390" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">weighted average</text>
+      </svg>
+    </figure>
+    <div class="cols" style="--n:3">
+      <div class="card rose"><h4>Query \(q\)</h4><p>What this position is looking for</p></div>
+      <div class="card blue"><h4>Key \(k\)</h4><p>What each earlier position offers to be matched on</p></div>
+      <div class="card green"><h4>Value \(v\)</h4><p>What it hands over when it is matched</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>The formula, one piece at a time</h2>
+  <div class="body">
+    <div class="center" style="font-size:58px">\[ \mathrm{Attention}(Q,K,V) = \mathrm{softmax}\left(\frac{QK^T}{\sqrt{d}} + M\right)V \]</div>
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card" data-step="1"><h4>\(QK^T\)</h4><p>A score for every pair: does this query match that key?</p></div>
+      <div class="card blue" data-step="2"><h4>\(\div \sqrt{d}\)</h4><p>Keeps the scores in a comfortable range as vectors get longer</p></div>
+      <div class="card amber" data-step="3"><h4>\(+\, M\), softmax</h4><p>Mask the future, then turn each row into weights that add up to 1</p></div>
+      <div class="card green" data-step="4"><h4>\(\times\, V\)</h4><p>Each output is a weighted average of the values</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>By hand, step 1: every query meets every key</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 436" role="img" aria-label="Q times K transposed gives the score matrix">
+        <text x="166" y="38" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="700">Q</text>
+        <rect x="12" y="64" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="49" y="111.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="90" y="64" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="127" y="111.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="168" y="64" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="205" y="111.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="246" y="64" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="283" y="111.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="12" y="142" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="49" y="189.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="90" y="142" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="127" y="189.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">2</text>
+        <rect x="168" y="142" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="205" y="189.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="246" y="142" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="283" y="189.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="12" y="220" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="49" y="267.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="90" y="220" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="127" y="267.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="168" y="220" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="205" y="267.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="246" y="220" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="283" y="267.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="12" y="298" width="74" height="74" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="49" y="345.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="90" y="298" width="74" height="74" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="127" y="345.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="168" y="298" width="74" height="74" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="205" y="345.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="246" y="298" width="74" height="74" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="283" y="345.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">2</text>
+        <text x="166" y="416" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">4 positions, d = 4</text>
+        <text x="380" y="232" font-size="54" fill="#56716a" text-anchor="middle" font-weight="500">×</text>
+        <text x="596" y="38" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">Kᵀ</text>
+        <rect x="442" y="64" width="74" height="74" rx="10" fill="#edf4fc"/><text x="479" y="111.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">2</text>
+        <rect x="520" y="64" width="74" height="74" rx="10" fill="#edf4fc"/><text x="557" y="111.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="598" y="64" width="74" height="74" rx="10" fill="#edf4fc"/><text x="635" y="111.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="676" y="64" width="74" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="713" y="111.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="442" y="142" width="74" height="74" rx="10" fill="#edf4fc"/><text x="479" y="189.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="520" y="142" width="74" height="74" rx="10" fill="#edf4fc"/><text x="557" y="189.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="598" y="142" width="74" height="74" rx="10" fill="#edf4fc"/><text x="635" y="189.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="676" y="142" width="74" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="713" y="189.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">2</text>
+        <rect x="442" y="220" width="74" height="74" rx="10" fill="#edf4fc"/><text x="479" y="267.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="520" y="220" width="74" height="74" rx="10" fill="#edf4fc"/><text x="557" y="267.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="598" y="220" width="74" height="74" rx="10" fill="#edf4fc"/><text x="635" y="267.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="676" y="220" width="74" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="713" y="267.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="442" y="298" width="74" height="74" rx="10" fill="#edf4fc"/><text x="479" y="345.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="520" y="298" width="74" height="74" rx="10" fill="#edf4fc"/><text x="557" y="345.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="598" y="298" width="74" height="74" rx="10" fill="#edf4fc"/><text x="635" y="345.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="676" y="298" width="74" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="713" y="345.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <text x="596" y="416" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">one column per position</text>
+        <text x="810" y="232" font-size="54" fill="#56716a" text-anchor="middle" font-weight="500">=</text>
+        <g data-step="1">
+        <text x="1026" y="38" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700">scores</text>
+        <rect x="872" y="64" width="74" height="74" rx="10" fill="#f4effc"/><text x="909" y="111.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="950" y="64" width="74" height="74" rx="10" fill="#f4effc"/><text x="987" y="111.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="1028" y="64" width="74" height="74" rx="10" fill="#f4effc"/><text x="1065" y="111.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="1106" y="64" width="74" height="74" rx="10" fill="#f4effc"/><text x="1143" y="111.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="872" y="142" width="74" height="74" rx="10" fill="#f4effc"/><text x="909" y="189.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="950" y="142" width="74" height="74" rx="10" fill="#f4effc"/><text x="987" y="189.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="1028" y="142" width="74" height="74" rx="10" fill="#f4effc"/><text x="1065" y="189.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="1106" y="142" width="74" height="74" rx="10" fill="#f4effc"/><text x="1143" y="189.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">5</text>
+        <rect x="872" y="220" width="74" height="74" rx="10" fill="#f4effc"/><text x="909" y="267.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="950" y="220" width="74" height="74" rx="10" fill="#f4effc"/><text x="987" y="267.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="1028" y="220" width="74" height="74" rx="10" fill="#f4effc"/><text x="1065" y="267.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="1106" y="220" width="74" height="74" rx="10" fill="#f4effc"/><text x="1143" y="267.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="872" y="298" width="74" height="74" rx="10" fill="#f4effc"/><text x="909" y="345.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="950" y="298" width="74" height="74" rx="10" fill="#f4effc"/><text x="987" y="345.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="1028" y="298" width="74" height="74" rx="10" fill="#f4effc"/><text x="1065" y="345.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">3</text>
+        <rect x="1106" y="298" width="74" height="74" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="1143" y="345.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">4</text>
+        <text x="1026" y="416" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">rows ask, columns answer</text>
+        </g>
+        <g data-step="2">
+        <text x="1240" y="170" font-size="27" fill="#56716a" text-anchor="start" font-weight="500">last row, last column</text>
+        <text x="1240" y="216" font-size="30" fill="#6a45b0" text-anchor="start" font-weight="700">0·0 + 1·2 + 1·0 + 2·1 = 4</text>
+        <text x="1240" y="300" font-size="27" fill="#56716a" text-anchor="start" font-weight="500">“position 3 scores</text>
+        <text x="1240" y="336" font-size="27" fill="#56716a" text-anchor="start" font-weight="500">itself a 4”</text>
+        </g>
+      </svg>
+    </figure>
+    <div class="callout">Four positions, vectors of length 4. A matrix product computes all <em>16 dot products</em> at once.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>By hand, step 2: mask, softmax, mix the values</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 436" role="img" aria-label="Mask, softmax, and multiply by V">
+        <text x="160" y="38" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700">÷ √4, + M</text>
+        <rect x="2" y="64" width="76" height="76" rx="10" fill="#f4effc"/><text x="40" y="111.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="82" y="64" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="120" y="111.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="162" y="64" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="200" y="111.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="242" y="64" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="280" y="111.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="2" y="144" width="76" height="76" rx="10" fill="#f4effc"/><text x="40" y="191.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="82" y="144" width="76" height="76" rx="10" fill="#f4effc"/><text x="120" y="191.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="162" y="144" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="200" y="191.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="242" y="144" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="280" y="191.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="2" y="224" width="76" height="76" rx="10" fill="#f4effc"/><text x="40" y="271.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="82" y="224" width="76" height="76" rx="10" fill="#f4effc"/><text x="120" y="271.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">0.5</text>
+        <rect x="162" y="224" width="76" height="76" rx="10" fill="#f4effc"/><text x="200" y="271.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">0.5</text>
+        <rect x="242" y="224" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="280" y="271.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="2" y="304" width="76" height="76" rx="10" fill="#f4effc"/><text x="40" y="351.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="82" y="304" width="76" height="76" rx="10" fill="#f4effc"/><text x="120" y="351.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="162" y="304" width="76" height="76" rx="10" fill="#f4effc"/><text x="200" y="351.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">1.5</text>
+        <rect x="242" y="304" width="76" height="76" rx="10" fill="#f4effc"/><text x="280" y="351.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <text x="160" y="424" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">the future is −∞</text>
+        <path d="M334 222 L381.0 222.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="398.0,222.0 381.0,231.5 381.0,212.5" fill="#56716a"/>
+        <g data-step="1">
+        <text x="570" y="38" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">softmax: weights</text>
+        <rect x="412" y="64" width="76" height="76" rx="10" fill="rgb(8,125,102)"/><text x="450" y="111" font-size="25" fill="#ffffff" text-anchor="middle" font-weight="650">1.00</text>
+        <rect x="492" y="64" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="530" y="111" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="572" y="64" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="610" y="111" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="652" y="64" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="690" y="111" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="412" y="144" width="76" height="76" rx="10" fill="rgb(178,215,207)"/><text x="450" y="191" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.27</text>
+        <rect x="492" y="144" width="76" height="76" rx="10" fill="rgb(70,158,140)"/><text x="530" y="191" font-size="25" fill="#ffffff" text-anchor="middle" font-weight="650">0.73</text>
+        <rect x="572" y="144" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="610" y="191" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="652" y="144" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="690" y="191" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="412" y="224" width="76" height="76" rx="10" fill="rgb(135,192,180)"/><text x="450" y="271" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.45</text>
+        <rect x="492" y="224" width="76" height="76" rx="10" fill="rgb(176,214,206)"/><text x="530" y="271" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.27</text>
+        <rect x="572" y="224" width="76" height="76" rx="10" fill="rgb(176,214,206)"/><text x="610" y="271" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.27</text>
+        <rect x="652" y="224" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="690" y="271" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="412" y="304" width="76" height="76" rx="10" fill="rgb(225,240,236)"/><text x="450" y="351" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.06</text>
+        <rect x="492" y="304" width="76" height="76" rx="10" fill="rgb(200,227,220)"/><text x="530" y="351" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.17</text>
+        <rect x="572" y="304" width="76" height="76" rx="10" fill="rgb(173,213,204)"/><text x="610" y="351" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.29</text>
+        <rect x="652" y="304" width="76" height="76" rx="10" fill="rgb(130,190,177)"/><text x="690" y="351" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.47</text>
+        <text x="570" y="424" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">each row adds up to 1</text>
+        </g>
+        <g data-step="2">
+        <text x="764" y="232" font-size="54" fill="#56716a" text-anchor="middle" font-weight="500">×</text>
+        <text x="888" y="38" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">V</text>
+        <rect x="810" y="64" width="76" height="76" rx="10" fill="#edf4fc"/><text x="848" y="112.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="890" y="64" width="76" height="76" rx="10" fill="#edf4fc"/><text x="928" y="112.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="810" y="144" width="76" height="76" rx="10" fill="#edf4fc"/><text x="848" y="192.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="890" y="144" width="76" height="76" rx="10" fill="#edf4fc"/><text x="928" y="192.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="810" y="224" width="76" height="76" rx="10" fill="#edf4fc"/><text x="848" y="272.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="890" y="224" width="76" height="76" rx="10" fill="#edf4fc"/><text x="928" y="272.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="810" y="304" width="76" height="76" rx="10" fill="#edf4fc"/><text x="848" y="352.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">2</text>
+        <rect x="890" y="304" width="76" height="76" rx="10" fill="#edf4fc"/><text x="928" y="352.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        </g>
+        <g data-step="3">
+        <text x="1004" y="232" font-size="54" fill="#56716a" text-anchor="middle" font-weight="500">=</text>
+        <text x="1120" y="38" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700">output</text>
+        <rect x="1042" y="64" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1080" y="111" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">1.00</text>
+        <rect x="1122" y="64" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1160" y="111" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.00</text>
+        <rect x="1042" y="144" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1080" y="191" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.27</text>
+        <rect x="1122" y="144" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1160" y="191" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.73</text>
+        <rect x="1042" y="224" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1080" y="271" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.73</text>
+        <rect x="1122" y="224" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1160" y="271" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.55</text>
+        <rect x="1042" y="304" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1080" y="351" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">1.30</text>
+        <rect x="1122" y="304" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1160" y="351" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.46</text>
+        <text x="1240" y="140" font-size="26" fill="#56716a" text-anchor="start" font-weight="500">position 0 only has itself</text>
+        <text x="1240" y="250" font-size="26" fill="#56716a" text-anchor="start" font-weight="500">position 3 mixes all four:</text>
+        <text x="1240" y="292" font-size="28" fill="#a85a00" text-anchor="start" font-weight="700">.06 v₀ + .17 v₁</text>
+        <text x="1240" y="332" font-size="28" fill="#a85a00" text-anchor="start" font-weight="700">+ .29 v₂ + .47 v₃</text>
+        </g>
+      </svg>
+    </figure>
+    <div class="callout">The weights are no longer fixed. They <em>depend on the text</em>, through Q and K.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>In practice: one built-in function</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python">y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+# q, k, v: (B, n_head, T, head_dim)</code></pre>
+    <div class="cols">
+      <div class="card green"><h4>Same mathematics</h4><p>Scores, causal mask, softmax, and the product with \(V\)</p></div>
+      <div class="card blue"><h4>Fastest implementation available</h4><p>SDPA picks one automatically: FlashAttention, memory-efficient attention, and so on</p></div>
+    </div>
+    <p>On a T4 there is no FlashAttention 2. SDPA uses the memory-efficient kernel that the T4 supports.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention · Exercise</p>
+  <h2>Q: implement causal attention yourself</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 420px;gap:70px">
+      <div class="stack" style="gap:30px">
+        <p><span class="tag amber">Q</span></p>
+        <p class="big">Use only basic matrix operations, then compare your result with the built-in</p>
+        <pre class=""><code class="language-python">F.scaled_dot_product_attention(q, k, v, is_causal=True)</code></pre>
+        <ul>
+          <li><code>q, k, v</code> all have shape <code>(B, n_head, T, head_dim)</code></li>
+          <li>Print the largest absolute difference between the two</li>
+        </ul>
+        <p class="muted">Reference solution: <code>q_attention.py</code></p>
+      </div>
+      <figure>
+        <svg viewBox="-3 -3 426 366" role="img" aria-label="Two results on a balance scale">
+          <path d="M210 70 V310 M130 310 H290" stroke="#142b28" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M70 90 H350" stroke="#142b28" stroke-width="10" stroke-linecap="round"/><circle cx="210" cy="80" r="16" fill="#a85a00"/>
+          <path d="M70 92 L22 200 H118 Z M350 92 L302 200 H398 Z" fill="none" stroke="#56716a" stroke-width="4"/><path d="M12 200 H128 Q120 244 70 244 Q20 244 12 200 Z" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><path d="M292 200 H408 Q400 244 350 244 Q300 244 292 200 Z" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/>
+          <text x="70" y="188" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">yours</text>
+          <text x="350" y="188" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="700">SDPA</text>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>A Transformer</h1>
+  <p class="sub">Several heads, a block, and the block repeated six times</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>Multi-head: several questions at the same time</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 458" role="img" aria-label="A vector of 384 numbers is split into six heads of 64, each runs attention, and the results are joined">
+        <text x="800" y="36" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">one position: 384 numbers</text>
+        <rect x="200" y="56" width="200" height="60" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="300" y="96" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">64</text>
+        <rect x="400" y="56" width="200" height="60" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="500" y="96" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">64</text>
+        <rect x="600" y="56" width="200" height="60" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="700" y="96" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">64</text>
+        <rect x="800" y="56" width="200" height="60" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="900" y="96" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">64</text>
+        <rect x="1000" y="56" width="200" height="60" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="1100" y="96" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700">64</text>
+        <rect x="1200" y="56" width="200" height="60" fill="#eef2f1" stroke="#142b28" stroke-width="4"/><text x="1300" y="96" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">64</text>
+        <g class="a-up" style="--d:0.00s"><path d="M300 122 L300.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="300.0,172.0 291.4,157.0 308.6,157.0" fill="#56716a"/><rect x="212" y="180" width="176" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="300" y="220" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">head 1</text><text x="300" y="254" font-size="24" fill="#087d66" text-anchor="middle" font-weight="500">attention</text><path d="M300 282 L300.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="300.0,332.0 291.4,317.0 308.6,317.0" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.15s"><path d="M500 122 L500.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="500.0,172.0 491.4,157.0 508.6,157.0" fill="#56716a"/><rect x="412" y="180" width="176" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="500" y="220" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">head 2</text><text x="500" y="254" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="500">attention</text><path d="M500 282 L500.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="500.0,332.0 491.4,317.0 508.6,317.0" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.30s"><path d="M700 122 L700.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="700.0,172.0 691.4,157.0 708.6,157.0" fill="#56716a"/><rect x="612" y="180" width="176" height="96" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="700" y="220" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">head 3</text><text x="700" y="254" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="500">attention</text><path d="M700 282 L700.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="700.0,332.0 691.4,317.0 708.6,317.0" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.45s"><path d="M900 122 L900.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="900.0,172.0 891.4,157.0 908.6,157.0" fill="#56716a"/><rect x="812" y="180" width="176" height="96" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="900" y="220" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">head 4</text><text x="900" y="254" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="500">attention</text><path d="M900 282 L900.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="900.0,332.0 891.4,317.0 908.6,317.0" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.60s"><path d="M1100 122 L1100.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1100.0,172.0 1091.4,157.0 1108.6,157.0" fill="#56716a"/><rect x="1012" y="180" width="176" height="96" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="1100" y="220" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700">head 5</text><text x="1100" y="254" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="500">attention</text><path d="M1100 282 L1100.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1100.0,332.0 1091.4,317.0 1108.6,317.0" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.75s"><path d="M1300 122 L1300.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1300.0,172.0 1291.4,157.0 1308.6,157.0" fill="#56716a"/><rect x="1212" y="180" width="176" height="96" rx="14" fill="#eef2f1" stroke="#142b28" stroke-width="4"/><text x="1300" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">head 6</text><text x="1300" y="254" font-size="24" fill="#142b28" text-anchor="middle" font-weight="500">attention</text><path d="M1300 282 L1300.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1300.0,332.0 1291.4,317.0 1308.6,317.0" fill="#56716a"/></g>
+        <rect x="200" y="340" width="200" height="60" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <rect x="400" y="340" width="200" height="60" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/>
+        <rect x="600" y="340" width="200" height="60" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/>
+        <rect x="800" y="340" width="200" height="60" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/>
+        <rect x="1000" y="340" width="200" height="60" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/>
+        <rect x="1200" y="340" width="200" height="60" fill="#eef2f1" stroke="#142b28" stroke-width="4"/>
+        <text x="800" y="444" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">join, then one linear layer</text>
+      </svg>
+    </figure>
+    <div class="cols">
+      <p>Split the vector into parts and run attention on each part <b>separately</b>. Every head has its own weights, so each can look at different places.</p>
+      <pre class=""><code class="language-python"># (B, T, C) -&gt; (B, n_head, T, head_dim)
+t = t.view(B, T, n_head, C // n_head)
+t = t.transpose(1, 2)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>A block, as in Llama or Qwen</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:560px 1fr;gap:70px">
+      <figure style="--h:745px">
+        <svg viewBox="-3 -3 566 746" role="img" aria-label="A pre-norm Transformer block with two residual connections">
+          <text x="220" y="734" font-size="34" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">x</text>
+          <path d="M220 700 L220.0 671.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,654.0 229.5,671.0 210.5,671.0" fill="#142b28"/>
+          <rect x="110" y="592" width="220" height="60" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="220" y="631.8" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">RMSNorm</text>
+          <path d="M220 590 L220.0 563.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,546.0 229.5,563.0 210.5,563.0" fill="#142b28"/>
+          <rect x="70" y="452" width="300" height="92" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="220" y="490.71" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">Attention</text>
+          <text x="220" y="524.19" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">multi-head, causal</text>
+          <path d="M220 450 L220.0 421.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,404.0 229.5,421.0 210.5,421.0" fill="#142b28"/>
+          <circle cx="220" cy="380" r="24" fill="#fff" stroke="#142b28" stroke-width="5"/>
+          <text x="220" y="392" font-size="38" fill="#142b28" text-anchor="middle" font-weight="700">+</text>
+          <path d="M220 676 H456 V380 H262" fill="none" stroke="#b3364a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/>
+          <polygon points="248,380 266,371 266,389" fill="#b3364a"/>
+          <path d="M220 354 L220.0 323.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,306.0 229.5,323.0 210.5,323.0" fill="#142b28"/>
+          <rect x="110" y="244" width="220" height="60" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="220" y="283.8" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">RMSNorm</text>
+          <path d="M220 242 L220.0 215.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,198.0 229.5,215.0 210.5,215.0" fill="#142b28"/>
+          <rect x="70" y="104" width="300" height="92" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="220" y="142.71" font-size="27" fill="#a85a00" text-anchor="middle" font-weight="650">MLP</text>
+          <text x="220" y="176.19" font-size="27" fill="#a85a00" text-anchor="middle" font-weight="650">384 → 1536 → 384</text>
+          <path d="M220 102 L220.0 75.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,58.0 229.5,75.0 210.5,75.0" fill="#142b28"/>
+          <circle cx="220" cy="34" r="24" fill="#fff" stroke="#142b28" stroke-width="5"/>
+          <text x="220" y="46" font-size="38" fill="#142b28" text-anchor="middle" font-weight="700">+</text>
+          <path d="M220 330 H456 V34 H262" fill="none" stroke="#b3364a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="a-draw" style="--d:0.6s" pathLength="1"/>
+          <polygon points="248,34 266,25 266,43" fill="#b3364a"/>
+          <text x="474" y="540" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">skip</text>
+          <text x="474" y="190" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">skip</text>
+        </svg>
+      </figure>
+      <div class="stack" style="gap:26px">
+        <pre class="l"><code class="language-python">x = x + Attention(RMSNorm(x))
+x = x + MLP(RMSNorm(x))</code></pre>
+        <div class="card green"><h4>Attention</h4><p>positions exchange information</p></div>
+        <div class="card amber"><h4>MLP</h4><p>each position thinks for itself</p></div>
+        <div class="card rose"><h4>Residual connection + pre-normalization</h4><p>make deep networks easy to train</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>Code: causal self-attention</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">class CausalSelfAttention(nn.Module):
+    def __init__(self, n_embd, n_head, dropout):
+        super().__init__()
+        self.n_head = n_head
+        self.qkv = nn.Linear(n_embd, 3 * n_embd, bias=False)     # q, k and v in one layer
+        self.proj = nn.Linear(n_embd, n_embd, bias=False)
+        self.dropout = dropout
+    def forward(self, x):
+        B, T, C = x.shape
+        q, k, v = self.qkv(x).split(C, dim=2)
+        q, k, v = [t.view(B, T, self.n_head, C // self.n_head).transpose(1, 2) for t in (q, k, v)]
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=True,
+                                           dropout_p=self.dropout if self.training else 0.0)
+        y = y.transpose(1, 2).contiguous().view(B, T, C)
+        return self.proj(y)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>Code: MLP and block</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:28px">
+      <pre class="s"><code class="language-python" style="font-size:24px">class MLP(nn.Module):
+    def __init__(self, n_embd, dropout):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(n_embd, 4 * n_embd, bias=False),
+            nn.GELU(),
+            nn.Linear(4 * n_embd, n_embd, bias=False),
+            nn.Dropout(dropout))
+    def forward(self, x):
+        return self.net(x)</code></pre>
+      <pre class="s"><code class="language-python" style="font-size:25px">class Block(nn.Module):
+    def __init__(self, n_embd, n_head, dropout):
+        super().__init__()
+        self.norm1 = nn.RMSNorm(n_embd)
+        self.attn = CausalSelfAttention(
+            n_embd, n_head, dropout)
+        self.norm2 = nn.RMSNorm(n_embd)
+        self.mlp = MLP(n_embd, dropout)
+    def forward(self, x):
+        x = x + self.attn(self.norm1(x))
+        x = x + self.mlp(self.norm2(x))
+        return x</code></pre>
+    </div>
+    <p>Real LLMs add improvements such as <b>RoPE</b> positional encoding, <b>SwiGLU</b> and <b>GQA</b>. This is the simplest version.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>The whole GPT</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 526" role="img" aria-label="GPT architecture: embeddings, six blocks, norm, output layer sharing the embedding weights">
+        <rect x="0" y="150" width="170" height="110" rx="14" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="85" y="197.71" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650">characters</text>
+        <text x="85" y="231.19" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650">(B, T)</text>
+        <path d="M174 205 L221.0 205.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="236.0,205.0 221.0,213.6 221.0,196.4" fill="#56716a"/>
+        <rect x="244" y="90" width="240" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="364" y="127.71" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">token</text>
+        <text x="364" y="161.19" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">embedding</text>
+        <rect x="244" y="236" width="240" height="90" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="364" y="273.71" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="650">position</text>
+        <text x="364" y="307.19" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="650">embedding</text>
+        <path d="M490 135 L544.5 180.4" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="556.0,190.0 539.0,187.0 550.0,173.8" fill="#56716a"/>
+        <path d="M490 281 L544.8 232.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="556.0,222.0 550.5,238.4 539.1,225.6" fill="#56716a"/>
+        <circle cx="580" cy="206" r="26" fill="#fff" stroke="#142b28" stroke-width="4"/>
+        <text x="580" y="218" font-size="38" fill="#142b28" text-anchor="middle" font-weight="700">+</text>
+        <path d="M610 206 L647.0 206.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="662.0,206.0 647.0,214.6 647.0,197.4" fill="#56716a"/>
+        <g class="a-up" style="--d:0.00s"><rect x="676" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(717,206) rotate(-90)">block 1</text></g>
+        <g class="a-up" style="--d:0.12s"><rect x="752" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(793,206) rotate(-90)">block 2</text></g>
+        <g class="a-up" style="--d:0.24s"><rect x="828" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(869,206) rotate(-90)">block 3</text></g>
+        <g class="a-up" style="--d:0.36s"><rect x="904" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(945,206) rotate(-90)">block 4</text></g>
+        <g class="a-up" style="--d:0.48s"><rect x="980" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(1021,206) rotate(-90)">block 5</text></g>
+        <g class="a-up" style="--d:0.60s"><rect x="1056" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(1097,206) rotate(-90)">block 6</text></g>
+        <path d="M1132 206 L1169.0 206.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1184.0,206.0 1169.0,214.6 1169.0,197.4" fill="#56716a"/>
+        <rect x="1192" y="161" width="150" height="90" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1267" y="215.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">RMSNorm</text>
+        <path d="M1346 206 L1377.0 206.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1392.0,206.0 1377.0,214.6 1377.0,197.4" fill="#56716a"/>
+        <rect x="1400" y="150" width="240" height="110" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1520" y="197.71" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">linear</text>
+        <text x="1520" y="231.19" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">384 → 65</text>
+        <path d="M1520 264 L1520.0 311.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1520.0,326.0 1511.4,311.0 1528.6,311.0" fill="#56716a"/>
+        <rect x="1400" y="334" width="240" height="80" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="1520" y="383.8" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">65 logits</text>
+        <path d="M364 84 V30 H1520 V142" fill="none" stroke="#087d66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+        <text x="942" y="18" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">weight tying: the same 65 × 384 matrix</text>
+        <text x="904" y="362" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">n_layer = 6,  n_head = 6,  n_embd = 384</text>
+        <text x="364" y="372" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">a learnable vector</text>
+        <text x="364" y="404" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">for each of 256 positions</text>
+      </svg>
+    </figure>
+    <pre class=""><code class="language-python">x = self.tok_emb(idx) + self.pos_emb(pos)
+x = self.blocks(x)
+logits = self.lm_head(self.norm(x))</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>Where do 10.7 million parameters live?</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1666 406" role="img" aria-label="Parameters by part">
+        <text x="520" y="54" font-size="29" fill="#142b28" text-anchor="end" font-weight="600">MLPs</text><rect x="545" y="22" width="880" height="46" rx="8" fill="#a85a00" class="a-grow" style="--d:0.00s"/><text x="1440" y="55" font-size="28" fill="#a85a00" text-anchor="start" font-weight="700">7,077,888</text>
+        <text x="520" y="130" font-size="29" fill="#142b28" text-anchor="end" font-weight="600">Q, K, V layers</text><rect x="545" y="98" width="330" height="46" rx="8" fill="#087d66" class="a-grow" style="--d:0.12s"/><text x="890" y="131" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">2,654,208</text>
+        <text x="520" y="206" font-size="29" fill="#142b28" text-anchor="end" font-weight="600">Attention output layers</text><rect x="545" y="174" width="110" height="46" rx="8" fill="#1d5fae" class="a-grow" style="--d:0.24s"/><text x="670" y="207" font-size="28" fill="#1d5fae" text-anchor="start" font-weight="700">884,736</text>
+        <text x="520" y="282" font-size="29" fill="#142b28" text-anchor="end" font-weight="600">Position embedding</text><rect x="545" y="250" width="12" height="46" rx="8" fill="#6a45b0" class="a-grow" style="--d:0.36s"/><text x="572.222" y="283" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700">98,304</text>
+        <text x="520" y="358" font-size="29" fill="#142b28" text-anchor="end" font-weight="600">Token embedding (shared)</text><rect x="545" y="326" width="3" height="46" rx="8" fill="#b3364a" class="a-grow" style="--d:0.48s"/><text x="563.103" y="359" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">24,960</text>
+      </svg>
+    </figure>
+    <div class="callout">Notebook setting: <code>GPT(vocab_size, block_size=256, n_layer=6, n_head=6, n_embd=384)</code>, <em>10,745,088</em> parameters in total. Two thirds sit in the MLPs.</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>Train and sample</h1>
+  <p class="sub">1,500 steps from noise to something that looks like a play</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Training</p>
+  <h2>The training loop, with three safety nets</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:40px">
+      <pre class="s"><code class="language-python">for step in range(max_steps):
+    xb, yb = get_batch("train", batch_size, block_size)
+    with torch.autocast(device, dtype=torch.float16):
+        _, loss = model(xb, yb)
+    optimizer.zero_grad(set_to_none=True)
+    scaler.scale(loss).backward()
+    scaler.unscale_(optimizer)
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    scaler.step(optimizer)
+    scaler.update()
+    scheduler.step()</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>Mixed precision</h4><p>fp16 with a GradScaler on the T4</p></div>
+        <div class="card blue"><h4>Gradient clipping</h4><p>no step larger than norm 1.0, applied after unscaling</p></div>
+        <div class="card amber"><h4>One-cycle learning rate</h4><p>AdamW, peak <code>1e-3</code>, 5% warm-up</p></div>
+      </div>
+    </div>
+    <p>1,500 steps of 64 blocks with 256 characters each: about <b>3 minutes on a Colab T4</b>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Training</p>
+  <h2>Watch two losses, not one</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:50px">
+      <figure>
+        <svg viewBox="-3 -3 1006 566" role="img" aria-label="Training and validation loss">
+          <path d="M110 455 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="463.172" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">1.5</text>
+          <path d="M110 381 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="389.034" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">2.0</text>
+          <path d="M110 307 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="314.897" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">2.5</text>
+          <path d="M110 233 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="240.759" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">3.0</text>
+          <path d="M110 159 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="166.621" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">3.5</text>
+          <path d="M110 84 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="92.4828" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">4.0</text>
+          <text x="110" y="510" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">0</text>
+          <text x="396.667" y="510" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">500</text>
+          <text x="683.333" y="510" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">1,000</text>
+          <text x="970" y="510" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">1,500</text>
+          <text x="545" y="550" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">training step</text>
+          <path d="M110 311 H980" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+          <text x="976" y="296.597" font-size="26" fill="#56716a" text-anchor="end" font-weight="700">bigram 2.48</text>
+          <path d="M110 59 L167 305 L225 323 L282 340 L339 361 L397 370 L454 381 L511 386 L569 392 L626 395 L683 401 L741 404 L798 410 L855 414 L913 411 L970 416" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1" style="--t:2s"/>
+          <path d="M110 59 L167 309 L225 328 L282 349 L339 373 L397 387 L454 396 L511 406 L569 415 L626 424 L683 424 L741 429 L798 433 L855 430 L913 436 L970 438" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1" style="--t:2s"/>
+          <text x="976" y="394.472" font-size="26" fill="#a85a00" text-anchor="end" font-weight="700">validation 1.76</text>
+          <text x="976" y="481.824" font-size="26" fill="#087d66" text-anchor="end" font-weight="700">train 1.62</text>
+        </svg>
+        <figcaption>A smaller GPT trained for this deck: 3 layers, 4 heads, 128 dimensions, 0.61M parameters, context 96. About 5 minutes on 2 threads of a cloud CPU.</figcaption>
+      </figure>
+      <div class="stack">
+        <div class="card green"><h4>Both fall</h4><p>The model is learning.</p></div>
+        <div class="card rose"><h4>Train falls, validation rises</h4><p><em>Overfitting</em>: it starts to memorize the training text.</p></div>
+        <div class="card amber"><h4>Try it with the notebook’s 10.7M model</h4><p>Set <code>max_steps</code> to 3000, or <code>dropout</code> to 0.0. What happens to the two curves?</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Training</p>
+  <h2>Learning to write</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:4;gap:24px">
+      <div class="stack" style="gap:14px" data-step="1">
+        <p class="row" style="gap:16px;flex-wrap:nowrap"><span class="tag rose">step 0</span><span class="muted small">val 4.17</span></p>
+        <pre class="s" style="padding:20px 20px;height:462px;border-left-color:var(--rose)"><code style="font-size:26px;line-height:1.45">ROMEO:
+T wmZ
+HGKFeU'QwKRtWOG
+O XfBOGlrBykRyM;d,YyK
+mWNQz:DqiqSR-DnKlKWjO
+mGtq?ANUfQ3vp3dz'-!St
+CEs;
+fbXVYL3OMeW:gCdlVrKpn
+dz3RoIfm'mRkh'cBpG.zs
+IwGMcr,UtHG?ew-f;KbXi
+gBEU?.Q</code></pre>
+        <p class="small">Noise</p>
+      </div>
+      <div class="stack" style="gap:14px" data-step="2">
+        <p class="row" style="gap:16px;flex-wrap:nowrap"><span class="tag amber">step 100</span><span class="muted small">val 2.52</span></p>
+        <pre class="s" style="padding:20px 20px;height:462px;border-left-color:var(--amber)"><code style="font-size:26px;line-height:1.45">ROMEO:
+T willeantels wont as
+beat d lrstheaver, y
+me e is in wis Ke
+alasithellafole t
+y'dyst he;
+Hy
+OELOOMea ger thepnd
+IRowheses heche cts
+woucr,
+ARG thefangrigis f w</code></pre>
+        <p class="small">Spaces and word lengths</p>
+      </div>
+      <div class="stack" style="gap:14px" data-step="3">
+        <p class="row" style="gap:16px;flex-wrap:nowrap"><span class="tag blue">step 300</span><span class="muted small">val 2.27</span></p>
+        <pre class="s" style="padding:20px 20px;height:462px;border-left-color:var(--blue)"><code style="font-size:26px;line-height:1.45">ROMEO:
+THOLENUS:
+TUMPETROUS:
+OUS:
+OLORE:
+RUMEON:
+BUS:
+I boin wn bKE Whas
+thel af lorve.
+
+GOt he to wer thee a</code></pre>
+        <p class="small">Names in capitals, colons, lines</p>
+      </div>
+      <div class="stack" style="gap:14px" data-step="4">
+        <p class="row" style="gap:16px;flex-wrap:nowrap"><span class="tag ">step 1,500</span><span class="muted small">val 1.76</span></p>
+        <pre class="s" style="padding:20px 20px;height:462px;border-left-color:var(--green)"><code style="font-size:26px;line-height:1.45">ROMEO:
+Then you hels worth
+shall the prive more
+of my proving.
+The fall it hold with
+deput the would the
+sea did,
+To not to them will
+prots of the to it
+did;
+Will so w</code></pre>
+        <p class="small">Mostly English words, verse-like lines</p>
+      </div>
+    </div>
+    <p class="src">The small GPT of the previous slide, prompt “ROMEO:”, temperature 0.8, same random seed each time.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside the model</p>
+  <h2>What do the heads look at?</h2>
+  <div class="body fill">
+    <div class="stack" style="gap:24px">
+      <div><p><b class="green">Layer 1, head 1</b> has learned one simple job: look at the <em>previous character</em>.</p><canvas data-demo="head-a" width="1690" height="250"></canvas></div>
+      <div><p><b class="green">Layer 2, head 2</b> often jumps far back, here to the <em>line break after the speaker’s name</em>.</p><canvas data-demo="head-b" width="1690" height="318"></canvas></div>
+    </div>
+    <p class="src">Real attention weights of the small GPT. Red frame: the position asking. Darker and thicker: more weight. ␣ is a space, ↵ a new line.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Sampling</p>
+  <h2>Temperature: bold or careful?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:56px">
+      <canvas data-demo="temperature" width="940" height="600"></canvas>
+      <div class="stack" style="gap:28px">
+        <div class="center" style="font-size:44px">\[ p = \mathrm{softmax}\left(\frac{\text{logits}}{T}\right) \]</div>
+        <div class="card blue"><h4>Low temperature</h4><p>The favorite wins almost every time. Conservative, repetitive, boring.</p></div>
+        <div class="card amber"><h4>High temperature</h4><p>Unlikely characters get a chance. More creative, more gibberish.</p></div>
+        <p class="src">Next character after “My h”, spoken by King Richard III, from the small GPT.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Sampling</p>
+  <h2>The same model at three temperatures</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:28px">
+      <div class="stack" style="gap:16px">
+        <p><span class="tag blue">temperature 0.3</span></p>
+        <pre class="s" style="padding:24px 26px;height:530px;border-left-color:var(--blue)"><code style="font-size:26px;line-height:1.5">ROMEO:
+What not the of the shall the
+prover him to the soul.
+
+KING RICHARD III:
+What is shall see had the
+king to that the with the
+death.
+
+SICINIUS:
+I we man:
+I do make me the so the would</code></pre>
+      </div>
+      <div class="stack" style="gap:16px">
+        <p><span class="tag ">temperature 1.0</span></p>
+        <pre class="s" style="padding:24px 26px;height:530px;border-left-color:var(--green)"><code style="font-size:26px;line-height:1.5">ROMEO:
+Why speak to oble soul kill
+more our no
+and to their alt their is to
+deplay: loess why easing.
+
+QUEEN ELIUST:
+For you now I will you careas
+and in thou kind.
+
+DUKE VINCENTIO:
+Now beter Har sa? pury seven</code></pre>
+      </div>
+      <div class="stack" style="gap:16px">
+        <p><span class="tag amber">temperature 1.5</span></p>
+        <pre class="s" style="padding:24px 26px;height:530px;border-left-color:var(--amber)"><code style="font-size:26px;line-height:1.5">ROMEO:
+Why speak to oble south
+likemom'd us?
+
+
+WORWICK:
+Sir.-mtot God,
+antionRoman:gue
+As why eening. Gu
+Of'tword I'at my pOwn it.
+which madam oave
+the let sir'd doo my your</code></pre>
+      </div>
+    </div>
+    <p class="src">Samples from the small GPT of this deck, prompt “ROMEO:”, same random seed.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Sampling · Exercise</p>
+  <h2>Q: top-k sampling</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:50px">
+      <div class="stack" style="gap:26px">
+        <p><span class="tag amber">Q</span></p>
+        <p class="big">Modify <code>generate</code> so that it samples only from the \(k\) most likely characters.</p>
+        <p><b>Hint:</b> set the other logits to <code>-inf</code>, and look at <code>torch.topk(logits, k)</code></p>
+        <p class="muted">Reference solution: <code>q_topk.py</code></p>
+      </div>
+      <figure style="--h:400px">
+        <svg viewBox="-3 -3 866 476" role="img" aria-label="The five most likely first characters are kept and the rest are cut">
+          <rect x="10" y="50" width="48" height="340" rx="7" fill="#087d66" class="a-rise" style="--d:0.00s"/><text x="34" y="430" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">T</text>
+          <rect x="70" y="152" width="48" height="238" rx="7" fill="#087d66" class="a-rise" style="--d:0.05s"/><text x="94" y="430" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">I</text>
+          <rect x="130" y="163" width="48" height="227" rx="7" fill="#087d66" class="a-rise" style="--d:0.10s"/><text x="154" y="430" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">W</text>
+          <rect x="190" y="225" width="48" height="165" rx="7" fill="#087d66" class="a-rise" style="--d:0.15s"/><text x="214" y="430" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">A</text>
+          <rect x="250" y="255" width="48" height="135" rx="7" fill="#087d66" class="a-rise" style="--d:0.20s"/><text x="274" y="430" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">S</text>
+          <rect x="310" y="268" width="48" height="122" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.25s"/><text x="334" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">O</text>
+          <rect x="370" y="277" width="48" height="113" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.30s"/><text x="394" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">H</text>
+          <rect x="430" y="283" width="48" height="107" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.35s"/><text x="454" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">N</text>
+          <rect x="490" y="301" width="48" height="89" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.40s"/><text x="514" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">M</text>
+          <rect x="550" y="308" width="48" height="82" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.45s"/><text x="574" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">B</text>
+          <rect x="610" y="317" width="48" height="73" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.50s"/><text x="634" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">Y</text>
+          <rect x="670" y="337" width="48" height="53" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.55s"/><text x="694" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">C</text>
+          <rect x="730" y="337" width="48" height="53" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.60s"/><text x="754" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">F</text>
+          <rect x="790" y="342" width="48" height="48" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.65s"/><text x="814" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">G</text>
+          <path d="M307 20 V446" fill="none" stroke="#b3364a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+          <text x="322" y="44" font-size="32" fill="#b3364a" text-anchor="start" font-weight="750">k = 5</text>
+          <text x="322" y="84" font-size="26" fill="#56716a" text-anchor="start" font-weight="500">nothing beyond this line</text>
+          <text x="322" y="116" font-size="26" fill="#56716a" text-anchor="start" font-weight="500">can be sampled</text>
+        </svg>
+        <figcaption>First character after “ROMEO:”, small GPT of this deck</figcaption>
+      </figure>
+    </div>
+    <h4>When it works, you will see this</h4>
+    <div class="cols" style="gap:30px">
+      <pre class="s" style="padding:16px 26px;border-left-color:var(--blue)"><code><b class="blue">k = 1</b>  The shall the shall the shall the shall t …
+       The shall the shall the shall the shall t …
+       And the shall the shall the shall the sha …</code></pre>
+      <pre class="s" style="padding:16px 26px"><code><b class="green">k = 5</b>  Why so, and more to she mine,
+       And my had we to thou truth are with a …
+       In all, the true a fatheread of the too …</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Food for thought</p>
+  <h2>Generating faster: the KV cache</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:56px">
+      <figure>
+        <svg viewBox="-3 -3 806 386" role="img" aria-label="Without a cache all positions are computed again; with a cache only the new one">
+          <text x="0" y="34" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">What our loop does</text>
+          <rect x="0" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.00s"/>
+          <rect x="62" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.00s"/>
+          <rect x="124" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.00s"/>
+          <rect x="186" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.00s"/>
+          <rect x="248" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.00s"/>
+          <rect x="310" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="1.0" class="a-fade" style="--d:0.00s"/>
+          <rect x="0" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="62" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="124" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="186" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="248" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="310" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="372" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="1.0" class="a-fade" style="--d:0.25s"/>
+          <rect x="0" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="62" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="124" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="186" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="248" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="310" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="372" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="434" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="1.0" class="a-fade" style="--d:0.50s"/>
+          <text x="560" y="112" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">every step</text>
+          <text x="560" y="144" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">recomputes all</text>
+          <text x="0" y="214" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">With a KV cache</text>
+          <rect x="0" y="234" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:0.80s"/>
+          <rect x="62" y="234" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:0.80s"/>
+          <rect x="124" y="234" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:0.80s"/>
+          <rect x="186" y="234" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:0.80s"/>
+          <rect x="248" y="234" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:0.80s"/>
+          <rect x="310" y="234" width="54" height="28" rx="6" fill="#087d66" class="a-fade" style="--d:0.80s"/>
+          <rect x="0" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="62" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="124" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="186" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="248" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="310" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="372" y="270" width="54" height="28" rx="6" fill="#087d66" class="a-fade" style="--d:1.05s"/>
+          <rect x="0" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="62" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="124" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="186" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="248" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="310" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="372" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="434" y="306" width="54" height="28" rx="6" fill="#087d66" class="a-fade" style="--d:1.30s"/>
+          <text x="560" y="292" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">keys and values</text>
+          <text x="560" y="324" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">are kept</text>
+        </svg>
+      </figure>
+      <div class="stack">
+        <p class="big">Right now, each new character recomputes the whole sequence.</p>
+        <p>Real LLMs store the keys and values computed so far. That is the <em>KV cache</em>, and 🤗 Transformers handles it for us in the next unit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Food for thought</p>
+  <h2>Same idea, another scale</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1666 436" role="img" aria-label="Our model and Qwen3-0.6B compared on a logarithmic scale">
+        <text x="330" y="72" font-size="31" fill="#142b28" text-anchor="end" font-weight="700">Parameters</text>
+        <rect x="360" y="22" width="487" height="40" rx="8" fill="#087d66" class="a-grow"/><text x="860.65" y="52" font-size="27" fill="#087d66" text-anchor="start" font-weight="700">10.7 million</text>
+        <rect x="360" y="68" width="608" height="40" rx="8" fill="#6a45b0" class="a-grow" style="--d:.3s"/><text x="981.718" y="98" font-size="27" fill="#6a45b0" text-anchor="start" font-weight="700">600 million</text>
+        <text x="330" y="212" font-size="31" fill="#142b28" text-anchor="end" font-weight="700">Vocabulary</text>
+        <rect x="360" y="162" width="126" height="40" rx="8" fill="#087d66" class="a-grow"/><text x="499.509" y="192" font-size="27" fill="#087d66" text-anchor="start" font-weight="700">65 characters</text>
+        <rect x="360" y="208" width="358" height="40" rx="8" fill="#6a45b0" class="a-grow" style="--d:.3s"/><text x="732.345" y="238" font-size="27" fill="#6a45b0" text-anchor="start" font-weight="700">about 150,000 tokens</text>
+        <text x="330" y="352" font-size="31" fill="#142b28" text-anchor="end" font-weight="700">Training text</text>
+        <rect x="360" y="302" width="415" height="40" rx="8" fill="#087d66" class="a-grow"/><text x="789.385" y="332" font-size="27" fill="#087d66" text-anchor="start" font-weight="700">1 million characters</text>
+        <rect x="360" y="348" width="939" height="40" rx="8" fill="#6a45b0" class="a-grow" style="--d:.3s"/><text x="1312.51" y="378" font-size="27" fill="#6a45b0" text-anchor="start" font-weight="700">36 trillion tokens</text>
+      </svg>
+      <figcaption><b class="green">Green:</b> the GPT in the notebook. <b class="violet">Violet:</b> Qwen3-0.6B, which counts as a small LLM. Bar length is logarithmic.</figcaption>
+    </figure>
+    <div class="callout">Now try other text: Chinese novels, or your own code.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>What we built</h2>
+  <div class="body">
+    <div class="cols" style="--n:2;gap:26px">
+      <div class="card green"><h4>Language model</h4><p>Text shifted by one gives the targets. Sampling turns probabilities back into text.</p></div>
+      <div class="card blue"><h4>Attention</h4><p>Weights come from \(QK^T\), the causal mask hides the future, the values get mixed.</p></div>
+      <div class="card violet"><h4>Transformer</h4><p>Multi-head attention and an MLP, each with a norm and a residual connection, repeated.</p></div>
+      <div class="card amber"><h4>Sampling</h4><p>Temperature and top-k trade variety against sense.</p></div>
+    </div>
+    <p>Next: the same steps with models that already know a lot, in <em data-later="transformers-basics">Transformers: Pipelines, Tokenizers, Generation</em>.</p>
+    <p class="src">Notebook: <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/05-Attention-and-GPT.ipynb">05-Attention-and-GPT.ipynb</a>. Tiny Shakespeare: <a href="https://github.com/karpathy/char-rnn">karpathy/char-rnn</a>. Attention: Vaswani et al., Attention Is All You Need, 2017.</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="data.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

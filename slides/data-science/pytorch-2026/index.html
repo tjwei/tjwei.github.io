@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyTorch: Tensors, Autograd, MNIST｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · PyTorch: Tensors, Autograd, MNIST">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+  /* one weight template from img/templates.png: 10 digits across, 14 snapshots down, last row = trained */
+  .tpl{width:252px;height:252px;margin:0 auto;border:2px solid var(--line);background:url(img/templates.png) calc(var(--k)*-252px) calc(13*-252px)/2520px 3528px}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <svg viewBox="0 0 860 800" style="position:absolute;right:0;bottom:0;width:1000px;z-index:1" role="img" aria-label="A small ball walks down a hill towards a flag in the valley">
+    <defs>
+      <linearGradient id="hill1"><stop offset="0" stop-color="#eaf6f1" stop-opacity="0"/><stop offset=".3" stop-color="#eaf6f1"/></linearGradient>
+      <linearGradient id="hill2"><stop offset="0" stop-color="#d3ebe2" stop-opacity="0"/><stop offset=".35" stop-color="#d3ebe2"/></linearGradient>
+      <linearGradient id="ridge" gradientUnits="userSpaceOnUse" x1="20" x2="860"><stop offset="0" stop-color="#087d66" stop-opacity="0"/><stop offset=".18" stop-color="#087d66"/></linearGradient>
+    </defs>
+    <path d="M20 250 C150 170 230 260 320 420 S520 640 620 640 S790 560 862 420 V800 H20 Z" fill="url(#hill1)"/>
+    <path d="M20 340 C140 280 220 350 300 490 S500 700 620 700 S800 640 862 520 V800 H20 Z" fill="url(#hill2)"/>
+    <path class="a-draw" pathLength="1" style="--t:1.4s" d="M20 250 C150 170 230 260 320 420 S520 640 620 640 S790 560 862 420" fill="none" stroke="url(#ridge)" stroke-width="9" stroke-linecap="round"/>
+    <g fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 20"><path d="M300 330 C350 420 420 540 560 592"/></g>
+    <g transform="translate(622 640)"><path d="M0 0 V-190" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><path class="a-pop" style="--d:1.2s" d="M4 -188 L112 -154 L4 -118 Z" fill="#e8a317"/></g>
+    <g class="a-bob">
+      <circle cx="240" cy="218" r="66" fill="#b3364a"/>
+      <path d="M196 180 a62 62 0 0 1 48 -26" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".6"/>
+      <circle cx="248" cy="212" r="10" fill="#fff"/><circle cx="284" cy="216" r="10" fill="#fff"/><circle cx="251" cy="214" r="5" fill="#142b28"/><circle cx="287" cy="218" r="5" fill="#142b28"/>
+      <path d="M246 242 q18 18 36 2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+      <path d="M170 196 q-34 4 -34 40 q0 30 30 34 z" fill="#1d5fae"/><path d="M178 172 q22 34 4 88" fill="none" stroke="#142b28" stroke-width="7"/>
+    </g>
+    <g class="a-bob" style="--d:.8s" stroke-width="4">
+      <g fill="#edf4fc" stroke="#1d5fae"><rect x="480" y="90" width="60" height="60"/><rect x="540" y="90" width="60" height="60"/><rect x="600" y="90" width="60" height="60"/><rect x="480" y="150" width="60" height="60"/><rect x="540" y="150" width="60" height="60" fill="#c6dcf3"/><rect x="600" y="150" width="60" height="60"/></g>
+      <g fill="#fff" stroke="#1d5fae"><path d="M480 90 l34 -30 h180 l-34 30 z"/><path d="M660 90 l34 -30 v120 l-34 30 z"/></g>
+    </g>
+  </svg>
+  <p class="eyebrow">Data Science 2026</p>
+  <h1 style="max-width:900px">PyTorch</h1>
+  <p class="sub">Tensors, autograd, MNIST</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b><br>NYCU College of AI</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Outline</p>
+  <h2>From a tensor to a digit classifier</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green stack">
+        <h3>1. PyTorch basics</h3>
+        <ul><li>Tensors and the GPU</li><li>Autograd: gradients for free</li><li>Gradient descent</li></ul>
+        <p class="small">Notebook <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/01-PyTorch-Basics.ipynb">01-PyTorch-Basics</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/01-PyTorch-Basics.ipynb">open in Colab</a></p>
+      </div>
+      <div class="card blue stack">
+        <h3>2. From PyTorch to MNIST</h3>
+        <ul><li>Logistic regression from scratch</li><li><code>nn.Module</code> and <code>torch.optim</code></li><li>MLP and CNN</li></ul>
+        <p class="small">Notebook <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/02-From-PyTorch-to-MNIST.ipynb">02-From-PyTorch-to-MNIST</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/02-From-PyTorch-to-MNIST.ipynb">open in Colab</a></p>
+      </div>
+    </div>
+    <p class="row"><span class="tag amber">Q</span> marks an exercise. Reference solutions are the <code>q_*.py</code> files next to the notebooks.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Before we start</p>
+  <h2>Ask Colab for a GPU</h2>
+  <div class="body">
+    <div class="callout"><b>Runtime → Change runtime type → T4 GPU</b></div>
+    <div class="cols" style="grid-template-columns:1.1fr 1fr">
+      <pre><code class="language-python">if torch.cuda.is_available():
+    device = "cuda"
+else:
+    device = "cpu"
+
+torch.cuda.get_device_name()
+# Tesla T4
+torch.cuda.get_device_capability()
+# (7, 5): Turing</code></pre>
+      <table>
+        <tr><th colspan="2">What a T4 can do</th></tr>
+        <tr><td><b>fp16</b> Tensor Cores</td><td><b class="green">yes, fast</b></td></tr>
+        <tr><td>native bf16</td><td><b class="rose">no</b></td></tr>
+        <tr><td>FlashAttention 2</td><td><b class="rose">no</b></td></tr>
+      </table>
+    </div>
+    <p>bf16 and FlashAttention 2 need Ampere or newer, so this course trains with <em>fp16 mixed precision</em>.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>Tensors</h1>
+  <p class="sub">NumPy arrays with two extra talents</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/01-PyTorch-Basics.ipynb">05-pytorch/01-PyTorch-Basics.ipynb</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tensors</p>
+  <h2>A tensor is an ndarray that can do more</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card blue center stack">
+        <svg viewBox="0 0 240 170" height="170" aria-hidden="true"><g fill="#fff" stroke="#1d5fae" stroke-width="5"><rect x="50" y="25" width="140" height="120"/><path d="M50 65 H190 M50 105 H190 M97 25 V145 M143 25 V145"/></g><rect x="99" y="67" width="42" height="36" fill="#c6dcf3"/></svg>
+        <h3>An array of numbers</h3><p>Shapes, slices, <code>@</code>, broadcasting: almost the same as NumPy.</p>
+      </div>
+      <div class="card green center stack" data-step="1">
+        <svg viewBox="0 0 240 170" height="170" aria-hidden="true"><g stroke="#087d66" stroke-width="6" stroke-linecap="round"><path d="M80 28 V10 M110 28 V10 M140 28 V10 M170 28 V10 M80 160 V142 M110 160 V142 M140 160 V142 M170 160 V142 M58 55 H40 M58 85 H40 M58 115 H40 M210 55 H192 M210 85 H192 M210 115 H192"/></g><rect x="58" y="28" width="134" height="114" rx="12" fill="#fff" stroke="#087d66" stroke-width="6"/><path d="M132 45 L98 92 H124 L116 126 L152 76 H126 Z" fill="#e8a317"/></svg>
+        <h3>It can live on the GPU</h3><p>The same line of code runs on thousands of cores.</p>
+      </div>
+      <div class="card rose center stack" data-step="2">
+        <svg viewBox="0 0 240 170" height="170" aria-hidden="true"><path d="M25 25 C70 150 150 175 215 60" fill="none" stroke="#b3364a" stroke-width="7" stroke-linecap="round"/><path d="M42 118 L132 160" stroke="#a85a00" stroke-width="7" stroke-linecap="round" transform="translate(-16 -34)"/><circle cx="73" cy="104" r="15" fill="#b3364a"/></svg>
+        <h3>It remembers for autograd</h3><p>PyTorch records what you compute and differentiates it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tensors</p>
+  <h2>Scalars, vectors, matrices</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr">
+      <div class="stack">
+        <table>
+          <tr><th>Code</th><th>Shape</th><th>dtype</th></tr>
+          <tr><td><code>torch.tensor(42)</code></td><td><code>[]</code></td><td>int64</td></tr>
+          <tr><td><code>torch.tensor(42.)</code></td><td><code>[]</code></td><td>float32</td></tr>
+          <tr><td><code>torch.tensor([42])</code></td><td><code>[1]</code></td><td>int64</td></tr>
+        </table>
+        <pre class="s"><code class="language-python">matrix1 = torch.tensor([[3., 3.]])
+matrix2 = torch.tensor([[2.], [2.]])
+product = matrix1 @ matrix2   # torch.matmul
+
+product.shape    # torch.Size([1, 1])
+product.dtype    # torch.float32
+product.device   # cpu
+product.item()   # 12.0, a Python number</code></pre>
+      </div>
+      <figure>
+        <svg viewBox="0 0 780 420" role="img" aria-label="(1,2) matrix times (2,1) matrix is a (1,1) matrix">
+          <g fill="#edf4fc" stroke="#1d5fae" stroke-width="3"><rect x="20" y="150" width="100" height="90"/><rect x="120" y="150" width="100" height="90"/></g>
+          <g fill="#fff7e6" stroke="#a85a00" stroke-width="3"><rect x="340" y="105" width="100" height="90"/><rect x="340" y="195" width="100" height="90"/></g>
+          <g class="a-pop" style="--d:1s"><rect x="590" y="135" width="150" height="120" rx="8" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><text x="665" y="214" font-size="56" fill="#087d66" text-anchor="middle" font-weight="750">12</text></g>
+          <g font-size="42" font-weight="700" text-anchor="middle" fill="#142b28"><text x="70" y="210">3</text><text x="170" y="210">3</text><text x="390" y="165">2</text><text x="390" y="255">2</text><text x="280" y="210" fill="#56716a">@</text><text x="516" y="210" fill="#56716a">=</text></g>
+          <g font-size="28" font-weight="600" text-anchor="middle"><text x="120" y="290" fill="#1d5fae">(1, 2)</text><text x="390" y="335" fill="#a85a00">(2, 1)</text><text x="665" y="305" fill="#087d66">(1, 1)</text></g>
+          <text class="a-fade" style="--d:.5s" x="390" y="398" font-size="30" fill="#56716a" text-anchor="middle">3 × 2 + 3 × 2 = 12</text>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tensors</p>
+  <h2>NumPy and back: shared or copied?</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="share" width="1290" height="440"></canvas></figure>
+    <div class="cols">
+      <pre class="s"><code class="language-python">a = np.arange(6).reshape(2, 3)
+t = torch.from_numpy(a)   # shares memory
+t[0, 0] = 100             # changes a, too</code></pre>
+      <pre class="s"><code class="language-python">t.numpy()                 # shares memory
+# torch.tensor makes a copy instead
+torch.tensor(a, dtype=torch.float32)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tensors</p>
+  <h2>If you know NumPy, you know most of this</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="stack">
+        <h3>Create</h3>
+        <pre class="s"><code class="language-python">torch.zeros(2, 3)
+torch.ones(2, 3)
+torch.arange(10)
+torch.linspace(0, 1, 5)
+torch.rand(2, 3)    # uniform on [0, 1)
+torch.randn(2, 3)   # standard normal</code></pre>
+      </div>
+      <div class="stack">
+        <h3>Index</h3>
+        <pre class="s"><code class="language-python">x = torch.arange(12).reshape(3, 4)
+x[1]        # tensor([4, 5, 6, 7])
+x[:, 1]     # tensor([1, 5, 9])
+x[x > 5]    # tensor([ 6,  7,  8,  9, 10, 11])
+
+x.sum(dim=0)
+x.float().mean(dim=1)</code></pre>
+      </div>
+    </div>
+    <div class="callout">NumPy says <code>axis</code>, PyTorch says <code>dim</code>. Most functions accept either.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tensors</p>
+  <h2>Which way does <code>dim</code> go?</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1690 620" role="img" aria-label="sum over dim 0 collapses the rows, mean over dim 1 collapses the columns">
+        <text x="215" y="40" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">x.sum(dim=0)</text>
+        <rect x="15" y="80" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="65" y="141" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">0</text><rect x="115" y="80" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="165" y="141" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">1</text><rect x="215" y="80" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="265" y="141" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">2</text><rect x="315" y="80" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="365" y="141" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">3</text><rect x="15" y="180" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="65" y="241" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">4</text><rect x="115" y="180" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="165" y="241" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">5</text><rect x="215" y="180" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="265" y="241" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">6</text><rect x="315" y="180" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="365" y="241" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">7</text><rect x="15" y="280" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="65" y="341" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">8</text><rect x="115" y="280" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="165" y="341" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">9</text><rect x="215" y="280" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="265" y="341" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">10</text><rect x="315" y="280" width="100" height="100" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="365" y="341" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">11</text>
+        <g class="a-fade" style="--d:0.3s"><path d="M65 392 L65.0 458.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="65,470 58.5,456.5 71.5,456.5" fill="#087d66"/></g>
+        <g class="a-fade" style="--d:0.4s"><path d="M165 392 L165.0 458.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="165,470 158.5,456.5 171.5,456.5" fill="#087d66"/></g>
+        <g class="a-fade" style="--d:0.6s"><path d="M265 392 L265.0 458.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="265,470 258.5,456.5 271.5,456.5" fill="#087d66"/></g>
+        <g class="a-fade" style="--d:0.8s"><path d="M365 392 L365.0 458.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="365,470 358.5,456.5 371.5,456.5" fill="#087d66"/></g>
+        <g class="a-up" style="--d:.9s"><rect x="15" y="480" width="100" height="100" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="65" y="541" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">12</text><rect x="115" y="480" width="100" height="100" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="165" y="541" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">15</text><rect x="215" y="480" width="100" height="100" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="265" y="541" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">18</text><rect x="315" y="480" width="100" height="100" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="365" y="541" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">21</text></g>
+        <text x="440" y="540" font-size="30" fill="#a85a00" text-anchor="start" font-weight="600" style="font-family:var(--mono)">(4,)</text>
+        <text x="440" y="240" font-size="30" fill="#087d66" text-anchor="start" font-weight="600" style="font-family:var(--mono)">(3, 4)</text>
+        <text x="1160" y="40" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">x.float().mean(dim=1)</text>
+        <rect x="960" y="80" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1010" y="141" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">0</text><rect x="1060" y="80" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1110" y="141" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">1</text><rect x="1160" y="80" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1210" y="141" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">2</text><rect x="1260" y="80" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1310" y="141" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">3</text><rect x="960" y="180" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1010" y="241" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">4</text><rect x="1060" y="180" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1110" y="241" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">5</text><rect x="1160" y="180" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1210" y="241" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">6</text><rect x="1260" y="180" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1310" y="241" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">7</text><rect x="960" y="280" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1010" y="341" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">8</text><rect x="1060" y="280" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1110" y="341" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">9</text><rect x="1160" y="280" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1210" y="341" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">10</text><rect x="1260" y="280" width="100" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1310" y="341" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">11</text>
+        <g class="a-fade" style="--d:1.2s"><path d="M1372 130 L1450.0 130.0" fill="none" stroke="#1d5fae" stroke-width="6"/><polygon points="1462,130 1448.5,136.5 1448.5,123.5" fill="#1d5fae"/></g>
+        <g class="a-fade" style="--d:1.3s"><path d="M1372 230 L1450.0 230.0" fill="none" stroke="#1d5fae" stroke-width="6"/><polygon points="1462,230 1448.5,236.5 1448.5,223.5" fill="#1d5fae"/></g>
+        <g class="a-fade" style="--d:1.5s"><path d="M1372 330 L1450.0 330.0" fill="none" stroke="#1d5fae" stroke-width="6"/><polygon points="1462,330 1448.5,336.5 1448.5,323.5" fill="#1d5fae"/></g>
+        <g class="a-up" style="--d:1.8s"><rect x="1475" y="80" width="100" height="100" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="1525" y="141" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">1.5</text><rect x="1475" y="180" width="100" height="100" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="1525" y="241" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">5.5</text><rect x="1475" y="280" width="100" height="100" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="1525" y="341" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">9.5</text></g>
+        <text x="1525" y="424" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">(3,)</text>
+        <text x="1160" y="424" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">(3, 4)</text>
+        <text x="700" y="140" font-size="28" fill="#56716a" text-anchor="middle" font-weight="700">dim 0</text>
+        <g><path d="M700 160 L700.0 358.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="700,370 693.5,356.5 706.5,356.5" fill="#56716a"/></g>
+        <text x="760" y="520" font-size="28" fill="#56716a" text-anchor="middle" font-weight="700">dim 1</text>
+        <g><path d="M810 511 L998.0 511.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1010,511 996.5,517.5 996.5,504.5" fill="#56716a"/></g>
+      </svg>
+    </figure>
+    <p class="center">The dimension you name is the one that <em>disappears</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Tensors</p>
+  <h2>Broadcasting: one row, added to every row</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="broadcast" width="1310" height="380"></canvas></figure>
+    <pre style="align-self:center"><code class="language-python">x = torch.arange(12).reshape(3, 4)
+x + torch.tensor([100, 200, 300, 400])</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber" style="font-size:34px;vertical-align:.25em">Q</span> Add up 1 + 2 + ⋯ + 10, five ways</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr">
+      <ol class="big">
+        <li>The formula \(10\cdot(10+1)/2\)</li>
+        <li><code>torch.sum</code></li>
+        <li><code>torch.cumsum</code></li>
+        <li>Matrix multiplication <code>@</code></li>
+        <li>A Python loop</li>
+      </ol>
+      <figure>
+        <svg viewBox="0 0 780 470" role="img" aria-label="Ten columns of growing height, 1 to 10">
+          <g class="a-rise" style="--d:0.00s"><rect x="20" y="380" width="66" height="40" rx="6" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/></g>
+          <text x="53" y="456" font-size="26" fill="#142b28" text-anchor="middle" font-weight="600">1</text>
+          <g class="a-rise" style="--d:0.09s"><rect x="94" y="340" width="66" height="80" rx="6" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3"/></g>
+          <text x="127" y="456" font-size="26" fill="#142b28" text-anchor="middle" font-weight="600">2</text>
+          <g class="a-rise" style="--d:0.18s"><rect x="168" y="300" width="66" height="120" rx="6" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/></g>
+          <text x="201" y="456" font-size="26" fill="#142b28" text-anchor="middle" font-weight="600">3</text>
+          <g class="a-rise" style="--d:0.27s"><rect x="242" y="260" width="66" height="160" rx="6" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3"/></g>
+          <text x="275" y="456" font-size="26" fill="#142b28" text-anchor="middle" font-weight="600">4</text>
+          <g class="a-rise" style="--d:0.36s"><rect x="316" y="220" width="66" height="200" rx="6" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/></g>
+          <text x="349" y="456" font-size="26" fill="#142b28" text-anchor="middle" font-weight="600">5</text>
+          <g class="a-rise" style="--d:0.45s"><rect x="390" y="180" width="66" height="240" rx="6" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3"/></g>
+          <text x="423" y="456" font-size="26" fill="#142b28" text-anchor="middle" font-weight="600">6</text>
+          <g class="a-rise" style="--d:0.54s"><rect x="464" y="140" width="66" height="280" rx="6" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/></g>
+          <text x="497" y="456" font-size="26" fill="#142b28" text-anchor="middle" font-weight="600">7</text>
+          <g class="a-rise" style="--d:0.63s"><rect x="538" y="100" width="66" height="320" rx="6" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3"/></g>
+          <text x="571" y="456" font-size="26" fill="#142b28" text-anchor="middle" font-weight="600">8</text>
+          <g class="a-rise" style="--d:0.72s"><rect x="612" y="60" width="66" height="360" rx="6" fill="#bfe0d3" stroke="#087d66" stroke-width="3"/></g>
+          <text x="645" y="456" font-size="26" fill="#142b28" text-anchor="middle" font-weight="600">9</text>
+          <g class="a-rise" style="--d:0.81s"><rect x="686" y="20" width="66" height="400" rx="6" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3"/></g>
+          <text x="719" y="456" font-size="26" fill="#142b28" text-anchor="middle" font-weight="600">10</text>
+        </svg>
+      </figure>
+    </div>
+    <p class="src">Reference solution: 05-pytorch/q_sum.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">GPU</p>
+  <h2>Two memories, and a road between them</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1690 400" role="img" aria-label="Tensors move between CPU memory and GPU memory with .to(device) and .cpu()">
+        <rect x="10" y="20" width="560" height="360" rx="24" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="290" y="74" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700">CPU memory</text>
+        <rect x="1120" y="20" width="560" height="360" rx="24" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1400" y="74" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">GPU memory</text>
+        <rect x="80" y="130" width="200" height="90" rx="12" fill="#fff" stroke="#1d5fae" stroke-width="3"/>
+        <text x="180" y="186" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">x</text>
+        <rect x="80" y="260" width="200" height="90" rx="12" fill="#fff" stroke="#56716a" stroke-width="3"/>
+        <text x="180" y="316" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">numpy</text>
+        <g class="a-pop" style="--d:.5s"><rect x="1190" y="130" width="200" height="90" rx="12" fill="#fff" stroke="#087d66" stroke-width="3"/><text x="1290" y="186" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">x_gpu</text></g>
+        <rect x="1430" y="130" width="200" height="90" rx="12" fill="#fff" stroke="#087d66" stroke-width="3"/>
+        <text x="1530" y="186" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">y_gpu</text>
+        <g><path d="M290 175 L1168.0 175.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="1180,175 1166.5,181.5 1166.5,168.5" fill="#087d66"/></g>
+        <text x="845" y="152" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">x.to(device)</text>
+        <g><path d="M1180 305 L312.0 305.0" fill="none" stroke="#1d5fae" stroke-width="6"/><polygon points="300,305 313.5,298.5 313.5,311.5" fill="#1d5fae"/></g>
+        <text x="845" y="282" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">(x_gpu + y_gpu).cpu().numpy()</text>
+        <text x="1410" y="316" font-size="30" fill="#142b28" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">x_gpu + y_gpu</text>
+      </svg>
+    </figure>
+    <div class="callout amber">Tensors in the same operation must be on the <em class="amber">same device</em>.</div>
+    <p>Skip the trip when you can: <code>torch.ones(3, 3, device=device)</code> is created on the GPU directly.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">GPU</p>
+  <h2>GPU operations are asynchronous</h2>
+  <div class="body fill">
+    <p>Python only <em>queues</em> the work and moves on. Stop the clock too early and you time the queueing, not the computing.</p>
+    <figure><canvas data-demo="async" width="1690" height="360"></canvas><figcaption>Schematic timeline of five matrix multiplications</figcaption></figure>
+    <div class="callout">Call <code>torch.cuda.synchronize()</code> before and after timing.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">GPU</p>
+  <h2>How fast is a 4096 × 4096 matrix product?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr">
+      <pre class="s"><code class="language-python">a = torch.randn(n, n, device=device, dtype=dtype)
+b = torch.randn(n, n, device=device, dtype=dtype)
+a @ b                          # warm up
+
+if device == "cuda": torch.cuda.synchronize()
+t0 = time.perf_counter()
+for _ in range(repeat):
+    c = a @ b
+if device == "cuda": torch.cuda.synchronize()
+dt = (time.perf_counter() - t0) / repeat
+
+flops = 2 * n**3 / dt</code></pre>
+      <div class="stack">
+        <figure>
+          <svg viewBox="0 0 760 400" role="img" aria-label="CPU 0.15 TFLOPS, T4 with fp16 about 30 TFLOPS">
+            <text x="0" y="50" font-size="30" font-weight="700" fill="#1d5fae">CPU, fp32</text>
+            <rect x="0" y="70" width="4" height="70" fill="#1d5fae"/><text x="22" y="120" font-size="44" font-weight="750" fill="#1d5fae">0.15 TFLOPS</text>
+            <text x="0" y="220" font-size="30" font-weight="700" fill="#087d66">T4 GPU, fp16</text>
+            <rect class="a-grow" style="--t:1.6s" x="0" y="240" width="756" height="70" rx="6" fill="#087d66"/><text x="22" y="290" font-size="44" font-weight="750" fill="#fff">about 30 TFLOPS</text>
+            <text x="0" y="380" font-size="34" font-weight="700" fill="#142b28">roughly 200 times faster</text>
+          </svg>
+          <figcaption>CPU: two threads of a 2.3 GHz cloud Xeon. T4: on Colab, from the course notebooks.</figcaption>
+        </figure>
+        <div class="card green"><p>The T4’s Tensor Cores only shine in <em>fp16</em>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>Autograd and gradient descent</h1>
+  <p class="sub">Write the forward computation. The derivatives come for free.</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/01-PyTorch-Basics.ipynb">05-pytorch/01-PyTorch-Basics.ipynb</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Autograd</p>
+  <h2>PyTorch records the computation, then walks it backward</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1690 520" role="img" aria-label="Computational graph of y = x squared plus 2x plus 1, values forward and gradients backward">
+        <!-- forward: values -->
+        <rect x="20" y="190" width="190" height="104" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="115" y="232" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">x</text><text x="115" y="274" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">3</text>
+        <g data-step="1"><g><path d="M212 216 L405.7 102.1" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="416,96 407.7,108.5 401.1,97.2" fill="#56716a"/></g><g><path d="M212 268 L405.7 383.8" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="416,390 401.1,388.7 407.8,377.5" fill="#56716a"/></g><rect x="420" y="40" width="190" height="104" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="515" y="82" font-size="27" fill="#087d66" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">x**2</text><text x="515" y="124" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">9</text><rect x="420" y="340" width="190" height="104" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="515" y="382" font-size="27" fill="#087d66" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">2*x</text><text x="515" y="424" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">6</text></g>
+        <g data-step="2"><g><path d="M612 92 L835.3 206.5" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="846,212 831.0,211.6 837.0,200.0" fill="#56716a"/></g><g><path d="M612 392 L835.3 277.5" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="846,272 837.0,284.0 831.0,272.4" fill="#56716a"/></g><rect x="850" y="190" width="190" height="104" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="945" y="232" font-size="27" fill="#087d66" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">+</text><text x="945" y="274" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">15</text></g>
+        <g data-step="3"><g><path d="M1042 242 L1254.0 242.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1266,242 1252.5,248.5 1252.5,235.5" fill="#56716a"/></g><text x="1150" y="222" font-size="28" fill="#56716a" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">+ 1</text><rect x="1270" y="190" width="190" height="104" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="1365" y="232" font-size="27" fill="#087d66" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">y</text><text x="1365" y="274" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">16</text></g>
+        <!-- backward: gradients -->
+        <g data-step="4"><g><path d="M1366 300 L1366.0 408.0" fill="none" stroke="#b3364a" stroke-width="4"/><polygon points="1366,420 1359.5,406.5 1372.5,406.5" fill="#b3364a"/></g><text x="1380" y="462" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">dy/dy = 1</text></g>
+        <g data-step="5"><g><path d="M1262 276 L1062.0 276.0" fill="none" stroke="#b3364a" stroke-width="4"/><polygon points="1050,276 1063.5,269.5 1063.5,282.5" fill="#b3364a"/></g><text x="1156" y="318" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">1</text><g><path d="M842 190 L628.6 75.7" fill="none" stroke="#b3364a" stroke-width="4"/><polygon points="618,70 633.0,70.6 626.8,82.1" fill="#b3364a"/></g><text x="752" y="104" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">1</text><g><path d="M842 300 L628.6 414.3" fill="none" stroke="#b3364a" stroke-width="4"/><polygon points="618,420 626.8,407.9 633.0,419.4" fill="#b3364a"/></g><text x="752" y="396" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">1</text></g>
+        <g data-step="6"><g><path d="M410 64 L200.5 178.3" fill="none" stroke="#b3364a" stroke-width="4"/><polygon points="190,184 198.7,171.8 205.0,183.3" fill="#b3364a"/></g><text x="274" y="100" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">2x = 6</text><g><path d="M410 420 L200.5 305.7" fill="none" stroke="#b3364a" stroke-width="4"/><polygon points="190,300 205.0,300.7 198.7,312.2" fill="#b3364a"/></g><text x="270" y="404" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">2</text><rect x="20" y="448" width="330" height="62" rx="31" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/><text x="185" y="490" font-size="27" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">x.grad = 6 + 2 = 8</text></g>
+      </svg>
+    </figure>
+    <div class="cols">
+      <pre class="s"><code class="language-python">x = torch.tensor(3.0, requires_grad=True)
+y = x**2 + 2*x + 1    # tensor(16.)</code></pre>
+      <pre class="s" style="border-left-color:var(--rose)"><code class="language-python">y.backward()
+x.grad                # tensor(8.) = 2x + 2</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Autograd</p>
+  <h2>Many variables, one <code>backward()</code></h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr">
+      <pre><code class="language-python">w = torch.tensor([1., 2., 3.],
+                 requires_grad=True)
+loss = (w**2).sum()
+loss.backward()
+w.grad     # tensor([2., 4., 6.])</code></pre>
+      <div class="stack">
+        <p class="big">\[ L(w) = \sum_i w_i^2 \qquad \frac{\partial L}{\partial w_i} = 2 w_i \]</p>
+        <table>
+          <tr><th><code>w</code></th><td class="r">1</td><td class="r">2</td><td class="r">3</td></tr>
+          <tr class="hl"><th><code>w.grad</code></th><td class="r"><b>2</b></td><td class="r"><b>4</b></td><td class="r"><b>6</b></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="callout">A network with millions of parameters works the same way: one scalar loss, one gradient per parameter.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Autograd</p>
+  <h2>Gradients accumulate</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr">
+      <figure>
+        <svg viewBox="0 0 860 560" role="img" aria-label="Two backward calls pour into the same bucket; zeroing empties it">
+          <defs><clipPath id="pail"><path d="M60 180 H270 L246 470 H84 Z"/></clipPath><clipPath id="pail2"><path d="M330 180 H540 L516 470 H354 Z"/></clipPath></defs>
+          <g><g clip-path="url(#pail)"><rect class="a-rise" style="--d:.3s" x="50" y="340" width="240" height="140" fill="#9ccfbf"/></g><path d="M60 180 H270 L246 470 H84 Z" fill="none" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><path d="M62 182 C90 90 240 90 268 182" fill="none" stroke="#142b28" stroke-width="6"/><text x="165" y="418" font-size="36" font-weight="750" text-anchor="middle" fill="#142b28">2, 4, 6</text></g>
+          <g data-step="1"><g clip-path="url(#pail2)"><rect x="320" y="340" width="240" height="140" fill="#9ccfbf"/><rect class="a-rise" x="320" y="205" width="240" height="136" fill="#f2c37a"/></g><path d="M330 180 H540 L516 470 H354 Z" fill="none" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><path d="M332 182 C360 90 510 90 538 182" fill="none" stroke="#142b28" stroke-width="6"/><text x="435" y="350" font-size="36" font-weight="750" text-anchor="middle" fill="#142b28">4, 8, 12</text></g>
+          <g data-step="2"><path d="M600 180 H810 L786 470 H624 Z" fill="none" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><path d="M602 182 C630 90 780 90 808 182" fill="none" stroke="#142b28" stroke-width="6"/><text x="705" y="350" font-size="36" font-weight="750" text-anchor="middle" fill="#56716a">0, 0, 0</text></g>
+          <g font-size="26" font-weight="650" text-anchor="middle" style="font-family:var(--mono)"><text x="165" y="526" fill="#087d66">backward()</text><text data-step="1" x="435" y="526" fill="#a85a00">backward() again</text><text data-step="2" x="705" y="526" fill="#b3364a">zero_()</text></g>
+        </svg>
+        <figcaption><code>w.grad</code> is a bucket: each backward pass pours into it</figcaption>
+      </figure>
+      <div class="stack">
+        <pre><code class="language-python">loss = (w**2).sum()
+loss.backward()
+w.grad    # now doubled
+
+w.grad.zero_()
+w.grad    # tensor([0., 0., 0.])</code></pre>
+        <div class="callout amber">Clear the gradients before each new computation.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Autograd</p>
+  <h2>When you don’t need gradients, say so</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green stack">
+        <h3>A whole block of code</h3>
+        <pre class="s"><code class="language-python">with torch.no_grad():
+    z = w * 2
+
+z.requires_grad    # False</code></pre>
+        <p>Use it for inference, or its stricter sibling <code>torch.inference_mode()</code>.</p>
+      </div>
+      <div class="card blue stack">
+        <h3>One tensor</h3>
+        <pre class="s"><code class="language-python">w.detach()
+
+# a tensor that does not
+# track gradients</code></pre>
+        <p>Handy before plotting or converting to NumPy.</p>
+      </div>
+    </div>
+    <div class="callout">Nothing is recorded, so it <em>saves memory</em> and <em>runs faster</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber" style="font-size:34px;vertical-align:.25em">Q</span> Differentiate \(\sin x\) with autograd</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr">
+      <div class="stack">
+        <p>Compute the derivative of \(\sin(x)\) at 100 points in \([0, 2\pi]\), compare it with \(\cos(x)\), and plot both.</p>
+        <div class="card amber"><h4>Hint</h4><p>For a vector <code>y</code> you can use <code>y.sum().backward()</code>.</p></div>
+        <p class="src">Reference solution: 05-pytorch/q_grad_sin.py</p>
+      </div>
+      <figure><canvas data-demo="sincos" width="900" height="600"></canvas><figcaption>When it works, you will see this</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gradient descent</p>
+  <h2>Walk downhill, one small step at a time</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <figure><canvas data-demo="descent" width="960" height="660"></canvas></figure>
+      <div class="stack">
+        <p class="big">\[ x \leftarrow x - \mathrm{lr}\cdot\frac{dy}{dx} \]</p>
+        <p>\(y = (x-2)^2\), starting from \(x = 5\) with a learning rate of 0.1.</p>
+        <div class="card green"><p>The slope tells the direction. As it flattens, the steps shrink by themselves.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gradient descent</p>
+  <h2>By hand, then with <code>torch.optim</code></h2>
+  <div class="body">
+    <div class="cols">
+      <div class="stack">
+        <h3>By hand</h3>
+        <pre class="s"><code class="language-python">x = torch.tensor(5.0, requires_grad=True)
+lr = 0.1
+for i in range(30):
+    y = (x - 2)**2
+    y.backward()
+    with torch.no_grad():
+        x -= lr * x.grad
+    x.grad.zero_()</code></pre>
+      </div>
+      <div class="stack">
+        <h3>With an optimizer</h3>
+        <pre class="s"><code class="language-python">x = torch.tensor(5.0, requires_grad=True)
+optimizer = torch.optim.SGD([x], lr=0.1)
+for i in range(30):
+    optimizer.zero_grad()
+    y = (x - 2)**2
+    y.backward()
+    optimizer.step()
+</code></pre>
+      </div>
+    </div>
+    <div class="cols" style="--n:3">
+      <div class="card"><p><code>zero_grad()</code><br>empty the bucket</p></div>
+      <div class="card"><p><code>backward()</code><br>compute the slopes</p></div>
+      <div class="card"><p><code>step()</code><br>move the parameters</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gradient descent</p>
+  <h2>The learning rate decides everything</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="rates" width="1690" height="600"></canvas><figcaption>\(y = (x-2)^2\) from \(x = 5\), 30 steps each</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber" style="font-size:34px;vertical-align:.25em">Q</span> Down the Rosenbrock valley</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr">
+      <div class="stack">
+        <p>\[ f(x, y) = (1-x)^2 + 100\,(y-x^2)^2 \]</p>
+        <ul>
+          <li>Start from \((-1, 2)\). The minimum is \((1, 1)\).</li>
+          <li>Compare <code>torch.optim.SGD</code> and <code>torch.optim.Adam</code>.</li>
+          <li>Try different learning rates.</li>
+        </ul>
+        <p class="src">Reference solution: 05-pytorch/q_gd.py</p>
+      </div>
+      <figure><canvas data-demo="rosenbrock" width="940" height="680"></canvas><figcaption>Plot the two paths and you get a picture like this: 5000 steps each, with the current value of \(f\)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>MNIST from scratch</h1>
+  <p class="sub">A classifier made of one matrix, trained by hand</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/02-From-PyTorch-to-MNIST.ipynb">05-pytorch/02-From-PyTorch-to-MNIST.ipynb</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">MNIST</p>
+  <h2>60,000 handwritten digits</h2>
+  <div class="body fill">
+    <figure><img src="img/train-digits.png" alt="The first 20 training images: 5 0 4 1 9 2 1 3 1 4 3 5 3 6 1 7 2 8 6 9" style="--h:300px;image-rendering:pixelated"><figcaption>The first 20 training images: 5 0 4 1 9 2 1 3 1 4, then 3 5 3 6 1 7 2 8 6 9</figcaption></figure>
+    <div class="cols" style="grid-template-columns:1.5fr 1fr">
+      <pre class="s"><code class="language-python">from torchvision.datasets import MNIST
+train_ds = MNIST("data", train=True, download=True)
+train_X = train_ds.data.float().reshape(-1, 784) / 255
+train_y = train_ds.targets</code></pre>
+      <table class="tight">
+        <tr><th>Tensor</th><th>Shape</th></tr>
+        <tr><td><code>train_X</code></td><td>(60000, 784)</td></tr>
+        <tr><td><code>train_y</code></td><td>(60000,)</td></tr>
+        <tr><td><code>test_X</code></td><td>(10000, 784)</td></tr>
+      </table>
+    </div>
+    <p class="center small muted">Small enough to load the whole dataset as one tensor, even on the GPU.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic regression</p>
+  <h2>The whole model is one matrix and one bias</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1690 470" role="img" aria-label="An image becomes 784 numbers, times a 784 by 10 matrix, plus b, gives 10 logits, softmax gives 10 probabilities">
+        <image href="img/seven.png" x="10" y="120" width="190" height="190"/>
+        <rect x="10" y="120" width="190" height="190" fill="none" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="105" y="352" font-size="26" fill="#56716a" text-anchor="middle" font-weight="600">28 × 28 image</text>
+        <g><path d="M214 215 L270.0 215.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="282,215 268.5,221.5 268.5,208.5" fill="#56716a"/></g>
+        <text x="250" y="186" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">reshape</text>
+        <rect x="306" y="186" width="320" height="58" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="466" y="226" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">X</text>
+        <text x="461" y="288" font-size="26" fill="#56716a" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">(N, 784)</text>
+        <text x="662" y="228" font-size="36" fill="#56716a" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">@</text>
+        <rect x="700" y="60" width="120" height="310" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="760" y="228" font-size="34" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">W</text>
+        <text x="760" y="412" font-size="26" fill="#56716a" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">(784, 10)</text>
+        <text x="858" y="228" font-size="36" fill="#56716a" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">+</text>
+        <rect x="892" y="186" width="120" height="58" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="952" y="226" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">b</text>
+        <text x="952" y="288" font-size="26" fill="#56716a" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">(10,)</text>
+        <g><path d="M1026 215 L1082.0 215.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1094,215 1080.5,221.5 1080.5,208.5" fill="#56716a"/></g>
+        <rect x="1106" y="186" width="170" height="58" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1191" y="226" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">logits</text>
+        <text x="1191" y="288" font-size="26" fill="#56716a" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">(N, 10)</text>
+        <g><path d="M1290 215 L1408.0 215.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1420,215 1406.5,221.5 1406.5,208.5" fill="#56716a"/></g>
+        <text x="1355" y="190" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">softmax</text>
+        <rect x="1432" y="186" width="240" height="58" rx="8" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1552" y="226" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">probabilities</text>
+        <text x="1552" y="288" font-size="26" fill="#56716a" text-anchor="middle" font-weight="600">they sum to 1</text>
+      </svg>
+    </figure>
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <pre class="s"><code class="language-python">W = torch.zeros(784, 10, requires_grad=True)
+b = torch.zeros(10, requires_grad=True)
+def model(X):
+    return X @ W + b     # logits, before softmax</code></pre>
+      <p class="big">\[ \hat y = \mathrm{softmax}(XW + b) \]</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic regression</p>
+  <h2>Softmax: scores become probabilities</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.6fr 1fr">
+      <figure><canvas data-demo="softmax" width="1010" height="650"></canvas><figcaption>Logits of a trained model for the first test image, a 7</figcaption></figure>
+      <div class="stack">
+        <p class="big">\[ \mathrm{softmax}(z)_i = \frac{e^{z_i}}{\sum_j e^{z_j}} \]</p>
+        <div class="card amber"><h4>Cross entropy</h4><p>How surprised is the model by the right answer? The mean of \(-\log \mathrm{softmax}(z)_{y}\) over the batch.</p></div>
+        <p>Here: \(-\log 0.997 = 0.003\). Not surprised at all.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber" style="font-size:34px;vertical-align:.25em">Q</span> Your own softmax and cross entropy</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card stack">
+        <h3>Write</h3>
+        <p>\[ \mathrm{softmax}(z)_i = \frac{e^{z_i}}{\sum_j e^{z_j}} \]</p>
+        <p>\[ \mathrm{CE} = \text{mean of } -\log \mathrm{softmax}(z)_{y} \]</p>
+        <p>and compare the result with <code>F.cross_entropy</code>.</p>
+      </div>
+      <div class="card amber stack">
+        <h3>Numerical stability</h3>
+        <p>\(e^{1000}\) is <code>inf</code> on a computer.</p>
+        <p>Hint: subtract the maximum first, or just use <code>torch.logsumexp</code>.</p>
+      </div>
+    </div>
+    <p class="src">Reference solution: 05-pytorch/q_softmax.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Logistic regression</p>
+  <h2>Mini-batch SGD, written by hand</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr">
+      <pre class="s"><code class="language-python">lr, batch_size = 0.5, 256
+for epoch in range(5):
+    perm = torch.randperm(len(train_X))
+    for i in range(0, len(train_X), batch_size):
+        idx = perm[i:i+batch_size]
+        loss = F.cross_entropy(model(train_X[idx]),
+                               train_y[idx])
+        loss.backward()
+        with torch.no_grad():
+            W -= lr * W.grad
+            b -= lr * b.grad
+            W.grad.zero_(); b.grad.zero_()</code></pre>
+      <figure style="--h:560px">
+        <svg viewBox="0 0 700 560" role="img" aria-label="A shuffled index list is cut into mini-batches of 256">
+        <text x="0" y="34" font-size="28" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono)">randperm(60000)</text>
+        <rect x="0" y="56" width="126" height="64" rx="8" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="63" y="98" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">256</text>
+        <rect x="138" y="56" width="126" height="64" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="201" y="98" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">256</text>
+        <rect x="276" y="56" width="126" height="64" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="339" y="98" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">256</text>
+        <rect x="414" y="56" width="126" height="64" rx="8" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/><text x="477" y="98" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">…</text>
+        <rect x="552" y="56" width="126" height="64" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/><text x="615" y="98" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">96</text>
+        <g><path d="M63 126 L63.0 174.0" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="63,186 56.5,172.5 69.5,172.5" fill="#087d66"/></g>
+        <rect x="0" y="196" width="330" height="74" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="165" y="244" font-size="28" fill="#087d66" text-anchor="middle" font-weight="600">loss on one batch</text>
+        <g><path d="M165 274 L165.0 304.0" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="165,316 158.5,302.5 171.5,302.5" fill="#087d66"/></g>
+        <rect x="0" y="326" width="330" height="74" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="165" y="374" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="600">gradients of W, b</text>
+        <g><path d="M165 404 L165.0 434.0" fill="none" stroke="#b3364a" stroke-width="4"/><polygon points="165,446 158.5,432.5 171.5,432.5" fill="#b3364a"/></g>
+        <rect x="0" y="456" width="330" height="74" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="165" y="504" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="600">small step</text>
+        <path d="M336 493 C470 493 470 233 344 233" fill="none" stroke="#56716a" stroke-width="4" stroke-dasharray="10 8"/><polygon points="334,233 350,225 350,241" fill="#56716a"/>
+        <text x="456" y="372" font-size="28" fill="#56716a" text-anchor="start" font-weight="600">next batch</text>
+        <text x="390" y="196" font-size="30" fill="#142b28" text-anchor="start" font-weight="700">235 steps per epoch</text>
+        <text x="390" y="232" font-size="26" fill="#56716a" text-anchor="start" font-weight="600"></text>
+      </svg>
+      </figure>
+    </div>
+    <table class="tight">
+      <tr><th>epoch</th><th class="r">0</th><th class="r">1</th><th class="r">2</th><th class="r">3</th><th class="r">4</th></tr>
+      <tr class="hl"><td>test accuracy in one run</td><td class="r">90.6%</td><td class="r">91.2%</td><td class="r">91.4%</td><td class="r">91.6%</td><td class="r"><b>92.0%</b></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What did it learn?</p>
+  <h2>Every column of <code>W</code> is a picture</h2>
+  <div class="body">
+    <p class="big center">\[ \text{logit}_k = \sum_{\text{pixel } p} x_p \, W_{p,k} + b_k \]</p>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>784 numbers</h4><p>Column \(k\) has one weight per pixel. Arrange them as 28 × 28 and look.</p></div>
+      <div class="card rose"><h4>Red: positive</h4><p>Ink here <em class="rose">raises</em> the score of digit \(k\).</p></div>
+      <div class="card blue"><h4>Blue: negative</h4><p>Ink here <em class="blue">lowers</em> the score of digit \(k\).</p></div>
+    </div>
+    <div class="callout">Classification is <em>template matching</em>: multiply, add up, pick the largest.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What did it learn?</p>
+  <h2>Watch the ten templates appear</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="templates" width="1690" height="510"></canvas><figcaption>Weights saved during a real run of the hand-written loop: 5 epochs, 1175 steps. Click to replay.</figcaption></figure>
+    <p class="center">After <em>two</em> gradient steps the model already reads 70% of the test digits.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What did it learn?</p>
+  <h2>Reading the templates</h2>
+  <div class="body">
+    <div class="cols" style="--n:4;gap:28px">
+      <div class="card stack center"><div class="tpl" style="--k:0"></div><h3>0</h3><p class="small">A red ring and a blue center. Ink in the middle is evidence <em>against</em> a 0.</p></div>
+      <div class="card stack center"><div class="tpl" style="--k:1"></div><h3>1</h3><p class="small">A red vertical stroke with blue on both sides. A wide shape is not a 1.</p></div>
+      <div class="card stack center"><div class="tpl" style="--k:3"></div><h3>3, and the others</h3><p class="small">Blue marks where <em>other</em> digits tend to have ink. The weights learn what distinguishes.</p></div>
+      <div class="card stack center"><div class="tpl" style="--k:7"></div><h3>The border</h3><p class="small">Stays white. Those pixels are always blank, so their gradient is always 0.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What did it learn?</p>
+  <h2>A real 7 against the ten templates</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="match" width="1690" height="640"></canvas><figcaption>First test image. The bars are the logits \(\sum_p x_p W_{p,k} + b_k\) of the trained model.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What did it learn?</p>
+  <h2>One fixed template per digit is not enough</h2>
+  <div class="body fill">
+    <figure><img src="img/wrong-digits.png" alt="Eight test digits that the linear model gets wrong" style="--h:215px;image-rendering:pixelated"></figure>
+    <table class="tight center" style="table-layout:fixed;margin-top:-18px">
+      <tr><td class="green"><b>5</b> → <b class="rose">6</b></td><td class="green"><b>4</b> → <b class="rose">6</b></td><td class="green"><b>3</b> → <b class="rose">2</b></td><td class="green"><b>7</b> → <b class="rose">4</b></td><td class="green"><b>9</b> → <b class="rose">8</b></td><td class="green"><b>4</b> → <b class="rose">6</b></td><td class="green"><b>8</b> → <b class="rose">4</b></td><td class="green"><b>4</b> → <b class="rose">6</b></td></tr>
+    </table>
+    <p class="center small muted">Label → prediction of the linear model</p>
+    <div class="cols">
+      <div class="card rose"><h4>Stuck at about 92%</h4><p>A 7 with a slant, a crossbar, or shifted a few pixels to the left matches the template poorly.</p></div>
+      <div class="card green"><h4>What comes next</h4><p>Hidden layers and nonlinearity learn many reusable features: strokes, loops, corners.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>Real models with <code style="background:none;padding:0">torch.nn</code></h1>
+  <p class="sub">Ready-made layers, loaders and optimizers. Then an MLP and a CNN.</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/02-From-PyTorch-to-MNIST.ipynb">05-pytorch/02-From-PyTorch-to-MNIST.ipynb</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">torch.nn</p>
+  <h2>Every hand-written part has a ready-made one</h2>
+  <div class="body">
+    <table style="font-size:33px">
+      <tr><th>We wrote</th><th>In real code</th><th>What it does</th></tr>
+      <tr data-step="1"><td><code>X @ W + b</code></td><td><code>nn.Linear(784, 10)</code></td><td>a layer that owns its parameters</td></tr>
+      <tr data-step="2"><td><code>perm[i:i+batch_size]</code></td><td><code>DataLoader(..., shuffle=True)</code></td><td>shuffles and serves batches</td></tr>
+      <tr data-step="3"><td><code>W -= lr * W.grad</code></td><td><code>torch.optim.AdamW</code></td><td>updates all parameters</td></tr>
+    </table>
+    <pre class="s"><code class="language-python">from torch.utils.data import TensorDataset, DataLoader
+train_loader = DataLoader(TensorDataset(train_X, train_y), batch_size=256, shuffle=True)
+test_loader = DataLoader(TensorDataset(test_X, test_y), batch_size=1024)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">torch.nn</p>
+  <h2>A training function for any model</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.55fr 1fr">
+      <pre class="s"><code class="language-python">def train(model, epochs=5, lr=1e-3):
+    model.to(device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
+    for epoch in range(epochs):
+        model.train()
+        for X, y in train_loader:
+            X, y = X.to(device), y.to(device)
+            loss = F.cross_entropy(model(X), y)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>model.train()</h4><p>Training mode: layers such as Dropout are active.</p></div>
+        <div class="card blue"><h4>The five lines to remember</h4><p>data to device, loss, <code>zero_grad</code>, <code>backward</code>, <code>step</code></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">torch.nn</p>
+  <h2>And a function to measure it</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.55fr 1fr">
+      <pre class="s"><code class="language-python">@torch.no_grad()
+def evaluate(model):
+    model.eval()
+    correct = 0
+    for X, y in test_loader:
+        X, y = X.to(device), y.to(device)
+        correct += (model(X).argmax(dim=1) == y).sum().item()
+    return correct / len(test_loader.dataset)</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>@torch.no_grad()</h4><p>No graph is recorded.</p></div>
+        <div class="card amber"><h4>model.eval()</h4><p>Dropout is switched off.</p></div>
+      </div>
+    </div>
+    <div class="callout">The same two functions train and test a linear model, an MLP and a CNN: <code>train(nn.Linear(784, 10))</code></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber" style="font-size:34px;vertical-align:.25em">Q</span> Build a Multi-Layer Perceptron</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 1500 330" role="img" aria-label="784 inputs, Linear, ReLU, 256 hidden units, Linear, 10 outputs">
+        <path class="a-fade" d="M275 40 L735 40 M275 40 L735 82 M275 40 L735 124 M275 40 L735 166 M275 40 L735 208 M275 40 L735 250 M275 82 L735 40 M275 82 L735 82 M275 82 L735 124 M275 82 L735 166 M275 82 L735 208 M275 82 L735 250 M275 124 L735 40 M275 124 L735 82 M275 124 L735 124 M275 124 L735 166 M275 124 L735 208 M275 124 L735 250 M275 166 L735 40 M275 166 L735 82 M275 166 L735 124 M275 166 L735 166 M275 166 L735 208 M275 166 L735 250 M275 208 L735 40 M275 208 L735 82 M275 208 L735 124 M275 208 L735 166 M275 208 L735 208 M275 208 L735 250 M275 250 L735 40 M275 250 L735 82 M275 250 L735 124 M275 250 L735 166 M275 250 L735 208 M275 250 L735 250" stroke="#c9dcd5" stroke-width="2" fill="none"/>
+        <path class="a-fade" d="M765 40 L1225 40 M765 40 L1225 82 M765 40 L1225 124 M765 40 L1225 166 M765 40 L1225 208 M765 40 L1225 250 M765 82 L1225 40 M765 82 L1225 82 M765 82 L1225 124 M765 82 L1225 166 M765 82 L1225 208 M765 82 L1225 250 M765 124 L1225 40 M765 124 L1225 82 M765 124 L1225 124 M765 124 L1225 166 M765 124 L1225 208 M765 124 L1225 250 M765 166 L1225 40 M765 166 L1225 82 M765 166 L1225 124 M765 166 L1225 166 M765 166 L1225 208 M765 166 L1225 250 M765 208 L1225 40 M765 208 L1225 82 M765 208 L1225 124 M765 208 L1225 166 M765 208 L1225 208 M765 208 L1225 250 M765 250 L1225 40 M765 250 L1225 82 M765 250 L1225 124 M765 250 L1225 166 M765 250 L1225 208 M765 250 L1225 250" stroke="#c9dcd5" stroke-width="2" fill="none"/>
+        <g fill="#edf4fc" stroke="#1d5fae" stroke-width="4"><circle cx="260" cy="40" r="15"/><circle cx="260" cy="82" r="15"/><circle cx="260" cy="124" r="15"/><circle cx="260" cy="166" r="15"/><circle cx="260" cy="208" r="15"/><circle cx="260" cy="250" r="15"/></g>
+        <text x="260" y="312" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">784</text>
+        <g fill="#eaf6f1" stroke="#087d66" stroke-width="4"><circle cx="750" cy="40" r="15"/><circle cx="750" cy="82" r="15"/><circle cx="750" cy="124" r="15"/><circle cx="750" cy="166" r="15"/><circle cx="750" cy="208" r="15"/><circle cx="750" cy="250" r="15"/></g>
+        <text x="750" y="312" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">256</text>
+        <g fill="#fff7e6" stroke="#a85a00" stroke-width="4"><circle cx="1240" cy="40" r="15"/><circle cx="1240" cy="82" r="15"/><circle cx="1240" cy="124" r="15"/><circle cx="1240" cy="166" r="15"/><circle cx="1240" cy="208" r="15"/><circle cx="1240" cy="250" r="15"/></g>
+        <text x="1240" y="312" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">10</text>
+        <rect x="420" y="120" width="170" height="60" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="505" y="160" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">Linear</text>
+        <rect x="806" y="120" width="120" height="60" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="866" y="160" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">ReLU</text>
+        <rect x="1000" y="120" width="170" height="60" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="1085" y="160" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">Linear</text>
+      </svg>
+    </figure>
+    <ul>
+      <li>Use <code>nn.Sequential</code>.</li>
+      <li>Try adding <code>nn.Dropout</code> and more layers.</li>
+    </ul>
+    <p class="src">Reference solution: 05-pytorch/q_mlp.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">torch.nn</p>
+  <h2>Your own <code>nn.Module</code></h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.55fr 1fr">
+      <div class="stack">
+        <pre class="s"><code class="language-python">class MLP(nn.Module):
+    def __init__(self, hidden=512):
+        super().__init__()
+        self.fc1 = nn.Linear(784, hidden)
+        self.fc2 = nn.Linear(hidden, hidden)
+        self.fc3 = nn.Linear(hidden, 10)
+
+    def forward(self, x):
+        x = F.gelu(self.fc1(x))
+        x = F.gelu(self.fc2(x)) + x   # residual
+        return self.fc3(x)</code></pre>
+        <p><code>__init__</code> owns the layers, <code>forward</code> describes the computation. This one has <em>669,706</em> parameters.</p>
+      </div>
+      <figure style="--h:680px">
+        <svg viewBox="0 0 560 700" role="img" aria-label="MLP with a residual connection around the second layer">
+        <rect x="130" y="10" width="300" height="70" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="280" y="55" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">x  (N, 784)</text>
+        <g><path d="M280 84 L280.0 118.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="280,130 273.5,116.5 286.5,116.5" fill="#56716a"/></g>
+        <rect x="130" y="134" width="300" height="78" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="280" y="182" font-size="28" fill="#087d66" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">fc1 → GELU</text>
+        <g><path d="M280 216 L280.0 288.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="280,300 273.5,286.5 286.5,286.5" fill="#56716a"/></g>
+        <text x="296" y="262" font-size="24" fill="#56716a" text-anchor="start" font-weight="600" style="font-family:var(--mono)">512</text>
+        <rect x="130" y="304" width="300" height="78" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="280" y="352" font-size="28" fill="#087d66" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">fc2 → GELU</text>
+        <g><path d="M280 386 L280.0 428.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="280,440 273.5,426.5 286.5,426.5" fill="#56716a"/></g>
+        <path class="a-flow" d="M280 256 C60 256 40 280 40 340 L40 400 C40 462 120 466 240 466" fill="none" stroke="#b3364a" stroke-width="5"/><polygon points="252,466 236,457 236,475" fill="#b3364a"/>
+        <circle cx="280" cy="466" r="24" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/>
+        <text x="280" y="477" font-size="34" fill="#b3364a" text-anchor="middle" font-weight="700">+</text>
+        <g><path d="M280 494 L280.0 528.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="280,540 273.5,526.5 286.5,526.5" fill="#56716a"/></g>
+        <rect x="130" y="544" width="300" height="78" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="280" y="592" font-size="28" fill="#087d66" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">fc3</text>
+        <text x="280" y="668" font-size="27" fill="#a85a00" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">logits  (N, 10)</text>
+        <text x="70" y="376" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="600" style="font-family:var(--mono)">x</text>
+      </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Convolution</p>
+  <h2>A small filter looks for one pattern everywhere</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="filter" width="1690" height="526"></canvas><figcaption>Red: dark-to-the-right edges. Blue: dark-to-the-left edges. The nine weights here are chosen by hand.</figcaption></figure>
+    <div class="callout" style="padding:20px 38px"><code>nn.Conv2d(1, 32, kernel_size=3, padding=1)</code> <em>learns</em> 32 such filters</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Exercise</p>
+  <h2><span class="tag amber" style="font-size:34px;vertical-align:.25em">Q</span> Build and train this CNN</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1690 430" role="img" aria-label="Shapes through the CNN: 1x28x28, 32x28x28, 32x14x14, 64x14x14, 64x7x7, 3136, 1024, 10">
+        <g class="a-up" style="--d:0s"><polygon points="10,130 22,123.4 212,123.4 200,130" fill="#fff" stroke="#1d5fae" stroke-width="3"/><polygon points="200,130 212,123.4 212,313.4 200,320" fill="#fff" stroke="#1d5fae" stroke-width="3"/><rect x="10" y="130" width="190" height="190" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="111" y="376" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">1×28×28</text><text x="111" y="412" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">image</text></g>
+        <g><path d="M222 225 L250.0 225.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="262,225 248.5,231.5 248.5,218.5" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.15s"><polygon points="276,130 336,97 526,97 466,130" fill="#fff" stroke="#087d66" stroke-width="3"/><polygon points="466,130 526,97 526,287 466,320" fill="#fff" stroke="#087d66" stroke-width="3"/><rect x="276" y="130" width="190" height="190" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="401" y="376" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">32×28×28</text><text x="401" y="412" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">Conv2d + ReLU</text></g>
+        <g><path d="M540 225 L568.0 225.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="580,225 566.5,231.5 566.5,218.5" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.3s"><polygon points="596,178 656,145 751,145 691,178" fill="#fff" stroke="#a85a00" stroke-width="3"/><polygon points="691,178 751,145 751,240 691,273" fill="#fff" stroke="#a85a00" stroke-width="3"/><rect x="596" y="178" width="95" height="95" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="673.5" y="376" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">32×14×14</text><text x="673.5" y="412" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">MaxPool2d</text></g>
+        <g><path d="M764 225 L792.0 225.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="804,225 790.5,231.5 790.5,218.5" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.45s"><polygon points="820,178 916,125.2 1011,125.2 915,178" fill="#fff" stroke="#087d66" stroke-width="3"/><polygon points="915,178 1011,125.2 1011,220.2 915,273" fill="#fff" stroke="#087d66" stroke-width="3"/><rect x="820" y="178" width="95" height="95" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="915.5" y="376" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">64×14×14</text><text x="915.5" y="412" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">Conv2d + ReLU</text></g>
+        <g><path d="M1024 225 L1052.0 225.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1064,225 1050.5,231.5 1050.5,218.5" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.6s"><polygon points="1084,202 1180,149.2 1228,149.2 1132,202" fill="#fff" stroke="#a85a00" stroke-width="3"/><polygon points="1132,202 1228,149.2 1228,197.2 1132,250" fill="#fff" stroke="#a85a00" stroke-width="3"/><rect x="1084" y="202" width="48" height="48" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="1156" y="376" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">64×7×7</text><text x="1156" y="412" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">MaxPool2d</text></g>
+        <g><path d="M1240 225 L1268.0 225.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1280,225 1266.5,231.5 1266.5,218.5" fill="#56716a"/></g>
+        <g class="a-up" style="--d:.75s"><rect x="1296" y="60" width="40" height="280" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/><text x="1316" y="376" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">3136</text><text x="1316" y="412" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">Flatten</text></g>
+        <g><path d="M1346 205 L1394.0 205.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1406,205 1392.5,211.5 1392.5,198.5" fill="#56716a"/></g>
+        <g class="a-up" style="--d:.9s"><rect x="1424" y="100" width="40" height="210" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/><text x="1444" y="376" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">1024</text><text x="1444" y="412" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">Linear</text></g>
+        <g><path d="M1474 205 L1522.0 205.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1534,205 1520.5,211.5 1520.5,198.5" fill="#56716a"/></g>
+        <g class="a-up" style="--d:1.05s"><rect x="1552" y="150" width="40" height="110" rx="8" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/><text x="1572" y="376" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono)">10</text><text x="1572" y="412" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">logits</text></g>
+      </svg>
+    </figure>
+    <div class="cols">
+      <ul class="small">
+        <li>Reshape to <code>(N, 1, 28, 28)</code>: PyTorch is channels-first</li>
+        <li><code>Conv2d(1, 32, 3, padding=1)</code>, <code>ReLU</code>, <code>MaxPool2d(2)</code></li>
+        <li><code>Conv2d(32, 64, 3, padding=1)</code>, <code>ReLU</code>, <code>MaxPool2d(2)</code></li>
+        <li><code>Flatten</code>, <code>Linear(64*7*7, 1024)</code>, <code>ReLU</code>, <code>Dropout(0.5)</code>, <code>Linear(1024, 10)</code></li>
+      </ul>
+      <div class="stack">
+        <div class="card amber"><h4>Hint</h4><p class="small"><code>nn.Unflatten(1, (1, 28, 28))</code> can be the first layer of the Sequential. Accuracy should exceed 99%.</p></div>
+        <p class="src">Reference solution: 05-pytorch/q_cnn.py</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Results</p>
+  <h2>Better models, same training loop</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.7fr 1fr">
+      <figure>
+        <svg viewBox="0 0 1100 640" role="img" aria-label="Test accuracy per epoch for the linear model, the MLP and the CNN">
+        <path d="M100 560.0 H880" stroke="#dbe8e2" stroke-width="2"/><text x="86" y="569" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">88%</text>
+        <path d="M100 470.0 H880" stroke="#dbe8e2" stroke-width="2"/><text x="86" y="479" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">90%</text>
+        <path d="M100 380.0 H880" stroke="#dbe8e2" stroke-width="2"/><text x="86" y="389" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">92%</text>
+        <path d="M100 290.0 H880" stroke="#dbe8e2" stroke-width="2"/><text x="86" y="299" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">94%</text>
+        <path d="M100 200.0 H880" stroke="#dbe8e2" stroke-width="2"/><text x="86" y="209" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">96%</text>
+        <path d="M100 110.0 H880" stroke="#dbe8e2" stroke-width="2"/><text x="86" y="119" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">98%</text>
+        <path d="M100 20.0 H880" stroke="#dbe8e2" stroke-width="2"/><text x="86" y="29" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">100%</text>
+        <text x="100" y="600" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">1</text>
+        <text x="295" y="600" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">2</text>
+        <text x="490" y="600" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">3</text>
+        <text x="685" y="600" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">4</text>
+        <text x="880" y="600" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">5</text>
+        <text x="490" y="636" font-size="26" fill="#56716a" text-anchor="middle" font-weight="600">epoch</text>
+        <path class="a-draw" style="--d:0.0s" pathLength="1" d="M100.0 516.8 L295.0 439.9 L490.0 413.3 L685.0 400.7 L880.0 391.3" fill="none" stroke="#a85a00" stroke-width="6" stroke-linejoin="round"/>
+        <g fill="#a85a00"><circle cx="100.0" cy="516.8" r="8"/><circle cx="295.0" cy="439.9" r="8"/><circle cx="490.0" cy="413.3" r="8"/><circle cx="685.0" cy="400.7" r="8"/><circle cx="880.0" cy="391.3" r="8"/></g>
+        <text x="902" y="389.25" font-size="27" fill="#a85a00" text-anchor="start" font-weight="700">Linear 91.8%</text>
+        <path class="a-draw" style="--d:0.5s" pathLength="1" d="M100.0 233.7 L295.0 149.6 L490.0 129.8 L685.0 128.9 L880.0 112.7" fill="none" stroke="#1d5fae" stroke-width="6" stroke-linejoin="round"/>
+        <g fill="#1d5fae"><circle cx="100.0" cy="233.7" r="8"/><circle cx="295.0" cy="149.6" r="8"/><circle cx="490.0" cy="129.8" r="8"/><circle cx="685.0" cy="128.9" r="8"/><circle cx="880.0" cy="112.7" r="8"/></g>
+        <text x="902" y="110.7" font-size="27" fill="#1d5fae" text-anchor="start" font-weight="700">MLP 97.9%</text>
+        <path class="a-draw" style="--d:1.0s" pathLength="1" d="M100.0 105.5 L295.0 82.1 L490.0 68.2 L685.0 58.7 L880.0 59.2" fill="none" stroke="#087d66" stroke-width="6" stroke-linejoin="round"/>
+        <g fill="#087d66"><circle cx="100.0" cy="105.5" r="8"/><circle cx="295.0" cy="82.1" r="8"/><circle cx="490.0" cy="68.2" r="8"/><circle cx="685.0" cy="58.7" r="8"/><circle cx="880.0" cy="59.2" r="8"/></g>
+        <text x="902" y="51.15" font-size="27" fill="#087d66" text-anchor="start" font-weight="700">CNN 99.1%</text>
+      </svg>
+        <figcaption>Test accuracy, one run each with AdamW, lr 0.001, batch size 256</figcaption>
+      </figure>
+      <table>
+        <tr><th>Model</th><th class="r">Parameters</th></tr>
+        <tr><td class="amber"><b>Linear</b></td><td class="r">7,850</td></tr>
+        <tr><td class="blue"><b>MLP</b></td><td class="r">669,706</td></tr>
+        <tr><td class="green"><b>CNN</b></td><td class="r">3,241,354</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Saving and loading</p>
+  <h2>Pack the parameters, not the whole object</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr">
+      <pre class="s"><code class="language-python"># save the parameters only
+torch.save(model.state_dict(), "mnist_cnn.pt")
+
+# later: build the same architecture, then load
+model2 = cnn_model()
+model2.load_state_dict(torch.load("mnist_cnn.pt"))
+model2.to(device)
+evaluate(model2)</code></pre>
+      <figure>
+        <svg viewBox="0 0 520 430" role="img" aria-label="An open suitcase packed with the weight and bias tensors">
+          <path d="M60 210 L100 40 H420 L460 210 Z" fill="#fff7e6" stroke="#a85a00" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M120 66 H400 M112 100 H408" stroke="#f3dba8" stroke-width="6"/>
+          <rect x="40" y="210" width="440" height="190" rx="22" fill="#e8b65a" stroke="#a85a00" stroke-width="7"/>
+          <rect x="40" y="280" width="440" height="22" fill="#a85a00" opacity=".25"/>
+          <g class="a-bob"><rect x="104" y="130" width="130" height="112" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><text x="169" y="198" font-size="32" font-weight="700" fill="#087d66" text-anchor="middle">weight</text></g>
+          <g class="a-bob" style="--d:.6s"><rect x="256" y="150" width="96" height="92" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><text x="304" y="206" font-size="32" font-weight="700" fill="#1d5fae" text-anchor="middle">bias</text></g>
+          <g class="a-bob" style="--d:1.1s"><rect x="370" y="140" width="64" height="100" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/><text x="402" y="200" font-size="32" font-weight="700" fill="#6a45b0" text-anchor="middle">…</text></g>
+          <rect x="40" y="236" width="440" height="164" rx="22" fill="#f0c572" stroke="#a85a00" stroke-width="7"/>
+          <rect x="236" y="272" width="48" height="36" rx="6" fill="#fff" stroke="#a85a00" stroke-width="5"/>
+          <text x="260" y="362" font-size="30" font-weight="700" fill="#7a4300" text-anchor="middle" style="font-family:var(--mono)">state_dict</text>
+        </svg>
+      </figure>
+    </div>
+    <div class="callout">The file holds tensors with names. The architecture stays in your code.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Summary</p>
+  <h2>What to take home</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4>Tensor</h4><p>An ndarray that can move to the GPU. Same device for one operation, and <code>synchronize()</code> before you time it.</p></div>
+      <div class="card rose"><h4>Autograd</h4><p><code>backward()</code> fills <code>.grad</code>. It accumulates, so zero it every step.</p></div>
+      <div class="card green"><h4>Training loop</h4><p>loss, <code>zero_grad</code>, <code>backward</code>, <code>step</code>. The model can change, the loop stays.</p></div>
+    </div>
+    <div class="callout">Next: <a href="../pytorch-training-2026/">A Modern Training Loop</a>, with real datasets, DataLoader workers, mixed precision and pretrained models.</div>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>
