@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基礎數學概念在深度學習的應用｜魏澤人</title>
+<meta name="deck" content="基礎數學概念在深度學習的應用">
+<link rel="up" href="../">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* illustrations: k = ink outline, f = no fill, h = thinner, eye = dot eye */
+.ill .k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+.ill .k[stroke-width="14"]{stroke-width:14}.ill .k[stroke-width="13"]{stroke-width:13}.ill .k[stroke-width="12"]{stroke-width:12}
+.ill .f{fill:none}.ill .h{stroke-width:5}.ill .eye{fill:#142b28}
+/* controls of the playable slides */
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:30px}.btns span{font-weight:700;color:var(--ink);margin-right:6px}
+.btns button{font:650 30px/1.3 var(--sans);color:var(--ink);background:#fff;border:3px solid var(--green-line);border-radius:14px;padding:8px 16px;cursor:pointer}.btns button:hover{background:var(--green-bg)}.btns button.on{background:var(--green);border-color:var(--green);color:#fff}
+/* pair = input and output picture;  dg = handwritten digit;  fx = f(picture) = value;  gz = G(z) = picture */
+.slide>.body.fill{gap:20px}.slide>.body>canvas{align-self:center}.slide>.body>figure{flex:none}.nw{white-space:nowrap}
+.pair{display:flex;align-items:center;gap:20px;color:var(--green);font-size:46px}.pair img{width:auto;max-width:none;border:2px solid var(--line);border-radius:10px}
+.dg{border:3px solid var(--ink);border-radius:8px;vertical-align:middle}
+.fx{font-size:66px;font-weight:650;color:var(--ink);text-align:center;margin:18px 0;line-height:1.2}
+.gz{display:grid;grid-template-columns:auto 210px;gap:20px 30px;align-items:center;font-size:64px}.gz img{width:198px;height:198px;border-radius:12px}.gz .katex-display{margin:0}
+.photos{display:flex;justify-content:center;gap:26px}.photos img{height:300px;width:300px;object-fit:cover;border-radius:16px}
+.augs{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 40px;justify-items:center}.augs img{width:270px}
+.rules{font-size:42px;gap:.3em}.rules li{font-weight:700}
+.card.abc{display:grid;grid-template-columns:70px 1fr;align-items:center;padding:24px 32px}.abc>b{font-size:52px;color:var(--rose)}
+.fo{height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;white-space:nowrap;color:#142b28}.fo.big{font-size:54px}
+table.vm td{vertical-align:middle;font-size:36px;padding:6px 18px}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <svg class="art ill" viewBox="0 0 640 690" aria-hidden="true">
+    <circle cx="320" cy="350" r="312" fill="#f4effc"/><rect x="306" y="60" width="28" height="272" rx="10" fill="#dbe8e2" class="k"/><rect class="k" x="40" y="318" width="560" height="28" rx="12" fill="#dbe8e2"/>
+    <g transform="translate(170 316) scale(0.95)"><path class="k f" stroke-width="12" d="M-26 -14V0M26 -14V0"/><path d="M-44 0H-10M10 0H44" stroke="#142b28" stroke-width="14" stroke-linecap="round"/><path class="k f" stroke-width="13" d="M-54 -72Q-82 -111 -104 -150"/><circle class="k" cx="-104" cy="-150" r="13" fill="#fff"/><rect class="k" x="-54" y="-104" width="108" height="92" rx="22" fill="#c6dcf3"/><rect class="k h" x="-28" y="-80" width="56" height="38" rx="9" fill="#fff"/><path class="k f h" d="M-16 -56L-4 -68L6 -58L16 -70"/><path class="k f" d="M0 -218V-240"/><circle class="k" cx="0" cy="-250" r="11" fill="#ffd76a"/><rect class="k" x="-72" y="-218" width="144" height="104" rx="30" fill="#c6dcf3"/><rect x="-54" y="-202" width="108" height="72" rx="20" fill="#fff"/><circle class="eye" cx="-18" cy="-174" r="9"/><circle class="eye" cx="26" cy="-174" r="9"/><circle class="k f" cx="-22" cy="-174" r="21"/><circle class="k f" cx="22" cy="-174" r="21"/><path class="k" fill="#f2c9cf" d="M-9 -170Q-16 -144 0 -144Q16 -144 9 -170"/><path fill="#142b28" d="M0 -143Q-16 -150 -40 -130Q-14 -122 0 -136Q14 -122 40 -130Q16 -150 0 -143Z"/></g>
+    <g transform="translate(470 316) scale(1.25)"><path class="k f" stroke-width="14" d="M52 -58Q82 -93 92 -128"/><circle class="k" cx="92" cy="-128" r="13" fill="#bfe0d3"/><path class="k" fill="#bfe0d3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-26" cy="-112" r="8"/><circle class="eye" cx="18" cy="-112" r="8"/>
+    <g transform="translate(-4 0)"><path class="k f h" fill="#fff" d="M-18 -78Q0 -60 18 -78"/></g></g>
+    <g class="a-pop" style="--d:0.4s"><g transform="translate(170 384)"><path class="k" fill="#fff" d="M-34 -30H34V34Q17 24 0 34T-34 34Z"/><path class="k f h" d="M-18 -10H18M-18 8H18"/></g></g>
+    <g class="a-pop" style="--d:0.6s"><g transform="translate(470 384)"><path class="k" fill="#fff" d="M-34 -30H34V34Q17 24 0 34T-34 34Z"/><path class="k f h" d="M-18 -10H18M-18 8H18"/></g></g><path class="k f a-draw" pathLength="1" style="--d:.8s" d="M196 430L232 464"/><path class="k f a-draw" pathLength="1" style="--d:.8s" d="M444 430L408 464"/>
+    <g transform="translate(320 650) scale(1.12)"><path class="k f" d="M-28 0v14M-16 0v14M16 0v14M28 0v14"/><path class="k" fill="#dccff2" d="M-84 -90C-90 -160 -84 -190 -78 -218L-40 -192H40L78 -218C84 -190 90 -160 84 -90C80 -20 40 0 0 0S-80 -20 -84 -90Z"/><path fill="#fff" opacity=".75" d="M-46 -76Q0 -110 46 -76Q48 -18 0 -14Q-48 -18 -46 -76Z"/><path class="k f h" d="M-24 -66q8 10 16 0q8 10 16 0q8 10 16 0M-16 -42q8 10 16 0q8 10 16 0"/><circle class="k" cx="-37" cy="-140" r="35" fill="#fff"/><circle class="k" cx="37" cy="-140" r="35" fill="#fff"/><circle class="eye" cx="-35" cy="-149" r="12"/><circle class="eye" cx="35" cy="-149" r="12"/><path class="k" fill="#ffd76a" d="M-12 -122H12L0 -100Z"/><path class="k f" d="M-84 -96Q-108 -60 -78 -34M84 -96Q108 -60 78 -34"/></g><text x="40" y="120" font-size="84" font-weight="750" fill="#b3364a" text-anchor="middle" class="a-bob">?</text><text x="596" y="110" font-size="64" font-weight="750" fill="#e8b04a" text-anchor="middle">?</text>
+  </svg>
+  <p class="eyebrow">演講 · 2020 年 10 月</p>
+  <h1>基礎數學概念在<br>深度學習的應用</h1>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b>　陽明交大</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">今天的主題</p>
+  <h2>學校學到的數學，拿來做什麼？</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:70px">
+      <div class="stack">
+        <p class="big">今天內容比較雜一點。</p>
+        <p class="statement">重點放在學校學到的數學，對於學習深度學習的<em>幫助</em></p>
+      </div>
+      <svg class="ill" viewBox="0 0 720 410" aria-hidden="true" style="width:100%;max-height:430px">
+    <g transform="translate(150 392) scale(1.25)"><path class="k f" stroke-width="12" d="M-26 -14V0M26 -14V0"/><path d="M-44 0H-10M10 0H44" stroke="#142b28" stroke-width="14" stroke-linecap="round"/><path class="k f" stroke-width="13" d="M54 -72Q82 -56 130 -40"/><circle class="k" cx="130" cy="-40" r="13" fill="#fff"/><rect class="k" x="-54" y="-104" width="108" height="92" rx="22" fill="#c6dcf3"/><rect class="k h" x="-28" y="-80" width="56" height="38" rx="9" fill="#fff"/><path class="k f h" d="M-16 -56L-4 -68L6 -58L16 -70"/><path class="k f" d="M0 -218V-240"/><circle class="k" cx="0" cy="-250" r="11" fill="#ffd76a"/><rect class="k" x="-72" y="-218" width="144" height="104" rx="30" fill="#c6dcf3"/><rect x="-54" y="-202" width="108" height="72" rx="20" fill="#fff"/><circle class="eye" cx="-14" cy="-174" r="9"/><circle class="eye" cx="30" cy="-174" r="9"/><ellipse class="k h f" cx="8" cy="-148" rx="9" ry="8"/></g>
+    <g transform="translate(560 392) scale(1.35)"><path class="k f" stroke-width="14" d="M-52 -58Q-82 -84 -100 -110"/><circle class="k" cx="-100" cy="-110" r="13" fill="#bfe0d3"/><path class="k" fill="#bfe0d3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-30" cy="-112" r="8"/><circle class="eye" cx="14" cy="-112" r="8"/>
+    <g transform="translate(-8 0)"><path class="k f h" fill="#fff" d="M-18 -78Q0 -60 18 -78"/></g></g>
+    <g class="a-pop" style="--d:0.2s"><g transform="translate(290 150)"><g transform="rotate(-8)"><rect class="k h" x="-46.0" y="-37.0" width="92" height="74" rx="14" fill="#f3dba8"/><text x="0" y="16" font-size="42" font-weight="750" fill="#142b28" text-anchor="middle">∫</text></g></g></g>
+    <g class="a-pop" style="--d:0.5s"><g transform="translate(350 250)"><g transform="rotate(6)"><rect class="k h" x="-46.0" y="-37.0" width="92" height="74" rx="14" fill="#dccff2"/><text x="0" y="16" font-size="42" font-weight="750" fill="#142b28" text-anchor="middle">lim</text></g></g></g>
+    <g class="a-pop" style="--d:0.8s"><g transform="translate(300 64)"><g transform="rotate(8)"><rect class="k h" x="-46.0" y="-37.0" width="92" height="74" rx="14" fill="#f2c9cf"/><text x="0" y="16" font-size="42" font-weight="750" fill="#142b28" text-anchor="middle">Σ</text></g></g></g><path class="k f" d="M30 396H690"/>
+  </svg>
+    </div>
+    <p class="row small" style="gap:14px"><span class="muted">社群：</span><span class="tag">PyCon TW 18</span><span class="tag">花蓮.py</span><span class="tag">Taipei.py</span><span class="tag">台灣人工智慧學校</span><span class="tag">R 社群</span><span class="tag">台灣人工智慧年會</span><span class="tag">COSCUP</span><span class="tag">HackNTU</span></p>
+  </div>
+</section>
+
+<!-- ========== 1 生成對抗網路介紹 ========== -->
+
+<section class="slide section">
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="330" r="300" fill="#fff7e6"/><path class="k f" d="M40 606H600"/>
+    <g transform="translate(168 602)"><g transform="rotate(7)"><g transform="translate(0 0) scale(1.95)"><path class="k" fill="#c6dcf3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><path class="k f" d="M-42 -131L-12 -123M42 -131L12 -123"/><circle class="eye" cx="-8" cy="-112" r="8"/><circle class="eye" cx="36" cy="-112" r="8"/>
+    <g transform="translate(14 0)"><path class="k f h" fill="#fff" d="M-20 -70L-10 -78L0 -70L10 -78L20 -70"/></g><path class="k" fill="#8a5a2b" d="M-66 -144C-66 -204 66 -204 66 -144Z"/><rect class="k" x="-72" y="-160" width="144" height="26" rx="13" fill="#b98046"/><circle class="k" cx="-22" cy="-206" r="19" fill="#ffd76a"/></g></g></g>
+    <g transform="translate(472 602)"><g transform="rotate(-7)"><g transform="translate(0 0) scale(1.95)"><path class="k" fill="#bfe0d3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><path class="k f" d="M-42 -131L-12 -123M42 -131L12 -123"/><circle class="eye" cx="-36" cy="-112" r="8"/><circle class="eye" cx="8" cy="-112" r="8"/>
+    <g transform="translate(-14 0)"><path class="k f h" fill="#fff" d="M-20 -70L-10 -78L0 -70L10 -78L20 -70"/></g><path class="k" fill="#f2c9cf" d="M24 -186C20 -240 30 -262 42 -262S66 -236 54 -176Z"/><path class="k" fill="#f2c9cf" d="M-28 -186C-32 -240 -20 -266 -8 -266S14 -240 6 -190Z"/><path class="k" fill="#b3364a" d="M-66 -144C-66 -204 66 -204 66 -144Z"/><rect class="k" x="-72" y="-160" width="144" height="26" rx="13" fill="#d9707f"/></g></g></g><path class="a-fade" style="--d:.5s" d="M322 214V140M300 222L276 170M342 222L360 176" stroke="#e8b04a" stroke-width="11" stroke-linecap="round" fill="none"/>
+  </svg>
+  <p class="no">1</p>
+  <h1>生成對抗網路介紹</h1>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成對抗網路介紹</p>
+  <h2>GAN 畫出來的臥室</h2>
+  <div class="body fill">
+    <figure><img src="img/lsgan.webp" alt="LSGAN 產生的 24 張臥室" style="width:980px;max-height:none"><figcaption>LSGAN 產生的臥室</figcaption></figure>
+    <figure><img src="img/dcgan.webp" alt="DCGAN 產生的 30 張臥室" style="width:870px;max-height:none"><figcaption>DCGAN 產生的臥室</figcaption></figure>
+    <p class="src center">圖：Mao et al., <a href="https://arxiv.org/abs/1611.04076">Least Squares Generative Adversarial Networks</a>, ICCV 2017</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成對抗網路介紹</p>
+  <h2>不只無中生有，也可以把一種圖變成另一種</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2;gap:34px 60px">
+      <figure><div class="pair"><img src="img/edge-in.webp" alt="" style="height:285px"><b>→</b><img src="img/edge-out.webp" alt="" style="height:285px"></div><figcaption>線稿 → 照片</figcaption></figure>
+      <figure><div class="pair"><img src="img/facade-in.webp" alt="" style="height:285px"><b>→</b><img src="img/facade-out.webp" alt="" style="height:285px"></div><figcaption>標記 → 建築立面</figcaption></figure>
+      <figure><div class="pair"><img src="img/bw-in.webp" alt="" style="height:285px"><b>→</b><img src="img/bw-out.webp" alt="" style="height:285px"></div><figcaption>黑白 → 彩色</figcaption></figure>
+      <figure><div class="pair"><img src="img/street-in.webp" alt="" style="height:172px"><b>→</b><img src="img/street-out.webp" alt="" style="height:172px"></div><figcaption>標記 → 街景</figcaption></figure>
+    </div>
+    <p class="src center">圖：Isola et al., <a href="https://github.com/phillipi/pix2pix">pix2pix</a>, CVPR 2017</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">生成對抗網路介紹</p>
+  <h2>圖片可以做加減法</h2>
+  <div class="body fill">
+    <canvas data-demo="arith" width="1560" height="620"></canvas>
+    <p class="center">每張臉都由一個向量 z 決定。先各取三張的<em>平均向量</em>，再做加減，畫出來就是微笑的方。</p>
+    <p class="src center">做法：Radford et al., <a href="https://arxiv.org/abs/1511.06434">DCGAN</a>, ICLR 2016，括號裡是（形狀, 嘴角）</p>
+  </div>
+</section>
+
+<!-- ========== 2 監督式學習？ ========== -->
+
+<section class="slide section">
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <rect class="k" x="34" y="60" width="430" height="330" rx="18" fill="#2f8f76"/><rect class="k" x="34" y="386" width="430" height="24" rx="10" fill="#e0b65e"/><path d="M96 116H176L150 116H104L98 176Q150 158 168 206Q172 268 92 254" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path class="a-draw" pathLength="1" style="--d:.3s" d="M212 196H304M282 174L306 196L282 218" fill="none" stroke="#ffd76a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><text x="380" y="236" font-size="120" font-weight="750" fill="#fff" text-anchor="middle">5</text><text x="124" y="344" font-size="64" font-weight="750" fill="#bfe0d3" text-anchor="middle">4</text><path d="M182 322H252M236 306L254 322L236 338" fill="none" stroke="#bfe0d3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="306" y="344" font-size="64" font-weight="750" fill="#bfe0d3" text-anchor="middle">4</text><path class="k f" d="M40 606H600"/>
+    <g transform="translate(505 602) scale(1.55)"><path class="k f" stroke-width="14" d="M-52 -58Q-82 -93 -104 -128"/><circle class="k" cx="-104" cy="-128" r="13" fill="#f3dba8"/><path class="k" fill="#f3dba8" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-28" cy="-112" r="8"/><circle class="eye" cx="16" cy="-112" r="8"/><circle class="k f h" cx="-24" cy="-112" r="19"/><circle class="k f h" cx="20" cy="-112" r="19"/><path class="k f h" d="M-5 -114H1"/><path class="k" fill="#142b28" d="M-26 -72Q-12 -86 -2 -76Q8 -86 22 -72Q8 -66 -2 -70Q-12 -66 -26 -72Z"/></g><path d="M346 402L394 266" stroke="#a85a00" stroke-width="11" stroke-linecap="round"/><circle class="k" cx="344" cy="404" r="19" fill="#f3dba8"/>
+    <g transform="translate(150 602) scale(0.72)"><path class="k f" stroke-width="12" d="M-26 -14V0M26 -14V0"/><path d="M-44 0H-10M10 0H44" stroke="#142b28" stroke-width="14" stroke-linecap="round"/><rect class="k" x="-54" y="-104" width="108" height="92" rx="22" fill="#c6dcf3"/><rect class="k h" x="-28" y="-80" width="56" height="38" rx="9" fill="#fff"/><path class="k f h" d="M-16 -56L-4 -68L6 -58L16 -70"/><path class="k f" d="M0 -218V-240"/><circle class="k" cx="0" cy="-250" r="11" fill="#ffd76a"/><rect class="k" x="-72" y="-218" width="144" height="104" rx="30" fill="#c6dcf3"/><rect x="-54" y="-202" width="108" height="72" rx="20" fill="#fff"/><circle class="eye" cx="-16" cy="-174" r="9"/><circle class="eye" cx="28" cy="-174" r="9"/><path class="k f h" d="M-10 -152Q6 -138 22 -152"/></g>
+  </svg>
+  <p class="no">2</p>
+  <h1>監督式學習？</h1>
+  <p class="sub">Supervised Learning</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">監督式學習？</p>
+  <h2>一張圖，就是一個矩陣</h2>
+  <div class="body fill">
+    <div class="row" style="gap:20px"><span class="muted">MNIST 手寫數字</span><img class="dg" src="img/digit-5.webp" alt="手寫的 5" style="height:110px"><img class="dg" src="img/digit-0.webp" alt="手寫的 0" style="height:110px"><img class="dg" src="img/digit-4.webp" alt="手寫的 4" style="height:110px"><img class="dg" src="img/digit-1.webp" alt="手寫的 1" style="height:110px"></div>
+    <canvas data-demo="matrix" width="1560" height="604"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">監督式學習？</p>
+  <h2>神經網路：輸入一張圖，輸出機率</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:150px 1fr;gap:30px">
+      <div class="stack" style="align-items:center"><img class="dg" src="img/digit-1.webp" alt="手寫的 1" style="height:150px"><b style="font-size:64px;color:var(--green)">→</b></div>
+      <canvas data-demo="net" width="1500" height="610"></canvas>
+    </div>
+    <p class="center">最後一層是 0 到 9 每個數字的<em>機率</em>，這張圖有 0.8 的機率是 1。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">監督式學習？</p>
+  <h2>把函數反過來，就是生成模型</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h4>監督式學習</h4><p class="fx">f( <img class="dg" src="img/digit-5.webp" alt="手寫的 5" style="height:130px"> ) = 5</p><p class="fx">f( <img class="dg" src="img/digit-4.webp" alt="手寫的 4" style="height:130px"> ) = 4</p><p class="fx">f( <img class="dg" src="img/digit-1.webp" alt="手寫的 1" style="height:130px"> ) = 1</p></div>
+      <div class="card green" data-step="1"><h4>生成模型</h4><p class="fx">f( 5 ) = <img class="dg" src="img/digit-5.webp" alt="手寫的 5" style="height:130px"></p><p class="fx">f( 4 ) = <img class="dg" src="img/digit-4.webp" alt="手寫的 4" style="height:130px"></p><p class="fx">f( 1 ) = <img class="dg" src="img/digit-1.webp" alt="手寫的 1" style="height:130px"></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3 結構 Structured Prediction ========== -->
+
+<section class="slide section">
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <defs><clipPath id="cathead"><path d="M-150 -30L-140 -170L-70 -118Q0 -140 70 -118L140 -170L150 -30Q160 130 0 134Q-160 130 -150 -30Z"/></clipPath><clipPath id="qa"><rect x="-170" y="-190" width="170" height="190"/></clipPath><clipPath id="qb"><rect x="0" y="-190" width="170" height="190"/></clipPath><clipPath id="qc"><rect x="-170" y="0" width="170" height="190"/></clipPath><clipPath id="qd"><rect x="0" y="0" width="170" height="190"/></clipPath></defs><circle cx="320" cy="330" r="300" fill="#f6f9f8"/>
+    <g class="a-pop" style="--d:0.0s"><g transform="translate(310 340) scale(1.5)"><g clip-path="url(#qa)"><path fill="#bfe0d3" d="M-150 -30L-140 -170L-70 -118Q0 -140 70 -118L140 -170L150 -30Q160 130 0 134Q-160 130 -150 -30Z"/><circle class="eye" cx="-62" cy="-28" r="17"/><circle class="eye" cx="62" cy="-28" r="17"/><path class="k" fill="#f2c9cf" d="M-16 22H16L0 42Z"/><path class="k f" d="M0 44Q0 72 -34 72M0 44Q0 72 34 72M-96 30L-150 20M-96 50L-148 58M96 30L150 20M96 50L148 58"/><path class="k f" d="M-150 -30L-140 -170L-70 -118Q0 -140 70 -118L140 -170L150 -30Q160 130 0 134Q-160 130 -150 -30Z"/></g></g></g>
+    <g class="a-pop" style="--d:0.15s"><g transform="translate(330 340) scale(1.5)"><g clip-path="url(#qb)"><path fill="#edf4fc" d="M-150 -30L-140 -170L-70 -118Q0 -140 70 -118L140 -170L150 -30Q160 130 0 134Q-160 130 -150 -30Z"/>
+    <g clip-path="url(#cathead)"><path d="M0 -180V150" stroke="#9fc1e6" stroke-width="9"/><path d="M24 -180V150" stroke="#9fc1e6" stroke-width="9"/><path d="M48 -180V150" stroke="#9fc1e6" stroke-width="9"/><path d="M72 -180V150" stroke="#9fc1e6" stroke-width="9"/><path d="M96 -180V150" stroke="#9fc1e6" stroke-width="9"/><path d="M120 -180V150" stroke="#9fc1e6" stroke-width="9"/><path d="M144 -180V150" stroke="#9fc1e6" stroke-width="9"/><path d="M168 -180V150" stroke="#9fc1e6" stroke-width="9"/></g><circle class="eye" cx="-62" cy="-28" r="17"/><circle class="eye" cx="62" cy="-28" r="17"/><path class="k" fill="#f2c9cf" d="M-16 22H16L0 42Z"/><path class="k f" d="M0 44Q0 72 -34 72M0 44Q0 72 34 72M-96 30L-150 20M-96 50L-148 58M96 30L150 20M96 50L148 58"/><path class="k f" d="M-150 -30L-140 -170L-70 -118Q0 -140 70 -118L140 -170L150 -30Q160 130 0 134Q-160 130 -150 -30Z"/></g></g></g>
+    <g class="a-pop" style="--d:0.3s"><g transform="translate(310 360) scale(1.5)"><g clip-path="url(#qc)"><rect x="-144" y="0" width="24" height="24" fill="#dccff2"/><rect x="-144" y="24" width="24" height="24" fill="#cbb9ec"/><rect x="-144" y="48" width="24" height="24" fill="#b9a3e0"/><rect x="-120" y="0" width="24" height="24" fill="#cbb9ec"/><rect x="-120" y="24" width="24" height="24" fill="#b9a3e0"/><rect x="-120" y="48" width="24" height="24" fill="#dccff2"/><rect x="-120" y="72" width="24" height="24" fill="#cbb9ec"/><rect x="-96" y="0" width="24" height="24" fill="#b9a3e0"/><rect x="-96" y="24" width="24" height="24" fill="#dccff2"/><rect x="-96" y="48" width="24" height="24" fill="#cbb9ec"/><rect x="-96" y="72" width="24" height="24" fill="#b9a3e0"/><rect x="-96" y="96" width="24" height="24" fill="#dccff2"/><rect x="-72" y="0" width="24" height="24" fill="#dccff2"/><rect x="-72" y="24" width="24" height="24" fill="#cbb9ec"/><rect x="-72" y="48" width="24" height="24" fill="#b9a3e0"/><rect x="-72" y="72" width="24" height="24" fill="#dccff2"/><rect x="-72" y="96" width="24" height="24" fill="#cbb9ec"/><rect x="-48" y="0" width="24" height="24" fill="#cbb9ec"/><rect x="-48" y="24" width="24" height="24" fill="#b9a3e0"/><rect x="-48" y="48" width="24" height="24" fill="#dccff2"/><rect x="-48" y="72" width="24" height="24" fill="#cbb9ec"/><rect x="-48" y="96" width="24" height="24" fill="#b9a3e0"/><rect x="-48" y="120" width="24" height="24" fill="#dccff2"/><rect x="-24" y="0" width="24" height="24" fill="#b9a3e0"/><rect x="-24" y="24" width="24" height="24" fill="#dccff2"/><rect x="-24" y="48" width="24" height="24" fill="#cbb9ec"/><rect x="-24" y="72" width="24" height="24" fill="#b9a3e0"/><rect x="-24" y="96" width="24" height="24" fill="#dccff2"/><rect x="-24" y="120" width="24" height="24" fill="#cbb9ec"/><path d="M-24 24H0V48H-24zM-48 72H-24V96H-48z" fill="#142b28"/></g></g></g>
+    <g class="a-pop" style="--d:0.44999999999999996s"><g transform="translate(330 360) scale(1.5)"><g clip-path="url(#qd)"><path d="M-150 -30L-140 -170L-70 -118Q0 -140 70 -118L140 -170L150 -30Q160 130 0 134Q-160 130 -150 -30Z" fill="none" stroke="#a85a00" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round"/>
+    <g opacity=".6"><circle class="eye" cx="-62" cy="-28" r="17"/><circle class="eye" cx="62" cy="-28" r="17"/><path class="k" fill="#f2c9cf" d="M-16 22H16L0 42Z"/><path class="k f" d="M0 44Q0 72 -34 72M0 44Q0 72 34 72M-96 30L-150 20M-96 50L-148 58M96 30L150 20M96 50L148 58"/></g></g></g></g>
+  </svg>
+  <p class="no">3</p>
+  <h1>結構</h1>
+  <p class="sub">Structured Prediction</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">結構 Structured Prediction</p>
+  <h2>現在的問題是：給定一些例子</h2>
+  <div class="body">
+    <div class="photos a-stagger"><img src="img/coffee.webp" alt="咖啡"><img src="img/mushroom.webp" alt="香菇"><img src="img/traffic.webp" alt="紅綠燈"><img src="img/butterfly.webp" alt="蝴蝶"><img src="img/drill.webp" alt="電鑽"></div>
+    <p class="big center" data-step="1">要產生<em>新的</em>，而且<em>看起來像</em>這些例子的圖。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">結構 Structured Prediction</p>
+  <h2>找一個函數 G，把亂數變成圖</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:auto 1fr;gap:110px">
+      <div class="gz">
+        <div>\[G(z_1)=\]</div><img src="img/z-street.webp" alt="街道">
+        <div>\[G(z_2)=\]</div><img src="img/z-teapot.webp" alt="茶壺">
+        <div>\[G(z_3)=\]</div><img src="img/butterfly.webp" alt="蝴蝶">
+      </div>
+      <svg viewBox="0 0 820 600" style="width:100%;max-height:680px" aria-hidden="true">
+        <rect x="20" y="70" width="330" height="460" rx="28" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="185" y="46" font-size="32" font-weight="700" fill="#6a45b0" text-anchor="middle">z：隨便抽的亂數</text>
+        <circle cx="110" cy="180" r="14" fill="#6a45b0"/><circle cx="260" cy="300" r="14" fill="#6a45b0"/><circle cx="140" cy="430" r="14" fill="#6a45b0"/>
+        <rect x="470" y="70" width="330" height="460" rx="28" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="635" y="46" font-size="32" font-weight="700" fill="#087d66" text-anchor="middle">所有可能的圖</text>
+        <path d="M500 480C560 380 500 260 600 230S700 180 770 110" fill="none" stroke="#8fcbb6" stroke-width="66" stroke-linecap="round"/><text x="680" y="420" font-size="28" fill="#087d66" text-anchor="middle">看起來像</text><text x="680" y="456" font-size="28" fill="#087d66" text-anchor="middle">真的圖</text>
+        <path class="a-draw" pathLength="1" d="M128 178C300 120 560 90 732 140" fill="none" stroke="#142b28" stroke-width="5"/><path class="a-draw" pathLength="1" style="--d:.3s" d="M278 296C400 250 480 240 588 240" fill="none" stroke="#142b28" stroke-width="5"/><path class="a-draw" pathLength="1" style="--d:.6s" d="M158 428C280 400 400 390 518 398" fill="none" stroke="#142b28" stroke-width="5"/>
+        <circle cx="744" cy="142" r="13" fill="#087d66"/><circle cx="602" cy="240" r="13" fill="#087d66"/><circle cx="532" cy="398" r="13" fill="#087d66"/><text x="410" y="216" font-size="44" font-weight="750" fill="#142b28" text-anchor="middle">G</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4 什麼叫做像？ ========== -->
+
+<section class="slide section">
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="300" fill="#edf4fc"/>
+    <g transform="translate(230 286) scale(1.28)"><path class="k f" stroke-width="14" d="M116 -14Q172 -10 160 -58"/><path class="k" fill="#f0b46a" d="M-104 -160L-96 -218L-52 -170ZM4 -170L46 -218L56 -160Z"/><path class="k" fill="#f0b46a" d="M-120 0V-70C-160 -100 -150 -170 -90 -170H90C150 -170 160 -100 120 -70V0Q120 14 104 14H-104Q-120 14 -120 0Z"/><path d="M70 -166V-128M98 -160V-124M42 -168V-140" stroke="#c97f2c" stroke-width="10" stroke-linecap="round"/><path class="k f" d="M-82 -106Q-68 -92 -54 -106M-14 -106Q0 -92 14 -106"/><path class="k h" fill="#f2c9cf" d="M-42 -86H-26L-34 -76Z"/><path class="k f h" d="M-34 -74Q-36 -62 -50 -64M-34 -74Q-32 -62 -18 -64"/></g>
+    <g transform="translate(420 590) scale(1.28)"><path class="k" fill="#e0a357" d="M-120 0V-70C-160 -100 -150 -170 -90 -170H90C150 -170 160 -100 120 -70V0Q120 14 104 14H-104Q-120 14 -120 0Z"/><path fill="#f6d9a4" d="M-98 -6V-76C-134 -98 -126 -148 -84 -148H84C126 -148 134 -98 98 -76V-6Z"/><path class="k f h" d="M-50 -118L-20 -96M0 -118L30 -96M50 -118L76 -98" stroke="#c97f2c"/></g><ellipse cx="230" cy="312" rx="190" ry="10" fill="#c6dcf3"/><ellipse cx="420" cy="614" rx="190" ry="10" fill="#c6dcf3"/><text x="128" y="476" font-size="88" font-weight="750" fill="#b3364a" text-anchor="middle" class="a-pop" style="--d:0.4s">≈ ?</text>
+  </svg>
+  <p class="no">4</p>
+  <h1>什麼叫做「像」？</h1>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">什麼叫做像？</p>
+  <h2>Maximum likelihood</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 820px;gap:40px">
+      <div class="stack">
+        <div>\[\begin{aligned}\boldsymbol\theta^*&=\arg\max_{\boldsymbol\theta}\prod_{i=1}^m p_{\text{model}}\left(\boldsymbol x^{(i)};\boldsymbol\theta\right)\\&=\arg\max_{\boldsymbol\theta}\log\prod_{i=1}^m p_{\text{model}}\left(\boldsymbol x^{(i)};\boldsymbol\theta\right)\\&=\arg\max_{\boldsymbol\theta}\sum_{i=1}^m \log p_{\text{model}}\left(\boldsymbol x^{(i)};\boldsymbol\theta\right)\end{aligned}\]</div>
+        <p>移動模型，讓手上的資料（藍線的高度）整體看起來最<em>不意外</em>。</p>
+      </div>
+      <canvas data-demo="mle" width="820" height="620"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">什麼叫做像？</p>
+  <h2>或看成 KL-divergence</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 860px;gap:40px">
+      <div class="stack">
+        <div>\[\boldsymbol\theta^*=\arg\min_{\boldsymbol\theta} D_{\mathrm{KL}}\left(p_{\text{data}}(\boldsymbol x)\,\|\,p_{\text{model}}(\boldsymbol x;\boldsymbol\theta)\right)\]</div>
+        <p>資料有兩堆，模型只有一個鐘形，最好的解是把兩堆<em>都蓋住</em>。</p>
+      </div>
+      <canvas data-demo="kl" width="860" height="630"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">什麼叫做像？</p>
+  <h2>Generator vs Discriminator</h2>
+  <div class="body fill">
+<svg class="ill" viewBox="0 0 1480 600" aria-hidden="true" style="width:100%;max-height:600px">
+    <g><rect x="30" y="95" width="110" height="110" rx="20" fill="#f4effc" stroke="#6a45b0" stroke-width="5"/><text x="85.0" y="169.44" font-size="54" font-weight="750" fill="#6a45b0" text-anchor="middle">z</text><path d="M155 150L245 150M224 138L245 150L224 162" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><rect x="262" y="80" width="150" height="140" rx="20" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><text x="337.0" y="180.24" font-size="84" font-weight="750" fill="#087d66" text-anchor="middle">G</text><path d="M428 150L560 150M539 138L560 150L539 162" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    <g transform="translate(680 232) scale(1.05)"><path class="k" fill="#f3dba8" d="M-84 -140H84Q74 -60 88 0H-84Q-92 -70 -84 -140Z"/><path class="k" fill="#d9707f" d="M-96 -136Q-90 -190 -20 -170T84 -184L98 -144Z"/><rect class="k h" x="-62" y="-125" width="30" height="34" rx="12" fill="#edf4fc"/><rect class="k h" x="-70" y="-73" width="30" height="34" rx="12" fill="#edf4fc"/><rect class="k h" x="-20" y="-120" width="30" height="34" rx="12" fill="#edf4fc"/><rect class="k h" x="38" y="-115" width="30" height="34" rx="12" fill="#edf4fc"/><rect class="k h" x="30" y="-63" width="30" height="34" rx="12" fill="#edf4fc"/><path class="k h" fill="#a85a00" d="M-16 0V-46H14V0Z"/></g><text x="680" y="284" font-size="34" font-weight="650" fill="#56716a" text-anchor="middle">Generated</text></g>
+    <g><g transform="translate(680 520) scale(1.05)"><path class="k" fill="#fff7e6" d="M-84 -140H84V0H-84Z"/><path class="k" fill="#b3364a" d="M-96 -140L-84 -176H84L96 -140Z"/><rect class="k h" x="-66" y="-120" width="30" height="34" rx="4" fill="#edf4fc"/><rect class="k h" x="-66" y="-68" width="30" height="34" rx="4" fill="#edf4fc"/><rect class="k h" x="-16" y="-120" width="30" height="34" rx="4" fill="#edf4fc"/><rect class="k h" x="34" y="-120" width="30" height="34" rx="4" fill="#edf4fc"/><rect class="k h" x="34" y="-68" width="30" height="34" rx="4" fill="#edf4fc"/><path class="k h" fill="#a85a00" d="M-16 0V-46H14V0Z"/></g><text x="680" y="572" font-size="34" font-weight="650" fill="#56716a" text-anchor="middle">Data</text><text x="440" y="460" font-size="36" font-weight="750" fill="#1d5fae" text-anchor="middle">真實的資料</text></g>
+    <g data-step="1"><path d="M800 170L985 300M974 278L985 300L961 297" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><path d="M800 470L985 350M961 352L985 350L974 371" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><rect x="1005" y="250" width="160" height="150" rx="20" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><text x="1085.0" y="355.24" font-size="84" font-weight="750" fill="#a85a00" text-anchor="middle">D</text><path d="M1185 300L1310 210M1286 213L1310 210L1300 232" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><path d="M1185 350L1310 440M1300 418L1310 440L1286 437" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><circle cx="1390" cy="190" r="66" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><circle cx="1390" cy="460" r="66" fill="#fdf0f1" stroke="#b3364a" stroke-width="5"/><text x="1390" y="210" font-size="56" font-weight="750" fill="#087d66" text-anchor="middle">真</text><text x="1390" y="480" font-size="56" font-weight="750" fill="#b3364a" text-anchor="middle">假</text></g>
+  </svg>
+    <p class="center big">G 負責<em>畫得像</em>，D 負責<em>分辨</em>真的和畫出來的。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">什麼叫做像？</p>
+  <h2>Loss = cross entropy</h2>
+  <div class="body">
+    <div class="card" style="font-size:46px;padding:44px">\[-\tfrac12\,\mathbb E_{\boldsymbol x\sim p_{\text{data}}}\log D(\boldsymbol x)\;-\;\tfrac12\,\mathbb E_{\boldsymbol z}\log\left(1-D(G(\boldsymbol z))\right)\]</div>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>可以看成零和 min-max 對奕</h4><p>D 想讓它變小，G 想讓它變大</p></div>
+      <div class="card blue"><h4>理論上</h4><p>等於 minimize <em>JS divergence</em></p></div>
+    </div>
+    <p class="src">公式：Goodfellow, <a href="https://arxiv.org/abs/1701.00160">NIPS 2016 Tutorial: Generative Adversarial Networks</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">什麼叫做像？</p>
+  <h2>評審每次都用最好的 D，G 走的就是 JS divergence</h2>
+  <div class="body fill">
+    <canvas data-demo="jsgan" width="1600" height="610"></canvas>
+    <p class="center">最好的評審是 \(D^*(x)=\dfrac{p_{\text{data}}(x)}{p_{\text{data}}(x)+p_G(x)}\)。走到最後 D 到處都是 ½，只能用猜的。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">為什麼要上大學</p>
+  <h2>上大學的目的</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:60px">
+      <p class="statement" style="font-size:64px">就是要讓你可以<br><em>容易理解</em>前面的內容，<br><span class="nw" data-step="1">即使這些內容你在大學沒讀過。</span></p>
+      <svg class="ill" viewBox="0 0 600 460" aria-hidden="true" style="width:100%;max-height:540px">
+    <g transform="translate(300 440) scale(1.7)"><path class="k f" stroke-width="14" d="M-52 -58Q-82 -104 -112 -150"/><circle class="k" cx="-112" cy="-150" r="13" fill="#bfe0d3"/><path class="k f" stroke-width="14" d="M52 -58Q82 -104 112 -150"/><circle class="k" cx="112" cy="-150" r="13" fill="#bfe0d3"/><path class="k" fill="#bfe0d3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-22" cy="-112" r="8"/><circle class="eye" cx="22" cy="-112" r="8"/>
+    <g transform="translate(0 0)"><path class="k  h" fill="#fff" d="M-20 -82Q0 -46 20 -82Z"/></g><path class="k" fill="#142b28" d="M-70 -168L0 -200L70 -168L0 -136Z"/><path class="k f h" d="M58 -168V-124"/><circle cx="58" cy="-120" r="7" fill="#e8b04a"/></g>
+    <g class="a-pop" style="--d:0.3s"><g transform="translate(80 120)"><g transform="rotate(-12)"><rect class="k h" x="-46.0" y="-37.0" width="92" height="74" rx="14" fill="#f3dba8"/><text x="0" y="16" font-size="42" font-weight="750" fill="#142b28" text-anchor="middle">∫</text></g></g></g>
+    <g class="a-pop" style="--d:0.5s"><g transform="translate(300 52)"><g transform="rotate(3)"><rect class="k h" x="-46.0" y="-37.0" width="92" height="74" rx="14" fill="#dccff2"/><text x="0" y="16" font-size="42" font-weight="750" fill="#142b28" text-anchor="middle">lim</text></g></g></g>
+    <g class="a-pop" style="--d:0.7s"><g transform="translate(520 120)"><g transform="rotate(12)"><rect class="k h" x="-46.0" y="-37.0" width="92" height="74" rx="14" fill="#f2c9cf"/><text x="0" y="16" font-size="42" font-weight="750" fill="#142b28" text-anchor="middle">Σ</text></g></g></g><path class="k f" d="M90 444H510"/>
+  </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 5 微積分 ========== -->
+
+<section class="slide section">
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="300" fill="#f6f9f8"/><rect class="k h a-rise" style="--d:0.00s" x="62" y="407" width="58" height="153" fill="#c6dcf3"/><rect class="k h a-rise" style="--d:0.08s" x="120" y="394" width="58" height="166" fill="#bfe0d3"/><rect class="k h a-rise" style="--d:0.16s" x="178" y="346" width="58" height="214" fill="#f3dba8"/><rect class="k h a-rise" style="--d:0.24s" x="236" y="280" width="58" height="280" fill="#dccff2"/><rect class="k h a-rise" style="--d:0.32s" x="294" y="218" width="58" height="342" fill="#c6dcf3"/><rect class="k h a-rise" style="--d:0.40s" x="352" y="188" width="58" height="372" fill="#bfe0d3"/><rect class="k h a-rise" style="--d:0.48s" x="410" y="223" width="58" height="337" fill="#f3dba8"/><rect class="k h a-rise" style="--d:0.56s" x="468" y="272" width="58" height="288" fill="#dccff2"/><rect class="k h a-rise" style="--d:0.64s" x="526" y="310" width="58" height="250" fill="#c6dcf3"/><path class="k f" d="M60 407L70 407L80 407L90 405L100 403L110 399L120 394L130 388L140 381L150 373L160 364L170 354L180 344L190 333L200 322L210 310L220 299L230 287L240 275L250 263L260 252L270 242L280 231L290 222L300 213L310 206L320 199L330 193L340 188L350 185L360 182L370 181L380 181L390 182L400 184L410 188L420 192L430 197L440 203L450 209L460 217L470 225L480 233L490 241L500 250L510 258L520 267L530 275L540 283L550 290L560 297L570 303L580 308" stroke="#b3364a"/><path class="k f" d="M34 560H610M52 590V70"/>
+    <g transform="translate(560 240) scale(0.8)"><path class="k f" stroke-width="14" d="M-52 -58Q-82 -104 -84 -150"/><circle class="k" cx="-84" cy="-150" r="13" fill="#bfe0d3"/><path class="k" fill="#bfe0d3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-25" cy="-112" r="8"/><circle class="eye" cx="19" cy="-112" r="8"/>
+    <g transform="translate(-3 0)"><path class="k f h" fill="#fff" d="M-18 -78Q0 -60 18 -78"/></g></g><path class="k f" d="M493 122V44"/><path class="k" fill="#d9707f" d="M493 44H436L450 62L436 80H493Z"/>
+  </svg>
+  <p class="no">5</p>
+  <h1>微積分</h1>
+  <p class="sub">\(\displaystyle\lim_{n\to\infty}a_n=L\)<br>\(f(a)+\frac{f'(a)}{1!}(x-a)+\frac{f''(a)}{2!}(x-a)^2+\cdots\)</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">微積分</p>
+  <h2>可積分性，是可<em>模仿</em>性</h2>
+  <div class="body fill">
+    <canvas data-demo="riemann" width="1640" height="640"></canvas>
+    <p class="center">用一條一條的長方形去模仿曲線。不管高度怎麼取，切得夠細，總面積都到同一個數字。</p>
+    <p class="src center">圖的構想：KSmrq, Wikimedia Commons, CC BY-SA 3.0</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">微積分</p>
+  <h2>換你當評審：出一個 ε</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:500px 1fr;gap:40px">
+      <div class="stack">
+        <div class="btns"><span>函數</span><button data-fn="smooth" class="on">平滑的曲線</button><button data-fn="dirichlet">有理數 1、無理數 0</button></div>
+        <div class="btns"><span>你出 ε</span><button data-eps="1">1</button><button data-eps="0.3" class="on">0.3</button><button data-eps="0.1">0.1</button><button data-eps="0.03">0.03</button></div>
+        <p>模仿者 A 只能用長方形。粉紅色是<em>高估</em>和<em>低估</em>的差。</p>
+        <p>每個 ε 都過得了關，就是<b>可積分</b>。</p>
+      </div>
+      <canvas data-demo="integ" width="1140" height="660"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">微積分</p>
+  <h2>極限是兩個人的遊戲</h2>
+  <div class="body fill">
+    <div class="card green center" style="font-size:46px;padding:20px">\(\forall\varepsilon\;\exists N\;\forall n&gt;N\quad |a_n-L|&lt;\varepsilon\)</div>
+    <div class="cols mid" style="grid-template-columns:1fr 700px;gap:50px">
+      <svg class="ill" viewBox="0 0 960 490" aria-hidden="true" style="width:100%;max-height:500px">
+    <path fill="#fff" class="k" d="M60 150C10 140 20 70 76 72C90 22 170 18 190 50C240 18 302 50 290 88C342 100 330 162 280 158C250 190 100 194 60 150Z"/><text x="180" y="106" font-size="56" font-weight="750" fill="#087d66" text-anchor="middle">✓</text><text x="180" y="154" font-size="38" font-weight="750" fill="#087d66" text-anchor="middle">有極限</text><path fill="#fff" class="k" d="M660 150C610 140 620 70 676 72C690 22 770 18 790 50C840 18 902 50 890 88C942 100 930 162 880 158C850 190 700 194 660 150Z"/><text x="780" y="106" font-size="56" font-weight="750" fill="#b3364a" text-anchor="middle">✗</text><text x="780" y="154" font-size="38" font-weight="750" fill="#b3364a" text-anchor="middle">沒極限</text><g transform="translate(310 470) scale(1.35)"><path class="k f" stroke-width="14" d="M52 -58Q82 -78 96 -98"/><circle class="k" cx="96" cy="-98" r="13" fill="#bfe0d3"/><path class="k" fill="#bfe0d3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-12" cy="-112" r="8"/><circle class="eye" cx="32" cy="-112" r="8"/>
+    <g transform="translate(10 0)"><path class="k f h" fill="#fff" d="M-18 -78Q0 -60 18 -78"/></g></g>
+    <g transform="translate(650 470) scale(1.35)"><path class="k f" stroke-width="14" d="M-52 -58Q-82 -78 -96 -98"/><circle class="k" cx="-96" cy="-98" r="13" fill="#f2c9cf"/><path class="k" fill="#f2c9cf" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-32" cy="-112" r="8"/><circle class="eye" cx="12" cy="-112" r="8"/>
+    <g transform="translate(-10 0)"><path class="k f h" fill="#fff" d="M-18 -78Q0 -60 18 -78"/></g></g><circle class="k h" cx="222" cy="224" r="12" fill="#fff"/><circle class="k h" cx="246" cy="262" r="8" fill="#fff"/><circle class="k h" cx="738" cy="224" r="12" fill="#fff"/><circle class="k h" cx="714" cy="262" r="8" fill="#fff"/><rect class="k" x="392" y="386" width="176" height="22" rx="8" fill="#e0b65e"/><path class="k f" d="M412 408V470M548 408V470"/><path class="k h" fill="#142b28" d="M428 386V362h14v24z"/><circle cx="435" cy="354" r="11" fill="#142b28"/><path class="k h" fill="#fff" d="M518 386V362h14v24z"/><circle class="k h" cx="525" cy="354" r="10" fill="#fff"/><path class="k f" d="M180 474H780"/>
+  </svg>
+      <div class="stack">
+        <h3>遊戲規則</h3>
+        <ol class="rules"><li class="green">綠：出 \(L\)</li><li class="rose">紅：出 \(\varepsilon&gt;0\)</li><li class="green">綠：出 \(N\)</li><li class="rose">紅：出 \(n&gt;N\)</li></ol>
+        <div class="callout"><b>勝負判定</b>　\(|a_n-L|&lt;\varepsilon\) <span class="green"><b>綠</b></span>贏</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">微積分</p>
+  <h2>玩一局：你是紅方，想證明沒有極限</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:480px 1fr;gap:36px">
+      <div class="stack">
+        <p class="big nw">\(a_n=2+\dfrac{3\sin(1.3n)}{n}\)</p>
+        <div class="btns"><span>你出 ε</span><button data-eps="1">1</button><button data-eps="0.5" class="on">0.5</button><button data-eps="0.2">0.2</button><button data-eps="0.06">0.06</button></div>
+        <p>綠方出 N 之後，在圖上<b>點一個</b> \(n&gt;N\)。</p>
+        <div class="card green"><p>不管出多小的 ε，綠方都有 \(N=\lceil 3/\varepsilon\rceil\) 可以回應，所以<em>有極限</em>。</p></div>
+      </div>
+      <canvas data-demo="limitYes" width="1180" height="680"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">微積分</p>
+  <h2>換邊：你是綠方，想證明有極限</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:480px 1fr;gap:36px">
+      <div class="stack">
+        <p class="big nw">\(a_n=(-1)^n\left(1+\dfrac1n\right)\)</p>
+        <div class="btns"><span>你出 L</span><button data-l="1" class="on">1</button><button data-l="0">0</button><button data-l="-1">−1</button></div>
+        <div class="btns"><span>你出 N</span><button data-n="5">5</button><button data-n="20" class="on">20</button><button data-n="40">40</button></div>
+        <div class="card rose"><p>紅方只要出 ε = 0.5，不管 L 和 N 是多少都找得到 n，所以<em>沒有極限</em>。</p></div>
+      </div>
+      <canvas data-demo="limitNo" width="1180" height="680"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6 模仿遊戲 ========== -->
+
+<section class="slide section">
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="330" r="300" fill="#eaf6f1"/><path d="M320 90V600" stroke="#8fcbb6" stroke-width="8" stroke-dasharray="4 22" stroke-linecap="round"/><path class="k f" d="M40 606H600"/>
+    <g transform="translate(170 602) scale(1.65)"><path class="k f" stroke-width="14" d="M-52 -58Q-82 -96 -82 -134"/><circle class="k" cx="-82" cy="-134" r="13" fill="#bfe0d3"/><path class="k f" stroke-width="14" d="M52 -58Q82 -43 76 -28"/><circle class="k" cx="76" cy="-28" r="13" fill="#bfe0d3"/><path class="k" fill="#bfe0d3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-16" cy="-112" r="8"/><circle class="eye" cx="28" cy="-112" r="8"/>
+    <g transform="translate(6 0)"><path class="k f h" fill="#fff" d="M-18 -78Q0 -60 18 -78"/></g><path class="k h" fill="#b3364a" d="M0 -42L-26 -56V-28Z M0 -42L26 -56V-28Z"/><rect class="k" x="-40" y="-222" width="80" height="62" rx="8" fill="#142b28"/><rect x="-40" y="-182" width="80" height="14" fill="#b3364a"/><rect class="k" x="-68" y="-168" width="136" height="16" rx="8" fill="#142b28"/></g>
+    <g transform="translate(470 602) scale(1.08)"><path class="k f" stroke-width="12" d="M-26 -14V0M26 -14V0"/><path d="M-44 0H-10M10 0H44" stroke="#142b28" stroke-width="14" stroke-linecap="round"/><path class="k f" stroke-width="13" d="M54 -72Q82 -131 112 -190"/><circle class="k" cx="112" cy="-190" r="13" fill="#fff"/><path class="k f" stroke-width="13" d="M-54 -72Q-82 -51 -92 -30"/><circle class="k" cx="-92" cy="-30" r="13" fill="#fff"/><rect class="k" x="-54" y="-104" width="108" height="92" rx="22" fill="#c6dcf3"/><rect class="k h" x="-28" y="-80" width="56" height="38" rx="9" fill="#fff"/><path class="k f h" d="M-16 -56L-4 -68L6 -58L16 -70"/><path class="k f" d="M0 -218V-240"/><circle class="k" cx="0" cy="-250" r="11" fill="#ffd76a"/><rect class="k" x="-72" y="-218" width="144" height="104" rx="30" fill="#c6dcf3"/><rect x="-54" y="-202" width="108" height="72" rx="20" fill="#fff"/><circle class="eye" cx="-28" cy="-174" r="9"/><circle class="eye" cx="16" cy="-174" r="9"/><path class="k f h" d="M-22 -152Q-6 -138 10 -152"/><path class="k h" fill="#b3364a" d="M0 -108L-26 -122V-94Z M0 -108L26 -122V-94Z"/><path class="k f" d="M0 -238V-250" stroke="none"/><rect class="k" x="-40" y="-276" width="80" height="62" rx="8" fill="#142b28"/><rect x="-40" y="-236" width="80" height="14" fill="#b3364a"/><rect class="k" x="-68" y="-222" width="136" height="16" rx="8" fill="#142b28"/></g><text x="170" y="130" font-size="72" font-weight="750" fill="#087d66" text-anchor="middle">B</text><text x="470" y="130" font-size="72" font-weight="750" fill="#1d5fae" text-anchor="middle">A</text>
+  </svg>
+  <p class="no">6</p>
+  <h1>模仿遊戲</h1>
+  <p class="sub">A 模仿 B，由 C 來判斷</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">模仿遊戲</p>
+  <h2>模仿遊戲 = 圖靈測試</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:900px 1fr;gap:50px">
+      <svg class="ill" viewBox="0 0 900 700" aria-hidden="true" style="width:100%;max-height:690px">
+    <rect class="k" x="438" y="40" width="24" height="262" rx="8" fill="#eef4f2"/>
+    <g transform="translate(215 300) scale(1.12)"><path class="k" fill="#dbe8e2" d="M-104 0L-86 -34H86L104 0Z"/><rect class="k" x="-26" y="-58" width="52" height="28" fill="#dbe8e2"/><rect class="k" x="-92" y="-196" width="184" height="140" rx="16" fill="#c6dcf3"/><rect class="k h" x="-74" y="-178" width="148" height="104" rx="8" fill="#fff"/><circle class="eye" cx="-24" cy="-136" r="8"/><circle class="eye" cx="24" cy="-136" r="8"/><path class="k f h" d="M-16 -108Q0 -96 16 -108"/></g>
+    <g transform="translate(685 298) scale(1.28)"><path class="k" fill="#bfe0d3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-22" cy="-112" r="8"/><circle class="eye" cx="22" cy="-112" r="8"/>
+    <g transform="translate(0 0)"><path class="k f h" fill="#fff" d="M-18 -78Q0 -60 18 -78"/></g></g><rect class="k" x="20" y="300" width="860" height="22" rx="10" fill="#eef4f2"/>
+    <g class="a-pop" style="--d:0.2s"><g transform="translate(215 366)"><path class="k" fill="#fff" d="M-34 -36H34V34Q17 24 0 34T-34 34Z"/><path class="k f h" d="M-18 -16H18M-18 2H18"/></g></g>
+    <g class="a-pop" style="--d:0.4s"><g transform="translate(685 366)"><path class="k" fill="#fff" d="M-34 -36H34V34Q17 24 0 34T-34 34Z"/><path class="k f h" d="M-18 -16H18M-18 2H18"/></g></g><path d="M262 410L350 478M340 456L350 478L326 474" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/><path d="M638 410L550 478M574 474L550 478L560 456" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/>
+    <g transform="translate(450 676) scale(1.04)"><path class="k f" d="M-28 0v14M-16 0v14M16 0v14M28 0v14"/><path class="k" fill="#dccff2" d="M-84 -90C-90 -160 -84 -190 -78 -218L-40 -192H40L78 -218C84 -190 90 -160 84 -90C80 -20 40 0 0 0S-80 -20 -84 -90Z"/><path fill="#fff" opacity=".75" d="M-46 -76Q0 -110 46 -76Q48 -18 0 -14Q-48 -18 -46 -76Z"/><path class="k f h" d="M-24 -66q8 10 16 0q8 10 16 0q8 10 16 0M-16 -42q8 10 16 0q8 10 16 0"/><circle class="k" cx="-37" cy="-140" r="35" fill="#fff"/><circle class="k" cx="37" cy="-140" r="35" fill="#fff"/><circle class="eye" cx="-35" cy="-148" r="12"/><circle class="eye" cx="35" cy="-148" r="12"/><path class="k" fill="#ffd76a" d="M-12 -122H12L0 -100Z"/><path class="k f" d="M-84 -96Q-108 -60 -78 -34M84 -96Q108 -60 78 -34"/></g><text x="70" y="130" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">A</text><text x="830" y="130" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">B</text><text x="612" y="610" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">C</text><text x="70" y="170" font-size="30" font-weight="650" fill="#56716a" text-anchor="middle">機器</text><text x="830" y="170" font-size="30" font-weight="650" fill="#56716a" text-anchor="middle">人</text><text x="596" y="648" font-size="30" font-weight="650" fill="#56716a" text-anchor="start">人</text>
+  </svg>
+      <div class="stack">
+        <p>圖靈在 1950 年提出，用來判斷機器是否能夠思考。他預測 2000 年時可以騙過 <b>30%</b> 的評審。</p>
+        <table class="tight"><tr><th>測試</th><th class="r">被騙過的評審</th></tr><tr><td>2012 年，圖靈百歲誕辰</td><td class="r"><b>29%</b></td></tr><tr class="hl"><td>2014 年，圖靈逝世 60 週年</td><td class="r"><b>33%</b></td></tr></table>
+        <p class="small">獲勝的對話機器人 Eugene Goostman 設定成烏克蘭來的十三歲男孩，文法有點錯，大家也會原諒。</p>
+        <p class="src">圖的構想：Juan Alberto Sánchez Margallo, CC BY 2.5</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">模仿遊戲</p>
+  <h2>生成對抗網路</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:900px 1fr;gap:60px">
+      <svg class="ill" viewBox="0 0 900 700" aria-hidden="true" style="width:100%;max-height:690px">
+    <rect class="k" x="438" y="40" width="24" height="262" rx="8" fill="#eef4f2"/>
+    <g transform="translate(215 300) scale(1.12)"><path class="k" fill="#dbe8e2" d="M-104 0L-86 -34H86L104 0Z"/><rect class="k" x="-26" y="-58" width="52" height="28" fill="#dbe8e2"/><rect class="k" x="-92" y="-196" width="184" height="140" rx="16" fill="#c6dcf3"/><rect class="k h" x="-74" y="-178" width="148" height="104" rx="8" fill="#fff"/><circle class="eye" cx="-24" cy="-136" r="8"/><circle class="eye" cx="24" cy="-136" r="8"/><path class="k f h" d="M-16 -108Q0 -96 16 -108"/></g>
+    <g transform="translate(685 298) scale(1.28)"><path class="k" fill="#bfe0d3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-22" cy="-112" r="8"/><circle class="eye" cx="22" cy="-112" r="8"/>
+    <g transform="translate(0 0)"><path class="k f h" fill="#fff" d="M-18 -78Q0 -60 18 -78"/></g></g><rect class="k" x="20" y="300" width="860" height="22" rx="10" fill="#eef4f2"/>
+    <g class="a-pop" style="--d:0.2s"><g transform="translate(215 366)"><path class="k" fill="#fff" d="M-34 -36H34V34Q17 24 0 34T-34 34Z"/><path class="k f h" d="M-18 -16H18M-18 2H18"/></g></g>
+    <g class="a-pop" style="--d:0.4s"><g transform="translate(685 366)"><path class="k" fill="#fff" d="M-34 -36H34V34Q17 24 0 34T-34 34Z"/><path class="k f h" d="M-18 -16H18M-18 2H18"/></g></g><path d="M262 410L350 478M340 456L350 478L326 474" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/><path d="M638 410L550 478M574 474L550 478L560 456" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/>
+    <g transform="translate(450 680) scale(1.12)"><path class="k" fill="#dbe8e2" d="M-104 0L-86 -34H86L104 0Z"/><rect class="k" x="-26" y="-58" width="52" height="28" fill="#dbe8e2"/><rect class="k" x="-92" y="-196" width="184" height="140" rx="16" fill="#c6dcf3"/><rect class="k h" x="-74" y="-178" width="148" height="104" rx="8" fill="#fff"/><circle class="eye" cx="-24" cy="-136" r="8"/><circle class="eye" cx="24" cy="-136" r="8"/><path class="k f h" d="M-16 -108Q0 -96 16 -108"/></g><text x="70" y="130" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">A</text><text x="830" y="130" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">B</text><text x="612" y="610" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">C</text><text x="70" y="170" font-size="30" font-weight="650" fill="#56716a" text-anchor="middle">電腦</text><text x="830" y="170" font-size="30" font-weight="650" fill="#56716a" text-anchor="middle">人</text><text x="596" y="648" font-size="30" font-weight="650" fill="#56716a" text-anchor="start">電腦</text>
+  </svg>
+      <div class="stack"><div class="card blue abc"><b>A</b><p>Generator：電腦畫的</p></div><div class="card green abc"><b>B</b><p>真的資料</p></div><div class="card violet abc"><b>C</b><p>Discriminator：評審也換成<em>電腦</em></p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">模仿遊戲</p>
+  <h2>監督式學習</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:900px 1fr;gap:60px">
+      <svg class="ill" viewBox="0 0 900 700" aria-hidden="true" style="width:100%;max-height:690px">
+    <rect class="k" x="438" y="40" width="24" height="262" rx="8" fill="#eef4f2"/>
+    <g transform="translate(215 298) scale(1.28)"><path class="k" fill="#f3dba8" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-22" cy="-112" r="8"/><circle class="eye" cx="22" cy="-112" r="8"/>
+    <g transform="translate(0 0)"><path class="k f h" fill="#fff" d="M-18 -78Q0 -60 18 -78"/></g></g>
+    <g transform="translate(685 298) scale(1.28)"><path class="k" fill="#bfe0d3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-22" cy="-112" r="8"/><circle class="eye" cx="22" cy="-112" r="8"/>
+    <g transform="translate(0 0)"><path class="k f h" fill="#fff" d="M-18 -78Q0 -60 18 -78"/></g></g><rect class="k" x="20" y="300" width="860" height="22" rx="10" fill="#eef4f2"/>
+    <g class="a-pop" style="--d:0.2s"><g transform="translate(215 366)"><path class="k" fill="#fff" d="M-34 -36H34V34Q17 24 0 34T-34 34Z"/><path class="k f h" d="M-18 -16H18M-18 2H18"/></g></g>
+    <g class="a-pop" style="--d:0.4s"><g transform="translate(685 366)"><path class="k" fill="#fff" d="M-34 -36H34V34Q17 24 0 34T-34 34Z"/><path class="k f h" d="M-18 -16H18M-18 2H18"/></g></g><path d="M262 410L350 478M340 456L350 478L326 474" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/><path d="M638 410L550 478M574 474L550 478L560 456" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/>
+    <g transform="translate(450 680) scale(1.12)"><path class="k" fill="#dbe8e2" d="M-104 0L-86 -34H86L104 0Z"/><rect class="k" x="-26" y="-58" width="52" height="28" fill="#dbe8e2"/><rect class="k" x="-92" y="-196" width="184" height="140" rx="16" fill="#c6dcf3"/><rect class="k h" x="-74" y="-178" width="148" height="104" rx="8" fill="#fff"/><circle class="eye" cx="-24" cy="-136" r="8"/><circle class="eye" cx="24" cy="-136" r="8"/><path class="k f h" d="M-16 -108Q0 -96 16 -108"/></g><text x="70" y="130" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">A</text><text x="830" y="130" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">B</text><text x="612" y="610" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">C</text><text x="70" y="170" font-size="30" font-weight="650" fill="#56716a" text-anchor="middle">人</text><text x="830" y="170" font-size="30" font-weight="650" fill="#56716a" text-anchor="middle">人</text><text x="596" y="648" font-size="30" font-weight="650" fill="#56716a" text-anchor="start">電腦</text>
+  </svg>
+      <div class="stack"><div class="card blue abc"><b>A</b><p>人</p></div><div class="card green abc"><b>B</b><p>人</p></div><div class="card violet abc"><b>C</b><p>只有評審是<em>電腦</em></p></div><p class="muted">兩邊的資料都來自人，學會分辨的是 C。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">模仿遊戲</p>
+  <h2>加密安全性（indistinguishable）</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:900px 1fr;gap:60px">
+      <svg class="ill" viewBox="0 0 900 700" aria-hidden="true" style="width:100%;max-height:690px">
+    <rect class="k" x="438" y="40" width="24" height="262" rx="8" fill="#eef4f2"/>
+    <g transform="translate(215 300) scale(1.12)"><path class="k" fill="#dbe8e2" d="M-104 0L-86 -34H86L104 0Z"/><rect class="k" x="-26" y="-58" width="52" height="28" fill="#dbe8e2"/><rect class="k" x="-92" y="-196" width="184" height="140" rx="16" fill="#c6dcf3"/><rect class="k h" x="-74" y="-178" width="148" height="104" rx="8" fill="#fff"/><circle class="eye" cx="-24" cy="-136" r="8"/><circle class="eye" cx="24" cy="-136" r="8"/><path class="k f h" d="M-16 -108Q0 -96 16 -108"/></g><image href="img/noise.webp" x="580" y="152" width="210" height="148"/><rect class="k f" x="580" y="152" width="210" height="148" rx="4"/><rect class="k" x="20" y="300" width="860" height="22" rx="10" fill="#eef4f2"/>
+    <g class="a-pop" style="--d:0.2s"><g transform="translate(215 366)"><path class="k" fill="#fff" d="M-34 -36H34V34Q17 24 0 34T-34 34Z"/><path class="k f h" d="M-18 -16H18M-18 2H18"/></g></g>
+    <g class="a-pop" style="--d:0.4s"><g transform="translate(685 366)"><path class="k" fill="#fff" d="M-34 -36H34V34Q17 24 0 34T-34 34Z"/><path class="k f h" d="M-18 -16H18M-18 2H18"/></g></g><path d="M262 410L350 478M340 456L350 478L326 474" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/><path d="M638 410L550 478M574 474L550 478L560 456" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/>
+    <g transform="translate(450 680) scale(1.12)"><path class="k" fill="#dbe8e2" d="M-104 0L-86 -34H86L104 0Z"/><rect class="k" x="-26" y="-58" width="52" height="28" fill="#dbe8e2"/><rect class="k" x="-92" y="-196" width="184" height="140" rx="16" fill="#c6dcf3"/><rect class="k h" x="-74" y="-178" width="148" height="104" rx="8" fill="#fff"/><circle class="eye" cx="-24" cy="-136" r="8"/><circle class="eye" cx="24" cy="-136" r="8"/><path class="k f h" d="M-16 -108Q0 -96 16 -108"/></g><text x="70" y="130" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">A</text><text x="830" y="130" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">B</text><text x="612" y="610" font-size="52" font-weight="750" fill="#b3364a" text-anchor="middle">C</text><text x="70" y="170" font-size="30" font-weight="650" fill="#56716a" text-anchor="middle">密文</text><text x="830" y="170" font-size="30" font-weight="650" fill="#56716a" text-anchor="middle">亂數</text><text x="596" y="648" font-size="30" font-weight="650" fill="#56716a" text-anchor="start">電腦</text>
+  </svg>
+      <div class="stack"><div class="card blue abc"><b>A</b><p>加密系統產生的密文</p></div><div class="card green abc"><b>B</b><p>真正的亂數</p></div><div class="card violet abc"><b>C</b><p>任何程式都<em>分不出來</em>，就是安全</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">模仿遊戲</p>
+  <h2>幫 C 出一題：看得出哪張是密文嗎？</h2>
+  <div class="body fill">
+    <canvas data-demo="cipher" width="1640" height="560"></canvas>
+    <p class="center">左邊那種加密，雖然每一格都看不懂，貓還在。C 一算就抓到了。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">模仿遊戲</p>
+  <h2>泰勒級數的<em>模仿</em>遊戲</h2>
+  <div class="body">
+<svg class="ill" viewBox="0 0 1560 520" aria-hidden="true" style="width:100%;max-height:560px">
+    <rect x="20" y="60" width="800" height="170" rx="24" fill="#fdf0f1" stroke="#f2c9cf" stroke-width="4"/><rect x="20" y="330" width="800" height="150" rx="24" fill="#edf4fc" stroke="#c6dcf3" stroke-width="4"/><text x="70" y="45" font-size="56" font-weight="750" fill="#b3364a" text-anchor="middle">A</text><text x="70" y="316" font-size="56" font-weight="750" fill="#1d5fae" text-anchor="middle">B</text><g data-step="1"><path class="k" fill="#f6f9f8" d="M890 210H1160V160L1270 270L1160 380V330H890Z"/><text x="1046" y="284" font-size="38" font-weight="750" fill="#142b28" text-anchor="middle">只用微分溝通</text></g>
+    <g data-step="1"><g transform="translate(1430 390) scale(1.15)"><path class="k f" d="M-28 0v14M-16 0v14M16 0v14M28 0v14"/><path class="k" fill="#dccff2" d="M-84 -90C-90 -160 -84 -190 -78 -218L-40 -192H40L78 -218C84 -190 90 -160 84 -90C80 -20 40 0 0 0S-80 -20 -84 -90Z"/><path fill="#fff" opacity=".75" d="M-46 -76Q0 -110 46 -76Q48 -18 0 -14Q-48 -18 -46 -76Z"/><path class="k f h" d="M-24 -66q8 10 16 0q8 10 16 0q8 10 16 0M-16 -42q8 10 16 0q8 10 16 0"/><circle class="k" cx="-37" cy="-140" r="35" fill="#fff"/><circle class="k" cx="37" cy="-140" r="35" fill="#fff"/><circle class="eye" cx="-45" cy="-140" r="12"/><circle class="eye" cx="25" cy="-140" r="12"/><path class="k" fill="#ffd76a" d="M-12 -122H12L0 -100Z"/><path class="k f" d="M-84 -96Q-108 -60 -78 -34M84 -96Q108 -60 78 -34"/></g><text x="1430" y="110" font-size="56" font-weight="750" fill="#6a45b0" text-anchor="middle">C</text></g><foreignObject x="30" y="70" width="780" height="150"><div xmlns="http://www.w3.org/1999/xhtml" class="fo">\(f(a)+\frac{f'(a)}{1!}(x-a)+\frac{f''(a)}{2!}(x-a)^2+\frac{f'''(a)}{3!}(x-a)^3+\cdots\)</div></foreignObject><foreignObject x="30" y="340" width="780" height="130"><div xmlns="http://www.w3.org/1999/xhtml" class="fo big">\(f(x)\)</div></foreignObject>
+  </svg>
+    <p class="big center" data-step="2">C 只能問 \(a\) 這一點的微分，A 每一題都跟 B 答得<em>一樣</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">模仿遊戲</p>
+  <h2>C 問到第幾題，才會抓到 A？</h2>
+  <div class="body fill">
+    <canvas data-demo="taylor" width="1560" height="590"></canvas>
+    <div class="row" style="justify-content:center;gap:60px"><div class="btns"><span>A 用幾次多項式</span><button data-deg="1">1</button><button data-deg="3" class="on">3</button><button data-deg="5">5</button><button data-deg="9">9</button></div><p>n 次多項式撐得過前 n 次微分。</p></div>
+  </div>
+</section>
+
+<!-- ========== 7 差多少，怎麼量？ ========== -->
+
+<section class="slide section">
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="300" fill="#fff7e6"/><path class="k f" d="M20 520H620"/>
+    <g transform="translate(170 518) scale(1.05)"><path class="k" fill="#c6dcf3" d="M-130 0C-80 0 -76 -190 0 -190S80 0 130 0Z"/><circle class="eye" cx="-20" cy="-116" r="8"/><circle class="eye" cx="20" cy="-116" r="8"/><path class="k f h" d="M-14 -88Q0 -76 14 -88"/></g>
+    <g transform="translate(480 518) scale(1.05)"><path class="k" fill="#bfe0d3" d="M-130 0C-80 0 -76 -190 0 -190S80 0 130 0Z"/><circle class="eye" cx="-20" cy="-116" r="8"/><circle class="eye" cx="20" cy="-116" r="8"/><path class="k f h" d="M-14 -88Q0 -76 14 -88"/></g><rect class="k" x="156" y="554" width="338" height="42" rx="8" fill="#ffd76a"/><path class="k f h" d="M176 554v22M196 554v13M216 554v13M236 554v13M256 554v22M276 554v13M296 554v13M316 554v13M336 554v22M356 554v13M376 554v13M396 554v13M416 554v22M436 554v13M456 554v13M476 554v13"/>
+    <g transform="translate(320 252) scale(0.92)"><path class="k f" d="M-28 0v14M-16 0v14M16 0v14M28 0v14"/><path class="k" fill="#dccff2" d="M-84 -90C-90 -160 -84 -190 -78 -218L-40 -192H40L78 -218C84 -190 90 -160 84 -90C80 -20 40 0 0 0S-80 -20 -84 -90Z"/><path fill="#fff" opacity=".75" d="M-46 -76Q0 -110 46 -76Q48 -18 0 -14Q-48 -18 -46 -76Z"/><path class="k f h" d="M-24 -66q8 10 16 0q8 10 16 0q8 10 16 0M-16 -42q8 10 16 0q8 10 16 0"/><circle class="k" cx="-37" cy="-140" r="35" fill="#fff"/><circle class="k" cx="37" cy="-140" r="35" fill="#fff"/><circle class="eye" cx="-35" cy="-130" r="12"/><circle class="eye" cx="35" cy="-130" r="12"/><path class="k" fill="#ffd76a" d="M-12 -122H12L0 -100Z"/><path class="k f" d="M-84 -96Q-108 -60 -78 -34M84 -96Q108 -60 78 -34"/></g><path class="k f h a-draw" pathLength="1" d="M286 266L190 330M354 266L458 330"/>
+  </svg>
+  <p class="no">7</p>
+  <h1>差多少，怎麼量？</h1>
+  <p class="sub">兩個機率分佈像不像，C 的分數怎麼算</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差多少，怎麼量？</p>
+  <h2>Total Variation Distance</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 860px;gap:40px">
+      <div class="stack">
+        <div>\[\delta(\mathbb P_r,\mathbb P_g)=\sup_{A\in\Sigma}\left|\mathbb P_r(A)-\mathbb P_g(A)\right|\]</div>
+        <p>C 可以挑<em>任何</em>集合 A 來問：樣本落在 A 裡面的機率差多少？</p>
+        <p>最有利的 A，剛好切在兩條曲線交叉的地方。</p>
+      </div>
+      <canvas data-demo="tv" width="860" height="640"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差多少，怎麼量？</p>
+  <h2>Converges in Distribution</h2>
+  <div class="body fill">
+    <div class="row" style="gap:50px;justify-content:center"><div>\[\lim_{n\to\infty}\Pr(X_n\in A)=\Pr(X\in A)\]</div><p>for every \(A\subset\mathbf R^k\) which is a <em>continuity set</em> of \(X\).</p></div>
+    <canvas data-demo="indist" width="1360" height="604" style="width:1290px"></canvas>
+    <p class="center small">\(X_n\) 均勻取自 \(\{\frac1n,\frac2n,\dots,1\}\)。C 不准問太刁鑽的集合，標準就放寬了。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差多少，怎麼量？</p>
+  <h2>Wasserstein Distance</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 900px;gap:40px">
+      <div class="stack">
+        <div>\[W(\mathbb P_r,\mathbb P_g)=\inf_{\gamma\in\Pi(\mathbb P_r,\mathbb P_g)}\mathbb E_{(x,y)\sim\gamma}\big[\|x-y\|\big]\]</div>
+        <p>\(\Pi(\mathbb P_r,\mathbb P_g)\) 是所有的機率分佈 \(\gamma(x,y)\)，其 marginal 分別是 \(\mathbb P_r,\mathbb P_g\)</p>
+        <p class="muted">把一堆土搬成另一堆的形狀，最少要花多少力氣。</p>
+      </div>
+      <canvas data-demo="coupling" width="900" height="650"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差多少，怎麼量？</p>
+  <h2>兩堆沒碰到的時候，誰還知道有多遠？</h2>
+  <div class="body fill">
+    <canvas data-demo="wass" width="1560" height="600"></canvas>
+    <p class="src center">參考：Arjovsky et al., <a href="https://arxiv.org/abs/1701.07875">Wasserstein GAN</a>, 2017</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">差多少，怎麼量？</p>
+  <h2>Computational Indistinguishability</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 840px;gap:50px">
+      <div class="stack">
+        <div>\[\delta(n)=\left|\Pr_{x\leftarrow D_n}[A(x)=1]-\Pr_{x\leftarrow E_n}[A(x)=1]\right|\]</div>
+        <ul><li>\(n\) 是安全參數（bit 數）</li><li>\(A\) 是<em>多項式時間</em>算法</li><li>\(A\) 要區別 \(E\) 和 \(D\)</li><li>\(\delta\) 可忽略：\(\delta(n)&lt;1/\mathrm{Poly}(n)\)</li></ul>
+        <div class="card blue small"><p>跟前面比一比：\(\displaystyle\lim_{n\to\infty}\Pr(X_n\in A)=\Pr(X\in A)\)，限制的是<em>集合</em>。這裡限制的是<em>算力</em>。</p></div>
+      </div>
+      <figure><canvas data-demo="negl" width="840" height="600"></canvas><figcaption>亂猜一把 n bit 的鑰匙，猜中的機率是 2⁻ⁿ</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 8 刻劃以及界定問題 ========== -->
+
+<section class="slide section">
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="300" fill="#fdf0f1"/><path class="k f" d="M40 606H630"/><path fill="#fff" d="M70 330C20 320 30 230 92 232C104 160 210 150 236 204C300 160 380 210 360 274C410 300 390 370 340 366C300 420 120 420 70 330Z"/><path class="a-draw" pathLength="1" style="--t:1.6s" d="M70 330C20 320 30 230 92 232C104 160 210 150 236 204C300 160 380 210 360 274C410 300 390 370 340 366C300 420 120 420 70 330Z" fill="none" stroke="#b3364a" stroke-width="10" stroke-linejoin="round"/><text x="214" y="336" font-size="120" font-weight="750" fill="#e8b04a" text-anchor="middle">?</text><g transform="translate(534 602) scale(1.35)"><path class="k f" stroke-width="14" d="M-52 -58Q-82 -84 -98 -109"/><circle class="k" cx="-98" cy="-109" r="13" fill="#bfe0d3"/><path class="k" fill="#bfe0d3" d="M-62 0V-104a62 62 0 0 1 124 0V0z"/><circle class="eye" cx="-30" cy="-112" r="8"/><circle class="eye" cx="14" cy="-112" r="8"/>
+    <g transform="translate(-8 0)"><path class="k f h" fill="#fff" d="M-18 -78Q0 -60 18 -78"/></g></g>
+    <g transform="translate(402 455)"><g transform="rotate(-42)"><path class="k" fill="#ffd76a" d="M-16 -74H16V74H-16Z"/><path class="k" fill="#f2c9cf" d="M-16 74H16V94H-16Z"/><path class="k" fill="#fff" d="M-16 -74L0 -112L16 -74Z"/><path class="k" fill="#142b28" d="M-5 -100L0 -112L5 -100Z"/></g></g>
+  </svg>
+  <p class="no">8</p>
+  <h1>刻劃以及界定問題</h1>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">刻劃以及界定問題</p>
+  <h2>A Simple Framework for Contrastive Learning</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 960px;gap:50px">
+      <div class="stack">
+        <p class="big"><b>SimCLR</b>：不用標籤，先讓電腦學會<em>哪些改變不重要</em></p>
+        <ul><li>data augmentation 的組合決定了要學的題目</li><li>表示和 loss 之間多一層可學的非線性轉換</li><li>大的 batch、訓練久一點，幫助更大</li></ul>
+        <p class="src">Chen, Kornblith, Norouzi, Hinton, <a href="https://arxiv.org/abs/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations</a>, ICML 2020，數字取自 Table 6</p>
+      </div>
+      <figure><svg viewBox="0 0 920 640" aria-label="ImageNet Top-1 準確率與參數量"><path d="M110 539H880" stroke="#dbe8e2" stroke-width="2"/><text x="98" y="548.1666666666666" font-size="24" font-weight="500" fill="#56716a" text-anchor="end">55</text><path d="M110 435H880" stroke="#dbe8e2" stroke-width="2"/><text x="98" y="444.0" font-size="24" font-weight="500" fill="#56716a" text-anchor="end">60</text><path d="M110 331H880" stroke="#dbe8e2" stroke-width="2"/><text x="98" y="339.83333333333337" font-size="24" font-weight="500" fill="#56716a" text-anchor="end">65</text><path d="M110 227H880" stroke="#dbe8e2" stroke-width="2"/><text x="98" y="235.66666666666669" font-size="24" font-weight="500" fill="#56716a" text-anchor="end">70</text><path d="M110 122H880" stroke="#dbe8e2" stroke-width="2"/><text x="98" y="131.5" font-size="24" font-weight="500" fill="#56716a" text-anchor="end">75</text><path d="M158 560v8" stroke="#56716a" stroke-width="3"/><text x="158" y="596" font-size="24" font-weight="500" fill="#56716a" text-anchor="middle">25</text><path d="M306 560v8" stroke="#56716a" stroke-width="3"/><text x="306" y="596" font-size="24" font-weight="500" fill="#56716a" text-anchor="middle">50</text><path d="M454 560v8" stroke="#56716a" stroke-width="3"/><text x="454" y="596" font-size="24" font-weight="500" fill="#56716a" text-anchor="middle">100</text><path d="M602 560v8" stroke="#56716a" stroke-width="3"/><text x="602" y="596" font-size="24" font-weight="500" fill="#56716a" text-anchor="middle">200</text><path d="M750 560v8" stroke="#56716a" stroke-width="3"/><text x="750" y="596" font-size="24" font-weight="500" fill="#56716a" text-anchor="middle">400</text><path d="M846 560v8" stroke="#56716a" stroke-width="3"/><text x="846" y="596" font-size="24" font-weight="500" fill="#56716a" text-anchor="middle">626</text><path d="M149 241L441 139L737 91" fill="none" stroke="#d9707f" stroke-width="4" class="a-draw" pathLength="1"/><circle cx="149" cy="91" r="11" fill="#56716a"/><text x="167" y="101" font-size="26" font-weight="750" fill="#56716a" text-anchor="start">Supervised</text><circle cx="149" cy="241" r="11" fill="#b3364a"/><text x="167" y="273" font-size="26" font-weight="750" fill="#b3364a" text-anchor="start">SimCLR</text><circle cx="441" cy="139" r="11" fill="#b3364a"/><text x="445" y="177" font-size="26" font-weight="750" fill="#b3364a" text-anchor="start">SimCLR (2×)</text><circle cx="737" cy="91" r="11" fill="#b3364a"/><text x="733" y="71" font-size="26" font-weight="750" fill="#b3364a" text-anchor="middle">SimCLR (4×)</text><circle cx="149" cy="356" r="8" fill="#1d5fae"/><text x="165" y="348" font-size="23" font-weight="550" fill="#1d5fae" text-anchor="start">CPC v2</text><circle cx="149" cy="360" r="8" fill="#1d5fae"/><text x="165" y="384" font-size="23" font-weight="550" fill="#1d5fae" text-anchor="start">PIRL</text><circle cx="149" cy="422" r="8" fill="#1d5fae"/><text x="165" y="416" font-size="23" font-weight="550" fill="#1d5fae" text-anchor="start">MoCo</text><circle cx="149" cy="431" r="8" fill="#1d5fae"/><text x="165" y="461" font-size="23" font-weight="550" fill="#1d5fae" text-anchor="start">Local Agg.</text><circle cx="692" cy="195" r="8" fill="#1d5fae"/><text x="692" y="175" font-size="23" font-weight="550" fill="#1d5fae" text-anchor="middle">CPC v2 (161)</text><circle cx="737" cy="256" r="8" fill="#1d5fae"/><text x="739" y="238" font-size="23" font-weight="550" fill="#1d5fae" text-anchor="middle">MoCo (4×)</text><circle cx="589" cy="260" r="8" fill="#1d5fae"/><text x="589" y="242" font-size="23" font-weight="550" fill="#1d5fae" text-anchor="middle">CMC</text><circle cx="846" cy="266" r="8" fill="#1d5fae"/><text x="846" y="304" font-size="23" font-weight="550" fill="#1d5fae" text-anchor="middle">AMDIM</text><circle cx="422" cy="408" r="8" fill="#1d5fae"/><text x="438" y="417" font-size="23" font-weight="550" fill="#1d5fae" text-anchor="start">BigBiGAN</text><circle cx="422" cy="531" r="8" fill="#1d5fae"/><text x="438" y="540" font-size="23" font-weight="550" fill="#1d5fae" text-anchor="start">Rotation</text><text x="110" y="28" font-size="26" font-weight="650" fill="#56716a" text-anchor="start">ImageNet Top-1 準確率（%）</text><text x="880" y="632" font-size="24" font-weight="650" fill="#56716a" text-anchor="end">參數量（百萬）</text></svg></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">刻劃以及界定問題</p>
+  <h2>不管怎麼變，都還是同一隻狗</h2>
+  <div class="body fill">
+    <div class="augs a-stagger"><figure><img src="img/aug-original.webp" alt=""><figcaption>原圖</figcaption></figure><figure><img src="img/aug-crop.webp" alt=""><figcaption>裁切放大</figcaption></figure><figure><img src="img/aug-crop-flip.webp" alt=""><figcaption>裁切、放大、翻轉</figcaption></figure><figure><img src="img/aug-gray.webp" alt=""><figcaption>去掉顏色</figcaption></figure><figure><img src="img/aug-jitter.webp" alt=""><figcaption>顏色抖動</figcaption></figure><figure><img src="img/aug-rotate.webp" alt=""><figcaption>旋轉</figcaption></figure><figure><img src="img/aug-cutout.webp" alt=""><figcaption>Cutout</figcaption></figure><figure><img src="img/aug-noise.webp" alt=""><figcaption>Gaussian noise</figcaption></figure><figure><img src="img/aug-blur.webp" alt=""><figcaption>Gaussian blur</figcaption></figure><figure><img src="img/aug-sobel.webp" alt=""><figcaption>Sobel filtering</figcaption></figure></div>
+    <p class="src center">圖：<a href="https://arxiv.org/abs/2002.05709">SimCLR</a> Figure 4，原始照片 Von.grzanka, CC BY</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">刻劃以及界定問題</p>
+  <h2>同一張圖靠近，不同的圖推開</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 860px;gap:40px">
+      <div class="stack">
+        <div>\[\ell_{i,j}=-\log\frac{\exp(\mathrm{sim}(z_i,z_j)/\tau)}{\sum_{k\ne i}\exp(\mathrm{sim}(z_i,z_k)/\tau)}\]</div>
+        <p>同一張圖做兩種變化，得到 \(z_i\) 和 \(z_j\)。分母是整個 batch 裡其他所有的圖。</p>
+        <p class="muted">右邊有 8 張圖，每張兩個版本，直接對向量做梯度下降，τ = 0.3。</p>
+      </div>
+      <canvas data-demo="simclr" width="860" height="620"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">圓變方的實驗</p>
+  <h2>實驗：讓網路把圓變成方</h2>
+  <div class="body">
+    <canvas data-demo="shapes" data-kind="pair" width="1500" height="470"></canvas>
+    <p class="big center">顏色、大小、位置都一樣，只有形狀不同。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">圓變方的實驗</p>
+  <h2>答案只有一種的時候，L1 和 MSE 都學得會</h2>
+  <div class="body fill">
+    <canvas data-demo="shapes" data-kind="known" width="1500" height="610"></canvas>
+    <p class="center">\(\text{L1}=|\hat y-y|\)　　\(\text{MSE}=(\hat y-y)^2\)　　兩種 loss 訓練出來都是這個結果。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">圓變方的實驗</p>
+  <h2>加一點變化：方塊有時候轉 45°</h2>
+  <div class="body">
+    <canvas data-demo="shapes" data-kind="vary" width="1500" height="470"></canvas>
+    <p class="big center" data-step="1">輸入一模一樣的圓，正確答案卻有<em>兩種</em>。網路會怎麼辦？</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">圓變方的實驗</p>
+  <h2>MSE：兩個答案的平均</h2>
+  <div class="body fill">
+    <canvas data-demo="shapes" data-kind="mse" width="1500" height="640"></canvas>
+    <p class="center">沒有一張正確答案長這樣，可是平均起來它的 MSE <em>最小</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">圓變方的實驗</p>
+  <h2>L1：變回圓形</h2>
+  <div class="body fill">
+    <canvas data-demo="shapes" data-kind="l1" width="1500" height="640"></canvas>
+    <p class="center">邊緣清楚了，但是實驗裡的網路交出來的<em>還是圓</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">圓變方的實驗</p>
+  <h2>只看一個格子，就知道為什麼</h2>
+  <div class="body fill">
+    <canvas data-demo="pixel" width="1560" height="520"></canvas>
+    <div class="row" style="justify-content:center"><div class="btns"><span>轉 45° 的比例</span><button data-p="0.3">0.3</button><button data-p="0.5" class="on">0.5</button><button data-p="0.7">0.7</button></div></div>
+    <p class="center">各一半的時候，L1 分不出有爭議的格子該填什麼，填出圓形也不吃虧。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">圓變方的實驗</p>
+  <h2>Pix2Pix：挑一個，畫清楚</h2>
+  <div class="body fill">
+    <canvas data-demo="shapes" data-kind="p2p" width="1500" height="640"></canvas>
+    <p class="center">加上評審 D 之後，輸出是<em>真的方塊</em>。答案轉了 45° 它也不管，評審只問像不像。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">圓變方的實驗</p>
+  <h2>同樣三張圖，三種評審的分數</h2>
+  <div class="body">
+    <table class="vm">
+      <tr><th style="width:190px">輸出</th><th></th><th class="r">MSE</th><th class="r">L1</th><th style="width:560px">D：像不像真的方塊</th></tr>
+      <tr><td><svg viewBox="0 0 160 160" width="120" height="120" aria-hidden="true"><g opacity=".5"><rect x="33" y="33" width="94" height="94" fill="#6f9fd8"/><rect x="33" y="33" width="94" height="94" fill="#6f9fd8" transform="rotate(45 80 80)"/></g></svg></td><td>兩個答案的平均</td><td class="r"><b class="green">0.086</b></td><td class="r"><b class="green">0.172</b></td><td><span class="rose">✗　沒看過這種東西</span></td></tr>
+      <tr><td><svg viewBox="0 0 160 160" width="120" height="120" aria-hidden="true"><circle cx="80" cy="80" r="53" fill="#6f9fd8"/></svg></td><td>一樣大的圓</td><td class="r">0.181</td><td class="r">0.181</td><td><span class="rose">✗　這是圓的</span></td></tr>
+      <tr class="hl"><td><svg viewBox="0 0 160 160" width="120" height="120" aria-hidden="true"><rect x="33" y="33" width="94" height="94" fill="#6f9fd8"/></svg></td><td>固定不轉的方塊</td><td class="r">0.172</td><td class="r"><b class="green">0.172</b></td><td><b class="green">✓　真的有這種</b></td></tr>
+    </table>
+    <p>兩種答案各一半時的平均損失，除以圖形面積。<em>loss 怎麼選，就是在界定問題</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">刻劃以及界定問題</p>
+  <h2>向量字型：Bézier Curve</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1000px;gap:40px">
+      <div class="stack">
+        <div style="font-size:32px">\[\begin{aligned}\mathbf B(t)=\;&(1-t)\,[(1-t)\mathbf P_0+t\mathbf P_1]\\&+t\,[(1-t)\mathbf P_1+t\mathbf P_2]\end{aligned}\]</div>
+        <p>三次「走 t 的比例」，就畫出一條曲線。</p>
+        <p>字的外框用幾個點就能描述，不用存每個像素。</p>
+        <p class="muted small">在圖上點一下，可以移動 P₁。</p>
+      </div>
+      <canvas data-demo="bezier" width="1000" height="560"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">刻劃以及界定問題</p>
+  <h2>GAN based anomaly detection</h2>
+  <div class="body">
+<svg class="ill" viewBox="0 0 1560 480" aria-hidden="true" style="width:100%;max-height:500px">
+    <rect x="20" y="40" width="640" height="420" rx="26" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/>
+    <g data-step="1"><rect x="710" y="40" width="830" height="420" rx="26" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="740" y="96" font-size="36" font-weight="750" fill="#b3364a" text-anchor="start">找出異常</text><g transform="translate(846 220)"><rect class="k h" x="-62" y="-50" width="124" height="100" rx="8" fill="#eef4f2"/><path d="M-60 -20Q-30 -34 0 -20T60 -20M-60 4Q-30 -10 0 4T60 4M-60 28Q-30 14 0 28T60 28" fill="none" stroke="#8fa39d" stroke-width="8"/></g>
+    <g transform="translate(870 244)"><rect class="k h" x="-62" y="-50" width="124" height="100" rx="8" fill="#eef4f2"/><path d="M-60 -20Q-30 -34 0 -20T60 -20M-60 4Q-30 -10 0 4T60 4M-60 28Q-30 14 0 28T60 28" fill="none" stroke="#8fa39d" stroke-width="8"/><ellipse cx="8" cy="6" rx="24" ry="17" fill="#b3364a"/></g><text x="858" y="352" font-size="30" font-weight="750" fill="#142b28" text-anchor="middle">沒看過的資料</text><path d="M960 236L1030 236M1009 224L1030 236L1009 248" fill="none" stroke="#b3364a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><rect x="1050" y="166" width="190" height="140" rx="20" fill="#fff" stroke="#b3364a" stroke-width="5"/><text x="1145.0" y="261.92" font-size="72" font-weight="750" fill="#b3364a" text-anchor="middle">G</text><path d="M1258 236L1330 236M1309 224L1330 236L1309 248" fill="none" stroke="#b3364a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    <g transform="translate(1430 236)"><rect class="k h" x="-62" y="-50" width="124" height="100" rx="8" fill="#eef4f2"/><path d="M-60 -20Q-30 -34 0 -20T60 -20M-60 4Q-30 -10 0 4T60 4M-60 28Q-30 14 0 28T60 28" fill="none" stroke="#c3d3cc" stroke-width="8"/><ellipse cx="8" cy="6" rx="24" ry="17" fill="#b3364a"/></g><text x="1430" y="352" font-size="30" font-weight="750" fill="#142b28" text-anchor="middle">差異的地方</text><text x="1430" y="392" font-size="30" font-weight="750" fill="#b3364a" text-anchor="middle">就是異常</text></g><text x="50" y="96" font-size="36" font-weight="750" fill="#1d5fae" text-anchor="start">訓練 GAN</text><g transform="translate(136 196)"><rect class="k h" x="-62" y="-50" width="124" height="100" rx="8" fill="#eef4f2"/><path d="M-60 -20Q-30 -34 0 -20T60 -20M-60 4Q-30 -10 0 4T60 4M-60 28Q-30 14 0 28T60 28" fill="none" stroke="#8fa39d" stroke-width="8"/></g>
+    <g transform="translate(160 220)"><rect class="k h" x="-62" y="-50" width="124" height="100" rx="8" fill="#eef4f2"/><path d="M-60 -20Q-30 -34 0 -20T60 -20M-60 4Q-30 -10 0 4T60 4M-60 28Q-30 14 0 28T60 28" fill="none" stroke="#8fa39d" stroke-width="8"/></g>
+    <g transform="translate(184 244)"><rect class="k h" x="-62" y="-50" width="124" height="100" rx="8" fill="#eef4f2"/><path d="M-60 -20Q-30 -34 0 -20T60 -20M-60 4Q-30 -10 0 4T60 4M-60 28Q-30 14 0 28T60 28" fill="none" stroke="#8fa39d" stroke-width="8"/></g><text x="160" y="352" font-size="30" font-weight="750" fill="#142b28" text-anchor="middle">健康的資料</text><path d="M276 236L368 236M347 224L368 236L347 248" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><rect x="390" y="166" width="220" height="140" rx="20" fill="#fff" stroke="#1d5fae" stroke-width="5"/><text x="500.0" y="258.32" font-size="62" font-weight="750" fill="#1d5fae" text-anchor="middle">G、D</text>
+  </svg>
+    <p class="big center">訓練的時候只看<em>健康的</em>資料，測試的時候才同時有健康和異常的。</p>
+    <p class="src center">Schlegl et al., <a href="https://arxiv.org/abs/1703.05921">Unsupervised Anomaly Detection with Generative Adversarial Networks to Guide Marker Discovery</a>, 2017。論文用的是視網膜影像</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">刻劃以及界定問題</p>
+  <h2>找最像的 G(z)，再看差多少</h2>
+  <div class="body fill">
+    <canvas data-demo="anogan" width="1100" height="580"></canvas>
+    <p class="center">G 只會畫健康的樣子。在 z 上做梯度下降，健康的資料找得到幾乎一樣的，<em>異常的怎麼找都差一截</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">COVID-19 SIRD model</p>
+  <h2>把人口分成幾格</h2>
+  <div class="body fill">
+<svg class="" viewBox="0 0 1500 650" aria-hidden="true" style="width:100%;max-height:690px">
+    <rect x="40" y="50" width="1420" height="580" rx="60" fill="none" stroke="#c3d3cc" stroke-width="3" stroke-dasharray="6 10"/><text x="66" y="38" font-size="44" font-weight="750" fill="#8fa39d" text-anchor="middle">N</text><rect x="90" y="100" width="340" height="230" rx="34" fill="#fff" stroke="#142b28" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/><text x="260.0" y="229.0" font-size="42" font-weight="750" fill="#142b28" text-anchor="middle">Susceptible</text><text x="420" y="376" font-size="44" font-weight="750" fill="#142b28" text-anchor="middle">S</text><path d="M446 215L562 215M541 203L562 215L541 227" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><rect x="580" y="100" width="340" height="230" rx="34" fill="#fff" stroke="#b3364a" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/><text x="750.0" y="162" font-size="42" font-weight="750" fill="#b3364a" text-anchor="middle">Infected</text><path d="M750 184V312" stroke="#b3364a" stroke-width="4"/><text x="668" y="218" font-size="25" font-weight="600" fill="#b3364a" text-anchor="middle">Confirmed</text><text x="832" y="208" font-size="25" font-weight="600" fill="#b3364a" text-anchor="middle">Not</text><text x="832" y="236" font-size="25" font-weight="600" fill="#b3364a" text-anchor="middle">confirmed</text><text x="668" y="296" font-size="50" font-weight="750" fill="#b3364a" text-anchor="middle">I<tspan font-size="30" dy="10">C</tspan></text><text x="832" y="296" font-size="50" font-weight="750" fill="#b3364a" text-anchor="middle">I<tspan font-size="30" dy="10">NC</tspan></text><text x="944" y="376" font-size="44" font-weight="750" fill="#b3364a" text-anchor="middle">I</text><path d="M936 215L1052 215M1031 203L1052 215L1031 227" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><rect x="1070" y="100" width="340" height="230" rx="34" fill="#fff" stroke="#087d66" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/><text x="1240.0" y="162" font-size="42" font-weight="750" fill="#087d66" text-anchor="middle">Recovered</text><path d="M1240 184V312" stroke="#087d66" stroke-width="4"/><text x="1158" y="218" font-size="25" font-weight="600" fill="#087d66" text-anchor="middle">Confirmed</text><text x="1322" y="208" font-size="25" font-weight="600" fill="#087d66" text-anchor="middle">Not</text><text x="1322" y="236" font-size="25" font-weight="600" fill="#087d66" text-anchor="middle">confirmed</text><text x="1158" y="296" font-size="50" font-weight="750" fill="#087d66" text-anchor="middle">R<tspan font-size="30" dy="10">C</tspan></text><text x="1322" y="296" font-size="50" font-weight="750" fill="#087d66" text-anchor="middle">R<tspan font-size="30" dy="10">NC</tspan></text><text x="1400" y="376" font-size="44" font-weight="750" fill="#087d66" text-anchor="middle">R</text><path d="M750 346L750 418M762 397L750 418L738 397" fill="none" stroke="#b3364a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><rect x="580" y="436" width="340" height="160" rx="34" fill="#fff" stroke="#142b28" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/><text x="750.0" y="530.0" font-size="42" font-weight="750" fill="#142b28" text-anchor="middle">Deaths</text><text x="944" y="592" font-size="44" font-weight="750" fill="#142b28" text-anchor="middle">D</text>
+  </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">COVID-19 SIRD model</p>
+  <h2>讓它動起來：確診得快一點，差多少？</h2>
+  <div class="body fill">
+    <canvas data-demo="sird" width="1540" height="610"></canvas>
+    <div class="row" style="justify-content:center;gap:60px"><div class="btns"><span>每天確診的比例</span><button data-conf="0">0</button><button data-conf="0.02" class="on">2%</button><button data-conf="0.05">5%</button><button data-conf="0.1">10%</button></div><div class="btns"><span>傳染率 β</span><button data-beta="0.2">0.2</button><button data-beta="0.3" class="on">0.3</button><button data-beta="0.4">0.4</button></div></div>
+    <p class="center small muted">模擬的設定：確診者傳染力剩一成，每天康復 10%、死亡 0.15%。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">COVID-19 SIRD model</p>
+  <h2>把模型對上資料，也是在做<em>模仿</em></h2>
+  <div class="body fill">
+    <canvas data-demo="fit" width="1560" height="540"></canvas>
+    <p class="center">SIRD 也是一個有參數的模型。算出誤差，對參數做<em>梯度下降</em>，跟訓練神經網路一樣。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">回頭看</p>
+  <h2>今天玩過的模仿遊戲</h2>
+  <div class="body">
+    <table class="tight" style="font-size:31px">
+      <tr><th></th><th>A：模仿的</th><th>B：被模仿的</th><th>C：怎麼判斷</th></tr>
+      <tr><td><b>可積分</b></td><td>長方形</td><td>曲線下的面積</td><td>出 ε</td></tr>
+      <tr><td><b>極限</b></td><td>第 N 項之後的數列</td><td>L</td><td>出 ε，再出 n</td></tr>
+      <tr><td><b>圖靈測試</b></td><td>機器</td><td>人</td><td>人來問問題</td></tr>
+      <tr class="hl"><td><b>GAN</b></td><td>Generator</td><td>真的資料</td><td>Discriminator</td></tr>
+      <tr><td><b>加密</b></td><td>密文</td><td>亂數</td><td>多項式時間算法</td></tr>
+      <tr><td><b>泰勒級數</b></td><td>多項式</td><td>f(x)</td><td>只問某一點的微分</td></tr>
+    </table>
+    <div class="callout">換掉 A、B、C，再選好 C 的規則，就是在<em>刻劃一個問題</em>。</div>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>
