@@ -155,21 +155,6 @@ const heat = (c, M, x0, y0, w, R) => { const n = 6, top = Math.max(...M.m.map(m 
 const arrows = (k, f, x0, y0, w, R, color, u = 1, n = 13, lw = 2.6) => { const q = 2 * R / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = -R + q * (i + .5), y = -R + q * (j + .5), [a, b] = f(x, y), d = Math.hypot(a, b) || 1, l = q * .92 * d / (d + 1.6) * u, X = x0 + (x + R) / 2 / R * w, Y = y0 + (R - y) / 2 / R * w, s = w / 2 / R; k.arrow([X - a / d * l * s / 2, Y + b / d * l * s / 2], [X + a / d * l * s / 2, Y - b / d * l * s / 2], color, lw, 8); } };
 const subText = (c, k, parts, x, y, size, color, align = 'center') => { const W = parts.map((p, i) => { c.font = `600 ${i % 2 ? size * .66 : size}px "KaTeX_Main",serif`; return c.measureText(p).width; }), tot = W.reduce((a, b) => a + b, 0); let X = align === 'center' ? x - tot / 2 : x; parts.forEach((p, i) => { k.text(p, X, y + (i % 2 ? size * .24 : 0), i % 2 ? size * .66 : size, color, 'left', 600, '"KaTeX_Main",serif'); X += W[i]; }); };
 
-/* the chain x_T … x_0 of the note, the pictures are really noised with √ᾱ x0 + √(1-ᾱ) ε */
-demo('chain', ({ ctx: c, W, H, P }) => {
-  const k = kit(c, P), y = 210, X = [80, 640, 1080, W - 80], pics = [1000, 330, 230, 0].map(t => still(150, 150, q => paint(q, noised(AB[t]), 48, 0, 0, 150))), names = [['x', 'T'], ['x', 't'], ['x', 't−1'], ['x', '0']];
-  return { dur: 4.5, draw(t, step) { c.clearRect(0, 0, W, H); const u = seg(t, .2, 1), v = seg(t, 1.2, 2.2);
-    c.globalAlpha = u; k.box(535, 66, 650, 520, 26, null, P.muted, 3); c.globalAlpha = 1; k.text('Use the variational lower bound', 860, 40, 32, P.ink, 'center', 700);
-    [[X[0] + 62, 280], [400, X[1] - 62], [X[2] + 62, 1284], [1400, X[3] - 62]].forEach(([a, b]) => k.arrow([a, y], [b, y], P.ink, 5, 16)); [340, 1342].forEach(x => k.text('· · ·', x, y + 10, 40, P.ink, 'center', 800));
-    if (v > .02) k.arrow([X[1] + 62, y], [mix(X[1] + 62, X[2] - 62, v), y], P.green, 7, 20); subText(c, k, ['p', 'θ', '(x', 't−1', ' | x', 't', ')'], 860, y - 28, 38, P.green);
-    names.forEach((n, i) => { k.dot(X[i], y, 58, i === 3 ? '#fff' : P.gray, P.ink, 5); subText(c, k, n, X[i], y + 14, 46, P.ink); });
-    [0, 1, 2, 3].forEach(i => { const x = i === 0 ? X[0] - 80 : i === 3 ? X[3] - 70 : X[i] - 75; c.drawImage(pics[i], x, 420); k.box(x, 420, 150, 150, 6, null, P.line, 3); });
-    const curve = (a, b, d, col, dash) => { c.beginPath(); c.moveTo(a, y + 64); c.bezierCurveTo(a + (b - a) * .15, y + d, b - (b - a) * .15, y + d, b, y + 64); c.strokeStyle = col; c.lineWidth = 5; c.setLineDash(dash); c.stroke(); c.setLineDash([]); };
-    if (step > 0) { curve(X[2] - 30, X[1] + 30, 150, P.blue, [14, 10]); k.arrow([X[1] + 36, y + 84], [X[1] + 28, y + 60], P.blue, 5, 18); subText(c, k, ['q(x', 't', ' | x', 't−1', ')'], 860, y + 104, 34, P.blue); }
-    if (step > 1) { c.fillStyle = '#fff'; c.fillRect(730, 392, 260, 150); subText(c, k, ['q(x', 't−1', ' | x', 't', ')'], 860, 450, 38, P.rose); k.text('is unknown', 860, 500, 32, P.rose, 'center', 700); } },
-    final() { this.draw(4.5, 2); } };
-});
-
 /* data samples → scores → new samples */
 demo('pipeline', ({ ctx: c, W, H, P }) => {
   const k = kit(c, P), w = 400, R = 3, M = TWO(.42), y0 = 60, xs = [10, W / 2 - w / 2, W - w - 10], D = sampleTwo(260, .42, 7), S = (p, i) => [xs[i] + (p[0] + R) / 2 / R * w, y0 + (R - p[1]) / 2 / R * w];
@@ -204,13 +189,6 @@ demo('sigmas', ({ ctx: c, W, H, P }) => {
   return { dur: 5, draw(t) { c.clearRect(0, 0, W, H); sg.forEach((s, i) => { const u = seg(t, .3 + i * .9, 1.5 + i * .9), v = seg(t, 3, 4.4), X = xs[i]; c.globalAlpha = u; c.drawImage(bg[i], X, y1); c.drawImage(bg[i], X, y2); c.globalAlpha = 1; subText(c, k, ['σ', String(i + 1)], X + w / 2, 42, 48, P.ink);
     c.save(); c.beginPath(); c.rect(X, y1, w, w); c.clip(); base.forEach((p, j) => k.dot(X + (p[0] + s * u * z[j][0] + R) / 2 / R * w, y1 + (R - p[1] - s * u * z[j][1]) / 2 / R * w, 3.6, P.blue)); c.restore(); if (v > .03) arrows(k, (x, y) => scoreData(x, y, Ms[i]), X, y2, w, R, P.ink, v, 11, 2.4); k.box(X, y1, w, w, 4, null, P.line, 3); k.box(X, y2, w, w, 4, null, P.line, 3); if (i < 2) k.text('<', (X + w + xs[i + 1]) / 2, 44, 50, P.ink, 'center', 600); });
     k.text('samples', 146, y1 + w / 2, 28, P.blue, 'right', 700); k.text('scores', 146, y2 + w / 2, 28, P.ink, 'right', 700); } };
-});
-
-/* forward and reverse SDE on one picture */
-demo('sde', ({ ctx: c, W, H, P }) => {
-  const k = kit(c, P), n = 8, s = 178, gap = (W - n * s) / (n - 1), ts = range(n).map(i => Math.round(1000 * (i / (n - 1)) ** 1.35)), im = ts.map(t => still(s, s, q => paint(q, noised(AB[t]), 48, 0, 0, s)));
-  return { dur: 7, draw(t) { c.clearRect(0, 0, W, H); const u = t < 3.4 ? clamp((t - .3) / 2.8) * n : n, v = clamp((t - 3.9) / 2.8); im.forEach((q, i) => { const a = clamp(u - i); if (a > 0) { c.globalAlpha = a; c.drawImage(q, i * (s + gap), 30); c.globalAlpha = 1; } });
-    const mark = t < 3.6 ? [Math.min(u, n) / n * W, P.blue, 1] : [W * (1 - v), P.green, -1]; const [x, col, d] = mark; k.line([[4, 12], [W - 4, 12]], '#c6dcf3', 6); k.line([[4, H - 12], [W - 4, H - 12]], '#bfe0d3', 6); if (d > 0) k.arrow([4, 12], [Math.max(30, x - 4), 12], col, 7, 22); else { k.arrow([4, 12], [W - 4, 12], P.blue, 7, 22); k.arrow([W - 4, H - 12], [Math.min(W - 30, x + 4), H - 12], col, 7, 22); } } };
 });
 
 /* loss curves of the experiment, values read from the original plots (step 0.05 on the horizontal axis) */

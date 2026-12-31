@@ -160,17 +160,6 @@ const LIN = (() => { const a = [1]; for (let i = 0; i < 1000; i++) a.push(a[i] *
 const noisy = a => { const { n, x0, z } = PUP(), q = document.createElement('canvas'); q.width = q.height = n; const g = q.getContext('2d'), m = g.createImageData(n, n), s = Math.sqrt(a), u = Math.sqrt(1 - a); for (let i = 0; i < n * n; i++) { for (let j = 0; j < 3; j++) m.data[4 * i + j] = 127.5 * (s * x0[3 * i + j] + u * z[3 * i + j] + 1); m.data[4 * i + 3] = 255; } g.putImageData(m, 0, 0); return q; };
 const pup = (c, im, x, y, s) => { c.imageSmoothingEnabled = false; c.drawImage(im, x, y, s, s); };
 
-demo('chain', ({ ctx: c, W, H, P }) => {
-  const k = kit(c, P), nodes = [[130, 'T', 1000], [560, 't', 420], [980, 't−1', 380], [1500, '0', 0]], ims = nodes.map(n => noisy(LIN[n[2]]));
-  const arrow = (x0, x1, y, col, e) => { if (e <= 0) return; const x = mix(x0, x1, e), d = x1 > x0 ? 1 : -1; k.line([[x0, y], [x, y]], col, 6); k.line([[x - 20 * d, y - 13], [x, y], [x - 20 * d, y + 13]], col, 6); };
-  return { dur: 5, draw(t) {
-    c.clearRect(0, 0, W, H); nodes.forEach(([x, s, n], i) => { const a = ease((t - (3 - i) * .55) * 2.2); c.globalAlpha = a; k.dot(x, 190, 62, i === 3 ? '#fff' : '#e3ebe8', P.ink); k.text('x', x - (s.length > 1 ? 26 : 10), 204, 46, P.ink, 'center', 750); k.text(s, x + (s.length > 1 ? 14 : 18), 218, 28, P.ink, 'center', 650); pup(c, ims[i], x - 95, 290, 190); k.box(x - 97, 288, 194, 194, 6, null, P.ink, 4); k.text(`t = ${n}`, x, 524, 28, P.muted, 'center', 600); c.globalAlpha = 1; });
-    const q = ease((t - .3) / 1.8), p = ease((t - 2.8) / 1.8);
-    [[1420, 1060], [900, 640], [480, 210]].forEach(([a, b], i) => arrow(a, b, 112, P.rose, Math.min(1, Math.max(0, q * 3 - i)))); [[210, 480], [640, 900], [1060, 1420]].forEach(([a, b], i) => arrow(a, b, 190, P.green, Math.min(1, Math.max(0, p * 3 - i))));
-    if (q > .5) k.text('q：一步一步加雜訊', 770, 72, 32, P.rose, 'center', 720); if (p > .5) k.text('p：學著一步步還原', 770, 246, 29, P.green, 'center', 720);
-  } };
-});
-
 demo('noise', ({ ctx: c, W, H, P }) => {
   const k = kit(c, P), n = 11, s = 142, ims = [LIN, COS].map(a => Array.from({ length: n }, (_, i) => noisy(a[i * 100])));
   return { dur: 5, draw(t) {

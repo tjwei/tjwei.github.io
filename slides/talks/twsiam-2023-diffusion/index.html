@@ -6,19 +6,24 @@
 <title>Exploring With Denoising Diffusion Probabilistic Model｜魏澤人</title>
 <meta name="deck" content="Denoising Diffusion Probabilistic Model">
 <link rel="up" href="../">
-<link rel="stylesheet" href="../../assets/deck.css">
+<link rel="stylesheet" href="../../assets/deck.css?v=2">
 <style>
 /* used only in this deck:  eq = box around a formula;  qa = big numbers table;  tiles, strip = rows of pictures;  sde = formula between two circles;  algo = algorithm listing */
 .eq{background:var(--gray-bg);border:2px solid var(--line);border-radius:18px;padding:18px 30px;text-align:center}
 .eq.s .katex{font-size:.95em}
 table.qa{font-size:40px}table.qa td,table.qa th{padding:18px 26px}
 .lab{font-size:26px;font-weight:700;color:var(--muted)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 34px;max-width:1480px;margin:0 auto}.tiles figure{gap:8px;justify-content:flex-start}.tiles img{width:264px;height:264px;object-fit:cover;border-radius:14px;margin:0 auto}.tiles figcaption{font-size:22px;line-height:1.25}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 34px;max-width:1560px;margin:0 auto}.tiles figure{gap:8px;justify-content:flex-start}.tiles img{width:300px;height:300px;object-fit:cover;border-radius:14px;margin:0 auto}.tiles figcaption{font-size:22px;line-height:1.25}
 .strip{display:grid;grid-template-columns:repeat(6,1fr);gap:26px}.strip img{width:100%;border-radius:6px}.strip.five{grid-template-columns:repeat(5,1fr);gap:20px}
 svg.flow{width:100%;height:auto;max-height:640px}
 .sde{display:grid;grid-template-columns:130px 1fr 130px;align-items:center;text-align:center}.sde b{display:grid;place-items:center;width:120px;height:120px;border:4px solid var(--ink);border-radius:50%;font-size:34px}.sde .katex-display{margin:0}
 .algo{border:solid var(--ink);border-width:4px 0;padding:14px 10px;font-size:29px}.algo p{font-size:29px;line-height:1.4;padding:5px 8px;margin:0}.algo .t{border-bottom:2px solid var(--ink);margin-bottom:8px}.algo .i{padding-left:60px}.algo .hot{background:var(--amber-bg);border-radius:8px}.algo .c{float:right;color:var(--muted);font-size:25px}
 .src .katex{font-size:1em}
+/* gal = pictures side by side; px = show single pixels */
+.gal{display:flex;gap:28px;justify-content:center;align-items:center}.gal figure{flex:none}.gal img{border-radius:10px;width:auto}
+.px{image-rendering:pixelated}
+.vae{flex-wrap:nowrap;justify-content:center;gap:60px}.vae img{height:660px;width:auto;border-radius:10px;max-height:none}.slide.all .vae img{height:400px}
+@media print{.vae img{height:400px}}
 </style>
 </head>
 <body>
@@ -87,19 +92,49 @@ svg.flow{width:100%;height:auto;max-height:640px}
 <section class="slide">
   <p class="eyebrow">Introduction</p>
   <h2>One shape, many materials</h2>
-  <div class="body">
-    <div class="cols mid" style="--n:2;grid-template-columns:1fr 730px">
-      <div class="stack">
-        <svg viewBox="0 0 910 410" aria-hidden="true">
-            <g transform="translate(0 0)"><rect width="440" height="190" rx="18" fill="#142b28"/><text x="220" y="134" font-family="Inter,sans-serif" font-weight="800" font-size="112" text-anchor="middle" fill="none" stroke="#7fe0c4" stroke-width="12" opacity=".35">noise</text><text x="220" y="134" font-family="Inter,sans-serif" font-weight="800" font-size="112" text-anchor="middle" fill="none" stroke="#eafff8" stroke-width="4">noise</text></g>
-            <g transform="translate(470 0)"><rect width="440" height="190" rx="18" fill="#fff7e6"/><text x="220" y="134" font-family="Inter,sans-serif" font-weight="800" font-size="112" text-anchor="middle" fill="#142b28" transform="skewX(-10) translate(26 0)">noise</text><path d="M60 158Q220 132 384 154" fill="none" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><rect x="386" y="22" width="32" height="32" rx="5" fill="#b3364a"/></g>
-            <g transform="translate(0 220)"><rect width="440" height="190" rx="18" fill="#edf4fc"/><rect x="26" y="50" width="16" height="16" fill="#087d66"/><rect x="43" y="50" width="16" height="16" fill="#3f9f87"/><rect x="60" y="50" width="16" height="16" fill="#087d66"/><rect x="77" y="50" width="16" height="16" fill="#0a6654"/><rect x="26" y="67" width="16" height="16" fill="#3f9f87"/><rect x="94" y="67" width="16" height="16" fill="#3f9f87"/><rect x="26" y="84" width="16" height="16" fill="#087d66"/><rect x="94" y="84" width="16" height="16" fill="#087d66"/><rect x="26" y="101" width="16" height="16" fill="#087d66"/><rect x="94" y="101" width="16" height="16" fill="#087d66"/><rect x="26" y="118" width="16" height="16" fill="#3f9f87"/><rect x="94" y="118" width="16" height="16" fill="#0a6654"/><rect x="139" y="50" width="16" height="16" fill="#3f9f87"/><rect x="156" y="50" width="16" height="16" fill="#087d66"/><rect x="173" y="50" width="16" height="16" fill="#087d66"/><rect x="122" y="67" width="16" height="16" fill="#0a6654"/><rect x="190" y="67" width="16" height="16" fill="#0a6654"/><rect x="122" y="84" width="16" height="16" fill="#3f9f87"/><rect x="190" y="84" width="16" height="16" fill="#3f9f87"/><rect x="122" y="101" width="16" height="16" fill="#087d66"/><rect x="190" y="101" width="16" height="16" fill="#087d66"/><rect x="139" y="118" width="16" height="16" fill="#3f9f87"/><rect x="156" y="118" width="16" height="16" fill="#087d66"/><rect x="173" y="118" width="16" height="16" fill="#087d66"/><rect x="218" y="50" width="16" height="16" fill="#0a6654"/><rect x="218" y="84" width="16" height="16" fill="#3f9f87"/><rect x="218" y="101" width="16" height="16" fill="#3f9f87"/><rect x="218" y="118" width="16" height="16" fill="#087d66"/><rect x="263" y="50" width="16" height="16" fill="#087d66"/><rect x="280" y="50" width="16" height="16" fill="#3f9f87"/><rect x="297" y="50" width="16" height="16" fill="#3f9f87"/><rect x="314" y="50" width="16" height="16" fill="#0a6654"/><rect x="246" y="67" width="16" height="16" fill="#0a6654"/><rect x="263" y="84" width="16" height="16" fill="#3f9f87"/><rect x="280" y="84" width="16" height="16" fill="#087d66"/><rect x="297" y="84" width="16" height="16" fill="#0a6654"/><rect x="314" y="101" width="16" height="16" fill="#3f9f87"/><rect x="246" y="118" width="16" height="16" fill="#0a6654"/><rect x="263" y="118" width="16" height="16" fill="#3f9f87"/><rect x="280" y="118" width="16" height="16" fill="#0a6654"/><rect x="297" y="118" width="16" height="16" fill="#087d66"/><rect x="359" y="50" width="16" height="16" fill="#087d66"/><rect x="376" y="50" width="16" height="16" fill="#087d66"/><rect x="393" y="50" width="16" height="16" fill="#3f9f87"/><rect x="342" y="67" width="16" height="16" fill="#3f9f87"/><rect x="410" y="67" width="16" height="16" fill="#087d66"/><rect x="342" y="84" width="16" height="16" fill="#0a6654"/><rect x="359" y="84" width="16" height="16" fill="#3f9f87"/><rect x="376" y="84" width="16" height="16" fill="#087d66"/><rect x="393" y="84" width="16" height="16" fill="#3f9f87"/><rect x="410" y="84" width="16" height="16" fill="#0a6654"/><rect x="342" y="101" width="16" height="16" fill="#0a6654"/><rect x="359" y="118" width="16" height="16" fill="#3f9f87"/><rect x="376" y="118" width="16" height="16" fill="#0a6654"/><rect x="393" y="118" width="16" height="16" fill="#087d66"/><rect x="410" y="118" width="16" height="16" fill="#3f9f87"/><rect y="142" width="440" height="48" rx="18" fill="#c9b48a"/></g>
-            <g transform="translate(470 220)"><rect width="440" height="190" rx="18" fill="#eaf6f1"/><text x="220" y="134" font-family="Inter,sans-serif" font-weight="800" font-size="112" text-anchor="middle" fill="#7fc2aa">noise</text><g transform="translate(80 66)"><circle cx="0" cy="-9" r="7" fill="#b3364a"/><circle cx="9" cy="-2" r="7" fill="#b3364a"/><circle cx="6" cy="8" r="7" fill="#b3364a"/><circle cx="-6" cy="8" r="7" fill="#b3364a"/><circle cx="-9" cy="-2" r="7" fill="#b3364a"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(128 124)"><circle cx="0" cy="-9" r="7" fill="#6a45b0"/><circle cx="9" cy="-2" r="7" fill="#6a45b0"/><circle cx="6" cy="8" r="7" fill="#6a45b0"/><circle cx="-6" cy="8" r="7" fill="#6a45b0"/><circle cx="-9" cy="-2" r="7" fill="#6a45b0"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(166 58)"><circle cx="0" cy="-9" r="7" fill="#6a45b0"/><circle cx="9" cy="-2" r="7" fill="#6a45b0"/><circle cx="6" cy="8" r="7" fill="#6a45b0"/><circle cx="-6" cy="8" r="7" fill="#6a45b0"/><circle cx="-9" cy="-2" r="7" fill="#6a45b0"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(200 132)"><circle cx="0" cy="-9" r="7" fill="#b3364a"/><circle cx="9" cy="-2" r="7" fill="#b3364a"/><circle cx="6" cy="8" r="7" fill="#b3364a"/><circle cx="-6" cy="8" r="7" fill="#b3364a"/><circle cx="-9" cy="-2" r="7" fill="#b3364a"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(244 36)"><circle cx="0" cy="-9" r="7" fill="#b3364a"/><circle cx="9" cy="-2" r="7" fill="#b3364a"/><circle cx="6" cy="8" r="7" fill="#b3364a"/><circle cx="-6" cy="8" r="7" fill="#b3364a"/><circle cx="-9" cy="-2" r="7" fill="#b3364a"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(276 134)"><circle cx="0" cy="-9" r="7" fill="#6a45b0"/><circle cx="9" cy="-2" r="7" fill="#6a45b0"/><circle cx="6" cy="8" r="7" fill="#6a45b0"/><circle cx="-6" cy="8" r="7" fill="#6a45b0"/><circle cx="-9" cy="-2" r="7" fill="#6a45b0"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(316 64)"><circle cx="0" cy="-9" r="7" fill="#6a45b0"/><circle cx="9" cy="-2" r="7" fill="#6a45b0"/><circle cx="6" cy="8" r="7" fill="#6a45b0"/><circle cx="-6" cy="8" r="7" fill="#6a45b0"/><circle cx="-9" cy="-2" r="7" fill="#6a45b0"/><circle r="6" fill="#e8b04a"/></g><g transform="translate(352 96)"><circle cx="0" cy="-9" r="7" fill="#b3364a"/><circle cx="9" cy="-2" r="7" fill="#b3364a"/><circle cx="6" cy="8" r="7" fill="#b3364a"/><circle cx="-6" cy="8" r="7" fill="#b3364a"/><circle cx="-9" cy="-2" r="7" fill="#b3364a"/><circle r="6" fill="#e8b04a"/></g></g>
-          </svg>
-        <p>The same letters in neon, ink, blocks and flowers: the outline stays, the material changes. In the talk the letters were the name of the conference.</p>
-      </div>
-      <div class="cols" style="--n:2;gap:24px"><figure><img src="img/sd-pyramid.webp" alt="A golden pyramid in the desert" style="border-radius:14px;height:396px;width:352px;object-fit:cover"><figcaption>Landscapes</figcaption></figure><figure><img src="img/sd-wolf.webp" alt="A wolf with green horns" style="border-radius:14px;height:396px;width:352px;object-fit:cover"><figcaption>Fantasy animals</figcaption></figure></div>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:16px 26px">
+      <img src="img/letters-0.webp" alt="The letters TWSIAM in another material" style="width:100%;border-radius:8px">
+      <img src="img/letters-1.webp" alt="The letters TWSIAM in another material" style="width:100%;border-radius:8px">
+      <img src="img/letters-2.webp" alt="The letters TWSIAM in another material" style="width:100%;border-radius:8px">
+      <img src="img/letters-3.webp" alt="The letters TWSIAM in another material" style="width:100%;border-radius:8px">
+      <img src="img/letters-4.webp" alt="The letters TWSIAM in another material" style="width:100%;border-radius:8px">
+      <img src="img/letters-5.webp" alt="The letters TWSIAM in another material" style="width:100%;border-radius:8px">
+      <img src="img/letters-6.webp" alt="The letters TWSIAM in another material" style="width:100%;border-radius:8px">
+      <img src="img/letters-7.webp" alt="The letters TWSIAM in another material" style="width:100%;border-radius:8px">
+      <img src="img/letters-8.webp" alt="The letters TWSIAM in another material" style="width:100%;border-radius:8px">
+      <img src="img/letters-9.webp" alt="The letters TWSIAM in another material" style="width:100%;border-radius:8px">
+      <p style="grid-column:span 2;align-self:center">The name of the conference, generated ten times: the outline stays, <em>the material changes</em>.</p>
     </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Introduction</p>
+  <h2>Photos without a camera</h2>
+  <div class="body fill">
+    <div class="gal">
+      <img src="img/people-1.webp" alt="Generated picture: two smiling people in a park" style="height:500px">
+      <img src="img/people-2.webp" alt="Generated picture: portrait of a person with long hair" style="height:500px">
+      <img src="img/people-3.webp" alt="Generated picture: close-up of a face above a flower print collar" style="height:500px">
+    </div>
+    <p class="center">Generated with Stable Diffusion, 2023. We all know what a face looks like, so we notice small errors at once. Look for them.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Introduction</p>
+  <h2>The same tool, any style</h2>
+  <div class="body fill">
+    <div class="gal">
+      <figure><img src="img/people-4.webp" alt="Generated picture: a laughing person with short purple hair, orange roses below" style="height:600px"></figure>
+      <figure><img src="img/anime.webp" alt="Generated picture: anime portrait with red roses" style="height:600px"></figure>
+      <div class="stack" style="gap:16px;flex:none">
+        <img src="img/sd-pyramid.webp" alt="A golden pyramid in the desert" style="width:292px;border-radius:10px">
+        <img src="img/sd-wolf.webp" alt="A wolf with green horns" style="width:292px;border-radius:10px">
+      </div>
+    </div>
+    <p class="center">Generated with Stable Diffusion, 2023: glossy photos, anime, landscapes, fantasy animals.</p>
   </div>
 </section>
 
@@ -120,13 +155,11 @@ svg.flow{width:100%;height:auto;max-height:640px}
   <p class="eyebrow">Introduction</p>
   <h2>Diffusion generative models</h2>
   <div class="body fill">
-    <canvas data-demo="chain" width="1640" height="600" style="margin:0 auto"></canvas>
-    <p>Adding noise, \( q(\mathbf{x}_t|\mathbf{x}_{t-1}) \), is easy. Its exact reverse is unknown, so a model \( p_\theta \) is trained in its place. <span class="src">After Ho et al. 2020. <a href="https://www.notion.so/Diffusion-Models-d1db57108d7a4882bfe71864b47625bb">note</a></span></p>
-    <span data-step="1" hidden></span><span data-step="2" hidden></span>
+    <figure><img src="img/ddpm-chain.webp" alt="The chain from noise x_T to a face x_0: p_theta goes towards the face, q goes towards the noise, the exact reverse of q is unknown" style="width:1660px"></figure>
+    <p>Adding noise, \( q(\mathbf{x}_t|\mathbf{x}_{t-1}) \), is easy. Its exact reverse is unknown, so a model \( p_\theta \) is trained in its place.</p>
+    <p class="src">J. Ho, A. Jain, P. Abbeel, “Denoising Diffusion Probabilistic Models”, NeurIPS 2020, Figure 2, <a href="https://arxiv.org/abs/2006.11239">arXiv 2006.11239</a>, with notes by L. Weng, <a href="https://lilianweng.github.io/posts/2021-07-11-diffusion-models/">What are Diffusion Models?</a>, 2021. <a href="https://www.notion.so/Diffusion-Models-d1db57108d7a4882bfe71864b47625bb">My note</a></p>
   </div>
 </section>
-
-<!-- ========== Score-based models ========== -->
 
 <section class="slide section">
   <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
@@ -224,9 +257,18 @@ svg.flow{width:100%;height:auto;max-height:640px}
   <p class="eyebrow">Score-based models</p>
   <h2>From samples to scores, from scores to samples</h2>
   <div class="body fill">
+    <figure><img src="img/score-overview.webp" alt="Data samples are photos of faces scattered in the plane; score matching gives a field of arrows; Langevin dynamics follows the arrows to new faces" style="width:1690px"></figure>
+    <p class="src">Y. Song, <a href="https://yang-song.github.io/blog/2021/score/">Generative Modeling by Estimating Gradients of the Data Distribution</a>, 2021</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based models</p>
+  <h2>The same three steps, computed</h2>
+  <div class="body fill">
     <canvas data-demo="pipeline" width="1640" height="480" style="margin:0 auto"></canvas>
     <div class="cols" style="--n:3"><p class="center">\( \{\mathbf{x}_1, \dots, \mathbf{x}_N\} \overset{\text{i.i.d.}}{\sim} p(\mathbf{x}) \)</p><p class="center">\( \mathbf{s}_\theta(\mathbf{x}) \approx \nabla_{\mathbf{x}} \log p(\mathbf{x}) \)</p><p class="center">Follow the arrows</p></div>
-    <p class="src">Figure after <a href="https://yang-song.github.io/blog/2021/score/">Yang Song’s blog</a></p>
+    <p class="src">After <a href="https://yang-song.github.io/blog/2021/score/">Yang Song’s blog</a></p>
   </div>
 </section>
 
@@ -270,16 +312,10 @@ svg.flow{width:100%;height:auto;max-height:640px}
   <p class="eyebrow">Score-based models</p>
   <h2>Infinitely many noise levels: an SDE</h2>
   <div class="body fill">
-    <div class="sde"><b>\( \mathbf{x}(0) \)</b><div>\[ \mathrm{d}\mathbf{x} = \mathbf{f}(\mathbf{x},t)\,\mathrm{d}t + g(t)\,\mathrm{d}\mathbf{w} \]</div><b>\( \mathbf{x}(T) \)</b></div>
-    <p class="center lab">Forward SDE (data → noise)</p>
-    <canvas data-demo="sde" width="1560" height="240" style="margin:0 auto"></canvas>
-    <p class="center lab">Reverse SDE (noise → data)</p>
-    <div class="sde"><b>\( \mathbf{x}(0) \)</b><div>\[ \mathrm{d}\mathbf{x} = \big[ \mathbf{f}(\mathbf{x},t) - g^2(t)\, \underbrace{\nabla_{\mathbf{x}} \log p_t(\mathbf{x})}_{\text{score function}} \big]\, \mathrm{d}t + g(t)\,\mathrm{d}\bar{\mathbf{w}} \]</div><b>\( \mathbf{x}(T) \)</b></div>
-    <p class="src center">Song et al. 2021, <a href="https://arxiv.org/abs/2011.13456">arXiv 2011.13456</a></p>
+    <figure><img src="img/sde.webp" alt="Forward SDE from data to noise, reverse SDE from noise back to data, with a photo of a dog that dissolves into noise; the score function is marked in the reverse SDE" style="width:1560px"></figure>
+    <p class="src">Y. Song et al., “Score-Based Generative Modeling through Stochastic Differential Equations”, ICLR 2021, <a href="https://arxiv.org/abs/2011.13456">arXiv 2011.13456</a>, figure from <a href="https://github.com/yang-song/score_sde">github.com/yang-song/score_sde</a></p>
   </div>
 </section>
-
-<!-- ========== Stable Diffusion and VQGAN ========== -->
 
 <section class="slide section">
   <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
@@ -304,18 +340,11 @@ svg.flow{width:100%;height:auto;max-height:640px}
   <p class="eyebrow">Stable Diffusion and VQGAN</p>
   <h2>Stable Diffusion low res face (256×384 full body)</h2>
   <div class="body fill">
-    <div class="cols mid" style="--n:2;grid-template-columns:900px 1fr">
-      <svg viewBox="0 0 900 690" aria-hidden="true">
-        <rect x="30" y="20" width="432" height="648" fill="#eaf6f1" stroke="#142b28" stroke-width="5"/>
-        <g><path d="M220 330L196 610M272 330L298 610" stroke="#1d5fae" stroke-width="42" stroke-linecap="round"/><path d="M206 176Q160 240 150 330M286 176Q334 240 344 330" fill="none" stroke="#e8b04a" stroke-width="26" stroke-linecap="round"/><rect x="194" y="140" width="104" height="210" rx="38" fill="#087d66"/><circle cx="246" cy="101" r="30" fill="#e8b04a"/><circle cx="236" cy="98" r="4" fill="#142b28"/><circle cx="256" cy="98" r="4" fill="#142b28"/><path d="M236 112q10 8 20 0" fill="none" stroke="#142b28" stroke-width="3"/></g>
-        <path d="M43.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M57.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M70.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M84.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M97.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M111.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M124.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M138.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M151.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M165.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M178.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M192.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M205.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M219.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M232.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M246.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M259.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M273.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M286.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M300.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M313.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M327.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M340.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M354.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M367.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M381.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M394.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M408.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M421.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M435.0 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M448.5 20V668" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 33.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 47.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 60.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 74.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 87.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 101.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 114.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 128.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 141.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 155.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 168.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 182.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 195.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 209.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 222.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 236.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 249.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 263.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 276.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 290.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 303.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 317.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 330.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 344.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 357.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 371.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 384.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 398.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 411.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 425.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 438.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 452.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 465.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 479.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 492.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 506.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 519.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 533.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 546.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 560.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 573.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 587.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 600.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 614.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 627.5H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 641.0H462" stroke="#c6dcf3" stroke-width="1.5"/><path d="M30 654.5H462" stroke="#c6dcf3" stroke-width="1.5"/><rect x="219" y="74" width="54" height="54" fill="none" stroke="#b3364a" stroke-width="6"/>
-        <path d="M276 84L560 60M276 126L560 420" stroke="#b3364a" stroke-width="4" stroke-dasharray="10 9"/>
-        <rect x="560" y="60" width="320" height="320" fill="#fff" stroke="#b3364a" stroke-width="6"/><circle cx="720" cy="224" r="156" fill="#e8b04a"/>
-        <circle cx="661" cy="202" r="24" fill="#142b28"/><circle cx="780" cy="202" r="24" fill="#142b28"/><path d="M661 285q59 47 119 0" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/>
-        <path d="M640 60V380M720 60V380M800 60V380M560 140H880M560 220H880M560 300H880" stroke="#1d5fae" stroke-width="5"/><rect x="560" y="60" width="320" height="320" fill="none" stroke="#b3364a" stroke-width="8"/>
-        <text x="720" y="452" text-anchor="middle" font-size="32" font-weight="700" fill="#b3364a">32 × 32 pixels</text><text x="720" y="494" text-anchor="middle" font-size="32" font-weight="700" fill="#1d5fae">4 × 4 latent cells</text>
-      </svg>
-      <div class="stack"><p class="big">A 256×384 image is only a <em>32×48</em> latent.</p><p>The diffusion model works on one cell for every 8×8 block of pixels, so a small face gets only a handful of cells.</p><p>The examples in the talk: a full-body photo, its pose skeleton with face points, and a new person generated in that pose.</p></div>
+    <div class="row" style="flex-wrap:nowrap;gap:34px">
+      <figure style="flex:none"><img src="img/pose.webp" alt="Pose skeleton with face points" style="width:400px;height:600px"><figcaption>pose</figcaption></figure>
+      <figure style="flex:none"><svg viewBox="0 0 256 384" style="width:400px;height:600px;max-height:none" role="img" aria-label="Generated full-body picture of a person in a long white robe, with a box around the face"><image href="img/pose-out.webp" width="256" height="384"/><rect x="112" y="24" width="32" height="32" fill="none" stroke="#b3364a" stroke-width="2"/></svg><figcaption>generated in that pose</figcaption></figure>
+      <figure style="flex:none"><svg viewBox="0 0 32 32" style="width:384px;height:384px;max-height:none" role="img" aria-label="The face enlarged: 32 by 32 pixels, 4 by 4 latent cells"><image href="img/pose-face.webp" width="32" height="32"/><path d="M8 0V32M16 0V32M24 0V32M0 8H32M0 16H32M0 24H32" stroke="#1d5fae" stroke-width=".25"/><rect x=".25" y=".25" width="31.5" height="31.5" fill="none" stroke="#b3364a" stroke-width=".5"/></svg><figcaption><b class="rose">32 × 32 pixels</b><br><b class="blue">4 × 4 latent cells</b></figcaption></figure>
+      <div class="stack"><p>A 256×384 image is only a <em>32×48 latent</em>.</p><p>One cell for every 8×8 block of pixels, so a small face gets only a handful of cells.</p></div>
     </div>
   </div>
 </section>
@@ -323,20 +352,56 @@ svg.flow{width:100%;height:auto;max-height:640px}
 <section class="slide">
   <p class="eyebrow">Stable Diffusion and VQGAN</p>
   <h2>VAE: encode, decode, and the face has changed</h2>
+  <div class="body fill">
+    <div class="row vae">
+      <div class="swap">
+        <figure><img class="px" src="img/vae-in.webp" alt="A generated picture of a person in a white jacket, before the VAE"><figcaption style="font-size:34px">original</figcaption></figure>
+        <figure data-step="1"><img class="px" src="img/vae-out.webp" alt="A generated picture of a person in a white jacket, after the VAE"><figcaption style="font-size:34px"><b class="rose">vae reconstructed</b></figcaption></figure>
+      </div>
+      <div class="swap">
+        <figure><img class="px" src="img/vae-face-in.webp" alt="The face, enlarged, before the VAE"><figcaption style="font-size:34px">original</figcaption></figure>
+        <figure data-step="1"><img class="px" src="img/vae-face-out.webp" alt="The face, enlarged, after the VAE"><figcaption style="font-size:34px"><b class="rose">vae reconstructed</b></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion and VQGAN</p>
+  <h2>Clothes and pose survive the VAE, small faces do not</h2>
   <div class="body">
-    <svg class="flow" viewBox="0 0 1500 500" aria-hidden="true">
-      <g transform="translate(20 0)"><rect width="300" height="450" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/><path d="M128 350V424M172 350V424" stroke="#142b28" stroke-width="20" stroke-linecap="round"/><path d="M96 176Q64 240 78 306M204 176Q236 240 222 306" fill="none" stroke="#e8b04a" stroke-width="20" stroke-linecap="round"/><path d="M100 150Q150 132 200 150L226 362H74z" fill="#087d66"/><path d="M118 196H182M112 236H188M104 280H196M98 322H202" stroke="#bfe0d3" stroke-width="6"/><circle cx="150" cy="92" r="46" fill="#e8b04a"/><circle cx="134" cy="88" r="6" fill="#142b28"/><circle cx="166" cy="88" r="6" fill="#142b28"/><path d="M134 108q16 14 32 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(356 90)"><circle cx="130" cy="130" r="128" fill="#fff" stroke="#087d66" stroke-width="6"/><g transform="translate(-280 -120) scale(2.73)"><circle cx="150" cy="92" r="44" fill="#e8b04a"/><circle cx="134" cy="88" r="6" fill="#142b28"/><circle cx="166" cy="88" r="6" fill="#142b28"/><path d="M134 108q16 14 32 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g></g>
-      <path class="a-draw" pathLength="1" d="M650 220H820" stroke="#142b28" stroke-width="8"/><path d="M846 220l-32 -18v36z" fill="#142b28"/><text x="746" y="190" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">VAE</text>
-      <g transform="translate(880 0)"><rect width="300" height="450" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/><path d="M128 350V424M172 350V424" stroke="#142b28" stroke-width="20" stroke-linecap="round"/><path d="M96 176Q64 240 78 306M204 176Q236 240 222 306" fill="none" stroke="#e8b04a" stroke-width="20" stroke-linecap="round"/><path d="M100 150Q150 132 200 150L226 362H74z" fill="#087d66"/><path d="M118 196H182M112 236H188M104 280H196M98 322H202" stroke="#bfe0d3" stroke-width="6"/><circle cx="150" cy="92" r="46" fill="#e8b04a"/><ellipse cx="131" cy="83" rx="9" ry="5" fill="#142b28" transform="rotate(-14 131 83)"/><ellipse cx="164" cy="94" rx="5" ry="8" fill="#142b28"/><path d="M132 114q10 -8 18 2t20 -8" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(1216 90)"><circle cx="130" cy="130" r="128" fill="#fff" stroke="#b3364a" stroke-width="6"/><g transform="translate(-280 -120) scale(2.73)"><circle cx="150" cy="92" r="44" fill="#e8b04a"/><ellipse cx="131" cy="83" rx="9" ry="5" fill="#142b28" transform="rotate(-14 131 83)"/><ellipse cx="164" cy="94" rx="5" ry="8" fill="#142b28"/><path d="M132 114q10 -8 18 2t20 -8" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g></g>
-      <text x="170" y="494" text-anchor="middle" font-size="30" font-weight="700" fill="#087d66">original</text><text x="1030" y="494" text-anchor="middle" font-size="30" font-weight="700" fill="#b3364a">vae reconstructed</text>
-    </svg>
-    <p>No diffusion here, only the VAE. Clothes and pose stay almost the same, small faces do not. The talk showed a series of such pairs.</p>
+    <div style="display:grid;grid-template-columns:240px repeat(6,222px);gap:18px 20px;align-items:center">
+      <p><b>original</b></p>
+      <img class="px" src="img/vface-in0.webp" alt="Face before the VAE" style="width:222px">
+      <img class="px" src="img/vface-in1.webp" alt="Face before the VAE" style="width:222px">
+      <img class="px" src="img/vface-in2.webp" alt="Face before the VAE" style="width:222px">
+      <img class="px" src="img/vface-in3.webp" alt="Face before the VAE" style="width:222px">
+      <img class="px" src="img/vface-in4.webp" alt="Face before the VAE" style="width:222px">
+      <img class="px" src="img/vface-in5.webp" alt="Face before the VAE" style="width:222px">
+      <p class="small"><b class="rose">vae reconstructed</b></p>
+      <img class="px" src="img/vface-out0.webp" alt="The same face after the VAE" style="width:222px">
+      <img class="px" src="img/vface-out1.webp" alt="The same face after the VAE" style="width:222px">
+      <img class="px" src="img/vface-out2.webp" alt="The same face after the VAE" style="width:222px">
+      <img class="px" src="img/vface-out3.webp" alt="The same face after the VAE" style="width:222px">
+      <img class="px" src="img/vface-out4.webp" alt="The same face after the VAE" style="width:222px">
+      <img class="px" src="img/vface-out5.webp" alt="The same face after the VAE" style="width:222px">
+    </div>
+    <p>No diffusion here, only encoder and decoder. Each square is a 58×58 pixel piece of a 256×384 full-body picture.</p>
   </div>
 </section>
 
 <section class="slide">
   <p class="eyebrow">Stable Diffusion and VQGAN</p>
   <h2>Transformers, Text Model and Image Generation</h2>
+  <div class="body fill">
+    <figure><img src="img/taming.webp" alt="The VQGAN encoder turns a photo of a dog into codes from a codebook, the decoder turns the codes back into the photo, a discriminator judges it, and a transformer models the sequence of codes" style="width:1690px"></figure>
+    <p class="src">P. Esser, R. Rombach, B. Ommer, “Taming Transformers for High-Resolution Image Synthesis”, CVPR 2021, Figure 2, <a href="https://compvis.github.io/taming-transformers/">compvis.github.io/taming-transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion and VQGAN</p>
+  <h2>First a codebook, then a Transformer</h2>
   <div class="body fill">
     <svg class="flow" viewBox="0 0 1690 540" aria-hidden="true">
           <g><rect x="10" y="130" width="190" height="150" rx="20" fill="#fff" stroke="#9db3ac" stroke-width="4"/><text x="105.0" y="217.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">image</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M200 205L246 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="262,205 242,216 242,194" fill="#142b28"/><g><rect x="262" y="130" width="220" height="150" rx="20" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="372.0" y="199.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">Encoder</text><text x="372.0" y="241.0" text-anchor="middle" font-size="26" fill="#56716a">CNN</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M482 205L544 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="560,205 540,216 540,194" fill="#142b28"/><g><rect x="560" y="130" width="300" height="150" rx="20" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="710.0" y="199.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">nearest code</text><text x="710.0" y="241.0" text-anchor="middle" font-size="26" fill="#56716a">look up codebook 𝒵</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M860 205L924 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="940,205 920,216 920,194" fill="#142b28"/><g><rect x="940" y="130" width="220" height="150" rx="20" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="1050.0" y="199.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">Decoder</text><text x="1050.0" y="241.0" text-anchor="middle" font-size="26" fill="#56716a">CNN</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M1160 205L1206 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="1222,205 1202,216 1202,194" fill="#142b28"/><g><rect x="1222" y="130" width="190" height="150" rx="20" fill="#fff" stroke="#9db3ac" stroke-width="4"/><text x="1317.0" y="217.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">result</text></g>
@@ -364,8 +429,6 @@ svg.flow{width:100%;height:auto;max-height:640px}
     <p>More on codebooks and Stable Diffusion tools: <a href="../pyday-2023-diffusion/">Diffusion Generative Models 原理及應用</a></p>
   </div>
 </section>
-
-<!-- ========== Denoising score matching ========== -->
 
 <section class="slide section">
   <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
@@ -490,14 +553,37 @@ svg.flow{width:100%;height:auto;max-height:640px}
 
 <section class="slide">
   <p class="eyebrow">Denoising score matching</p>
+  <h2>And with faces?</h2>
+  <div class="body fill">
+    <div style="display:grid;grid-template-columns:repeat(5,220px);gap:12px;justify-content:center">
+      <img src="img/dsm-face-00.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-01.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-02.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-03.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-04.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-05.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-06.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-07.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-08.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-09.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-10.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-11.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-12.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-13.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+      <img src="img/dsm-face-14.webp" alt="Generated face, patches that do not fit together" style="width:220px">
+    </div>
+    <p class="center" style="margin-top:-8px">Every patch is a good piece of a face. The patches <em>do not agree</em> with each other.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
   <h2>A toy version: 24 points on a ring</h2>
   <div class="body fill">
     <canvas data-demo="perfect" width="1540" height="560" style="margin:0 auto"></canvas>
     <p>Sampling with “Perfect” only gives back the 24 training points. The true score of the ring also gives the points in between.</p>
   </div>
 </section>
-
-<!-- ========== Backup: guidance ========== -->
 
 <section class="slide section">
   <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
@@ -587,8 +673,6 @@ svg.flow{width:100%;height:auto;max-height:640px}
     <p>All four use the same starting noise and exact scores of three classes. Asked for the top class, a larger \( w \) gives <em>more certain, less varied</em> samples.</p>
   </div>
 </section>
-
-<!-- ========== From the note: DDPM ========== -->
 
 <section class="slide section">
   <svg class="art" viewBox="0 0 640 640" aria-hidden="true">

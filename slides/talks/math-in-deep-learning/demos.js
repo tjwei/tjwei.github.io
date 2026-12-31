@@ -40,33 +40,6 @@ const MNIST1 = [
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 ];
 
-/* ---------- 向量算術 ----------
-   G(z) draws a face from z = (形狀 0 圓 .. 1 方, 嘴角 -1 .. 1, 顏色, 大小) */
-demo('arith', ({ ctx: c, W, H, P }) => {
-  const k = kit(c, P), r = rand(5);
-  const G = (z, x, y, R, a = 1) => {
-    const [s, m, h, q] = z, n = 2 + 10 * clamp(s) ** 2, rr = R * (1 + .16 * q); c.save(); c.globalAlpha = a; c.translate(x, y); c.beginPath();
-    range(73).forEach(i => { const t = i / 72 * 2 * Math.PI, C = Math.cos(t), S = Math.sin(t), px = Math.sign(C) * Math.abs(C) ** (2 / n) * rr, py = Math.sign(S) * Math.abs(S) ** (2 / n) * rr; i ? c.lineTo(px, py) : c.moveTo(px, py); });
-    c.closePath(); c.fillStyle = `hsl(${40 + 120 * h} 62% 80%)`; c.fill(); c.strokeStyle = P.ink; c.lineWidth = R > 45 ? 5 : 4; c.stroke();
-    c.fillStyle = P.ink; [-.34, .34].forEach(e => { c.beginPath(); c.arc(e * R, -.18 * R, R * .1, 0, 7); c.fill(); });
-    c.beginPath(); c.moveTo(-.38 * R, (.36 - .12 * m) * R); c.quadraticCurveTo(0, (.36 + .42 * m) * R, .38 * R, (.36 - .12 * m) * R); c.lineCap = 'round'; c.stroke(); c.restore(); };
-  const col = (s, m) => range(3, () => [s + .08 * (r() - .5), m + .16 * (r() - .5), r(), 2 * r() - 1]);
-  const cols = [col(.04, 1), col(.04, 0), col(.96, 0)], avg = cols.map(q => range(4, i => q.reduce((a, z) => a + z[i], 0) / 3)), z = range(4, i => avg[0][i] - avg[1][i] + avg[2][i]);
-  const near = range(9, i => i === 4 ? z : z.map((v, j) => v + [.05, .12, .3, .5][j] * gauss(r))), X = [120, 470, 820], names = ['微笑的圓', '沒表情的圓', '沒表情的方'], f = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
-  return { dur: 5.4, draw(t) {
-    c.clearRect(0, 0, W, H);
-    cols.forEach((q, i) => {
-      const a = clamp((t - .7 * i) / .4), b = clamp((t - .7 * i - .5) / .5); c.globalAlpha = a; k.text(names[i], X[i], 34, 32, [P.green, P.blue, P.amber][i], 'center', 700); c.globalAlpha = 1;
-      q.forEach((z, j) => G(z, X[i], 104 + j * 118, 46, a));
-      c.globalAlpha = b; k.box(X[i] - 92, 404, 184, 196, 20, [P.greenBg, P.blueBg, P.amberBg][i]); c.globalAlpha = 1; G(avg[i], X[i], 474, 52, b);
-      c.globalAlpha = b; k.text(`(${f(avg[i][0])}, ${f(avg[i][1])})`, X[i], 580, 26, P.ink, 'center', 650, P.mono); c.globalAlpha = 1;
-    });
-    c.globalAlpha = clamp((t - 2.6) / .5); k.text('−', 295, 500, 84, P.ink, 'center', 700); k.text('+', 645, 500, 84, P.ink, 'center', 700); k.text('=', 1010, 500, 84, P.ink, 'center', 700);
-    k.box(1100, 60, 440, 540, 24, P.violetBg); k.text('微笑的方', 1320, 34, 32, P.violet, 'center', 750); k.text(`(${f(z[0])}, ${f(z[1])})`, 1320, 580, 28, P.violet, 'center', 700, P.mono); c.globalAlpha = 1;
-    near.forEach((q, i) => G(q, 1185 + i % 3 * 135, 145 + Math.floor(i / 3) * 150, 48, clamp((t - 3.2 - Math.abs(i - 4) * .3) / .4)));
-  } };
-});
-
 /* ---------- 一張圖就是一個矩陣：MNIST 的 1，平均成 14×14 ---------- */
 demo('matrix', ({ ctx: c, W, H, P }) => {
   const k = kit(c, P), rows = MNIST1, d = 40, X = 880;
@@ -313,16 +286,6 @@ demo('simclr', ({ ctx: c, W, H, P }) => {
 const sq = (c, x, y, r, turn, fill, a = 1) => { const s = r * Math.sqrt(Math.PI) / 2; c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(turn ? Math.PI / 4 : 0); c.fillStyle = fill; c.fillRect(-s, -s, 2 * s, 2 * s); c.restore(); };
 const circ = (c, x, y, r, fill) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); };
 const both = (c, x, y, r, fill, p = .5) => { sq(c, x, y, r, 0, fill, 1 - p); const s = r * Math.sqrt(Math.PI) / 2; c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.globalAlpha = p; c.fillStyle = fill; c.fillRect(-s, -s, 2 * s, 2 * s); c.beginPath(); c.rect(-s, -s, 2 * s, 2 * s); c.clip(); c.rotate(-Math.PI / 4); c.globalAlpha = 1; c.fillRect(-s, -s, 2 * s, 2 * s); c.restore(); };
-demo('shapes', ({ el, ctx: c, W, H, P }) => {
-  const k = kit(c, P), kind = el.dataset.kind, cols = ['#6f9fd8', '#e0935c', '#7fbf6a', '#9a86d6', '#e07fae', '#4fb3a3'], R = [42, 50, 37, 58, 47, 40], turn = [0, 1, 1, 0, 1, 0], out = ['mse', 'l1', 'p2p', 'known'].includes(kind), names = ['輸入', '正確答案', '網路輸出'].slice(0, out ? 3 : 2), dy = (H - 20) / names.length;
-  return { dur: 2.6, draw(t) {
-    c.clearRect(0, 0, W, H); names.forEach((n, i) => { k.box(190, 10 + i * dy, W - 200, dy - 12, 18, i === 2 ? '#fff7e6' : '#f6f9f8'); k.text(n, 0, 10 + i * dy + dy / 2 + 6, 32, i === 2 ? P.amber : P.ink, 'left', 700); });
-    cols.forEach((col, i) => { const x = 190 + (W - 200) * (i + .5) / 6, tn = kind === 'pair' || kind === 'known' ? 0 : turn[i], y = j => 4 + dy * (j + .5), r = R[i] * Math.min(1, dy / 150); circ(c, x, y(0), r, col);
-      const a = clamp((t - .4 - i * .1) / .3); c.globalAlpha = 1; if (a) sq(c, x, y(1), r * a, tn, col); const b = clamp((t - 1.3 - i * .1) / .3); if (!out || !b) return;
-      if (kind === 'mse') both(c, x, y(2), r * b, col); else if (kind === 'l1') circ(c, x, y(2), r * b, col); else sq(c, x, y(2), r * b, 0, col); });
-  } };
-});
-
 /* one pixel that is 1 when the square is turned and 0 when it is not */
 demo('pixel', ({ el, ctx: c, W, H, P }) => {
   const k = kit(c, P); let p = .5; buttons(el, 'p', v => p = +v); const f = [v => p * (1 - v) ** 2 + (1 - p) * v * v, v => p * Math.abs(1 - v) + (1 - p) * Math.abs(v)], names = ['MSE', 'L1'], cl = [P.green, P.blue];

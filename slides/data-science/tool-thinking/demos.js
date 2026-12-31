@@ -48,11 +48,9 @@ demo('planets', ({ ctx: c, W, H, P }) => { const A = [['金星', .7233, .6152, P
     text(c, `第 ${y.toFixed(1)} 年`, W / 2 + 22, H - 14, 26, P.muted); } }; });
 
 /* ---------- Impossible Dovetail Box：沿對角線滑開 ---------- */
-demo('dovetail', ({ el, ctx: c, W, H, P }) => {
-  const ans = el.closest('.slide').querySelector('[data-step]'); let was = false;   // 答案出現時重播一次
-  new MutationObserver(() => { const now = ans.classList.contains('shown'); if (now && !was) el.click(); was = now; }).observe(ans, { attributes: true, attributeFilter: ['class'] });
+demo('dovetail', ({ ctx: c, W, H, P }) => {
   const S = 250, z0 = .5, zt = .26, a = .13, b = .19;
-  return { dur: 3.4, draw(t, step = 1) { const d = step ? .62 * seg(t, .5, 2.6) : 0; draw(d); },
+  return { dur: 3.4, draw(t) { draw(.62 * seg(t, .5, 2.6)); },
     final() { draw(.62); } };
   function draw(d) { c.clearRect(0, 0, W, H); const ox = W / 2 - 90, oy = 210, q = (x, y, z) => [ox + (x - y) * S * .87, oy + (x + y) * S * .5 - (z - .5) * S * .95];
     const wood = '#f6dfb8', wd = '#e7c48d', wdd = '#d3a866', red = '#c94a5b', rd = '#a83447', rdd = '#8c2738', K = P.ink, dark = '#6f5230';

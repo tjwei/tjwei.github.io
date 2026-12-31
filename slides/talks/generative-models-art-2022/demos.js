@@ -172,19 +172,6 @@ demo('flow', ({ ctx: c, W, H, P }) => {
 /* Exact scores of a Gaussian mixture; used by the score and swiss roll demos */
 const logmix = (x, y, C, a, v) => { let m = 1e18; const D = C.map(q => { const d = (x - a * q[0]) ** 2 + (y - a * q[1]) ** 2; if (d < m) m = d; return d; }); let s = 0, sx = 0, sy = 0; D.forEach((d, i) => { const w = Math.exp(-(d - m) / 2 / v); s += w; sx += w * a * C[i][0]; sy += w * a * C[i][1]; }); return [(sx / s - x) / v, (sy / s - y) / v]; };
 
-/* StyleGAN's sheet of faces, drawn with owls: a column shares the coarse numbers (shape, pose, eyes), a row shares the fine ones (colours) */
-demo('stylegrid', ({ ctx: c, W, H, P }) => {
-  const k = kit(c), shape = [
-    { tilt: 0, wide: 1, ear: .8, eye: 1, beak: 1, belly: 3 }, { tilt: -.12, wide: .82, ear: 1.3, eye: .84, beak: .8, belly: 2 }, { tilt: .06, wide: 1.2, ear: .3, eye: 1.2, beak: .8, belly: 4 },
-    { tilt: .16, wide: .95, ear: .9, eye: 1.05, beak: 1.1, belly: 3, turn: -1, mouth: .5 }, { tilt: -.05, wide: 1.1, ear: 1.1, eye: .9, beak: 1.4, belly: 2, turn: 1 }];
-  const look = [{ body: '#c6dcf3', wing: '#1d5fae', light: '#edf4fc', iris: '#a85a00', bg: '#edf4fc' }, { body: '#f3dba8', wing: '#a85a00', light: '#fff7e6', iris: '#087d66', bg: '#fff7e6' }, { body: '#bfe0d3', wing: '#087d66', light: '#eaf6f1', iris: '#6a45b0', bg: '#eaf6f1' }];
-  return { dur: 4.6, draw(t) { c.clearRect(0, 0, W, H);
-    shape.forEach((s, i) => look.forEach((l, j) => { const q = ease((t - .2 - i * .5 - j * .55) / .5), x = 330 + i * 262, y = 44 + j * 212; if (q <= 0) return; c.globalAlpha = q; k.box(x, y, 250, 200, 14, l.bg); owl(c, x + 125, y + 111, .72, { ...s, ...l }); c.globalAlpha = 1; }));
-    k.text('每一欄：粗的 style 相同，形狀、方向、五官一樣', 330 + 131 * 5 - 6, 30, 27, P.ink, 'center', 700);
-    [['每一列：', P.ink], ['細的 style 相同', P.ink], ['配色一樣', P.muted]].forEach(([s, col], i) => k.text(s, 296, 330 + i * 42, 29, col, 'right', 700));
-  } };
-});
-
 /* Doersch's ring: the same samples before and after g(z) = z/10 + z/|z| */
 demo('ring', ({ ctx: c, W, H, P }) => {
   const k = kit(c), r = rand(12), n = 150, z = Array.from({ length: n }, () => [gauss(r), gauss(r)]), g = ([x, y]) => { const m = Math.hypot(x, y) || 1; return [x / 10 + x / m, y / 10 + y / m]; };
