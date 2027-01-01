@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>大家都知道：視覺小說</title>
+<meta name="description" content="「大家都知道：紅眼睛、藍眼睛，和那句廢話」，一部視覺小說。橘貓阿橘和小滿用小島上的紅藍眼睛謎題，看一件大家都知道的事，有沒有人說出來，為什麼差很多。有立繪、對話框、選項、自動播放、對話紀錄、自製配樂和音效。點一下畫面就往下走。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root{--ink:#221D26;--paper:#FBF3E2;--red:#8A3B2B;--gold:#E9BE6A}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--paper);font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color-scheme:dark;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{min-height:100dvh;margin:auto;display:flex;flex-direction:column;justify-content:center;max-width:calc((100dvh - 60px)*16/9)}
+#stage{position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+canvas{display:block;width:100%;height:auto}
+#title,#ask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+#title{justify-content:flex-start;padding-top:25.5%}#ask{justify-content:center;padding:0 12px 14%}
+[hidden]{display:none!important}
+.opt{min-height:52px;min-width:min(420px,88%);padding:10px 28px;border-radius:14px;background:#FFFBEF;color:#1B2433;border:3px solid var(--red);font-weight:700;font-size:19px}
+.opt:hover{background:#C8691C;color:#fff}
+#title .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#title .opt{min-width:150px}
+#say{display:none}
+#bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;justify-content:center}
+#bar button{min-height:44px;padding:0 14px;border-radius:9px;background:#3A323F}
+#bar button[aria-pressed=true]{background:#C8691C;color:#fff}
+#bar button[data-off]{color:#A79DAB;text-decoration:line-through}
+dialog{width:min(680px,94vw);max-height:84dvh;border:2px solid var(--gold);border-radius:16px;background:#2C2531;color:var(--paper);padding:18px 20px}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 10px;font-size:22px}dialog form{position:sticky;bottom:-18px;background:#2C2531;padding:10px 0}
+dialog form button{min-height:44px;padding:0 22px;border-radius:9px;background:var(--red)}
+#log p{margin:0 0 10px;padding-inline-start:5em;text-indent:-5em}#log b{display:inline-block;width:5em;text-indent:0;color:var(--gold)}
+#chaps button{display:block;width:100%;text-align:start;min-height:44px;background:none;border-bottom:1px solid #ffffff22;padding:6px 4px}#chaps h3{margin:16px 0 4px;color:var(--gold);font-size:17px}
+#stage:fullscreen{display:grid;place-items:center;background:#000}#stage:fullscreen canvas{width:min(100vw,177.78vh)}
+.small #app{justify-content:flex-start;max-width:none}
+.small #say{display:block;min-height:250px;margin:0;padding:16px;background:#2C2531;border-top:3px solid var(--gold);cursor:pointer}
+.small #who{display:inline-block;min-height:30px;padding:1px 14px;border-radius:9px;background:#3F5F7A;font-weight:800;margin-bottom:8px}.small #who:empty{visibility:hidden}
+.small #tx{font-size:20px;line-height:1.65;min-height:5em}
+.small #ask{position:static;padding:0 16px 16px;background:#2C2531}.small #ask .opt{width:100%}
+.small #title{padding-top:24%;gap:8px}.small #title .opt{min-height:44px;font-size:16px;padding:6px 14px;min-width:96px}
+</style></head><body>
+<div id="app"><div id="stage"><canvas id="c" width="1920" height="1080" aria-label="視覺小說畫面"></canvas>
+<div id="title"><div class="row"><button class="opt" id="start">開始</button><button class="opt" id="cont" hidden>繼續</button><button class="opt" id="pick">章節</button></div></div></div>
+<div id="say" aria-live="polite"><span id="who"></span><div id="tx">點「開始」，然後點畫面或這裡往下走。</div></div>
+<div id="ask" hidden></div>
+<div id="bar"><button id="prev">上一句</button><button id="auto" aria-pressed="false">自動</button><button id="hist">紀錄</button><button id="menu">章節</button><button id="mus">音樂</button><button id="sfx">音效</button><button id="full">全螢幕</button></div></div>
+<dialog id="dlog"><h2>對話紀錄</h2><div id="log"></div><form method="dialog"><button>關閉</button></form></dialog>
+<dialog id="dchap"><h2>章節</h2><div id="chaps"></div><form method="dialog"><button>關閉</button></form></dialog>
+<script src="data.js"></script><script src="engine.js"></script><script src="scenes.js"></script><script src="script.js"></script><script src="sound.js"></script><script src="game.js"></script>
+<script>{
+const $=i=>document.getElementById(i),cv=$('c'),ctx=cv.getContext('2d'),G=makeGame(ctx,Path2D,ART,RUN,makeKit,makeScenes,SCRIPT,HOLD);
+let playing=false,last=0,small=false,store={};try{store=JSON.parse(localStorage.getItem('eyes-vn')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('eyes-vn',JSON.stringify(store))}catch(e){}};
+// ---- sound
+let AC=null,mg,sg,cur=null,want=null,songs={},fxs={},musicOn=store.music!==false,sfxOn=store.sfx!==false;
+const raw={};const warm=[...SOUND.fxNames.map(n=>['f',n]),...SOUND.names.map(n=>['s',n])];
+const bake=()=>{const j=warm.shift();if(!j)return;raw[j[1]]=j[0]==='s'?SOUND.song(j[1]):SOUND.fx(j[1]);if(want===j[1])track(want);setTimeout(bake,20)};setTimeout(bake,300);
+const ab=n=>{const x=raw[n];if(!x)return null;const b=AC.createBuffer(1,x.length,SOUND.SR);b.getChannelData(0).set(x);return b};
+function audio(){if(AC){AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}mg=AC.createGain();sg=AC.createGain();mg.gain.value=musicOn?.5:0;sg.gain.value=sfxOn?1:0;mg.connect(AC.destination);sg.connect(AC.destination)}
+function track(n){want=n;if(!AC||cur&&cur.n===n)return;const b=songs[n]||(songs[n]=ab(n));if(!b)return;const t=AC.currentTime;if(cur){cur.g.gain.cancelScheduledValues(t);cur.g.gain.setValueAtTime(cur.g.gain.value,t);cur.g.gain.linearRampToValueAtTime(0,t+1.2);cur.s.stop(t+1.3)}const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1.2);s.connect(g);g.connect(mg);s.start();cur={n,s,g}}
+function fx(n){if(!AC||!sfxOn)return;const b=fxs[n]||(fxs[n]=ab(n));if(!b)return;const s=AC.createBufferSource();s.buffer=b;s.connect(sg);s.start()}
+// ---- game events
+const askBox=$('ask');
+G.ev=(k,a)=>{if(k==='sfx')fx(a);else if(k==='blip')fx(SOUND.blipOf(a));else if(k==='track')track(a);else if(k==='scene'){store.si=a;save()}
+ else if(k==='ask'){askBox.replaceChildren(...a.a.map((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=o[0];b.onclick=e=>{e.stopPropagation();audio();G.choose(i)};return b}));askBox.hidden=false}
+ else if(k==='beat'){if(!a.q)askBox.hidden=true}else if(k==='end'){playing=false;store.si=0;save();$('title').hidden=false;$('cont').hidden=true;$('start').textContent='再看一次'}};
+function layout(){small=innerWidth<720;document.body.classList.toggle('small',small);cv.height=small?800:1080;const host=small?$('say').after(askBox):$('stage').append(askBox);if(!playing)still()}
+function still(){if(small){ctx.save();G.titleScreen();ctx.restore()}else G.titleScreen()}
+function begin(si,bi=0){audio();$('title').hidden=true;askBox.hidden=true;G.enter(si,bi);playing=true;last=performance.now()}
+const go=()=>{audio();if(playing)G.next()};
+$('stage').addEventListener('click',e=>{if(e.target===cv)go()});$('say').onclick=go;
+$('start').onclick=()=>{G.log.length=0;begin(0)};$('cont').onclick=()=>begin(store.si||0);if(store.si>0&&store.si<SCRIPT.length)$('cont').hidden=false;
+$('prev').onclick=()=>{if(playing){askBox.hidden=true;G.back()}};
+const setAuto=v=>{G.auto=v;$('auto').setAttribute('aria-pressed',v)};$('auto').onclick=()=>{setAuto(!G.auto);if(!playing&&!$('title').hidden)begin(0)};
+const mark=()=>{for(const[i,v]of[['mus',musicOn],['sfx',sfxOn]])$(i).toggleAttribute('data-off',!v)};mark();
+$('mus').onclick=()=>{musicOn=!musicOn;store.music=musicOn;save();mark();audio();if(AC)mg.gain.setTargetAtTime(musicOn?.5:0,AC.currentTime,.1)};
+$('sfx').onclick=()=>{sfxOn=!sfxOn;store.sfx=sfxOn;save();mark();audio();if(AC)sg.gain.value=sfxOn?1:0};
+$('hist').onclick=()=>{$('log').replaceChildren(...G.log.map(([n,t])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=n;p.append(b,t);return p}));$('dlog').showModal();$('dlog').scrollTop=1e6};
+const chapters=()=>{const o=[];SCRIPT.forEach((s,i)=>{if(/^ch\d/.test(s[0])){const h=document.createElement('h3');h.textContent=s[2][0][1];o.push(h);return}const b=document.createElement('button');b.textContent=NAME[s[0]]||s[0];b.onclick=()=>{$('dchap').close();begin(i)};o.push(b)});$('chaps').replaceChildren(...o);$('dchap').showModal()};
+$('menu').onclick=$('pick').onclick=chapters;
+$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('stage').requestFullscreen?.().catch(()=>{})};
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if((e.key===' '||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();go()}if(e.key==='ArrowRight')go();if(e.key==='ArrowLeft')$('prev').click();if(e.key==='a')$('auto').click()});
+function frame(n){const d=Math.min(.1,(n-last)/1000)||0;last=n;if(playing&&!document.querySelector('dialog[open]')){G.tick(d);if(playing){G.draw(!small,false);if(small){const b=G.list[G.bi],t=b.q||b.tx.slice(0,Math.floor(G.n));if($('tx').textContent!==t)$('tx').textContent=t;const w=G.speaker(b.sp).name;if($('who').textContent!==w)$('who').textContent=w}}}else if(!playing&&!$('title').hidden){G.K.T+=d;still()}requestAnimationFrame(frame)}
+addEventListener('resize',layout);layout();requestAnimationFrame(frame);
+const all=[...new Set(JSON.stringify(SCRIPT)+makeScenes+makeGame)].filter(c=>c>'\x7f').join('');for(const w of[500,600,700,800,900])document.fonts?.load(w+' 40px "Noto Sans TC"',all).catch(()=>{});
+}</script></body></html>
