@@ -1,0 +1,38 @@
+/* The playground: play one game step by step (and vote yourself), or run thousands with your own settings. It sits in a dialog over the story. */
+function makeLab(root){
+const D={n:12,w:3,seer:0,speak:'3',fake:0,check:1,guard:0,vote:'lot',tell:50,follow:0};
+const $=q=>root.querySelector(q),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const cv=$('#lc'),cx=cv.getContext('2d'),K=makeKit(cx,Path2D,ART),Z=makeRing(K,cx);
+let S={...D},V,seed=1,phase='night',auto=false,wait=0,peek=false,anim={},last=null,lt=9,nt=0,job=0,runs=[],hover=-1;
+const pars=()=>({n:S.n,w:S.w,seer:S.seer,speak:S.speak==='found'?'found':+S.speak,fake:S.seer?S.fake:0,check:S.check,guard:S.seer?S.guard:0,vote:S.vote,tell:S.tell/100,follow:S.follow/100});
+const nm=i=>(i+1)+' 號',roleName=i=>({w:'狼',s:'先知',g:'守衛',v:'村民'})[V.role[i]],shown=i=>peek||V.over||(!V.alive[i]&&S.check);
+const say=s=>{$('#lmsg').textContent=s};
+function reset(keep){if(!keep)seed=1+Math.floor(Math.random()*1e6);V=makeGameOf({...pars(),seed});phase='night';anim={};last=null;lt=9;setAuto(false);say('按「下一步」，天黑。');num()}
+function setAuto(v){auto=v;wait=0;$('#lplay').textContent=v?'暫停':'自動玩'}
+function num(){const a=V.alive.filter(Boolean).length,w=V.alive.filter((x,i)=>x&&V.role[i]==='w').length;$('#lalive').textContent=a;$('#lwolf').textContent=peek||V.over||S.check?w:'？';$('#lday').textContent=V.day;$('#lodds').textContent=S.vote==='lot'&&!S.seer?Math.round(1000*exact(S.n,S.w))/10+'%':'—'}
+function over(){if(!V.over)return'';setAuto(false);return V.over==='v'?' 狼都出局了，村民贏！':' 剩下的村民沒有比狼多，狼人贏。'}
+function step(pick=-1){if(V.over)return reset();if(phase==='night'){last=V.night();phase='day';if(last.dead>=0)anim[last.dead]=0;say((last.dead>=0?`天亮了，${nm(last.dead)}出局（${S.check?roleName(last.dead):'身分沒有公開'}）。`:'天亮了，昨晚守衛擋下來了，沒有人出局。')+(over()||' 換大家投票：按「下一步」，或自己點一個人請他出去。'))}
+ else{last=V.dayf(pick);phase='night';anim[last.out]=0;const sp=last.spoke?`先知（${nm(V.S)}）開口了${last.claim!=null?`，${nm(last.claim)}也說自己才是先知`:''}。`:'';const why={lot:'抽籤抽到',known:'先知查到',two:'兩個先知裡猜一個：',fake:'假先知被認出來了：',misled:'大家聽了假先知的話，請出',own:'投票結果：',share:'線索加起來最可疑的是',you:'你請出了'}[last.why]||'';say(sp+why+nm(last.out)+`（${S.check||peek?roleName(last.out):'身分沒有公開'}）。`+over())}
+ lt=0;num()}
+const VN={lot:'抽籤',own:'各投各的',share:'攤開來加'};
+const label=()=>`${S.n} 人 ${S.w} 狼・${VN[S.vote]}${S.vote!=='lot'?`・馬腳 ${S.tell}`:''}${S.vote==='own'&&S.follow?`・跟票 ${S.follow}%`:''}${S.seer?`・先知${S.speak==='found'?'查到就說':S.speak==='0'?'不說':`第 ${S.speak} 天說`}`:''}${S.seer&&S.fake?'・有假先知':''}${!S.check?'・不翻牌':''}${S.seer&&S.guard?'・守衛':''}`;
+function many(){const me=++job,N=2000,o=pars(),lb=label();let k=0,c=0;const go=()=>{if(me!==job)return;const t=performance.now();while(k<N&&performance.now()-t<30){k++;if(makeGameOf({...o,seed:k+7e5}).run().over==='v')c++}if(k<N){$('#lavg').textContent=`跑了 ${k} 場……`;return setTimeout(go,0)}$('#lavg').textContent=`${N} 場裡，村民贏了 ${(100*c/N).toFixed(1)}%。換個設定再跑，可以比較。`;runs.unshift([lb,100*c/N]);runs=runs.slice(0,6);$('#lruns').replaceChildren(...runs.map(([a,v])=>{const r=el('div','lrun'),b=el('i');b.style.width=v+'%';const w=el('div','lbar');w.append(b);r.append(el('span','',a),el('b','',v.toFixed(1)+'%'),w);return r}))};go()}
+function change(k,v){S[k]=v;job++;$('#lavg').textContent='';if(k==='n'&&S.w>=S.n/2)S.w=Math.ceil(S.n/2)-1;panel();reset(true);link()}
+function slider(k,name,a,b,st,fm){const l=el('label','lrow'),o=el('output','',fm(S[k])),i=el('input');i.type='range';i.min=a;i.max=b;i.step=st;i.value=S[k];i.oninput=()=>{o.textContent=fm(+i.value)};i.onchange=()=>change(k,+i.value);l.append(el('span','',name),o,i);return l}
+function choice(k,name,opts){const l=el('label','lrow'),s=el('select');for(const[v,t]of opts){const o=el('option','',t);o.value=v;s.append(o)}s.value=S[k];s.onchange=()=>change(k,typeof D[k]==='number'?+s.value:s.value);l.append(el('span','',name),s);return l}
+function panel(){const yn=(a,b)=>[[0,a],[1,b]],p=[el('h3','','人數'),slider('n','全部的人',4,40,1,v=>v+' 人'),slider('w','狼',1,Math.min(12,Math.ceil(S.n/2)-1),1,v=>v+' 隻'),choice('check','出局時翻牌',[[1,'翻牌'],[0,'不翻牌']]),el('h3','','怎麼投票'),choice('vote','投票方式',[['lot','抽籤'],['own','各投各的'],['share','線索攤開來加']])];
+ if(S.vote!=='lot')p.push(slider('tell','狼人露出的馬腳',0,100,5,v=>v===0?'沒有':v+''));if(S.vote==='own')p.push(slider('follow','村民跟票的機會',0,100,5,v=>v+'%'));
+ p.push(el('h3','','先知'),choice('seer','有沒有先知',yn('沒有','有')));if(S.seer)p.push(choice('speak','什麼時候說',[['1','第 1 天'],['2','第 2 天'],['3','第 3 天'],['4','第 4 天'],['5','第 5 天'],['6','第 6 天'],['found','查到狼就說'],['0','都不說']]),choice('fake','狼人假裝先知',yn('不會','會')),choice('guard','守衛（不能連兩晚守）',yn('沒有','有')));$('#lset').replaceChildren(...p)}
+const link=()=>{const q=Object.keys(D).filter(k=>S[k]!==D[k]).map(k=>k+'='+S[k]);$('#lopen').href='#lab'+(q.length?'&'+q.join('&'):'')};
+const set=o=>{S={...D,...o};job++;$('#lavg').textContent='';panel();reset();link()};
+$('#lplay').onclick=()=>{if(V.over)reset();setAuto(!auto)};$('#lstep').onclick=()=>{setAuto(false);step()};$('#lnew').onclick=()=>reset();$('#lmany').onclick=many;$('#ldef').onclick=()=>set({});$('#lpeek').onclick=()=>{peek=!peek;$('#lpeek').setAttribute('aria-pressed',peek);num()};
+if(window.top!==window.self)$('#lopen').hidden=true;
+const RG=()=>({n:S.n,x:644,y:366,rx:540,ry:262,s:Math.min(1,15/S.n+.14)*(S.n>28?.86:1)});
+const at_=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*cv.width/b.width,y=(e.clientY-b.top)*cv.height/b.height,o=RG();let m=-1,d=80*o.s+14;for(let i=0;i<S.n;i++){if(!V.alive[i])continue;const p=Z.pos(i,S.n,o.x,o.y,o.rx,o.ry),q=Math.hypot(p[0]-x,p[1]-y);if(q<d){d=q;m=i}}return m};
+cv.onclick=e=>{const i=at_(e);if(i>=0&&phase==='day'&&!V.over){setAuto(false);step(i)}};cv.onmousemove=e=>{hover=phase==='day'&&!V.over?at_(e):-1;cv.style.cursor=hover>=0?'pointer':'default'};
+function tick(d){K.T+=d;lt+=d;if(auto&&!V.over){wait+=d;if(wait>1.9){wait=0;step()}}for(const i in anim)anim[i]=Math.min(1,anim[i]+d*1.6);const tg=phase==='night'&&!V.over&&(lt>1.6||V.day===0)?1:0;nt+=(tg-nt)*Math.min(1,d*3);
+ cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;Z.field(nt,{x:0,y:0,w:cv.width,h:cv.height,plain:1});cx.fillStyle=`rgba(${nt>.5?'38,50,78':'190,212,160'},.75)`;cx.beginPath();cx.ellipse(644,400,760,330,0,0,7);cx.fill();const o=RG();Z.fire(o.x,o.y+40,.95);
+ Z.ring(o,i=>{const gone=!V.alive[i],kn=shown(i),open=V.open&&(i===V.S||i===V.claim);return{gone:gone?anim[i]??1:0,wolf:kn&&V.role[i]==='w'?1:0,tag:open?'先知？':kn&&V.role[i]==='s'?'先知':kn&&V.role[i]==='g'?'守衛':gone&&kn&&V.role[i]==='v'&&S.n<=20?'村民':''+(i+1),tagc:open||V.role[i]==='s'&&shown(i)?'#7A5AA6':kn&&V.role[i]!=='w'&&(gone||V.role[i]==='g')?'#3F7F5F':'#4A4550',ring:hover===i?'#C8691C':V.open&&V.claim===null&&V.alive[i]&&V.good.has(i)?'#3F7F5F':null,shut:nt>.6&&!(kn&&V.role[i]==='w'),m:phase==='day'?'think':'neutral'}});
+ if(last&&last.votes&&lt<6){const P=i=>Z.pos(i,S.n,o.x,o.y,o.rx,o.ry);K.al(Math.min(1,6-lt),()=>{for(const i in last.votes){const t=last.votes[i];if(t>=0)Z.arrow(P(+i),P(t),K.out(lt/.7),peek&&V.role[i]==='w'?'#D9412B':'rgba(63,95,122,.7)',peek&&V.role[i]==='w'?7:4,62*o.s)}})}}
+function fromHash(h){const o={};for(const p of h.replace(/^#lab&?/,'').split('&')){const[k,v]=p.split('=');if(!(k in D)||v===undefined)continue;if(k==='vote'){if(VN[v])o.vote=v}else if(k==='speak'){if(/^([0-6]|found)$/.test(v))o.speak=v}else if(v!==''&&isFinite(v)){const[a,b]={n:[4,40],w:[1,12],tell:[0,100],follow:[0,100]}[k]||[0,1];o[k]=Math.round(Math.max(a,Math.min(b,+v)))}}const n=o.n||D.n;o.w=Math.min(o.w||D.w,Math.ceil(n/2)-1);return o}
+return{set,tick,fromHash,get V(){return V}}}
