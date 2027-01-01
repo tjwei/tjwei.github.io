@@ -7,6 +7,9 @@
 - [AI 對程式、科學、數學、藝術的影響 — 靜態版](olympiad-ai-2027/static/)
 - [DevFest Taipei 2026：我用 AI 參與了藝術展覽](devfest2026/)
 
+## 互動作品
+- [一顆球的社會：資訊與真相的傳遞（視覺小說）](ball-society/)
+
 ## 教學與課程
 - [數論之旅](number-theory/)
 - [從數奧巧思到可停機算法](number-theory-2027/)
