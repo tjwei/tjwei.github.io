@@ -1,0 +1,96 @@
+/* The walk through the machines. Step: {w speaker, t text, m machine, S settings, st state, do: [request, test(value, turns since the step began, state, settings)], q: [question, [[option, right?, reply]]], img, demo}
+   w: M = 阿橘 (the cat), G = 小滿 (the girl), '' = narration. */
+const CH=[
+['Prologue','Something in your palm',[
+ {w:'G',t:'What’s this? A pepper mill?',img:['curta-side.jpg','Larry McElhiney, CC BY-SA 2.5']},
+ {w:'M',t:'It’s called a Curta, and it’s a calculator. No electricity, no battery. Inside, it’s all gears.',img:['curta-top.jpg','Larry McElhiney, CC BY-SA 2.5']},
+ {w:'G',t:'But gears can’t even read. How can they do arithmetic?',img:['curta-top.jpg','Larry McElhiney, CC BY-SA 2.5']},
+ {w:'M',t:'We’ll start with one wheel and build the whole thing, step by step. The crank is yours.',m:'chain',S:{k:1},st:{R:[0]}}]],
+['1','One wheel',[
+ {w:'M',t:'One wheel with ten teeth, marked 0 to 9. Turn the crank once, and it moves one step.',m:'chain',S:{k:1},st:{R:[0]},do:['turn 3 times',(v,n)=>n>=3]},
+ {w:'G',t:'It moved three steps, so it added three!'},
+ {w:'M',t:'Right. Now add 8 and see what you get.',m:'chain',S:{k:1},st:{R:[3]},do:['turn 8 more times',(v,n)=>n>=8]},
+ {w:'G',t:'3 plus 8 is 11, but all it says is 1. Where did the ten go?'}]],
+['2','The carry',[
+ {w:'M',t:'Let’s put another wheel next to it. When the right one has gone all the way around, that red finger pushes the left one by one step.',m:'chain',S:{k:3,how:'gear'},st:{R:[8,9,1]},do:['turn twice and watch the push',(v,n)=>n>=2]},
+ {w:'M',t:'Good. Now five wheels in a row, set to 99999.',m:'chain',S:{k:5,how:'gear'},st:{R:[9,9,9,9,9]},q:['What happens if we add one more?',[['Only the one on the right moves',0,'When the right one moves, it pushes the second, and the second pushes the third…'],['All five move at once',1,'Right. Each one pushes the next, all crammed into the same instant.']]]},
+ {w:'M',t:'Try it, and keep an eye on the row at the bottom: that’s how hard your hand has to push.',do:['turn once; you can stop halfway',(v,n)=>n>=1]},
+ {w:'M',t:'Five wheels take five times the force. Add more digits, and either you can’t push it at all or you break the machine. Every early calculator had to face this trouble.'},
+ {w:'M',t:'In 1642, Pascal’s answer was this: while a wheel turns, let it slowly lift a weight. When it’s time to carry, the weight drops and pushes the next wheel.'},
+ {w:'G',t:'So you save up the force first!'},
+ {w:'M',t:'There’s another idea: first just remember “carry here”, and catch up a moment later, one digit at a time. The difference engine and the Curta, which we’ll meet later, both do that.',m:'chain',S:{k:5,how:'wait'},st:{R:[9,9,9,9,9]},do:['add one to 99999 again',(v,n)=>n>=1]},
+ {w:'G',t:'It only pushes one at a time, so my hand doesn’t get tired.'},
+ {w:'M',t:'Remember first, do it a moment later. Keep that trick in mind.'}]],
+['3','The stepped drum',[
+ {w:'G',t:'But to add 7, I have to turn seven times. That’s tiring.'},
+ {w:'M',t:'Then we need a way to make one turn move it exactly seven steps.'},
+ {w:'G',t:'How about a wheel with only seven teeth?'},
+ {w:'M',t:'And when you want to add 3? You can’t take it apart and swap the wheel every time.'},
+ {w:'M',t:'In the 1670s, Leibniz thought of a drum. It has nine teeth, each one longer than the last.',m:'drums',S:{k:1,d:[7,0,0],red:0,lift:0,plus:0},st:{R:[0],p:0},do:['turn once and count the teeth it meets',(v,n)=>n>=1]},
+ {w:'M',t:'The small gear beside it can move up and down.',q:['If you move the small gear to step 4, how many steps does it move in one turn?',[['4 steps',1,'Right. At that height, only four teeth can reach it.'],['9 steps',0,'The drum does have nine, but at that height only four of them can reach it.']]]},
+ {w:'M',t:'Change it to any number you like.',S:{d:[4,0,0]},do:['pick another number and turn once',(v,n,s,S)=>n>=1]},
+ {w:'G',t:'So “how much to add” becomes “how high to move”!'},
+ {w:'M',t:'Put three drums side by side, and one turn adds a three-digit number.',m:'drums',S:{k:3,d:[3,2,1],red:0,lift:0,plus:0},st:{R:[0,0,0,0,0],p:0},do:['turn once',(v,n)=>n>=1]},
+ {w:'M',t:'And 123 × 12? You could turn twelve times, of course. But that whole row on top, the carriage, can shift over by one place. After that, one turn adds 1230.',m:'drums',S:{k:3,d:[3,2,1],red:0,lift:0,plus:0},st:{R:[0,0,0,0,0],p:0},do:['make 1476: turn twice, shift by one place, turn once more',v=>v===1476]},
+ {w:'G',t:'Done in three turns!'},
+ {w:'M',t:'This drum worked so well that calculators went on using it for more than two hundred years.'}]],
+['4','All it can do is add',[
+ {w:'M',t:'In the nineteenth century, sailors, astronomers and engineers all looked things up in tables. Whole books of numbers, and every one worked out by a person.'},
+ {w:'G',t:'One mistake, and the ship ends up in the wrong place.'},
+ {w:'M',t:'So Charles Babbage thought: why not let a machine do the calculating, and the printing, too?'},
+ {w:'G',t:'But a machine can only add, and those tables have squares in them, and even cubes.'},
+ {w:'M',t:'Look at the squares: 0, 1, 4, 9, 16, 25.',m:'table',S:{s:0}},
+ {w:'M',t:'Subtract each one from the next, and you get 1, 3, 5, 7, 9.',S:{s:1}},
+ {w:'M',t:'Subtract once more, and they’re all 2.',S:{s:2}},
+ {w:'M',t:'So let’s do it backward. Start from the 2s and keep adding your way back, and you get the squares. Not a single multiplication.',S:{s:3}},
+ {w:'M',t:'As a machine, it looks like this. Every column is a number. Turn once, and each column is added into the one on its right.',m:'diff',S:{f:'sq'},do:['turn 5 times',(v,n)=>n>=5]},
+ {w:'G',t:'They really are squares!'},
+ {w:'M',t:'Another formula: x² + x + 41. We only have to change the few numbers it starts with.',m:'diff',S:{f:'prime'},do:['turn 6 times',(v,n)=>n>=6]},
+ {w:'G',t:'41, 43, 47, 53, 61, 71, 83… They’re all primes!'},
+ {w:'M',t:'They are, all the way up to x = 39. At 40, not any more. The machine doesn’t know what a prime is. It just keeps adding.'},
+ {w:'M',t:'The British government gave Babbage more than 17,000 pounds. After twenty years it still wasn’t finished, and in 1842 the project was stopped.'},
+ {w:'M',t:'Later he drew a better design. In 1991, the Science Museum in London built the calculating part from his drawings. About eight thousand parts, five tonnes in all. And it really works.'},
+ {w:'G',t:'A hundred and forty years late!'}]],
+['5','Subtraction that turns forward',[
+ {w:'G',t:'So we have addition, and multiplication, too. For subtraction, you just turn it backward, right?',m:'drums',S:{k:1,d:[7,0,0],red:0,lift:0,plus:0},st:{R:[0],p:0}},
+ {w:'M',t:'Some machines really do turn backward. But then the carry has to work backward, too.'},
+ {w:'M',t:'There’s a way to keep adding forward and still end up subtracting. Take 52 minus 17. Subtract each digit from 9, and 17 turns into 82.'},
+ {w:'M',t:'52 plus 82 is 134. Add 1 more: 135. Drop the 1 at the front, and there’s 35.'},
+ {w:'G',t:'52 minus 17 really is 35!'},
+ {w:'M',t:'You add 99, subtract 17 and add 1, so all in all you’ve added 100 too much. Drop the hundreds digit, and it comes out just right.'},
+ {w:'M',t:'On the drum, you slip a second set of teeth in between the first. Those are the red ones. Where there are 7 gold teeth, there are 2 red ones right beside them.',m:'drums',S:{k:1,d:[7,0,0],red:1,lift:0,plus:0},st:{R:[0],p:0}},
+ {w:'M',t:'Lift the drum just a little, and the small gear meets the red ones instead.',do:['set the crank to “Up” and turn once',(v,n,s,S)=>n>=1&&+S.lift===1]},
+ {w:'M',t:'Now all three drums. We have 452 and want to subtract 178. The places in front that have no drum have to add 9, too. And the one on the far right adds 1 more.',m:'drums',S:{k:3,d:[8,7,1],red:1,lift:1,plus:1},st:{R:[2,5,4,0,0],p:0},do:['turn once',(v,n)=>n>=1]},
+ {w:'G',t:'274, that’s right! And from start to finish, it only ever turned forward.'}]],
+['6','Just one drum',[
+ {w:'M',t:'So far, all these machines sit on a desk. For eight digits, you need eight drums.'},
+ {w:'M',t:'In the 1930s there was an engineer in Vienna, Curt Herzstark. He wanted to build one that fits in a pocket.'},
+ {w:'M',t:'In one turn, a drum touches its small gear only for a moment. The rest of the time it’s just spinning idly.',q:['So how could you save space?',[['Make the drums smaller',0,'That helps a little, but you still need eight. His idea went further.'],['Use just one, and take turns',1,'Right. That’s exactly what he thought.']]]},
+ {w:'M',t:'Put one drum right in the middle, and let all the places stand around it in a circle. This is how it looks from above.',m:'round',S:{d:[3,2,1,0,0,0,0,0]},st:{v:0},do:['turn once, slowly',(v,n)=>n>=1]},
+ {w:'G',t:'It adds one place after another, taking turns! And the carry?'},
+ {w:'M',t:'Watch the red tooth that follows behind. If a place has been marked “carry here”, the tooth pushes it one more step as it comes by.',m:'round',S:{d:[9,9,9,9,9,9,9,9]},st:{v:1},do:['turn once: 1 plus 99,999,999',(v,n)=>n>=1]},
+ {w:'G',t:'It’s “remember first, do it a moment later” again!'},
+ {w:'',t:'In 1938, Germany annexed Austria. Herzstark’s father was Jewish.',img:['curta-side.jpg','Larry McElhiney, CC BY-SA 2.5'],q_:1,quiet:1},
+ {w:'',t:'In 1943 he was arrested and sent to the Buchenwald concentration camp. The Nazis knew that he had this design, and told him to draw it.',img:['curta-side.jpg','Larry McElhiney, CC BY-SA 2.5'],quiet:1},
+ {w:'',t:'There he drew the plans in pencil. In April 1945 American troops reached the camp. He had survived.',img:['curta-side.jpg','Larry McElhiney, CC BY-SA 2.5'],quiet:1},
+ {w:'',t:'In 1948 the calculator went into production in Liechtenstein. Its name was Curta.',img:['curta-side.jpg','Larry McElhiney, CC BY-SA 2.5'],quiet:1}]],
+['7','Curta',[
+ {w:'M',t:'Now you know every part of it. The sliders on the side decide how high the small gears go. The crank on top turns the one drum in the middle.',m:'curta',S:{d:[0,0,0,0,0,0,0,0],lift:0,rev:0},st:{}},
+ {w:'M',t:'The black windows are the result. The white windows count your turns.',do:['set any number and turn once',(v,n)=>n>=1]},
+ {w:'M',t:'Let’s do 123 × 45. Turn 5 times, shift the carriage by one place, then turn 4 more times. Do it yourself, or let it show you.',m:'curta',S:{d:[3,2,1,0,0,0,0,0],lift:0,rev:0},st:{},demo:'mul',do:['make 5535',v=>v===5535]},
+ {w:'G',t:'Just nine turns! And the white windows say exactly 45.'},
+ {w:'M',t:'And division? You keep subtracting until you can’t subtract any more, and see how many times you did. Let’s do 355 ÷ 113.',m:'curta',S:{d:[3,1,1,0,0,0,0,0],lift:1,rev:1},st:{R:[0,0,0,0,0,5,5,3,0,0,0],p:5},demo:'div',do:['watch the demo, or do all 23 turns yourself',(v,n,s)=>MX.num(s.N)===314159]},
+ {w:'G',t:'3, 1, 4, 1, 5, 9… That’s pi!'},
+ {w:'M',t:'355 divided by 113 is extremely close to pi. If you want more digits, you need a different formula, and many, many more turns. Some people really do that.'}]],
+['Epilogue','Who is doing the arithmetic?',[
+ {w:'M',t:'In the early 1970s, electronic calculators for your pocket came along, and the Curta went out of production. About 140,000 had been made in all.',m:'curta',S:{d:[0,0,0,0,0,0,0,0],lift:0,rev:0},st:{}},
+ {w:'G',t:'So, can that pile of gears do arithmetic or not?'},
+ {w:'M',t:'From beginning to end, a wheel can only move one step, and then one more step.'},
+ {w:'M',t:'How much to add: how high to move. Need to carry? Remember it first. Need to subtract? Switch to another set of teeth and add forward. It was people who thought of all that.'},
+ {w:'G',t:'And then it all went into the palm of one hand.'},
+ {w:'M',t:'Mm. The crank is still yours. Work out anything you like.',end:1}]]
+];
+const DEMO={mul:[...Array(5).fill('t'),'>',...Array(4).fill('t')],div:['t','t','t','<','t','<','t','t','t','t','<','t','<','t','t','t','t','t','<',...Array(9).fill('t')]};
+const FREE=[['chain','Wheels and the carry',{k:5,how:'gear'},[9,9,9,9,8]],['drum','One stepped drum',{k:1,d:[7,0,0],red:0,lift:0,plus:0}],['drums','Three drums with a carriage',{k:3,d:[3,2,1],red:0,lift:0,plus:0}],['diff','The difference engine',{f:'sq'}],['minus','Subtraction that turns forward',{k:3,d:[8,7,1],red:1,lift:1,plus:1},[2,5,4,0,0]],['round','One drum, taking turns',{d:[9,9,9,9,9,9,9,9]}],['curta','Curta',{d:[3,2,1,0,0,0,0,0],lift:0,rev:0}]];
+const FM={drum:'drums',minus:'drums'};
+if(typeof module!=='undefined')module.exports={CH,DEMO,FREE,FM};
