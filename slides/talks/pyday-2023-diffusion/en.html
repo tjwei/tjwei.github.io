@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusion Generative Models: Principles and Applications | Tzer-jen Wei</title>
+<meta name="deck" content="Diffusion generative models: principles and applications">
+<link rel="up" href="../en.html">
+<link rel="alternate" hreflang="zh-Hant-TW" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css?v=2">
+<style>
+/* used only in this deck:  gal = row of square pictures;  signs = four overlapping pictures;  hrow = pictures of one height;  ui = mock-up of a web interface;  flow = diagram as wide as the slide;  eq = box around a formula;  algo = algorithm listing */
+.gal{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:24px}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:2px solid var(--line);display:block}
+svg.flow{width:100%;height:auto;max-height:640px}
+.ui{border:3px solid var(--line);border-radius:18px;display:grid;grid-template-columns:1.25fr 1fr;gap:26px;padding:28px;background:var(--gray-bg);font-size:27px}
+.ui .f{background:#fff;border:2px solid var(--line);border-radius:10px;padding:12px 18px}.ui .f b{font-size:23px;color:var(--muted);display:block}
+.ui .go{background:var(--green);color:#fff;border-radius:10px;text-align:center;font-weight:700;padding:14px}
+.ui .sl{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--green) var(--v),var(--line) var(--v));margin-top:10px}
+.slide>.body.fill{gap:24px}.body>pre{flex:none}
+.eq{background:var(--gray-bg);border:2px solid var(--line);border-radius:18px;padding:18px 30px;text-align:center}
+.algo{border:solid var(--ink);border-width:4px 0;padding:14px 10px;font-size:29px}.algo p{font-size:29px;line-height:1.4;padding:5px 8px;margin:0}.algo .t{border-bottom:2px solid var(--ink);margin-bottom:8px}.algo .i{padding-left:60px}.algo .hot{background:var(--amber-bg);border-radius:8px}.algo .c{float:right;color:var(--muted);font-size:25px}
+.robots{display:flex;gap:18px;justify-content:center}.robots img{height:var(--h,262px);width:calc(var(--h,262px)*var(--w));object-fit:cover;border-radius:14px;display:block}
+.signs{position:relative;width:1300px;height:689px;margin:0 auto}.signs .statement{position:absolute;left:310px;top:30px;width:680px;text-align:center;font-size:50px}.signs img{position:absolute;box-shadow:0 6px 24px #142b2833}
+.hrow{display:flex;gap:24px;justify-content:center}.hrow img{height:var(--h);width:auto;border-radius:14px}
+.gamma{display:grid;grid-template-columns:1fr 620px;border:3px solid var(--blue-line);border-radius:28px;overflow:hidden;background:var(--violet-bg);align-items:center}.gamma>div{padding:30px 44px}.gamma h3{font-size:50px;margin-bottom:22px}.gamma p{font-size:29px;line-height:1.45}.gamma canvas{border-radius:0}
+.castle{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 14px}.castle figure{gap:4px}.castle img{border-radius:8px;height:308px;width:auto}
+.api{display:flex;flex-direction:column;gap:14px}.api p{display:flex;align-items:center;gap:26px;border:2px solid var(--green-line);background:var(--green-bg);border-radius:12px;padding:11px 14px}.api b{background:var(--green);color:#fff;border-radius:8px;width:130px;text-align:center;font-size:27px;padding:5px 0}.api .get{border-color:var(--blue-line);background:var(--blue-bg)}.api .get b{background:var(--blue)}
+.mt,svg .mt{font-family:KaTeX_Math,KaTeX_Main,Georgia,serif;font-style:italic}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <svg class="art" viewBox="0 0 640 680" aria-hidden="true">
+    <circle cx="330" cy="330" r="300" fill="#edf4fc"/>
+    <path d="M360 420L310 580M560 420L610 580M460.0 430V550" stroke="#a85a00" stroke-width="15" stroke-linecap="round"/><rect x="330" y="150" width="260" height="280" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><svg x="333" y="153" width="254" height="274" viewBox="0 0 254 274"><rect width="254" height="274" fill="#edf4fc"/><circle cx="188" cy="62" r="30" fill="#e8b04a"/><path d="M0 200L70 90L130 180L170 130L254 220V274H0z" fill="#bfe0d3"/><path d="M0 210Q60 190 120 214T254 206V274H0z" fill="#c6dcf3"/></svg><circle cx="379" cy="202" r="8" fill="#087d66"/><circle cx="433" cy="188" r="8" fill="#6a45b0"/><circle cx="367" cy="186" r="7" fill="#1d5fae"/><circle cx="354" cy="272" r="9" fill="#087d66"/><circle cx="446" cy="324" r="8" fill="#087d66"/><circle cx="406" cy="265" r="10" fill="#087d66"/><circle cx="404" cy="198" r="7" fill="#6a45b0"/><circle cx="357" cy="242" r="9" fill="#1d5fae"/><circle cx="355" cy="309" r="6" fill="#087d66"/><circle cx="403" cy="180" r="5" fill="#1d5fae"/><circle cx="398" cy="299" r="9" fill="#b3364a"/><circle cx="407" cy="279" r="6" fill="#1d5fae"/><circle cx="419" cy="226" r="8" fill="#6a45b0"/><circle cx="397" cy="251" r="7" fill="#6a45b0"/><circle cx="450" cy="194" r="7" fill="#e8b04a"/><circle cx="360" cy="288" r="5" fill="#142b28"/><circle cx="352" cy="306" r="9" fill="#e8b04a"/><circle cx="381" cy="253" r="7" fill="#b3364a"/><circle cx="351" cy="188" r="6" fill="#142b28"/><circle cx="416" cy="179" r="9" fill="#142b28"/><circle cx="406" cy="337" r="7" fill="#142b28"/><circle cx="386" cy="334" r="5" fill="#b3364a"/><circle cx="382" cy="319" r="7" fill="#1d5fae"/><circle cx="427" cy="197" r="6" fill="#b3364a"/><circle cx="443" cy="290" r="6" fill="#b3364a"/><circle cx="403" cy="388" r="9" fill="#6a45b0"/><circle cx="374" cy="269" r="7" fill="#b3364a"/><circle cx="447" cy="202" r="6" fill="#1d5fae"/><circle cx="415" cy="167" r="9" fill="#1d5fae"/><circle cx="372" cy="165" r="7" fill="#e8b04a"/><circle cx="410" cy="245" r="6" fill="#6a45b0"/><circle cx="447" cy="330" r="9" fill="#b3364a"/><circle cx="441" cy="362" r="9" fill="#6a45b0"/><circle cx="386" cy="265" r="6" fill="#142b28"/><circle cx="387" cy="212" r="10" fill="#b3364a"/><circle cx="362" cy="250" r="5" fill="#087d66"/><circle cx="405" cy="300" r="10" fill="#6a45b0"/><circle cx="347" cy="386" r="8" fill="#1d5fae"/><circle cx="413" cy="407" r="8" fill="#b3364a"/><circle cx="357" cy="380" r="10" fill="#b3364a"/><circle cx="396" cy="243" r="6" fill="#142b28"/><circle cx="381" cy="231" r="9" fill="#1d5fae"/><circle cx="400" cy="216" r="10" fill="#e8b04a"/><circle cx="360" cy="302" r="5" fill="#6a45b0"/><circle cx="376" cy="327" r="5" fill="#e8b04a"/><circle cx="400" cy="395" r="7" fill="#1d5fae"/><rect x="312" y="426" width="296" height="22" rx="9" fill="#a85a00" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M250 404L372 320" stroke="#a85a00" stroke-width="13" stroke-linecap="round"/><path d="M362 312l34 -16l-14 34z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(152 350) scale(1.0)">
+      <path d="M-58 96Q-101 132 -96 140" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-96" cy="140" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q102 91 98 58" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="98" cy="58" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#1d5fae" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-18 6q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <g><ellipse cx="60" cy="506" rx="62" ry="40" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="36" cy="496" r="10" fill="#b3364a"/><circle cx="64" cy="486" r="10" fill="#087d66"/><circle cx="88" cy="504" r="10" fill="#6a45b0"/></g>
+    <path d="M104 262q48 -52 104 -8q-10 16 -52 14t-52 -6z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M30 580H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="eyebrow">Talk · PyDay 2023</p>
+  <h1>Diffusion<br>Generative Models</h1>
+  <p class="sub">Principles and applications: from tools on your own computer to the models behind them</p>
+  <div class="rule"></div>
+  <p class="by"><b>Tzer-jen Wei</b>&emsp;NYCU</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Today’s topic</p>
+  <h2>Diffusion generative models</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2">
+      <div class="stack"><p class="statement">Take away some noise,<br>take away some more,<br>and there’s the picture</p><p class="muted">This is the noising formula played backwards: each frame is computed from \( x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon \).</p></div>
+      <canvas data-demo="emerge" width="800" height="720" style="margin:0 auto"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">2023 NCCU PyDay</p>
+  <h2>AI text to image</h2>
+  <div class="body fill">
+    <div class="signs">
+      <img src="img/sign-1.webp" alt="A person holding a sign that says PyyDay 2023" style="left:5px;top:8px;width:288px;height:288px">
+      <img src="img/sign-3.webp" alt="A person holding a sign that says I ♥VE PYDAY" style="left:204px;top:266px;width:416px;height:416px">
+      <img src="img/sign-4.webp" alt="A person holding a sign that says PYDAY PYIY!" style="left:633px;top:267px;width:418px;height:416px">
+      <img src="img/sign-2.webp" alt="A person holding a sign that says PyDay2022" style="left:1002px;top:3px;width:291px;height:291px">
+      <p class="statement">Type a sentence and get<br>a brand-new picture</p>
+    </div>
+    <p class="src">Deep Floyd IF, generated in 2023. More about it: <a href="../io-extended-2023/#16">7 Cool Things</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">2023 NCCU PyDay</p>
+  <h2>All kinds of subjects, all text to image</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:900px 560px;justify-content:center">
+      <div class="cols" style="--n:2;gap:24px"><img src="img/sd-pyramid.webp" alt="A golden pyramid in the desert" style="border-radius:14px;height:560px;width:438px;object-fit:cover"><img src="img/sd-wolf.webp" alt="A wolf with green horns" style="border-radius:14px;height:560px;width:438px;object-fit:cover"></div>
+      <div class="gal" style="--n:2"><img src="img/if-meerkats.webp" alt="A row of meerkats in colorful sweaters"><img src="img/if-violin.webp" alt="A violin whose neck grows into a tree"><img src="img/if-mouse.webp" alt="A computer mouse made of cheese"><img src="img/if-bird.webp" alt="A bird made of leaves"></div>
+    </div>
+    <p class="src">The four on the right: official DeepFloyd IF examples, <a href="https://github.com/deep-floyd/IF">github.com/deep-floyd/IF</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">2023 NCCU PyDay</p>
+  <h2>People: do they look like real photos?</h2>
+  <div class="body fill">
+    <div class="hrow" style="--h:462px"><img src="img/real-1.webp" alt="Two people in a park"><img src="img/real-2.webp" alt="Close-up of a face"><img src="img/real-3.webp" alt="Half-length portrait"></div>
+    <p class="src">Stable Diffusion, generated in 2023</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">2023 NCCU PyDay</p>
+  <h2>People again, in other places</h2>
+  <div class="body fill">
+    <div class="hrow" style="--h:470px"><img src="img/real-4.webp" alt="A person in a sailor-style uniform on a tree-lined path"><img src="img/real-5.webp" alt="Two people by a window"><img src="img/real-6.webp" alt="Half-length portrait in a garden"></div>
+    <p class="src">Stable Diffusion, generated in 2023</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">2023 NCCU PyDay</p>
+  <h2>Now as illustration and anime</h2>
+  <div class="body fill">
+    <div class="hrow" style="--h:500px"><img src="img/anime-1.webp" alt="A person with short purple hair, mouth wide open, laughing"><img src="img/anime-2.webp" alt="A character with cat ears and a tabby cat"><img src="img/anime-3.webp" alt="A character wearing red roses"></div>
+    <p class="src">Stable Diffusion, generated in 2023</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">2023 NCCU PyDay</p>
+  <h2>Same picture: new style, new clothes, new person</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:28px">
+      <div class="card rose"><h4>New style</h4>
+        <svg viewBox="0 0 800 336" style="width:100%;display:block" aria-hidden="true"><g class="a-stagger">
+          <g transform="translate(0 0)"><path d="M66 196V120Q66 52 130 52T194 120V196Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 330Q20 214 100 206H160Q240 214 240 330Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M108 180V212Q130 236 152 212V180Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="132" r="54" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 128Q74 72 130 72T184 128Q160 118 148 98Q124 124 76 128Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="112" cy="142" r="6" fill="#142b28"/><circle cx="150" cy="142" r="6" fill="#142b28"/><path d="M118 160Q131 170 144 160" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M130 224L118 244L130 316L142 244Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g>
+          <g transform="translate(270 0)"><path d="M66 196V120Q66 52 130 52T194 120V196Z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 330Q20 214 100 206H160Q240 214 240 330Z" fill="#c6dcf3" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M108 180V212Q130 236 152 212V180Z" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="132" r="54" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 128Q74 72 130 72T184 128Q160 118 148 98Q124 124 76 128Z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="112" cy="142" r="6" fill="#142b28"/><circle cx="150" cy="142" r="6" fill="#142b28"/><path d="M118 160Q131 170 144 160" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M130 224L118 244L130 316L142 244Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g>
+          <g transform="translate(540 0)"><path d="M66 196V120Q66 52 130 52T194 120V196Z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 330Q20 214 100 206H160Q240 214 240 330Z" fill="#c6dcf3" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M108 180V212Q130 236 152 212V180Z" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="132" r="54" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 82A54 54 0 0 1 150 182Q178 132 150 82Z" fill="#a85a00" opacity=".35"/><path d="M168 208Q236 220 238 328H176Z" fill="#142b28" opacity=".25"/><path d="M76 128Q74 72 130 72T184 128Q160 118 148 98Q124 124 76 128Z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="112" cy="142" r="6" fill="#142b28"/><circle cx="150" cy="142" r="6" fill="#142b28"/><path d="M118 160Q131 170 144 160" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M130 224L118 244L130 316L142 244Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g>
+        </g></svg></div>
+      <div class="card blue"><h4>New clothes</h4>
+        <svg viewBox="0 0 800 336" style="width:100%;display:block" aria-hidden="true"><g class="a-stagger">
+          <g transform="translate(0 0)"><path d="M66 196V120Q66 52 130 52T194 120V196Z" fill="#3d2f2a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 330Q20 214 100 206H160Q240 214 240 330Z" fill="#8fa6b2" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M108 180V212Q130 236 152 212V180Z" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="132" r="54" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 128Q74 72 130 72T184 128Q160 118 148 98Q124 124 76 128Z" fill="#3d2f2a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="112" cy="142" r="6" fill="#142b28"/><circle cx="150" cy="142" r="6" fill="#142b28"/><path d="M118 160Q131 170 144 160" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M52 330V262Q90 236 130 258Q170 236 208 262V330M130 258V330" fill="none" stroke="#fff" stroke-width="6"/></g>
+          <g transform="translate(270 0)"><path d="M66 196V120Q66 52 130 52T194 120V196Z" fill="#3d2f2a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 330Q20 214 100 206H160Q240 214 240 330Z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M108 180V212Q130 236 152 212V180Z" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="132" r="54" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 128Q74 72 130 72T184 128Q160 118 148 98Q124 124 76 128Z" fill="#3d2f2a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="112" cy="142" r="6" fill="#142b28"/><circle cx="150" cy="142" r="6" fill="#142b28"/><path d="M118 160Q131 170 144 160" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M130 236V328" stroke="#fff" stroke-width="5"/><circle cx="142" cy="262" r="4" fill="#fff"/><circle cx="142" cy="294" r="4" fill="#fff"/></g>
+          <g transform="translate(540 0)"><path d="M66 196V120Q66 52 130 52T194 120V196Z" fill="#3d2f2a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 330Q20 214 100 206H160Q240 214 240 330Z" fill="#e8b04a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M108 180V212Q130 236 152 212V180Z" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="132" r="54" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 128Q74 72 130 72T184 128Q160 118 148 98Q124 124 76 128Z" fill="#3d2f2a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="112" cy="142" r="6" fill="#142b28"/><circle cx="150" cy="142" r="6" fill="#142b28"/><path d="M118 160Q131 170 144 160" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M30 286H230M24 312H236" stroke="#fff" stroke-width="12"/></g>
+        </g></svg></div>
+      <div class="card violet"><h4>New person</h4>
+        <svg viewBox="0 0 800 336" style="width:100%;display:block" aria-hidden="true"><g class="a-stagger">
+          <g transform="translate(0 0)"><path d="M66 196V120Q66 52 130 52T194 120V196Z" fill="#e8d9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 330Q20 214 100 206H160Q240 214 240 330Z" fill="#6b4a86" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M108 180V212Q130 236 152 212V180Z" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="132" r="54" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 128Q74 72 130 72T184 128Q160 118 148 98Q124 124 76 128Z" fill="#e8d9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="112" cy="142" r="6" fill="#142b28"/><circle cx="150" cy="142" r="6" fill="#142b28"/><path d="M118 160Q131 170 144 160" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M44 300Q90 262 150 286M216 300Q170 262 110 290" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+          <g transform="translate(270 0)"><path d="M20 330Q20 214 100 206H160Q240 214 240 330Z" fill="#6b4a86" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M108 180V212Q130 236 152 212V180Z" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="132" r="54" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 128Q74 72 130 72T184 128Q160 118 148 98Q124 124 76 128Z" fill="#a85a00" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="112" cy="142" r="6" fill="#142b28"/><circle cx="150" cy="142" r="6" fill="#142b28"/><path d="M118 160Q131 170 144 160" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M44 300Q90 262 150 286M216 300Q170 262 110 290" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+          <g transform="translate(540 0)"><path d="M20 330Q20 214 100 206H160Q240 214 240 330Z" fill="#6b4a86" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M108 180V212Q130 236 152 212V180Z" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="132" r="54" fill="#f2c9a0" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 128Q74 72 130 72T184 128Q160 118 148 98Q124 124 76 128Z" fill="#142b28" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="112" cy="142" r="6" fill="#142b28"/><circle cx="150" cy="142" r="6" fill="#142b28"/><path d="M118 160Q131 170 144 160" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M44 300Q90 262 150 286M216 300Q170 262 110 290" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+        </g></svg></div>
+    </div>
+    <div class="cols" style="--n:3;gap:28px"><p>One character, drawn as anime or realistic.</p><p>Same pose and background, one outfit after another.</p><p><em>Same sweater, same gesture</em>. Only the head is new.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">2023 NCCU PyDay</p>
+  <h2>New clothes: the pose and background stay</h2>
+  <div class="body fill">
+    <div class="cmp">
+      <figure><img src="img/wear-1.webp" alt="A dark blue coat"></figure>
+      <div class="swap">
+        <figure><img src="img/wear-2.webp" alt="Armor"></figure>
+        <figure data-step="1"><img src="img/wear-3.webp" alt="A red cardigan and a tie"></figure>
+        <figure data-step="2"><img src="img/wear-4.webp" alt="A red dress"></figure>
+        <figure data-step="3"><img src="img/wear-5.webp" alt="A cream cardigan"></figure>
+      </div>
+    </div>
+    <p class="src">Stable Diffusion, generated in 2023</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Before we start</p>
+  <h2>These slides are handmade</h2>
+  <div class="body fill">
+    <div class="robots a-stagger" style="--h:236px">
+      <img src="img/robot-face.webp" alt="Two robots face to face" style="--w:1.58"><img src="img/robot-cloud.webp" alt="A robot on the clouds" style="--w:.795"><img src="img/robot-cards.webp" alt="Robots playing poker at a card table" style="--w:1.56"><img src="img/robot-board.webp" alt="A robot doing math on a blackboard" style="--w:1.753"><img src="img/robot-classroom.webp" alt="Robots in a classroom using laptops" style="--w:1.224">
+    </div>
+    <div class="robots a-stagger" style="--h:204px">
+      <img src="img/robot-mask.webp" alt="Three robot faces that look like masks" style="--w:1.724"><img src="img/robot-duel.webp" alt="Robots sparring" style="--w:1.615"><img src="img/robot-puzzle.webp" alt="A robot hand doing a jigsaw puzzle" style="--w:1.419"><img src="img/robot-fire.webp" alt="A robot standing in a ring of fire" style="--w:1.521"><img src="img/robot-suit.webp" alt="A robot in a suit and bow tie" style="--w:1.585">
+    </div>
+    <p>Handmade, but AI can draw the pictures. These robots come from another talk: “Computing Takes Me to the Cloud, and All My Privacy Is on Show?!”</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Before we start</p>
+  <h2>Or leave the whole thing to <a href="https://gamma.app">gamma.app</a></h2>
+  <div class="body fill">
+    <div class="gamma">
+      <div><h3>Theory and Application of Diffusion Generative Model</h3>
+        <p>Diffusion generative models are widely used for modeling complex systems. They are a powerful tool for understanding the complex and dynamic behavior of systems in various domains like neuroscience, finance, and physics. In this presentation, we will explore the assumptions, applications, and limitations of diffusion generative models.</p></div>
+      <canvas data-demo="solute" width="620" height="560"></canvas>
+    </div>
+    <p>On the left is the cover text it wrote. The picture it found shows <em>a solute diffusing in water</em>. <span data-step="1">The name really was borrowed from there.</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Before we start</p>
+  <h2>When pictures start to move</h2>
+  <div class="body fill">
+    <canvas data-demo="looks" width="1560" height="610" style="margin:0 auto"></canvas>
+    <p>The talk also opened with a few videos: a moving portrait close-up, one news scene with two different looks, and a full-body model going through several outfits.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Before we start</p>
+  <h2>Diffusion Models Mini Course</h2>
+  <div class="body">
+    <p class="big">A Crash Course Into Diffusion Models<br><b>Stable Diffusion, from first steps to the principles</b></p>
+    <div class="cols a-stagger" style="--n:4;gap:24px">
+      <div class="card green"><h4>First steps</h4><p>Background and uses of diffusion generative models; installing and using web ui and diffusers yourself.</p></div>
+      <div class="card blue"><h4>Then architecture and history</h4><p>VQGAN, DDPM, latent diffusion, Imagen, classifier guided, classifier-free guided.</p></div>
+      <div class="card amber"><h4>Once you know the architecture</h4><p>The principles behind textual inversion, dreambooth, LORA, and controlnet.</p></div>
+      <div class="card violet"><h4>Finally</h4><p>The math in more detail, such as score based generative models.</p></div>
+    </div>
+    <p><a href="https://www.notion.so/Diffusion-Models-d51f0d5e2a464fc08cbefa19f4731509">Mini Course page</a>&emsp;<span class="muted">On this site: </span><a href="../../ai-software-tools-2025/finetune-image-video/">Fine-tuning image and video models</a>, <a href="../twsiam-2023-diffusion/">The math of DDPM</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="310" r="290" fill="#fff7e6"/>
+    <!-- a big mixing desk with sliders -->
+    <path d="M60 470L110 300H560L600 470z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="60" y="470" width="540" height="62" rx="12" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g stroke="#142b28" stroke-width="6" stroke-linecap="round"><path d="M170 340L154 440M260 340L252 440M350 340V440"/></g>
+    <g class="a-bob"><rect x="138" y="372" width="54" height="30" rx="10" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g><rect x="226" y="404" width="54" height="30" rx="10" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g class="a-bob" style="--d:.7s"><rect x="323" y="352" width="54" height="30" rx="10" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <circle cx="450" cy="350" r="24" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M450 350l12 -16" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="520" cy="350" r="24" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M520 350l-14 -14" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="430" y="398" width="128" height="44" rx="22" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M484 408l20 12l-20 12z" fill="#fff"/>
+    <g transform="translate(300 150) scale(0.92)">
+      <path d="M-58 96Q-83 160 -60 196" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-60" cy="196" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q107 155 108 186" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="108" cy="186" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#a85a00" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#a85a00" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-22 2h44q-4 26 -22 26t-22 -26z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M90 532V596M570 532V596" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 598H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">1</p>
+  <h1>Stable Diffusion tools</h1>
+  <p class="sub">Use it first, then ask why</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion tools</p>
+  <h2>Tools to get started with Stable Diffusion</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h3>A1111 WebUI</h3><p>A web interface on your own computer. Every parameter is on the screen.</p><p class="src" style="margin-top:22px"><a href="https://github.com/AUTOMATIC1111/stable-diffusion-webui">AUTOMATIC1111/stable-diffusion-webui</a></p></div>
+      <div class="card blue"><h3>huggingface diffusers</h3><p>A PyTorch library of diffusion models for images and audio. You write Python.</p><p class="src" style="margin-top:22px"><a href="https://github.com/huggingface/diffusers">huggingface/diffusers</a></p></div>
+    </div>
+    <div class="callout">One you <em>click in a web page</em>, the other you <em>write in code</em>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion tools</p>
+  <h2>Live demo: using Stable Diffusion WebUI</h2>
+  <div class="body">
+    <div class="ui">
+      <div class="stack" style="gap:16px">
+        <div class="f"><b>Prompt</b>a turtle swimming in a clear river, sunlight</div>
+        <div class="f"><b>Negative prompt</b>blurry, low quality</div>
+        <div class="cols" style="--n:2;gap:16px"><div class="f"><b>Sampling method</b>Euler a</div><div class="f"><b>Sampling steps&emsp;20</b><div class="sl" style="--v:14%"></div></div></div>
+        <div class="cols" style="--n:2;gap:16px"><div class="f"><b>Width × Height</b>512 × 512</div><div class="f"><b>CFG Scale&emsp;7</b><div class="sl" style="--v:22%"></div></div></div>
+        <div class="cols" style="--n:2;gap:16px"><div class="f"><b>Batch count</b>1</div><div class="f"><b>Seed</b>-1 (random each time)</div></div>
+      </div>
+      <div class="stack" style="gap:16px"><div class="go">Generate</div><figure style="--h:400px"><img src="img/turtle-3.webp" alt="A turtle in the water" style="border-radius:12px;max-width:400px"></figure></div>
+    </div>
+    <p class="small muted">The turtle on the right is from the official ControlNet examples.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion tools</p>
+  <h2>More links</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>Tutorials and papers</h4><ul><li><a href="https://www.reddit.com/r/stablediffusion/wiki/tutorials/">r/StableDiffusion tutorials</a></li><li><a href="https://github.com/lllyasviel/ControlNet">lllyasviel/ControlNet</a></li><li><a href="https://github.com/heejkoo/Awesome-Diffusion-Models">Awesome-Diffusion-Models</a></li></ul></div>
+      <div class="card blue"><h4>Models and prompts</h4><ul><li><a href="https://huggingface.co/models?other=stable-diffusion">Stable Diffusion models on Hugging Face</a></li><li><a href="https://civitai.com/">Civitai</a></li><li><a href="https://www.theckpt.com/models/styles-characters">The CKPT</a></li><li><a href="https://prompthero.com/stable-diffusion-prompts">PromptHero</a></li></ul></div>
+    </div>
+    <p class="muted">List put together in May 2023.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="290" fill="#eaf6f1"/>
+    <!-- a big picture squeezed into a small suitcase -->
+    <g class="a-bob"><path d="M100 90H430V330H100z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M106 324V240L190 150L262 250L310 200L424 300V324z" fill="#bfe0d3"/><circle cx="350" cy="140" r="26" fill="#e8b04a"/></g>
+    <path d="M150 352L276 420M400 352L330 420" stroke="#087d66" stroke-width="7" stroke-dasharray="14 12"/>
+    <path d="M262 448V430a16 16 0 0 1 16 -16h52a16 16 0 0 1 16 16v18" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="222" y="446" width="164" height="118" rx="18" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M222 498H386" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="290" y="486" width="28" height="26" rx="6" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="352" y="546" text-anchor="middle" font-size="30" font-weight="800" fill="#142b28">z</text>
+    <g transform="translate(520 360) scale(0.86)">
+      <path d="M-58 96Q-118 137 -130 150" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-130" cy="150" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q101 132 96 140" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="96" cy="140" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#087d66" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-18 6q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(112 566) scale(0.86)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><ellipse cx="0" cy="-80" rx="9" ry="12" fill="#142b28"/>
+    </g>
+    <path d="M30 568H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">2</p>
+  <h1>Inside Stable Diffusion</h1>
+  <p class="sub">Shrink the big picture first, then denoise</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2>Diffusion generative models</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:1130px 1fr;gap:56px">
+      <div class="castle a-stagger">
+        <figure><img src="img/castle-01.webp" alt="Result after 1 step"><figcaption>Steps: 1</figcaption></figure>
+        <figure><img src="img/castle-02.webp" alt="Result after 2 steps"><figcaption>Steps: 2</figcaption></figure>
+        <figure><img src="img/castle-03.webp" alt="Result after 3 steps"><figcaption>Steps: 3</figcaption></figure>
+        <figure><img src="img/castle-05.webp" alt="Result after 5 steps"><figcaption>Steps: 5</figcaption></figure>
+        <figure><img src="img/castle-08.webp" alt="Result after 8 steps"><figcaption>Steps: 8</figcaption></figure>
+        <figure><img src="img/castle-10.webp" alt="Result after 10 steps"><figcaption>Steps: 10</figcaption></figure>
+        <figure><img src="img/castle-15.webp" alt="Result after 15 steps"><figcaption>Steps: 15</figcaption></figure>
+        <figure><img src="img/castle-20.webp" alt="Result after 20 steps"><figcaption>Steps: 20</figcaption></figure>
+        <figure><img src="img/castle-30.webp" alt="Result after 30 steps"><figcaption>Steps: 30</figcaption></figure>
+        <figure><img src="img/castle-40.webp" alt="Result after 40 steps"><figcaption>Steps: 40</figcaption></figure>
+      </div>
+      <div class="stack"><p class="big">Same castle, other <em>steps</em></p>
+        <p>At 1 and 2 steps it’s still noise. At 3 come colors and positions, at 8 a castle, and by 15 the fog clears.</p>
+        <p data-step="1">More steps don’t just make it clearer: the towers at 20 steps <em>look different</em> from those at 15 and 30.</p>
+        <p><a href="https://www.notion.so/Diffusion-Models-d1db57108d7a4882bfe71864b47625bb">note</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2>Sampling steps: how many are enough?</h2>
+  <div class="body fill">
+    <canvas data-demo="steps" width="1640" height="570" style="margin:0 auto"></canvas>
+    <p>All four start from <b>the same noise</b>. With too few steps, each one has to jump far and lands in the middle of several answers.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2>Add noise step by step, then go back step by step</h2>
+  <div class="body fill">
+    <canvas data-demo="chain" width="1640" height="600" style="margin:0 auto"></canvas>
+    <p>Adding noise, \( q(\mathbf{x}_t|\mathbf{x}_{t-1}) \), is easy. The step back is unknown, so we train a model \( p_\theta \) instead.</p>
+    <span data-step="1" hidden></span><span data-step="2" hidden></span>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2>The parts arrived one by one</h2>
+  <div class="body">
+    <svg class="flow" viewBox="0 0 1690 470" aria-hidden="true">
+      <path class="a-draw" pathLength="1" style="--t:1.6s" d="M40 150H1650" stroke="#142b28" stroke-width="6"/>
+      <g class="a-pop" style="--d:0.15s"><circle cx="140" cy="150" r="20" fill="#1d5fae" stroke="#fff" stroke-width="5"/><text x="140" y="106" text-anchor="middle" font-size="34" font-weight="750" fill="#1d5fae">2020.6</text><rect x="12" y="196" width="256" height="230" rx="18" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="140" y="246" text-anchor="middle" font-size="31" font-weight="700" fill="#142b28">DDPM</text><text x="140" y="300" text-anchor="middle" font-size="26" fill="#2b423e">good images</text><text x="140" y="342" text-anchor="middle" font-size="26" fill="#2b423e">from denoising</text></g><g class="a-pop" style="--d:0.37s"><circle cx="422" cy="150" r="20" fill="#6a45b0" stroke="#fff" stroke-width="5"/><text x="422" y="106" text-anchor="middle" font-size="34" font-weight="750" fill="#6a45b0">2020.12</text><rect x="294" y="196" width="256" height="230" rx="18" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/><text x="422" y="246" text-anchor="middle" font-size="31" font-weight="700" fill="#142b28">VQGAN</text><text x="422" y="300" text-anchor="middle" font-size="26" fill="#2b423e">turns images</text><text x="422" y="342" text-anchor="middle" font-size="26" fill="#2b423e">into code numbers</text></g><g class="a-pop" style="--d:0.59s"><circle cx="704" cy="150" r="20" fill="#a85a00" stroke="#fff" stroke-width="5"/><text x="704" y="106" text-anchor="middle" font-size="34" font-weight="750" fill="#a85a00">2021.5</text><rect x="576" y="196" width="256" height="230" rx="18" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="704" y="246" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">Classifier Guidance</text><text x="704" y="300" text-anchor="middle" font-size="26" fill="#2b423e">a classifier</text><text x="704" y="342" text-anchor="middle" font-size="26" fill="#2b423e">shows the way</text></g><g class="a-pop" style="--d:0.81s"><circle cx="986" cy="150" r="20" fill="#087d66" stroke="#fff" stroke-width="5"/><text x="986" y="106" text-anchor="middle" font-size="34" font-weight="750" fill="#087d66">2021.12</text><rect x="858" y="196" width="256" height="230" rx="18" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="986" y="246" text-anchor="middle" font-size="31" font-weight="700" fill="#142b28">Latent Diffusion</text><text x="986" y="300" text-anchor="middle" font-size="26" fill="#2b423e">denoises in a</text><text x="986" y="342" text-anchor="middle" font-size="26" fill="#2b423e">compressed space</text></g><g class="a-pop" style="--d:1.03s"><circle cx="1268" cy="150" r="20" fill="#b3364a" stroke="#fff" stroke-width="5"/><text x="1268" y="106" text-anchor="middle" font-size="34" font-weight="750" fill="#b3364a">2022.5</text><rect x="1140" y="196" width="256" height="230" rx="18" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/><text x="1268" y="246" text-anchor="middle" font-size="31" font-weight="700" fill="#142b28">Imagen</text><text x="1268" y="300" text-anchor="middle" font-size="26" fill="#2b423e">a frozen large</text><text x="1268" y="342" text-anchor="middle" font-size="26" fill="#2b423e">LM reads the text</text></g><g class="a-pop" style="--d:1.25s"><circle cx="1550" cy="150" r="20" fill="#087d66" stroke="#fff" stroke-width="5"/><text x="1550" y="106" text-anchor="middle" font-size="34" font-weight="750" fill="#087d66">2022.8</text><rect x="1422" y="196" width="256" height="230" rx="18" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="1550" y="246" text-anchor="middle" font-size="31" font-weight="700" fill="#142b28">Stable Diffusion</text><text x="1550" y="300" text-anchor="middle" font-size="26" fill="#2b423e">open to download,</text><text x="1550" y="342" text-anchor="middle" font-size="26" fill="#2b423e">runs on your PC</text></g>
+    </svg>
+    <p>Names from the “architecture and history” part of the Mini Course, by date of the paper.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2 style="font-size:52px"><a href="https://compvis.github.io/taming-transformers/">Taming Transformers for High-Resolution Image Synthesis</a></h2>
+  <div class="body fill">
+    <svg class="flow" viewBox="0 0 1690 670" role="img" aria-label="VQGAN turns an image into a grid of codebook indices, and a Transformer predicts the indices one after another">
+      <defs><marker id="vq-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker><marker id="vq-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a45b0"/></marker></defs>
+      <!-- picture, crop and codebook -->
+      <svg x="10" y="10" width="250" height="250" viewBox="0 0 200 200"><rect width="200" height="200" fill="#c6dcf3"/><path d="M96 200Q100 150 120 130L190 120V200Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 112Q26 92 62 90Q70 44 122 40Q176 42 178 96Q178 148 124 152Q90 160 66 146Q24 148 22 112Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M142 52Q188 56 186 124Q160 132 146 96Z" fill="#f3dba8" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="96" cy="86" r="8" fill="#142b28"/><ellipse cx="30" cy="106" rx="13" ry="10" fill="#142b28"/><path d="M34 128Q56 136 74 126" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></svg>
+      <rect x="26" y="26" width="218" height="218" fill="none" stroke="#142b28" stroke-width="4" stroke-dasharray="14 9"/><rect x="106" y="94" width="52" height="46" fill="none" stroke="#d99a00" stroke-width="6"/><rect x="28" y="116" width="48" height="50" fill="none" stroke="#1d5fae" stroke-width="6"/>
+      <path d="M158 104L356 112" fill="none" stroke="#d99a00" stroke-width="4" stroke-linejoin="round"/><path d="M76 156L356 224" fill="none" stroke="#1d5fae" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="330" y="8" width="240" height="258" rx="22" fill="#fff" stroke="#142b28" stroke-width="4"/>
+      <text x="450" y="48" text-anchor="middle" font-size="28" font-weight="700" fill="#142b28">Codebook <tspan class="mt">𝒵</tspan></text>
+      <rect x="356" y="66" width="62" height="40" fill="#fff" stroke="#142b28" stroke-width="3"/><rect x="418" y="66" width="126" height="40" fill="#f2c14a" stroke="#142b28" stroke-width="3"/><text x="387" y="95" text-anchor="middle" font-size="22" font-weight="700" fill="#142b28">0</text><rect x="356" y="106" width="62" height="40" fill="#fff" stroke="#142b28" stroke-width="3"/><rect x="418" y="106" width="126" height="40" fill="#f5e04a" stroke="#142b28" stroke-width="3"/><text x="387" y="135" text-anchor="middle" font-size="22" font-weight="700" fill="#142b28">1</text><rect x="356" y="172" width="62" height="40" fill="#fff" stroke="#142b28" stroke-width="3"/><rect x="418" y="172" width="126" height="40" fill="#eda3a3" stroke="#142b28" stroke-width="3"/><text x="387" y="201" text-anchor="middle" font-size="22" font-weight="700" fill="#142b28">N-2</text><rect x="356" y="212" width="62" height="40" fill="#fff" stroke="#142b28" stroke-width="3"/><rect x="418" y="212" width="126" height="40" fill="#6fa3dc" stroke="#142b28" stroke-width="3"/><text x="387" y="241" text-anchor="middle" font-size="22" font-weight="700" fill="#142b28">N-1</text><text x="387" y="166" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">⋮</text><text x="481" y="166" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">⋮</text>
+      <!-- transformer -->
+      <rect x="690" y="8" width="640" height="258" rx="24" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/>
+      <text x="716" y="54" text-anchor="start" font-size="32" font-weight="700" fill="#6a45b0">Transformer</text>
+      <text x="888" y="112" text-anchor="middle" font-size="36" fill="#142b28" class="mt">p(s) = ∏<tspan dy="9" font-size="24">i</tspan><tspan dy="-9"> p(s</tspan><tspan dy="9" font-size="24">i</tspan><tspan dy="-9"> | s</tspan><tspan dy="9" font-size="24">&lt;i</tspan><tspan dy="-9">)</tspan></text>
+      <rect class="a-pop" style="--d:0.20s" x="716" y="142" width="66" height="60" fill="#f5e04a" stroke="#142b28" stroke-width="3"/><text x="749" y="182" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">1</text><rect class="a-pop" style="--d:0.32s" x="782" y="142" width="66" height="60" fill="#f2a23a" stroke="#142b28" stroke-width="3"/><text x="815" y="182" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">42</text><rect class="a-pop" style="--d:0.44s" x="848" y="142" width="66" height="60" fill="#b48be8" stroke="#142b28" stroke-width="3"/><text x="881" y="182" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">3</text><rect class="a-pop" style="--d:0.56s" x="914" y="142" width="66" height="60" fill="#b48be8" stroke="#142b28" stroke-width="3"/><text x="947" y="182" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">3</text><rect class="a-pop" style="--d:0.68s" x="980" y="142" width="66" height="60" fill="#a9c4f0" stroke="#142b28" stroke-width="3"/><text x="1013" y="182" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">94</text><rect class="a-pop" style="--d:0.80s" x="1046" y="142" width="66" height="60" fill="#8cc474" stroke="#142b28" stroke-width="3"/><text x="1079" y="182" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">60</text><rect class="a-pop" style="--d:0.92s" x="1112" y="142" width="66" height="60" fill="#9a86d0" stroke="#142b28" stroke-width="3"/><text x="1145" y="182" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">22</text><rect x="1184" y="142" width="66" height="60" fill="#fff" stroke="#142b28" stroke-width="4" stroke-dasharray="9 7"/><text x="1217" y="182" text-anchor="middle" font-size="28" font-weight="700" fill="#142b28">?</text>
+      <path d="M718 212Q718 226 740 226H928Q947 226 947 238Q947 226 966 226H1154Q1176 226 1176 212" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round"/><text x="996" y="256" text-anchor="middle" font-size="32" fill="#142b28" class="mt">s<tspan dy="7" font-size="22">&lt;i</tspan></text><text x="1217" y="240" text-anchor="middle" font-size="34" fill="#142b28" class="mt">s<tspan dy="7" font-size="22">i</tspan></text>
+      <g class="a-stagger"><rect class="a-rise" style="--d:1.00s" x="1150" y="108" width="12" height="10" fill="#1d5fae"/><rect class="a-rise" style="--d:1.05s" x="1167" y="84" width="12" height="34" fill="#1d5fae"/><rect class="a-rise" style="--d:1.10s" x="1184" y="96" width="12" height="22" fill="#1d5fae"/><rect class="a-rise" style="--d:1.15s" x="1201" y="62" width="12" height="56" fill="#1d5fae"/><rect class="a-rise" style="--d:1.20s" x="1218" y="42" width="12" height="76" fill="#1d5fae"/><rect class="a-rise" style="--d:1.25s" x="1235" y="78" width="12" height="40" fill="#1d5fae"/><rect class="a-rise" style="--d:1.30s" x="1252" y="68" width="12" height="50" fill="#1d5fae"/><rect class="a-rise" style="--d:1.35s" x="1269" y="100" width="12" height="18" fill="#1d5fae"/><rect class="a-rise" style="--d:1.40s" x="1286" y="88" width="12" height="30" fill="#1d5fae"/></g><path d="M1186 140L1150 122M1248 140L1300 122" fill="none" stroke="#56716a" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 6"/>
+      <path d="M586 92H674" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#vq-tip)"/><path d="M674 150H586" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#vq-tip)"/>
+      <!-- VQGAN -->
+      <path d="M36 252L14 424M244 252L200 410" stroke="#142b28" stroke-width="4"/>
+      <rect x="176" y="330" width="1500" height="330" rx="26" fill="none" stroke="#087d66" stroke-width="4"/>
+      <text x="232" y="376" text-anchor="start" font-size="34" font-weight="700" fill="#087d66">VQGAN</text>
+      <svg x="10" y="428" width="168" height="168" viewBox="0 0 200 200"><rect width="200" height="200" fill="#c6dcf3"/><path d="M96 200Q100 150 120 130L190 120V200Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 112Q26 92 62 90Q70 44 122 40Q176 42 178 96Q178 148 124 152Q90 160 66 146Q24 148 22 112Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M142 52Q188 56 186 124Q160 132 146 96Z" fill="#f3dba8" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="96" cy="86" r="8" fill="#142b28"/><ellipse cx="30" cy="106" rx="13" ry="10" fill="#142b28"/><path d="M34 128Q56 136 74 126" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></svg>
+      <path d="M180 512H232" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#vq-tip)"/>
+      <path d="M240 410L356 442V582L240 614Z" fill="#c6dcf3" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><text x="298" y="492" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">CNN</text><text x="298" y="522" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">Encoder</text><text x="298" y="570" text-anchor="middle" font-size="44" fill="#142b28" class="mt">E</text>
+      <path d="M358 512H404" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#vq-tip)"/>
+      <path d="M412 440L458 396H650V588L604 632V440Z" fill="#bfe0d3" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M604 440L650 396" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="412" y="440" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="460" y="440" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="508" y="440" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="556" y="440" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="412" y="488" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="460" y="488" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="508" y="488" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="556" y="488" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="412" y="536" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="460" y="536" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="508" y="536" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="556" y="536" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="412" y="584" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="460" y="584" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="508" y="584" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><rect x="556" y="584" width="48" height="48" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/>
+      <text x="530" y="428" text-anchor="middle" font-size="42" fill="#142b28" class="mt">ẑ</text>
+      <text x="792" y="476" text-anchor="middle" font-size="34" font-weight="400" fill="#142b28"><tspan style="font-family:KaTeX_Main,Georgia,serif;font-style:normal">arg min</tspan> <tspan class="mt">‖ẑ − z<tspan dy="7" font-size="22">i</tspan><tspan dy="-7">‖</tspan></tspan></text>
+      <path d="M664 512H912" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#vq-tip)"/>
+      <text x="790" y="552" text-anchor="middle" font-size="28" font-weight="500" fill="#56716a">quantization</text>
+      <path d="M560 274Q640 380 740 430" fill="none" stroke="#6a45b0" stroke-width="5" stroke-dasharray="12 10" marker-start="url(#vq-v)" marker-end="url(#vq-v)"/>
+      <path d="M926 440L972 396H1164V588L1118 632V440Z" fill="#bfe0d3" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M1118 440L1164 396" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="926" y="440" width="48" height="48" fill="#f5e04a" stroke="#142b28" stroke-width="3"/><text x="950.0" y="472" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">1</text><rect x="974" y="440" width="48" height="48" fill="#f2a23a" stroke="#142b28" stroke-width="3"/><text x="998.0" y="472" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">42</text><rect x="1022" y="440" width="48" height="48" fill="#b48be8" stroke="#142b28" stroke-width="3"/><text x="1046.0" y="472" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">3</text><rect x="1070" y="440" width="48" height="48" fill="#b48be8" stroke="#142b28" stroke-width="3"/><text x="1094.0" y="472" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">3</text><rect x="926" y="488" width="48" height="48" fill="#a9c4f0" stroke="#142b28" stroke-width="3"/><text x="950.0" y="520" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">94</text><rect x="974" y="488" width="48" height="48" fill="#8cc474" stroke="#142b28" stroke-width="3"/><text x="998.0" y="520" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">60</text><rect x="1022" y="488" width="48" height="48" fill="#9a86d0" stroke="#142b28" stroke-width="3"/><text x="1046.0" y="520" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">22</text><rect x="1070" y="488" width="48" height="48" fill="#f2b987" stroke="#142b28" stroke-width="3"/><text x="1094.0" y="520" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">57</text><rect x="926" y="536" width="48" height="48" fill="#f7e0a6" stroke="#142b28" stroke-width="3"/><text x="950.0" y="568" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">33</text><rect x="974" y="536" width="48" height="48" fill="#eda3a3" stroke="#142b28" stroke-width="3"/><text x="998.0" y="568" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">4</text><rect x="1022" y="536" width="48" height="48" fill="#a5cf8f" stroke="#142b28" stroke-width="3"/><text x="1046.0" y="568" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">18</text><rect x="1070" y="536" width="48" height="48" fill="#cf9bbb" stroke="#142b28" stroke-width="3"/><text x="1094.0" y="568" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">21</text><rect x="926" y="584" width="48" height="48" fill="#f5e04a" stroke="#142b28" stroke-width="3"/><text x="950.0" y="616" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">1</text><rect x="974" y="584" width="48" height="48" fill="#dfa9c6" stroke="#142b28" stroke-width="3"/><text x="998.0" y="616" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">53</text><rect x="1022" y="584" width="48" height="48" fill="#a9c4f0" stroke="#142b28" stroke-width="3"/><text x="1046.0" y="616" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">94</text><rect x="1070" y="584" width="48" height="48" fill="#f4cdcd" stroke="#142b28" stroke-width="3"/><text x="1094.0" y="616" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">15</text>
+      <text x="1046" y="422" text-anchor="middle" font-size="36" fill="#142b28" class="mt">z<tspan dy="5" font-size="22">q</tspan></text>
+      <path d="M1170 512H1212" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#vq-tip)"/>
+      <path d="M1336 410L1220 442V582L1336 614Z" fill="#c6dcf3" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><text x="1278" y="492" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">CNN</text><text x="1278" y="522" text-anchor="middle" font-size="24" font-weight="700" fill="#142b28">Decoder</text><text x="1278" y="570" text-anchor="middle" font-size="44" fill="#142b28" class="mt">G</text>
+      <path d="M1338 512H1420" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#vq-tip)"/>
+      <svg x="1428" y="428" width="168" height="168" viewBox="0 0 200 200"><rect width="200" height="200" fill="#c6dcf3"/><path d="M96 200Q100 150 120 130L190 120V200Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 112Q26 92 62 90Q70 44 122 40Q176 42 178 96Q178 148 124 152Q90 160 66 146Q24 148 22 112Z" fill="#fff" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M142 52Q188 56 186 124Q160 132 146 96Z" fill="#f3dba8" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="96" cy="86" r="8" fill="#142b28"/><ellipse cx="30" cy="106" rx="13" ry="10" fill="#142b28"/><path d="M34 128Q56 136 74 126" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></svg>
+      <!-- discriminator -->
+      <path d="M1512 426V372" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#vq-tip)"/>
+      <path d="M1424 366L1452 246H1572L1600 366Z" fill="#f2c9cf" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><text x="1512" y="298" text-anchor="middle" font-size="40" fill="#142b28" class="mt">D</text><text x="1512" y="326" text-anchor="middle" font-size="22" font-weight="700" fill="#142b28">CNN</text><text x="1512" y="352" text-anchor="middle" font-size="22" font-weight="700" fill="#142b28">Discriminator</text>
+      <path d="M1512 244V210" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#vq-tip)"/>
+      <text x="1512" y="24" text-anchor="middle" font-size="26" font-weight="700" fill="#142b28">real/fake</text>
+      <rect x="1420" y="36" width="46" height="42" fill="#fdf0f1" stroke="#142b28" stroke-width="3"/><text x="1443" y="65" text-anchor="middle" font-size="24" font-weight="700" fill="#b3364a">f</text><rect x="1466" y="36" width="46" height="42" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><text x="1489" y="65" text-anchor="middle" font-size="24" font-weight="700" fill="#087d66">r</text><rect x="1512" y="36" width="46" height="42" fill="#fdf0f1" stroke="#142b28" stroke-width="3"/><text x="1535" y="65" text-anchor="middle" font-size="24" font-weight="700" fill="#b3364a">f</text><rect x="1558" y="36" width="46" height="42" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><text x="1581" y="65" text-anchor="middle" font-size="24" font-weight="700" fill="#087d66">r</text><rect x="1420" y="78" width="46" height="42" fill="#fdf0f1" stroke="#142b28" stroke-width="3"/><text x="1443" y="107" text-anchor="middle" font-size="24" font-weight="700" fill="#b3364a">f</text><rect x="1466" y="78" width="46" height="42" fill="#fdf0f1" stroke="#142b28" stroke-width="3"/><text x="1489" y="107" text-anchor="middle" font-size="24" font-weight="700" fill="#b3364a">f</text><rect x="1512" y="78" width="46" height="42" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><text x="1535" y="107" text-anchor="middle" font-size="24" font-weight="700" fill="#087d66">r</text><rect x="1558" y="78" width="46" height="42" fill="#fdf0f1" stroke="#142b28" stroke-width="3"/><text x="1581" y="107" text-anchor="middle" font-size="24" font-weight="700" fill="#b3364a">f</text><rect x="1420" y="120" width="46" height="42" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><text x="1443" y="149" text-anchor="middle" font-size="24" font-weight="700" fill="#087d66">r</text><rect x="1466" y="120" width="46" height="42" fill="#fdf0f1" stroke="#142b28" stroke-width="3"/><text x="1489" y="149" text-anchor="middle" font-size="24" font-weight="700" fill="#b3364a">f</text><rect x="1512" y="120" width="46" height="42" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><text x="1535" y="149" text-anchor="middle" font-size="24" font-weight="700" fill="#087d66">r</text><rect x="1558" y="120" width="46" height="42" fill="#fdf0f1" stroke="#142b28" stroke-width="3"/><text x="1581" y="149" text-anchor="middle" font-size="24" font-weight="700" fill="#b3364a">f</text><rect x="1420" y="162" width="46" height="42" fill="#fdf0f1" stroke="#142b28" stroke-width="3"/><text x="1443" y="191" text-anchor="middle" font-size="24" font-weight="700" fill="#b3364a">f</text><rect x="1466" y="162" width="46" height="42" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><text x="1489" y="191" text-anchor="middle" font-size="24" font-weight="700" fill="#087d66">r</text><rect x="1512" y="162" width="46" height="42" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><text x="1535" y="191" text-anchor="middle" font-size="24" font-weight="700" fill="#087d66">r</text><rect x="1558" y="162" width="46" height="42" fill="#eaf6f1" stroke="#142b28" stroke-width="3"/><text x="1581" y="191" text-anchor="middle" font-size="24" font-weight="700" fill="#087d66">r</text>
+    </svg>
+    <p>The image first becomes 16 indices, which are then predicted <em>one after another</em>, like a sentence. <span class="src">Redrawn from Esser, Rombach, Ommer 2020</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2>How many words does a codebook need?</h2>
+  <div class="body fill">
+    <canvas data-demo="codebook" width="1520" height="580" style="margin:0 auto"></canvas>
+    <p>Here k-means finds the codes directly on 4×4 pixel patches. VQGAN looks for them in <em>the features of an encoder</em> and adds a GAN loss, so it compresses more and still looks good.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2>Latent Diffusion</h2>
+  <div class="body fill">
+    <svg class="flow" viewBox="0 0 1690 594" role="img" aria-label="The architecture of latent diffusion: an encoder compresses the image into latent space, noise is added and removed there, and the conditions enter the U-Net by cross-attention or concat">
+      <defs><marker id="ld-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker><marker id="ld-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9db3ac"/></marker><marker id="ld-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker></defs>
+      <rect x="4" y="10" width="252" height="548" rx="26" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/>
+      <text x="130" y="534" text-anchor="middle" font-size="32" font-weight="700" fill="#b3364a">Pixel Space</text>
+      <rect x="270" y="10" width="1010" height="574" rx="26" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+      <text x="790" y="50" text-anchor="middle" font-size="32" font-weight="700" fill="#087d66">Latent Space</text>
+      <!-- top row: the diffusion process -->
+      <rect x="24" y="66" width="84" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="66" y="122" text-anchor="middle" font-size="46" fill="#142b28" class="mt">x</text>
+      <path d="M146 34L230 66V150L146 182Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="4"/><text x="188" y="124" text-anchor="middle" font-size="46" fill="#142b28" class="mt">ℰ</text>
+      <path d="M108 108H146M230 108H286" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="286" y="46" width="34" height="130" rx="6" fill="#087d66" stroke="#142b28" stroke-width="3"/>
+      <text x="303" y="212" text-anchor="middle" font-size="38" fill="#142b28" class="mt">z</text>
+      <path d="M320 108H1194" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#ld-tip)"/>
+      <rect x="610" y="78" width="330" height="60" rx="14" fill="#fff" stroke="#087d66" stroke-width="4"/><text x="775" y="119" text-anchor="middle" font-size="32" font-weight="600" fill="#142b28">Diffusion Process</text>
+      <rect x="1200" y="46" width="34" height="130" rx="6" fill="#087d66" stroke="#142b28" stroke-width="3"/>
+      <text x="1216" y="212" text-anchor="middle" font-size="38" fill="#142b28" class="mt">z<tspan dy="7" font-size="24">T</tspan></text>
+      <!-- bottom row: denoising -->
+      <rect x="462" y="170" width="700" height="390" rx="22" fill="none" stroke="#087d66" stroke-width="4"/>
+      <text x="800" y="212" text-anchor="middle" font-size="30" font-weight="600" fill="#142b28">Denoising U-Net <tspan class="mt" font-size="38">ϵ<tspan dy="7" font-size="24">θ</tspan></tspan></text>
+      <path d="M500 230L786 292V464L500 526Z" fill="#dbe8fa" stroke="#1d5fae" stroke-width="4"/><path d="M1124 230L838 292V464L1124 526Z" fill="#dbe8fa" stroke="#1d5fae" stroke-width="4"/>
+      <path d="M1012 236H572" fill="none" stroke="#9db3ac" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8" marker-end="url(#ld-g)"/><path d="M960 260H640" fill="none" stroke="#9db3ac" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8" marker-end="url(#ld-g)"/><path d="M908 284H716" fill="none" stroke="#9db3ac" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8" marker-end="url(#ld-g)"/><path d="M908 472H716" fill="none" stroke="#9db3ac" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8" marker-end="url(#ld-g)"/><path d="M960 496H640" fill="none" stroke="#9db3ac" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8" marker-end="url(#ld-g)"/><path d="M1012 520H572" fill="none" stroke="#9db3ac" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8" marker-end="url(#ld-g)"/>
+      <path d="M786 378H838" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="530" y="326" width="92" height="95.68" rx="12" fill="#fff7e6" stroke="#d98200" stroke-width="4"/><text x="576.0" y="364.64" text-anchor="middle" font-size="34.96" fill="#142b28" class="mt">Q</text><text x="576.0" y="403.28" text-anchor="middle" font-size="34.96" fill="#142b28" class="mt">K V</text>
+      <rect x="664" y="326" width="92" height="95.68" rx="12" fill="#fff7e6" stroke="#d98200" stroke-width="4"/><text x="710.0" y="364.64" text-anchor="middle" font-size="34.96" fill="#142b28" class="mt">Q</text><text x="710.0" y="403.28" text-anchor="middle" font-size="34.96" fill="#142b28" class="mt">K V</text>
+      <rect x="868" y="326" width="92" height="95.68" rx="12" fill="#fff7e6" stroke="#d98200" stroke-width="4"/><text x="914.0" y="364.64" text-anchor="middle" font-size="34.96" fill="#142b28" class="mt">Q</text><text x="914.0" y="403.28" text-anchor="middle" font-size="34.96" fill="#142b28" class="mt">K V</text>
+      <rect x="1002" y="326" width="92" height="95.68" rx="12" fill="#fff7e6" stroke="#d98200" stroke-width="4"/><text x="1048.0" y="364.64" text-anchor="middle" font-size="34.96" fill="#142b28" class="mt">Q</text><text x="1048.0" y="403.28" text-anchor="middle" font-size="34.96" fill="#142b28" class="mt">K V</text>
+      <rect x="1200" y="312" width="34" height="130" rx="6" fill="#087d66" stroke="#142b28" stroke-width="3"/>
+      <text x="1238" y="482" text-anchor="middle" font-size="38" fill="#142b28" class="mt">z<tspan dy="7" font-size="24">T</tspan></text>
+      <path d="M1200 378H1132" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#ld-tip)"/>
+      <rect x="410" y="312" width="34" height="130" rx="6" fill="#087d66" stroke="#142b28" stroke-width="3"/>
+      <text x="420" y="482" text-anchor="middle" font-size="38" fill="#142b28" class="mt">z<tspan dy="7" font-size="24">T−1</tspan></text>
+      <path d="M444 378H500" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="338" y="334" width="60" height="88" rx="12" fill="#fff" stroke="#087d66" stroke-width="4"/><g transform="translate(343 356) scale(0.65)"><path d="M0 0L34 12V48L0 60Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="4"/><path d="M78 0L44 12V48L78 60Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="4"/><rect x="9" y="20" width="17" height="20" fill="#fff7e6" stroke="#d98200" stroke-width="4"/><rect x="52" y="20" width="17" height="20" fill="#fff7e6" stroke="#d98200" stroke-width="4"/></g>
+      <path d="M398 378H410M320 378H338" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M388 332Q388 278 368 278T348 326" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#ld-tip)"/>
+      <text x="372" y="264" text-anchor="middle" font-size="28" fill="#142b28" class="mt">×(T−1)</text>
+      <rect x="286" y="312" width="34" height="130" rx="6" fill="#087d66" stroke="#142b28" stroke-width="3"/>
+      <text x="303" y="482" text-anchor="middle" font-size="38" fill="#142b28" class="mt">z</text>
+      <path d="M146 304L230 336V420L146 452Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="4"/><text x="188" y="394" text-anchor="middle" font-size="46" fill="#142b28" class="mt">𝒟</text>
+      <path d="M230 378H286" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M146 378H114" fill="none" stroke="#142b28" stroke-width="5" stroke-linejoin="round" marker-end="url(#ld-tip)"/>
+      <rect x="24" y="336" width="84" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="66" y="392" text-anchor="middle" font-size="46" fill="#142b28" class="mt">x̃</text>
+      <!-- conditioning -->
+      <rect x="1306" y="10" width="378" height="574" rx="26" fill="#f6f9f8" stroke="#9db3ac" stroke-width="4"/>
+      <text x="1495" y="50" text-anchor="middle" font-size="32" font-weight="700" fill="#142b28">Conditioning</text>
+      <rect x="1328" y="70" width="176" height="86" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="1416" y="104" text-anchor="middle" font-size="26" font-weight="600" fill="#142b28">Semantic</text><text x="1416" y="136" text-anchor="middle" font-size="26" font-weight="600" fill="#142b28">Map</text>
+      <rect x="1518" y="96" width="146" height="60" rx="14" fill="#fff7e6" stroke="#d98200" stroke-width="4"/><text x="1591" y="136" text-anchor="middle" font-size="28" font-weight="600" fill="#142b28">Text</text>
+      <rect x="1328" y="172" width="204" height="86" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1430" y="206" text-anchor="middle" font-size="26" font-weight="600" fill="#142b28">Repres-</text><text x="1430" y="238" text-anchor="middle" font-size="26" font-weight="600" fill="#142b28">entations</text>
+      <rect x="1546" y="172" width="118" height="60" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="1605" y="211" text-anchor="middle" font-size="26" font-weight="600" fill="#142b28">Images</text>
+      <path d="M1430 400L1560 366V534L1430 500Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="4"/><text x="1495" y="464" text-anchor="middle" font-size="46" fill="#142b28" class="mt">τ<tspan dy="7" font-size="26">θ</tspan></text>
+      <path d="M1440 260V300Q1440 326 1470 326H1620M1620 234V326" fill="none" stroke="#56716a" stroke-width="4" stroke-linejoin="round"/><path d="M1620 326V450H1568" fill="none" stroke="#56716a" stroke-width="4" stroke-linejoin="round" marker-end="url(#ld-g)"/>
+      <!-- the condition goes to every cross-attention layer, or is concatenated -->
+      <path d="M1430 450H1180" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M1180 450H1180V544H576" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round"/><path d="M576 544V428" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" marker-end="url(#ld-b)"/><path d="M710 544V428" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" marker-end="url(#ld-b)"/><path d="M914 544V428" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" marker-end="url(#ld-b)"/><path d="M1048 544V428" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" marker-end="url(#ld-b)"/>
+      <path d="M1180 450V384" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" marker-end="url(#ld-b)"/>
+      <circle cx="1180" cy="450" r="12" fill="#fff" stroke="#1d5fae" stroke-width="5"/>
+      <path d="M1180 544V572H368" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round"/><path d="M368 572V428" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" marker-end="url(#ld-b)"/>
+    </svg>
+    <p><span style="color:#1d5fae;font-weight:700">Blue lines</span> are the conditions: they can enter the cross-attention (Q, K V) of every layer, or be joined to <span class="mt">z</span> (concat). Dashed lines are skip connections. <span class="src">Redrawn from Rombach et al., <a href="https://arxiv.org/abs/2112.10752">arXiv 2112.10752</a></span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2>How much smaller?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:1fr 1fr">
+      <svg class="flow" viewBox="0 0 800 640" aria-hidden="true"><rect class="a-pop" x="20" y="20" width="600" height="600" rx="8" fill="#f2c9cf" stroke="#b3364a" stroke-width="5"/><text x="320" y="90" text-anchor="middle" font-size="36" font-weight="700" fill="#b3364a">512 × 512 × 3 = 786,432 numbers</text><rect class="a-pop" style="--d:.8s" x="533" y="533" width="86.6" height="86.6" rx="4" fill="#087d66"/><path class="a-draw" pathLength="1" style="--d:1.2s" d="M576 526V480" fill="none" stroke="#087d66" stroke-width="5"/><text x="606" y="462" text-anchor="end" font-size="36" font-weight="700" fill="#087d66">64 × 64 × 4 = 16,384</text></svg>
+      <div class="stack"><p class="num">48× smaller</p><p class="big">The two squares are drawn to scale by area.</p><p>The U-Net works in the small square at the bottom right. The price: details are left to the VAE, so <em>very small faces</em> easily turn blurry; see <a href="../twsiam-2023-diffusion/#25">the TWSIAM slides</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2>Classifier Guidance</h2>
+  <div class="body">
+    <div class="eq">\[ p_{\theta,\phi}(x_t|x_{t+1}, y) = Z\, p_\theta(x_t|x_{t+1})\, p_\phi(y|x_t) \]</div>
+    <div class="algo"><p class="t"><b>Algorithm 1</b> Classifier guided diffusion sampling, given a diffusion model \( (\mu_\theta(x_t), \Sigma_\theta(x_t)) \), classifier \( p_\phi(y|x_t) \), and gradient scale \( s \).</p>
+    <p>Input: class label \( y \), gradient scale \( s \)</p>
+    <p>\( x_T \leftarrow \) sample from \( \mathcal{N}(0, \mathbf{I}) \)</p>
+    <p><b>for all</b> \( t \) from \( T \) to 1 <b>do</b></p>
+    <p class="i">\( \mu, \Sigma \leftarrow \mu_\theta(x_t), \Sigma_\theta(x_t) \)</p>
+    <p class="i hot">\( x_{t-1} \leftarrow \) sample from \( \mathcal{N}(\mu + s\Sigma\, \nabla_{x_t} \log p_\phi(y|x_t), \Sigma) \)</p>
+    <p><b>end for</b></p><p><b>return</b> \( x_0 \)</p></div>
+    <p class="src">Dhariwal and Nichol 2021, <a href="https://arxiv.org/pdf/2105.05233.pdf">arxiv.org/pdf/2105.05233.pdf</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2>Classifier-free Guidance: training</h2>
+  <div class="body">
+    <div class="algo"><p class="t"><b>Algorithm 1</b> Joint training a diffusion model with classifier-free guidance</p>
+    <p><b>Require:</b> \( p_{\text{uncond}} \): probability of unconditional training</p>
+    <p>1: <b>repeat</b></p>
+    <p class="i">2: \( (\mathbf{x}, \mathbf{c}) \sim p(\mathbf{x}, \mathbf{c}) \)<span class="c">▷ Sample data with conditioning from the dataset</span></p>
+    <p class="i hot">3: \( \mathbf{c} \leftarrow \varnothing \) with probability \( p_{\text{uncond}} \)<span class="c">▷ Randomly discard conditioning to train unconditionally</span></p>
+    <p class="i">4: \( \lambda \sim p(\lambda) \)<span class="c">▷ Sample log SNR value</span></p>
+    <p class="i">5: \( \boldsymbol\epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I}) \)</p>
+    <p class="i">6: \( \mathbf{z}_\lambda = \alpha_\lambda \mathbf{x} + \sigma_\lambda \boldsymbol\epsilon \)<span class="c">▷ Corrupt data to the sampled log SNR value</span></p>
+    <p class="i">7: Take gradient step on \( \nabla_\theta \Vert \boldsymbol\epsilon_\theta(\mathbf{z}_\lambda, \mathbf{c}) - \boldsymbol\epsilon \Vert^2 \)<span class="c">▷ Optimization of denoising model</span></p>
+    <p>8: <b>until</b> converged</p></div>
+    <p class="src">Ho and Salimans, <a href="https://arxiv.org/pdf/2207.12598.pdf">arxiv.org/pdf/2207.12598.pdf</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2>Classifier-free Guidance: sampling</h2>
+  <div class="body">
+    <div class="algo" style="--p:4px"><p class="t"><b>Algorithm 2</b> Conditional sampling with classifier-free guidance</p>
+    <p><b>Require:</b> \( w \): guidance strength</p>
+    <p><b>Require:</b> \( \mathbf{c} \): conditioning information for conditional sampling</p>
+    <p><b>Require:</b> \( \lambda_1, \dots, \lambda_T \): increasing log SNR sequence with \( \lambda_1 = \lambda_{\min}, \lambda_T = \lambda_{\max} \)</p>
+    <p>1: \( \mathbf{z}_1 \sim \mathcal{N}(\mathbf{0}, \mathbf{I}) \)</p>
+    <p>2: <b>for</b> \( t = 1, \dots, T \) <b>do</b></p>
+    <p class="i hot">3: \( \tilde{\boldsymbol\epsilon}_t = (1+w)\boldsymbol\epsilon_\theta(\mathbf{z}_t, \mathbf{c}) - w\boldsymbol\epsilon_\theta(\mathbf{z}_t) \)<span class="c">▷ Form the classifier-free guided score at log SNR \( \lambda_t \)</span></p>
+    <p class="i">4: \( \tilde{\mathbf{x}}_t = (\mathbf{z}_t - \sigma_{\lambda_t} \tilde{\boldsymbol\epsilon}_t) / \alpha_{\lambda_t} \)<span class="c">▷ Sampling step (could be replaced by another sampler, e.g. DDIM)</span></p>
+    <p class="i">5: \( \mathbf{z}_{t+1} \sim \mathcal{N}\big(\tilde{\boldsymbol\mu}_{\lambda_{t+1}|\lambda_t}(\mathbf{z}_t, \tilde{\mathbf{x}}_t), (\tilde\sigma^2_{\lambda_{t+1}|\lambda_t})^{1-v} (\sigma^2_{\lambda_t|\lambda_{t+1}})^v\big) \) if \( t &lt; T \) else \( \mathbf{z}_{t+1} = \tilde{\mathbf{x}}_t \)</p>
+    <p>6: <b>end for</b></p><p>7: <b>return</b> \( \mathbf{z}_{T+1} \)</p></div>
+    <p class="src">Ho and Salimans, <a href="https://arxiv.org/pdf/2207.12598.pdf">arxiv.org/pdf/2207.12598.pdf</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inside Stable Diffusion</p>
+  <h2>What does CFG Scale do?</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:1fr 1fr">
+      <svg class="flow" viewBox="60 50 640 520" aria-hidden="true">
+        <circle cx="110" cy="500" r="14" fill="#142b28"/><text x="110" y="556" text-anchor="middle" font-size="32" font-weight="700" fill="#142b28">now</text>
+        <path class="a-draw" pathLength=1 style="--d:0s" d="M110 500L315 425" fill="none" stroke="#56716a" stroke-width="6"/><polygon points="330,420 315,437 307,417" fill="#56716a"/><text x="336" y="464" font-size="30" font-weight="700" fill="#56716a">prediction without prompt</text>
+        <path class="a-draw" pathLength=1 style="--d:0.4s" d="M110 500L288 331" fill="none" stroke="#1d5fae" stroke-width="6"/><polygon points="300,320 293,342 278,326" fill="#1d5fae"/><text x="322" y="318" font-size="30" font-weight="700" fill="#1d5fae">prediction with prompt</text>
+        <g data-step="1"><path d="M330 420L300 320" stroke="#a85a00" stroke-width="6" stroke-dasharray="4 11" stroke-linecap="round"/><path d="M300 320L232 93" stroke="#a85a00" stroke-width="6" stroke-dasharray="14 10"/><path class="a-draw" pathLength=1 style="--d:0s" d="M110 500L227 101" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="232,86 237,109 216,102" fill="#087d66"/><text x="256" y="104" font-size="32" font-weight="700" fill="#087d66">the direction we take</text><text x="286" y="210" font-size="28" font-weight="700" fill="#a85a00">stretch the difference</text></g>
+      </svg>
+      <div class="stack"><p>Each step computes the noise twice, once with the prompt and once without:</p><div class="card green"><p>\[ \tilde\epsilon = \epsilon_\varnothing + s\,(\epsilon_c - \epsilon_\varnothing) \]</p></div><p>\( s \) is the <b>CFG Scale</b> in the interface. \( s=1 \) follows the prediction with the prompt; the larger it is, the more obedient the image, and the less variety.</p><p class="small muted" data-step="1">The figure shows \( s\approx 3.3 \). The paper’s \( w \) is \( s-1 \). Animated example: <a href="../twsiam-2023-diffusion/#45">Turning up the guidance</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ControlNet, Diffusers, API</p>
+  <h2>ControlNet</h2>
+  <div class="body fill">
+    <svg class="flow" viewBox="0 0 1660 620" role="img" aria-label="ControlNet: the original network is locked, a copy is trained, with a zero convolution before and after it">
+      <defs><marker id="cn-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker><marker id="cn-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker></defs>
+      <!-- (a) before -->
+      <text x="230" y="166" text-anchor="middle" font-size="44" fill="#142b28" class="mt">x</text>
+      <path d="M230 184V232" fill="none" stroke="#56716a" stroke-width="5" stroke-linejoin="round" marker-end="url(#cn-g)"/>
+      <rect x="60" y="240" width="340" height="120" rx="18" fill="#f6f9f8" stroke="#9db3ac" stroke-width="4"/><text x="230.0" y="292.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">neural network</text><text x="230.0" y="332.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">block</text>
+      <path d="M230 360V446" fill="none" stroke="#56716a" stroke-width="5" stroke-linejoin="round" marker-end="url(#cn-g)"/>
+      <text x="230" y="492" text-anchor="middle" font-size="44" fill="#142b28" class="mt">y</text>
+      <text x="230" y="600" text-anchor="middle" font-size="30" font-weight="600" fill="#56716a">(a) Before</text>
+      <path d="M520 130V520" fill="none" stroke="#dbe8e2" stroke-width="4" stroke-linejoin="round"/>
+      <!-- (b) after -->
+      <text x="850" y="166" text-anchor="middle" font-size="44" fill="#142b28" class="mt">x</text>
+      <path d="M850 184V232" fill="none" stroke="#56716a" stroke-width="5" stroke-linejoin="round" marker-end="url(#cn-g)"/>
+      <rect x="680" y="240" width="340" height="120" rx="18" fill="#f6f9f8" stroke="#9db3ac" stroke-width="4"/><text x="850.0" y="292.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">neural network</text><text x="850.0" y="332.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">block (locked)</text>
+      <g transform="translate(1020 238)"><path d="M-14 -6V-16a14 14 0 0 1 28 0V-6" fill="none" stroke="#142b28" stroke-width="6"/><rect x="-22" y="-8" width="44" height="34" rx="6" fill="#e8b04a" stroke="#142b28" stroke-width="5"/></g>
+      <path d="M850 360V430" fill="none" stroke="#56716a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M850 470V512" fill="none" stroke="#56716a" stroke-width="5" stroke-linejoin="round" marker-end="url(#cn-g)"/>
+      <text x="850" y="556" text-anchor="middle" font-size="44" fill="#142b28" class="mt">y</text>
+      <g data-step="1"><rect x="1130" y="70" width="460" height="440" rx="20" fill="none" stroke="#1d5fae" stroke-width="4" stroke-dasharray="6 8"/><text x="1360" y="550" text-anchor="middle" font-size="34" font-weight="700" fill="#1d5fae">ControlNet</text><text x="1360" y="34" text-anchor="middle" font-size="44" fill="#142b28" class="mt">c</text><path d="M1360 48V88" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" marker-end="url(#cn-b)"/><rect x="1190" y="94" width="340" height="56" rx="18" fill="#fff" stroke="#9db3ac" stroke-width="4"/><text x="1360" y="132" text-anchor="middle" font-size="29" font-weight="600" fill="#142b28">zero convolution</text><path d="M1360 150V156" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round"/><path d="M872 176H1332" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" marker-end="url(#cn-b)"/><circle cx="1360" cy="176" r="20" fill="#fff" stroke="#1d5fae" stroke-width="4"/><path d="M1350 176H1370M1360 166V186" stroke="#1d5fae" stroke-width="4"/><path d="M1360 196V240" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" marker-end="url(#cn-b)"/><rect x="1190" y="246" width="340" height="110" rx="18" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="1360.0" y="311.0" text-anchor="middle" font-size="30" font-weight="650" fill="#142b28">trainable copy</text><path d="M1360 356V384" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round"/><rect x="1190" y="384" width="340" height="56" rx="18" fill="#fff" stroke="#9db3ac" stroke-width="4"/><text x="1360" y="422" text-anchor="middle" font-size="29" font-weight="600" fill="#142b28">zero convolution</text><path d="M1360 440V476H1000V450H878" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" marker-end="url(#cn-b)"/></g>
+      <circle cx="850" cy="450" r="20" fill="#fff" stroke="#56716a" stroke-width="4"/><path d="M840 450H860M850 440V460" stroke="#56716a" stroke-width="4"/>
+      <text x="1080" y="600" text-anchor="middle" font-size="30" font-weight="600" fill="#56716a">(b) After</text>
+    </svg>
+    <p data-step="1">The original network stays locked, and a copy learns the condition <span class="mt">c</span>. The zero convolutions start at all 0, so <em>training starts from the original model itself</em>. <span class="src">Zhang and Agrawala 2023, <a href="https://arxiv.org/abs/2302.05543">arXiv 2302.05543</a></span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ControlNet, Diffusers, API</p>
+  <h2>ControlNet: set the composition with a picture</h2>
+  <div class="body fill">
+    <div style="max-width:1180px;width:100%;margin:0 auto" class="stack a-stagger"><div class="gal"><img src="img/turtle-0.webp" alt="Line drawing of a turtle"><img src="img/turtle-1.webp" alt="Turtle 1"><img src="img/turtle-2.webp" alt="Turtle 2"><img src="img/turtle-3.webp" alt="Turtle 3"></div><div class="gal"><img src="img/balloon-0.webp" alt="Line drawing of a hot air balloon"><img src="img/balloon-1.webp" alt="Hot air balloon 1"><img src="img/balloon-2.webp" alt="Hot air balloon 2"><img src="img/balloon-3.webp" alt="Hot air balloon 3"></div></div>
+    <p class="center">The prompts are just “turtle” and “hot air balloon”. The sketch on the left sets the shape.<br><span class="src">Zhang and Agrawala 2023, <a href="https://github.com/lllyasviel/ControlNet">github.com/lllyasviel/ControlNet</a></span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ControlNet, Diffusers, API</p>
+  <h2>Where does the control image come from? Canny</h2>
+  <div class="body fill">
+    <canvas data-demo="canny" width="1640" height="480" style="margin:0 auto"></canvas>
+    <p>Turning a picture into lines is classic computer vision, <em>no neural network needed</em>. Other control images: depth, human pose, semantic segmentation, straight lines, scribbles.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ControlNet, Diffusers, API</p>
+  <h2>Diffusers</h2>
+  <div class="body">
+    <div class="row"><span class="tag">license&emsp;Apache-2.0</span><span class="tag blue">release&emsp;v0.16.1</span></div>
+    <p class="big">Diffusers is the go-to library for state-of-the-art pretrained diffusion models for generating <b>images, audio, and even 3D structures of molecules</b>. Whether you’re looking for a simple inference solution or training your own diffusion models, Diffusers is a <b>modular toolbox</b> that supports both.</p>
+    <p>Our library is designed with a focus on</p>
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><h4>usability</h4><p>over performance</p></div>
+      <div class="card blue"><h4>simple</h4><p>over easy</p></div>
+      <div class="card violet"><h4>customizability</h4><p>over abstractions</p></div>
+    </div>
+    <p class="src">README from May 2023, <a href="https://github.com/huggingface/diffusers">github.com/huggingface/diffusers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ControlNet, Diffusers, API</p>
+  <h2>Diffusers: an image in a few lines</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python">import torch
+from diffusers import StableDiffusionPipeline
+
+pipe = StableDiffusionPipeline.from_pretrained(
+    "runwayml/stable-diffusion-v1-5", torch_dtype=torch.float16
+).to("cuda")
+
+image = pipe("a turtle swimming in a clear river").images[0]
+image.save("turtle.png")</code></pre>
+    <p>The first run downloads the model from the Hugging Face Hub. After that it’s on your machine.</p>
+    <p class="src">As written for diffusers 0.16, May 2023, <a href="https://huggingface.co/docs/diffusers">huggingface.co/docs/diffusers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ControlNet, Diffusers, API</p>
+  <h2>A1111 WebUI API</h2>
+  <div class="body fill">
+    <p class="row" style="gap:18px"><b style="font-size:42px">FastAPI</b><span class="tag">OAS3</span><span class="mono muted small">/openapi.json</span></p>
+    <div class="api a-stagger">
+      <p class="post"><b>POST</b><span class="mono">/sdapi/v1/txt2img</span><span class="muted small">Text2Imgapi</span></p>
+      <p class="post"><b>POST</b><span class="mono">/sdapi/v1/img2img</span><span class="muted small">Img2Imgapi</span></p>
+      <p class="post"><b>POST</b><span class="mono">/sdapi/v1/extra-single-image</span><span class="muted small">Extras Single Image Api</span></p>
+      <p class="post"><b>POST</b><span class="mono">/sdapi/v1/extra-batch-images</span><span class="muted small">Extras Batch Images Api</span></p>
+      <p class="post"><b>POST</b><span class="mono">/sdapi/v1/png-info</span><span class="muted small">Pnginfoapi</span></p>
+      <p class="get"><b>GET</b><span class="mono">/sdapi/v1/progress</span><span class="muted small">Progressapi</span></p>
+    </div>
+    <p>This is WebUI’s own API page. Whatever you can click on the web page, <em>a program can call too</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ControlNet, Diffusers, API</p>
+  <h2>Make an image through the API</h2>
+  <div class="body">
+    <pre><code class="language-python">import base64, requests
+
+url = "http://127.0.0.1:7860"
+payload = {"prompt": "puppy dog", "steps": 5}
+
+r = requests.post(f"{url}/sdapi/v1/txt2img", json=payload).json()
+
+with open("output.png", "wb") as f:
+    f.write(base64.b64decode(r["images"][0]))</code></pre>
+    <p>Parameters you leave out use WebUI’s defaults. <code>r["images"]</code> is a list of base64 strings; decode one and you have a PNG.</p>
+    <p class="src">Adapted from <a href="https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/API">the API guide in the WebUI wiki</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="290" fill="#f4effc"/>
+    <path d="M20 64H620V306H20z" fill="#142b28"/><rect x="52" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="52" y="272" width="24" height="18" rx="5" fill="#fff"/><rect x="98" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="98" y="272" width="24" height="18" rx="5" fill="#fff"/><rect x="144" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="144" y="272" width="24" height="18" rx="5" fill="#fff"/><rect x="190" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="190" y="272" width="24" height="18" rx="5" fill="#fff"/><rect x="236" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="236" y="272" width="24" height="18" rx="5" fill="#fff"/><rect x="282" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="282" y="272" width="24" height="18" rx="5" fill="#fff"/><rect x="328" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="328" y="272" width="24" height="18" rx="5" fill="#fff"/><rect x="374" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="374" y="272" width="24" height="18" rx="5" fill="#fff"/><rect x="420" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="420" y="272" width="24" height="18" rx="5" fill="#fff"/><rect x="466" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="466" y="272" width="24" height="18" rx="5" fill="#fff"/><rect x="512" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="512" y="272" width="24" height="18" rx="5" fill="#fff"/><rect x="558" y="80" width="24" height="18" rx="5" fill="#fff"/><rect x="558" y="272" width="24" height="18" rx="5" fill="#fff"/><g transform="translate(70 120)"><rect width="150" height="130" rx="8" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(75 100) scale(0.62)"><path d="M-70 0V-70L-62 -128L-26 -98H26L62 -128L70 -70V0q0 26 -30 26H-40q-30 0 -30 -26z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-26" cy="-44" r="8" fill="#142b28"/><circle cx="26" cy="-44" r="8" fill="#142b28"/><path d="M-18 -18q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-46 -22l-46 -6M-46 -10l-44 8M46 -22l46 -6M46 -10l44 8" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g></g><g transform="translate(240 120)"><rect width="150" height="130" rx="8" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(75 90) scale(0.62)"><path d="M-70 0V-70L-62 -128L-26 -98H26L62 -128L70 -70V0q0 26 -30 26H-40q-30 0 -30 -26z" fill="#eab765" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-26" cy="-44" r="8" fill="#142b28"/><circle cx="26" cy="-44" r="8" fill="#142b28"/><path d="M-18 -18q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-46 -22l-46 -6M-46 -10l-44 8M46 -22l46 -6M46 -10l44 8" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g></g><g transform="translate(410 120)"><rect width="150" height="130" rx="8" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(75 100) scale(0.62)"><path d="M-70 0V-70L-62 -128L-26 -98H26L62 -128L70 -70V0q0 26 -30 26H-40q-30 0 -30 -26z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-26" cy="-44" r="8" fill="#142b28"/><circle cx="26" cy="-44" r="8" fill="#142b28"/><path d="M-18 -18q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-46 -22l-46 -6M-46 -10l-44 8M46 -22l46 -6M46 -10l44 8" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g></g>
+    <g transform="translate(210 410) scale(0.82)">
+      <path d="M-58 96Q-108 77 -110 30" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-110" cy="30" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q111 97 116 70" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="116" cy="70" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#6a45b0" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-18 6q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M330 420h150a16 16 0 0 1 16 16v96H314v-96a16 16 0 0 1 16 -16z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="366" cy="400" r="38" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="450" cy="396" r="46" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="366" cy="400" r="9" fill="#142b28"/><circle cx="450" cy="396" r="9" fill="#142b28"/><path d="M496 452l54 -22v80l-54 -22z" fill="#1d5fae" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="80" y="534" width="480" height="34" rx="10" fill="#a85a00" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M120 568V610M520 568V610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 612H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">3</p>
+  <h1>Making videos</h1>
+  <p class="sub">24 pictures a second, one and the same world</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Making videos</p>
+  <h2>What happens if we generate frame by frame?</h2>
+  <div class="body fill">
+    <canvas data-demo="frames" width="1640" height="640" style="margin:0 auto"></canvas>
+    <p>Generate each frame on its own, and the video flickers. The only difference between these two rows is <em>whether they use the same noise</em>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Making videos</p>
+  <h2>The toolbox of 2023</h2>
+  <div class="body fill">
+    <table>
+      <tr><th>Tool</th><th>What it does</th></tr>
+      <tr><td><a href="https://ebsynth.com/">EbSynth</a></td><td>Paint one frame, and the whole video takes on that look</td></tr>
+      <tr><td><a href="https://xanthius.itch.io/multi-frame-rendering-for-stablediffusion">multiframe render</a> (Beta)</td><td>Multi-frame video rendering for Stable Diffusion</td></tr>
+      <tr><td>WarpFusion</td><td>A notebook for Stable Diffusion videos</td></tr>
+      <tr><td><a href="https://film-net.github.io/">FILM</a></td><td>Fills in frames between two images with large motion</td></tr>
+      <tr><td><a href="https://github.com/yoyo-nb/Thin-Plate-Spline-Motion-Model">Thin-Plate Spline Motion Model</a></td><td>Makes an image follow the motion of another video</td></tr>
+      <tr><td><a href="https://github.com/CiaraStrawberry/TemporalKit">TemporalKit</a></td><td>A WebUI extension for stability over time</td></tr>
+      <tr><td><a href="https://wonderdynamics.com/">Wonder Dynamics</a></td><td>Puts CG characters into live-action video</td></tr>
+      <tr><td>Gen-1, Gen-2</td><td>Runway’s video generation models</td></tr>
+      <tr><td><a href="https://deforum.github.io/">Deforum</a></td><td>Animation with Stable Diffusion, also as a WebUI extension</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Making videos</p>
+  <h2>FILM: fill in the frames between</h2>
+  <div class="body fill">
+    <canvas data-demo="interp" width="1480" height="580" style="margin:0 auto"></canvas>
+    <p>Overlay the two and you just see two half-transparent boats. Good interpolation first has to know <em>where things are moving</em>. <span class="src"><a href="https://film-net.github.io/">film-net.github.io</a></span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Making videos</p>
+  <h2>Thin-plate spline: a few points move the image</h2>
+  <div class="body fill">
+    <canvas data-demo="tps" width="1440" height="620" style="margin:0 auto"></canvas>
+    <p>The warp that goes through every control point and bends the least comes from solving one linear system. In the Motion Model, the network <em>finds the control points itself</em>.</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="290" fill="#eaf6f1"/>
+    <g transform="translate(420 540) scale(1.35)"><path d="M-70 0V-70L-62 -128L-26 -98H26L62 -128L70 -70V0q0 26 -30 26H-40q-30 0 -30 -26z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-26" cy="-44" r="8" fill="#142b28"/><circle cx="26" cy="-44" r="8" fill="#142b28"/><path d="M-18 -18q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-46 -22l-46 -6M-46 -10l-44 8M46 -22l46 -6M46 -10l44 8" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+    <g transform="translate(210 330) scale(1.1)">
+      <path d="M-58 96Q-111 52 -116 -20" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-116" cy="-20" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q108 122 110 120" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="110" cy="120" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#087d66" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-22 2h44q-4 26 -22 26t-22 -26z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <circle cx="186" cy="131" r="11" fill="#dccff2"/><circle cx="311" cy="136" r="12" fill="#f3dba8"/><circle cx="197" cy="90" r="15" fill="#f3dba8"/><circle cx="347" cy="131" r="11" fill="#c6dcf3"/><circle cx="183" cy="80" r="14" fill="#f3dba8"/><circle cx="453" cy="147" r="8" fill="#dccff2"/><circle cx="83" cy="161" r="14" fill="#f2c9cf"/><circle cx="311" cy="153" r="14" fill="#f3dba8"/><circle cx="269" cy="164" r="11" fill="#c6dcf3"/><circle cx="526" cy="73" r="9" fill="#c6dcf3"/><circle cx="197" cy="147" r="13" fill="#f2c9cf"/><circle cx="283" cy="168" r="12" fill="#dccff2"/><circle cx="370" cy="136" r="14" fill="#bfe0d3"/><circle cx="514" cy="189" r="13" fill="#c6dcf3"/><circle cx="430" cy="102" r="12" fill="#dccff2"/><circle cx="362" cy="153" r="9" fill="#dccff2"/><circle cx="202" cy="76" r="11" fill="#f3dba8"/><circle cx="107" cy="164" r="11" fill="#c6dcf3"/><circle cx="71" cy="116" r="11" fill="#bfe0d3"/><circle cx="83" cy="140" r="8" fill="#dccff2"/><circle cx="235" cy="175" r="15" fill="#dccff2"/><circle cx="185" cy="65" r="8" fill="#bfe0d3"/><circle cx="378" cy="64" r="9" fill="#f3dba8"/><circle cx="215" cy="94" r="13" fill="#f2c9cf"/><circle cx="226" cy="185" r="14" fill="#f3dba8"/><circle cx="260" cy="173" r="11" fill="#dccff2"/>
+    <path d="M30 562H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <h1>The End</h1>
+  <p class="sub">Thank you</p>
+  <div class="rule"></div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.en.js"></script>
+</body>
+</html>

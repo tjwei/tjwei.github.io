@@ -4,7 +4,8 @@
    Captions live in each slide as <aside class="say"><p data-at="2">…</p></aside>; data-at shows the steps up to that number with the line.
    <aside class="more"> is the 細節 panel: same key and button in both ways.
    Keys: → ← Space PageUp PageDown Home End · C captions · D details · O overview · F full screen · E edit · P print
-   Address: #12 opens slide 12 for the talk, #r12 with captions. */
+   Address: #12 opens slide 12 for the talk, #r12 with captions.
+   One file for both languages: index.html (Chinese) and en.html (English); <html lang> chooses the words, T('中文', 'English'). */
 (() => {
   const pristine = document.documentElement.outerHTML;
   const assets = document.querySelector('link[href*="deck.css"]').href.replace(/deck\.css.*$/, '');
@@ -15,6 +16,9 @@
   const root = document.documentElement, deck = document.querySelector('.deck'), slides = [...deck.querySelectorAll('.slide')];
   const title = document.querySelector('meta[name="deck"]')?.content || document.title, home = document.querySelector('link[rel="up"]')?.getAttribute('href') || '/';
   const source = slides.map(s => s.innerHTML), framed = window.top !== window.self;
+  const zh = /^zh/i.test(root.lang), T = (a, b) => zh ? a : b;
+  const twin = framed ? '' : document.querySelector('link[rel="alternate"][hreflang]')?.getAttribute('href');   // the same deck in the other language
+  const file = /\.html$/.test(location.pathname) ? location.pathname.split('/').pop() : 'index.html';
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
   let i = 0, step = 0, line = 0, read = false, auto = false, edit = false, over = false, dirty = false;
 
@@ -36,14 +40,18 @@
   const lineOf = (s, k) => { const L = lines(s); let r = 0; for (let j = 0; j < L.length - 1; j++) if (stepOf(s, j) <= k) r = j; return k >= steps(s).ks.length && k > 0 ? Math.max(r, L.findIndex((_, j) => stepOf(s, j) === k)) : Math.max(0, L.findIndex((_, j) => stepOf(s, j) === k)); };
 
   /* ---------- controls ---------- */
-  const bar = document.createElement('nav'); bar.className = 'bar'; bar.setAttribute('aria-label', '投影片控制');
-  bar.innerHTML = `${framed ? '' : `<a href="${home}" title="回目錄">目錄</a>`}<span class="seg" role="group" aria-label="版本"><button data-a="talk" title="C">演講</button><button data-a="read" title="C">字幕</button></span><button data-a="prev" aria-label="上一步">←</button><input aria-label="頁碼" inputmode="numeric"><span>/ ${slides.length}</span><button data-a="next" aria-label="下一步">→</button><button data-a="more" title="D">細節</button><button data-a="over" title="O">總覽</button>${framed ? '' : '<button data-a="edit" title="E">編輯</button><button data-a="save" hidden>下載 HTML</button>'}<button data-a="full" title="F">全螢幕</button>`;
+  const bar = document.createElement('nav'); bar.className = 'bar'; bar.setAttribute('aria-label', T('投影片控制', 'Slide controls'));
+  const other = twin ? `<a data-a="twin" href="${twin}" lang="${T('en', 'zh-Hant-TW')}" title="${T('English version of this slide', '這一頁的中文版')}">${T('English', '中文')}</a>` : '';
+  bar.innerHTML = `${framed ? '' : `<a href="${home}" title="${T('回目錄', 'Back to the list of talks')}">${T('目錄', 'Contents')}</a>`}<span class="seg" role="group" aria-label="${T('版本', 'Mode')}"><button data-a="talk" title="C">${T('演講', 'Talk')}</button><button data-a="read" title="C">${T('字幕', 'Captions')}</button></span><button data-a="prev" aria-label="${T('上一步', 'Back')}">←</button><input aria-label="${T('頁碼', 'Slide number')}" inputmode="numeric"><span>/ ${slides.length}</span><button data-a="next" aria-label="${T('下一步', 'Forward')}">→</button><button data-a="more" title="D">${T('細節', 'Details')}</button><button data-a="over" title="O">${T('總覽', 'Overview')}</button>${framed ? '' : `<button data-a="edit" title="E">${T('編輯', 'Edit')}</button><button data-a="save" hidden>${T('下載 HTML', 'Download HTML')}</button>`}<button data-a="full" title="F">${T('全螢幕', 'Full screen')}</button>${other}`;
   const prog = document.createElement('div'); prog.className = 'progress';
-  const cap = document.createElement('section'); cap.className = 'cap'; cap.setAttribute('aria-label', '字幕');
-  cap.innerHTML = '<div class="capin"><p class="captext" aria-live="polite"></p><div class="capbar"><span class="seg" role="group" aria-label="版本"><button data-a="talk">演講</button><button data-a="read">字幕</button></span><button data-a="prev" aria-label="上一句">←</button><span class="dots"></span><button data-a="next" aria-label="下一句" class="go">下一句 →</button><button data-a="auto">自動播放</button><button data-a="more">細節</button><button data-a="over">總覽</button><span class="pg"></span></div></div>';
-  const panel = document.createElement('div'); panel.className = 'details'; panel.hidden = true; panel.innerHTML = '<div class="detbox" role="dialog" aria-modal="true" aria-label="細節" tabindex="-1"><button data-a="more" class="close">關閉</button><div class="detin"></div></div>';
+  const cap = document.createElement('section'); cap.className = 'cap'; cap.setAttribute('aria-label', T('字幕', 'Captions'));
+  cap.innerHTML = `<div class="capin"><p class="captext" aria-live="polite"></p><div class="capbar"><span class="seg" role="group" aria-label="${T('版本', 'Mode')}"><button data-a="talk">${T('演講', 'Talk')}</button><button data-a="read">${T('字幕', 'Captions')}</button></span><button data-a="prev" aria-label="${T('上一句', 'Previous line')}">←</button><span class="dots"></span><button data-a="next" aria-label="${T('下一句', 'Next line')}" class="go">${T('下一句 →', 'Next line →')}</button><button data-a="auto">${T('自動播放', 'Auto-play')}</button><button data-a="more">${T('細節', 'Details')}</button><button data-a="over">${T('總覽', 'Overview')}</button>${other}<span class="pg"></span></div></div>`;
+  const panel = document.createElement('div'); panel.className = 'details'; panel.hidden = true; panel.innerHTML = `<div class="detbox" role="dialog" aria-modal="true" aria-label="${T('細節', 'Details')}" tabindex="-1"><button data-a="more" class="close">${T('關閉', 'Close')}</button><div class="detin"></div></div>`;
   document.body.append(prog, bar, cap, panel);
   const $ = (q, r = document) => r.querySelector(q), box = $('input', bar), all = a => document.querySelectorAll(`[data-a=${a}]`);
+  // /lang.js reads these: the language link is a choice to remember; reading a deck keeps this tab in the deck's language
+  all('twin').forEach(a => a.addEventListener('click', () => store.set('lang', T('en', 'zh'))));
+  if (twin) try { sessionStorage.setItem('lang', T('zh', 'en')); } catch { /* private window */ }
 
   function show() {
     const s = slides[i], { all: es, ks } = steps(s), L = lines(s);
@@ -53,9 +61,10 @@
     document.body.classList.toggle('read', read && !over); document.body.classList.toggle('has-more', !!more(s));
     box.value = i + 1; prog.style.width = (i + (read ? (line + 1) / Math.max(1, L.length) : 1)) / slides.length * 100 + '%';
     if (read) { const t = $('.captext', cap); t.innerHTML = L[line]?.innerHTML || ''; t.style.animation = 'none'; t.offsetWidth; t.style.animation = '';
-      $('.dots', cap).textContent = `${line + 1} / ${Math.max(1, L.length)}`; $('.pg', cap).textContent = `第 ${i + 1} 頁，共 ${slides.length} 頁`; $('.go', cap).textContent = line >= L.length - 1 ? '下一頁 →' : '下一句 →'; }
+      $('.dots', cap).textContent = `${line + 1} / ${Math.max(1, L.length)}`; $('.pg', cap).textContent = T(`第 ${i + 1} 頁，共 ${slides.length} 頁`, `Slide ${i + 1} of ${slides.length}`); $('.go', cap).textContent = line >= L.length - 1 ? T('下一頁 →', 'Next slide →') : T('下一句 →', 'Next line →'); }
     all('talk').forEach(b => b.setAttribute('aria-pressed', !read)); all('read').forEach(b => b.setAttribute('aria-pressed', read)); all('more').forEach(b => b.disabled = !more(s)); all('auto').forEach(b => b.setAttribute('aria-pressed', auto));
     const h = '#' + (read ? 'r' : '') + (i + 1); if (location.hash !== h) history.replaceState(null, '', h);
+    all('twin').forEach(a => a.href = twin + h);
     size(); plan();
   }
   const go = (n, end) => { if (edit) keep(); i = Math.max(0, Math.min(slides.length - 1, n)); step = end ? 99 : 0; line = end ? 99 : 0; if (edit) open(); show(); };
@@ -73,7 +82,7 @@
 
   /* ---------- auto play of the captions ---------- */
   let timer; const setAuto = on => { auto = on; all('auto').forEach(b => b.setAttribute('aria-pressed', on)); plan(); };
-  function plan() { clearTimeout(timer); if (!auto || !read || over || !panel.hidden) return; const p = lines(slides[i])[line]; const t = 1200 + (p?.textContent.length || 0) * 165; timer = setTimeout(next, Math.max(t, 1000 * (+p?.dataset.hold || 0))); }
+  function plan() { clearTimeout(timer); if (!auto || !read || over || !panel.hidden) return; const p = lines(slides[i])[line]; const t = 1200 + (p?.textContent.length || 0) * T(165, 1000 / 15); timer = setTimeout(next, Math.max(t, 1000 * (+p?.dataset.hold || 0))); }
 
   /* ---------- details ---------- */
   let back; function details(on) { const m = more(slides[i]); if (on && !m) return; if (on) { back = document.activeElement; $('.detin', panel).replaceChildren(...[...m.childNodes].map(n => n.cloneNode(true))); panel.hidden = false; $('.detbox', panel).scrollTop = 0; $('.detbox', panel).focus(); } else { panel.hidden = true; back?.focus?.(); } plan(); }
@@ -85,13 +94,13 @@
   let hint;
   function setEdit(on) {
     if (framed) return; if (on && over) setOver(false); if (on) { read = false; edit = true; open(); } else { keep(); edit = false; }
-    document.body.classList.toggle('edit', edit); all('edit').forEach(b => b.textContent = edit ? '完成' : '編輯'); all('save').forEach(b => b.hidden = !edit && !dirty);
-    hint?.remove(); if (edit) { hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = '編輯中：直接點文字修改，下方是這一頁的字幕和細節。改完按「下載 HTML」，再用下載的檔案取代原本的 index.html。Esc 結束。'; document.body.append(hint); setTimeout(() => hint?.remove(), 7000); }
+    document.body.classList.toggle('edit', edit); all('edit').forEach(b => b.textContent = edit ? T('完成', 'Done') : T('編輯', 'Edit')); all('save').forEach(b => b.hidden = !edit && !dirty);
+    hint?.remove(); if (edit) { hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = T(`編輯中：直接點文字修改，下方是這一頁的字幕和細節。改完按「下載 HTML」，再用下載的檔案取代原本的 ${file}。Esc 結束。`, `Editing: click any text to change it. The captions and details of this slide are below. Then press “Download HTML” and replace ${file} with the downloaded file. Esc to finish.`); document.body.append(hint); setTimeout(() => hint?.remove(), 7000); }
     show();
   }
   const save = () => {
     if (edit) keep(); const doc = new DOMParser().parseFromString(pristine, 'text/html'); doc.querySelectorAll('.deck .slide').forEach((s, n) => { s.innerHTML = source[n]; });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['<!doctype html>\n' + doc.documentElement.outerHTML + '\n'], { type: 'text/html' })); a.download = 'index.html'; a.click(); dirty = false; if (edit) open();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['<!doctype html>\n' + doc.documentElement.outerHTML + '\n'], { type: 'text/html' })); a.download = file; a.click(); dirty = false; if (edit) open();
   };
 
   /* ---------- overview and size ---------- */
@@ -103,7 +112,7 @@
   }
   function size() {
     let w = innerWidth, h = innerHeight;
-    if (read && !over) { const tall = h > w * 1.05, k = tall ? w / 1920 : Math.min(w / 1920, (h - Math.max(150, Math.min(220, h * .21))) / 1080); const top = Math.round(1080 * k); root.style.setProperty('--stage', top + 'px'); root.style.setProperty('--scale', k); }
+    if (read && !over) { const tall = h > w * 1.05, k = tall ? w / 1920 : Math.min(w / 1920, (h - T(Math.max(150, Math.min(220, h * .21)), Math.max(165, Math.min(250, h * .235)))) / 1080); const top = Math.round(1080 * k); root.style.setProperty('--stage', top + 'px'); root.style.setProperty('--scale', k); }
     else { root.style.setProperty('--stage', '100%'); root.style.setProperty('--scale', Math.min(w / 1920, h / 1080)); }
     if (over) root.style.setProperty('--cell', deck.firstElementChild.clientWidth / 1920);
   }

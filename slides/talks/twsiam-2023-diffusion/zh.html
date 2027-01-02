@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探索 Denoising Diffusion Probabilistic Model｜魏澤人</title>
+<meta name="deck" content="Denoising Diffusion Probabilistic Model">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css?v=2">
+<style>
+/* used only in this deck:  eq = box around a formula;  qa = big numbers table;  tiles, strip = rows of pictures;  sde = formula between two circles;  algo = algorithm listing */
+.eq{background:var(--gray-bg);border:2px solid var(--line);border-radius:18px;padding:18px 30px;text-align:center}
+.eq.s .katex{font-size:.95em}
+table.qa{font-size:40px}table.qa td,table.qa th{padding:18px 26px}
+.lab{font-size:26px;font-weight:700;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 34px;max-width:1560px;margin:0 auto}.tiles figure{gap:8px;justify-content:flex-start}.tiles img{width:300px;height:300px;object-fit:cover;border-radius:14px;margin:0 auto}.tiles figcaption{font-size:22px;line-height:1.25}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:26px}.strip img{width:100%;border-radius:6px}.strip.five{grid-template-columns:repeat(5,1fr);gap:20px}
+svg.flow{width:100%;height:auto;max-height:640px}
+.sde{display:grid;grid-template-columns:130px 1fr 130px;align-items:center;text-align:center}.sde b{display:grid;place-items:center;width:120px;height:120px;border:4px solid var(--ink);border-radius:50%;font-size:34px}.sde .katex-display{margin:0}
+.algo{border:solid var(--ink);border-width:4px 0;padding:14px 10px;font-size:29px}.algo p{font-size:29px;line-height:1.4;padding:5px 8px;margin:0}.algo .t{border-bottom:2px solid var(--ink);margin-bottom:8px}.algo .i{padding-left:60px}.algo .hot{background:var(--amber-bg);border-radius:8px}.algo .c{float:right;color:var(--muted);font-size:25px}
+.src .katex{font-size:1em}
+/* gal = pictures side by side; px = show single pixels */
+.gal{display:flex;gap:28px;justify-content:center;align-items:center}.gal figure{flex:none}.gal img{border-radius:10px;width:auto}
+.px{image-rendering:pixelated}
+.vae{flex-wrap:nowrap;justify-content:center;gap:60px}.vae img{height:660px;width:auto;border-radius:10px;max-height:none}.slide.all .vae img{height:400px}
+@media print{.vae img{height:400px}}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <svg class="art" viewBox="0 0 640 680" aria-hidden="true">
+    <circle cx="330" cy="330" r="300" fill="#eaf6f1"/>
+    <!-- the swept dots form a spiral -->
+    <g class="a-pop" style="--d:.3s"><circle cx="428" cy="250" r="11" fill="#087d66"/><circle cx="429" cy="261" r="11" fill="#1d5fae"/><circle cx="423" cy="272" r="11" fill="#e8b04a"/><circle cx="410" cy="280" r="11" fill="#b3364a"/><circle cx="393" cy="280" r="11" fill="#6a45b0"/><circle cx="377" cy="270" r="11" fill="#087d66"/><circle cx="368" cy="251" r="11" fill="#1d5fae"/><circle cx="370" cy="228" r="11" fill="#e8b04a"/><circle cx="384" cy="207" r="11" fill="#b3364a"/><circle cx="408" cy="196" r="11" fill="#6a45b0"/><circle cx="437" cy="199" r="11" fill="#087d66"/><circle cx="462" cy="217" r="11" fill="#1d5fae"/><circle cx="476" cy="247" r="11" fill="#e8b04a"/><circle cx="472" cy="282" r="11" fill="#b3364a"/><circle cx="450" cy="312" r="11" fill="#6a45b0"/><circle cx="414" cy="328" r="11" fill="#087d66"/><circle cx="373" cy="323" r="11" fill="#1d5fae"/><circle cx="338" cy="297" r="11" fill="#e8b04a"/><circle cx="320" cy="256" r="11" fill="#b3364a"/><circle cx="326" cy="209" r="11" fill="#6a45b0"/><circle cx="355" cy="169" r="11" fill="#087d66"/><circle cx="402" cy="148" r="11" fill="#1d5fae"/><circle cx="456" cy="154" r="11" fill="#e8b04a"/><circle cx="500" cy="187" r="11" fill="#b3364a"/><circle cx="524" cy="240" r="11" fill="#6a45b0"/><circle cx="517" cy="300" r="11" fill="#087d66"/><circle cx="481" cy="349" r="11" fill="#1d5fae"/><circle cx="422" cy="375" r="11" fill="#e8b04a"/><circle cx="357" cy="369" r="11" fill="#b3364a"/><circle cx="302" cy="329" r="11" fill="#6a45b0"/><circle cx="273" cy="265" r="11" fill="#087d66"/><circle cx="280" cy="193" r="11" fill="#1d5fae"/><circle cx="323" cy="133" r="11" fill="#e8b04a"/><circle cx="392" cy="101" r="11" fill="#b3364a"/><circle cx="470" cy="108" r="11" fill="#6a45b0"/><circle cx="536" cy="154" r="11" fill="#087d66"/></g>
+    <!-- dots still lying around -->
+    <circle cx="394" cy="546" r="10" fill="#1d5fae"/><circle cx="354" cy="541" r="11" fill="#e8b04a"/><circle cx="546" cy="583" r="10" fill="#6a45b0"/><circle cx="427" cy="584" r="11" fill="#e8b04a"/><circle cx="388" cy="592" r="11" fill="#e8b04a"/><circle cx="546" cy="551" r="10" fill="#e8b04a"/><circle cx="353" cy="574" r="11" fill="#6a45b0"/><circle cx="397" cy="554" r="10" fill="#6a45b0"/><circle cx="557" cy="540" r="10" fill="#e8b04a"/><circle cx="559" cy="568" r="10" fill="#6a45b0"/><circle cx="408" cy="565" r="10" fill="#e8b04a"/><circle cx="549" cy="542" r="9" fill="#e8b04a"/><circle cx="470" cy="576" r="11" fill="#1d5fae"/><circle cx="599" cy="551" r="10" fill="#1d5fae"/><circle cx="501" cy="565" r="10" fill="#b3364a"/><circle cx="532" cy="558" r="11" fill="#e8b04a"/>
+    <path d="M30 612H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- broom -->
+    <path d="M206 300L330 556" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/><path d="M302 552l52 -24l46 66q-46 26 -86 14z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M334 590l-10 -34M360 582l-16 -34" stroke="#a85a00" stroke-width="5"/>
+    <g transform="translate(132 370) scale(1.02)">
+      <path d="M-58 96Q-1 67 104 10" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="104" cy="10" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q120 110 134 96" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="134" cy="96" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#087d66" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-22 2h44q-4 26 -22 26t-22 -26z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <p class="eyebrow">演講 · TWSIAM 2023</p>
+  <h1>探索<br>Denoising Diffusion<br>Probabilistic Model</h1>
+  <p class="sub">Score、Langevin dynamics、<br>denoising score matching</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b>　陽明交大</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">簡介</p>
+  <h2>什麼是 diffusion model？</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <p class="big">從純雜訊開始，一次去掉一點點，<br>最後留下一張圖。</p>
+        <div class="callout">每一步，機器到底需要知道什麼？</div>
+        <p class="muted">這裡每個點都從隨機的位置出發，遵守同一條規則。這條規則只認得一張圖。</p>
+      </div>
+      <canvas data-demo="hero" width="820" height="720" style="margin:0 auto"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">簡介</p>
+  <h2>一句話進去，一張圖出來</h2>
+  <div class="body fill">
+    <div class="tiles a-stagger">
+      <figure><img src="img/imagen-rocket.webp" alt="A brain riding a rocketship heading towards the moon."><figcaption>A brain riding a rocketship heading towards the moon.</figcaption></figure>
+      <figure><img src="img/imagen-dragonfruit.webp" alt="A dragon fruit wearing karate belt in the snow."><figcaption>A dragon fruit wearing karate belt in the snow.</figcaption></figure>
+      <figure><img src="img/imagen-cactus.webp" alt="A small cactus wearing a straw hat and neon sunglasses in the Sahara desert."><figcaption>A small cactus wearing a straw hat and neon sunglasses in the Sahara desert.</figcaption></figure>
+      <figure><img src="img/imagen-corgi.webp" alt="A photo of a Corgi dog riding a bike in Times Square. It is wearing sunglasses and a beach hat."><figcaption>A photo of a Corgi dog riding a bike in Times Square. It is wearing sunglasses and a beach hat.</figcaption></figure>
+      <figure><img src="img/imagen-swimmer.webp" alt="泰迪熊在奧運游 400 公尺蝶式"></figure>
+      <figure><img src="img/imagen-octopus.webp" alt="章魚在看報紙"></figure>
+      <figure><img src="img/imagen-duck.webp" alt="透明的玻璃鴨子雕塑"></figure>
+      <figure><img src="img/imagen-raccoon.webp" alt="畫架上有一幅浣熊的畫"></figure>
+    </div>
+    <p class="src">Imagen, <a href="https://imagen.research.google/">imagen.research.google</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">簡介</p>
+  <h2>同一個形狀，很多種材質</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:16px 26px">
+      <img src="img/letters-0.webp" alt="TWSIAM 這幾個字母，換成另一種材質" style="width:100%;border-radius:8px">
+      <img src="img/letters-1.webp" alt="TWSIAM 這幾個字母，換成另一種材質" style="width:100%;border-radius:8px">
+      <img src="img/letters-2.webp" alt="TWSIAM 這幾個字母，換成另一種材質" style="width:100%;border-radius:8px">
+      <img src="img/letters-3.webp" alt="TWSIAM 這幾個字母，換成另一種材質" style="width:100%;border-radius:8px">
+      <img src="img/letters-4.webp" alt="TWSIAM 這幾個字母，換成另一種材質" style="width:100%;border-radius:8px">
+      <img src="img/letters-5.webp" alt="TWSIAM 這幾個字母，換成另一種材質" style="width:100%;border-radius:8px">
+      <img src="img/letters-6.webp" alt="TWSIAM 這幾個字母，換成另一種材質" style="width:100%;border-radius:8px">
+      <img src="img/letters-7.webp" alt="TWSIAM 這幾個字母，換成另一種材質" style="width:100%;border-radius:8px">
+      <img src="img/letters-8.webp" alt="TWSIAM 這幾個字母，換成另一種材質" style="width:100%;border-radius:8px">
+      <img src="img/letters-9.webp" alt="TWSIAM 這幾個字母，換成另一種材質" style="width:100%;border-radius:8px">
+      <p style="grid-column:span 2;align-self:center">研討會的名字生成十次：輪廓不變，<em>材質一直換</em>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">簡介</p>
+  <h2>沒有相機的照片</h2>
+  <div class="body fill">
+    <div class="gal">
+      <img src="img/people-1.webp" alt="生成的圖：公園裡兩個微笑的人" style="height:500px">
+      <img src="img/people-2.webp" alt="生成的圖：長髮人物的肖像" style="height:500px">
+      <img src="img/people-3.webp" alt="生成的圖：臉部特寫，衣領有花朵圖案" style="height:500px">
+    </div>
+    <p class="center">用 Stable Diffusion 生成，2023 年。大家都太熟悉人臉，一點小錯馬上看得出來。找找看哪裡怪。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">簡介</p>
+  <h2>同一個工具，什麼風格都行</h2>
+  <div class="body fill">
+    <div class="gal">
+      <figure><img src="img/people-4.webp" alt="生成的圖：紫色短髮的人在大笑，下面有橘色玫瑰" style="height:600px"></figure>
+      <figure><img src="img/anime.webp" alt="生成的圖：動漫風格的肖像，配上紅玫瑰" style="height:600px"></figure>
+      <div class="stack" style="gap:16px;flex:none">
+        <img src="img/sd-pyramid.webp" alt="沙漠裡的金色金字塔" style="width:292px;border-radius:10px">
+        <img src="img/sd-wolf.webp" alt="長著綠色角的狼" style="width:292px;border-radius:10px">
+      </div>
+    </div>
+    <p class="center">用 Stable Diffusion 生成，2023 年：精緻的照片、動漫、風景、奇幻動物。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">簡介</p>
+  <h2>Diffusion Models Mini Course</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>A Crash Course Into Diffusion Models</h4><p>Stable Diffusion 從入門到背後原理</p><p>先從入門開始快速介紹 Diffusion generative models 的背景及應用。介紹 web ui 以及 diffusers 這兩個主流的 Stable Diffusion 自架及使用方式。</p></div>
+      <div class="card blue"><h4>背後的模型架構、歷史</h4><p>VQGAN, DDPM, latent diffusion, Imagen, classifier guided, classifier-free guided</p><p>了解架構後，就能進而理解 textual inversion, dreambooth, LORA, controlnet 背後的原理。</p></div>
+    </div>
+    <div class="callout">最後，會更詳細說明 <em>score based generative model</em> 等等的數學原理。</div>
+    <p><a href="https://www.notion.so/Diffusion-Models-d51f0d5e2a464fc08cbefa19f4731509">Mini Course</a>，在 <a href="https://tjwei.tw">tjwei.tw</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">簡介</p>
+  <h2>Diffusion 生成模型</h2>
+  <div class="body fill">
+    <figure><img src="img/ddpm-chain.webp" alt="從雜訊 x_T 到人臉 x_0 的鏈：p_theta 往人臉走，q 往雜訊走，q 真正的反向是未知的" style="width:1660px"></figure>
+    <p>加雜訊 \( q(\mathbf{x}_t|\mathbf{x}_{t-1}) \) 很簡單。它真正的反向不知道，所以訓練一個模型 \( p_\theta \) 來代替。</p>
+    <p class="src">J. Ho, A. Jain, P. Abbeel, “Denoising Diffusion Probabilistic Models”, NeurIPS 2020, Figure 2, <a href="https://arxiv.org/abs/2006.11239">arXiv 2006.11239</a>，加上 L. Weng, <a href="https://lilianweng.github.io/posts/2021-07-11-diffusion-models/">What are Diffusion Models?</a>, 2021 的註解。<a href="https://www.notion.so/Diffusion-Models-d1db57108d7a4882bfe71864b47625bb">我的筆記</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="300" r="280" fill="#edf4fc"/>
+    <path d="M20 600C120 580 150 330 270 330S400 500 470 470S560 380 620 600z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M96 580C170 560 190 430 268 426S370 560 440 580" fill="none" stroke="#087d66" stroke-width="7"/><path d="M168 584C210 570 220 504 266 502S330 570 360 584" fill="none" stroke="#087d66" stroke-width="7"/>
+    <path class="a-pop" style="--d:.5s" d="M270 326V176" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path class="a-pop" style="--d:.5s" d="M272 180l96 28l-96 34z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(126 470) scale(0.72)"><g class="a-bob"><g transform="translate(0 0) scale(1)">
+      <path d="M50 -80Q90 -100 110 -140" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-22 -90h44q-4 26 -22 26t-22 -26z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g></g></g>
+    <path class="a-draw" pathLength="1" style="--d:.6s" d="M188 420Q206 366 238 344" fill="none" stroke="#1d5fae" stroke-width="13" stroke-linecap="round"/><path d="M214 344l28 -6l-2 30" fill="none" stroke="#1d5fae" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(410 180) scale(.9)" d="M0 0H150Q176 0 176 -26T148 -52Q140 -92 98 -88T52 -62Q18 -70 8 -40T0 0z" fill="#fff" stroke="#c6dcf3" stroke-width="6"/>
+  </svg>
+  <p class="no">1</p>
+  <h1>Score-based model</h1>
+  <p class="sub">哪個方向是上坡？</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>密度裡有個算不出來的常數</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <div class="eq">\[ p_\theta(\mathbf{x}) = \frac{e^{-f_\theta(\mathbf{x})}}{Z_\theta}, \qquad \int p_\theta(\mathbf{x})\,d\mathbf{x}=1 \]</div>
+        <p>\( f_\theta \) 常叫做 <em>energy-based model</em>。</p>
+      </div>
+      <div class="stack">
+        <div class="card green"><h4>用最大概似法訓練</h4><p>\[ \max_\theta \sum_i \log p_\theta(\mathbf{x}_i) \]</p></div>
+        <div class="card rose" data-step="1"><h4>麻煩在這裡</h4><p>一般的 \( f_\theta \)，\( Z_\theta \) 通常算不出來。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>面對 \( Z_\theta \) 的三種辦法</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card amber"><h3>估計它</h3><svg viewBox="0 0 420 220" aria-hidden="true"><path d="M20 190C110 190 120 40 210 40S310 190 400 190" fill="none" stroke="#142b28" stroke-width="7"/><path d="M20 190L95 170L150 90L210 62L270 90L325 170L400 190" fill="#f3dba8" stroke="#a85a00" stroke-width="6" stroke-dasharray="14 10"/></svg><p>找出 likelihood 的界，像 <b>VAE</b>。</p></div>
+      <div class="card blue"><h3>限制模型</h3><svg viewBox="0 0 420 220" aria-hidden="true"><rect x="60" y="30" width="300" height="160" rx="16" fill="none" stroke="#1d5fae" stroke-width="7"/><path d="M60 110H360M160 30V190M260 30V190" stroke="#1d5fae" stroke-width="5"/><path d="M84 70h52M184 70h52M284 70h52M84 150h52M184 150h52M284 150h52" stroke="#c6dcf3" stroke-width="18" stroke-linecap="round"/></svg><p>Autoregressive model，或 <b>normalizing flow</b> 裡的可逆網路。</p></div>
+      <div class="card green"><h3>完全不碰它</h3><svg viewBox="0 0 420 220" aria-hidden="true"><path d="M20 190C110 190 120 40 210 40S310 190 400 190" fill="none" stroke="#142b28" stroke-width="7"/><path d="M96 150l34 -58M294 92l34 58" stroke="none"/><g stroke="#087d66" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M60 128l38 -62M80 68l20 -4l4 22"/><path d="M360 128l-38 -62M340 68l-20 -4l-4 22"/></g></svg><p>學 <em>score</em>：\( \log p \) 的斜率。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>Score function</h2>
+  <div class="body">
+    <div class="eq">\[ \text{score of } p \;:=\; \nabla_{\mathbf{x}} \log p(\mathbf{x}) \]</div>
+    <div class="eq" data-step="1">\[ \begin{aligned} s_\theta(\mathbf{x}) = \nabla_{\mathbf{x}} \log p_\theta(\mathbf{x}) &= -\nabla_{\mathbf{x}} f_\theta(\mathbf{x}) - \underbrace{\nabla_{\mathbf{x}} \log Z_\theta}_{=\,0} \\ &= -\nabla_{\mathbf{x}} f_\theta(\mathbf{x}) \end{aligned} \]</div>
+    <div class="callout" data-step="2">\( Z_\theta \) 只和 \( \theta \) 有關，和 \( \mathbf{x} \) 無關。對 \( \mathbf{x} \) 微分，它就<em>不見了</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>Score 是一整片箭頭</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:900px 1fr">
+      <canvas data-demo="field" width="900" height="600" style="margin:0 auto"></canvas>
+      <div class="stack"><p class="big">在每個點上，箭頭指的是機率增加最快的方向。</p><p>顏色深淺：三個高斯分佈混合的密度。箭頭：精確的 score，太長的有縮短。</p><p>在<span class="rose"><b>中心點</b></span>，箭頭幾乎消失。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>讓模型貼近 score</h2>
+  <div class="body">
+    <p>把資料和模型之間的 <b>Fisher divergence</b> 壓到最小：</p>
+    <div class="eq">\[ \mathbb{E}_{p(\mathbf{x})}\Big[ \big\Vert \nabla_{\mathbf{x}} \log p(\mathbf{x}) - s_\theta(\mathbf{x}) \big\Vert_2^2 \Big] \]</div>
+    <div class="cols" style="--n:2" data-step="1">
+      <div class="card rose"><h4>問題</h4><p>我們有 \( p \) 的樣本，但是沒有 \( \nabla_{\mathbf{x}} \log p(\mathbf{x}) \)。</p></div>
+      <div class="card green"><h4>解法：score matching</h4><p>這一類方法，不用知道資料的 score，也能把同一個 divergence 壓到最小。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>Langevin dynamics</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;grid-template-columns:900px 1fr">
+      <canvas data-demo="langevin" width="900" height="600" style="margin:0 auto"></canvas>
+      <div class="stack"><div class="eq s">\[ \mathbf{x}_{i+1} \leftarrow \mathbf{x}_i + \epsilon\, \nabla_{\mathbf{x}} \log p(\mathbf{x}) + \sqrt{2\epsilon}\,\mathbf{z}_i \]</div><p>往上坡走一小步，再被 \( \mathbf{z}_i \sim \mathcal{N}(0, I) \) 踢一下。</p><p>當 \( \epsilon \to 0 \)，而且步數夠多，走到的位置就是 <em>\( p \) 的樣本</em>。需要的只有 score。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>從樣本到 score，再從 score 到樣本</h2>
+  <div class="body fill">
+    <figure><img src="img/score-overview.webp" alt="資料樣本是散布在平面上的人臉照片；score matching 得到一片箭頭；Langevin dynamics 跟著箭頭走到新的人臉" style="width:1690px"></figure>
+    <p class="src">Y. Song, <a href="https://yang-song.github.io/blog/2021/score/">Generative Modeling by Estimating Gradients of the Data Distribution</a>, 2021</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>同樣的三個步驟，實際算一次</h2>
+  <div class="body fill">
+    <canvas data-demo="pipeline" width="1640" height="480" style="margin:0 auto"></canvas>
+    <div class="cols" style="--n:3"><p class="center">\( \{\mathbf{x}_1, \dots, \mathbf{x}_N\} \overset{\text{i.i.d.}}{\sim} p(\mathbf{x}) \)</p><p class="center">\( \mathbf{s}_\theta(\mathbf{x}) \approx \nabla_{\mathbf{x}} \log p(\mathbf{x}) \)</p><p class="center">跟著箭頭走</p></div>
+    <p class="src">依 <a href="https://yang-song.github.io/blog/2021/score/">Yang Song 的部落格</a>重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>樣本太少，箭頭就不準</h2>
+  <div class="body fill">
+    <canvas data-demo="raw" width="1640" height="580" style="margin:0 auto"></canvas>
+    <p>估計的時候只看得到樣本。兩群之間幾乎沒有樣本，所以那裡估出來的箭頭是錯的。<br><span class="src">依 <a href="https://yang-song.github.io/blog/2021/score/">Yang Song 的部落格</a>重畫。估計用的是 score matching 訓練出來的小模型。</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>加上雜訊，箭頭幾乎到處都準</h2>
+  <div class="body fill">
+    <canvas data-demo="perturbed" width="1640" height="580" style="margin:0 auto"></canvas>
+    <p>雜訊填滿了空的地方。加噪後的 score 可以估得很好，但它屬於變模糊的密度。<span class="src">依 <a href="https://yang-song.github.io/blog/2021/score/">Yang Song 的部落格</a>重畫</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>同時使用很多種雜訊大小</h2>
+  <div class="body fill">
+    <canvas data-demo="sigmas" width="1560" height="700" style="margin:0 auto"></canvas>
+    <p class="src center">\( \sigma_1 &lt; \sigma_2 &lt; \sigma_3 \)：上排是密度和樣本，下排是 score。依 <a href="https://yang-song.github.io/blog/2021/score/">Yang Song 的部落格</a>重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>Annealed Langevin dynamics</h2>
+  <div class="body fill">
+    <canvas data-demo="anneal" width="1500" height="620" style="margin:0 auto"></canvas>
+    <p>先用最大的雜訊的 score 取樣，再<em>一級一級</em>往下降。<span class="src">Song and Ermon 2019, <a href="https://arxiv.org/abs/1907.05600">arXiv 1907.05600</a></span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Score-based model</p>
+  <h2>無限多種雜訊大小：變成 SDE</h2>
+  <div class="body fill">
+    <figure><img src="img/sde.webp" alt="Forward SDE 從資料走到雜訊，reverse SDE 從雜訊走回資料，中間是一張狗的照片慢慢變成雜訊；reverse SDE 裡標出了 score function" style="width:1560px"></figure>
+    <p class="src">Y. Song et al., “Score-Based Generative Modeling through Stochastic Differential Equations”, ICLR 2021, <a href="https://arxiv.org/abs/2011.13456">arXiv 2011.13456</a>，圖：<a href="https://github.com/yang-song/score_sde">github.com/yang-song/score_sde</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="310" r="290" fill="#eaf6f1"/>
+    <!-- a tall picture with a very small, blocky face -->
+    <rect x="330" y="60" width="250" height="440" rx="14" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <path d="M430 330V452M480 330V452" stroke="#1d5fae" stroke-width="24" stroke-linecap="round"/><path d="M414 214Q376 276 392 336M496 214Q534 276 518 336" fill="none" stroke="#e8b04a" stroke-width="18" stroke-linecap="round"/><path d="M412 200Q455 184 498 200L510 350H400z" fill="#6a45b0" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/>
+    <g stroke="#a85a00" stroke-width="2"><path d="M425 118h60v60h-60z" fill="#e8b04a"/><path d="M425 138h60M425 158h60M445 118v60M465 118v60" fill="none"/></g><path d="M445 138h0M430 138h15v14h-15zM465 138h15v14h-15zM445 163h20v10h-20z" fill="#142b28"/>
+    <path d="M382 556L420 500M528 556L490 500" stroke="#142b28" stroke-width="12" stroke-linecap="round"/>
+    <!-- a visitor with opera glasses -->
+    <g transform="translate(168 592) scale(1.35)"><path d="M50 -62Q92 -76 92 -118" fill="none" stroke="#142b28" stroke-width="15" stroke-linecap="round"/><path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><circle cx="-10" cy="-126" r="6" fill="#142b28"/><path d="M-6 -88q14 10 28 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><g transform="rotate(-12 40 -126)"><rect x="18" y="-142" width="52" height="16" rx="6" fill="#b3364a" stroke="#142b28" stroke-width="5"/><rect x="20" y="-124" width="56" height="16" rx="6" fill="#b3364a" stroke="#142b28" stroke-width="5"/></g><circle cx="86" cy="-122" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="5"/></g>
+    <path class="a-draw" pathLength="1" style="--d:.5s" d="M306 400Q360 300 414 170" fill="none" stroke="#b3364a" stroke-width="5"/>
+    <path d="M30 594H610" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <p class="no">2</p>
+  <h1>Stable Diffusion 和 VQGAN</h1>
+  <p class="sub">很小的臉會變成什麼樣子？</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 和 VQGAN</p>
+  <h2>Stable Diffusion 的低解析度臉（256×384 全身圖）</h2>
+  <div class="body fill">
+    <div class="row" style="flex-wrap:nowrap;gap:34px">
+      <figure style="flex:none"><img src="img/pose.webp" alt="姿勢骨架，包含臉上的點" style="width:400px;height:600px"><figcaption>姿勢</figcaption></figure>
+      <figure style="flex:none"><svg viewBox="0 0 256 384" style="width:400px;height:600px;max-height:none" role="img" aria-label="生成的全身圖：穿白色長袍的人，臉的周圍框了起來"><image href="img/pose-out.webp" width="256" height="384"/><rect x="112" y="24" width="32" height="32" fill="none" stroke="#b3364a" stroke-width="2"/></svg><figcaption>照這個姿勢生成</figcaption></figure>
+      <figure style="flex:none"><svg viewBox="0 0 32 32" style="width:384px;height:384px;max-height:none" role="img" aria-label="臉放大之後：32 乘 32 像素，4 乘 4 個 latent 格子"><image href="img/pose-face.webp" width="32" height="32"/><path d="M8 0V32M16 0V32M24 0V32M0 8H32M0 16H32M0 24H32" stroke="#1d5fae" stroke-width=".25"/><rect x=".25" y=".25" width="31.5" height="31.5" fill="none" stroke="#b3364a" stroke-width=".5"/></svg><figcaption><b class="rose">32 × 32 像素</b><br><b class="blue">4 × 4 個 latent 格子</b></figcaption></figure>
+      <div class="stack"><p>256×384 的圖，只是 <em>32×48 的 latent</em>。</p><p>每 8×8 個像素共用一格，所以小小的臉只分到幾格。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 和 VQGAN</p>
+  <h2>VAE：encode 再 decode，臉就變了</h2>
+  <div class="body fill">
+    <div class="row vae">
+      <div class="swap">
+        <figure><img class="px" src="img/vae-in.webp" alt="生成的圖：穿白色外套的人，經過 VAE 之前"><figcaption style="font-size:34px">原圖</figcaption></figure>
+        <figure data-step="1"><img class="px" src="img/vae-out.webp" alt="生成的圖：穿白色外套的人，經過 VAE 之後"><figcaption style="font-size:34px"><b class="rose">VAE 重建</b></figcaption></figure>
+      </div>
+      <div class="swap">
+        <figure><img class="px" src="img/vae-face-in.webp" alt="臉部放大，經過 VAE 之前"><figcaption style="font-size:34px">原圖</figcaption></figure>
+        <figure data-step="1"><img class="px" src="img/vae-face-out.webp" alt="臉部放大，經過 VAE 之後"><figcaption style="font-size:34px"><b class="rose">VAE 重建</b></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 和 VQGAN</p>
+  <h2>過了 VAE，衣服和姿勢還在，小臉就不行了</h2>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:240px repeat(6,222px);gap:18px 20px;align-items:center">
+      <p><b>原圖</b></p>
+      <img class="px" src="img/vface-in0.webp" alt="經過 VAE 之前的臉" style="width:222px">
+      <img class="px" src="img/vface-in1.webp" alt="經過 VAE 之前的臉" style="width:222px">
+      <img class="px" src="img/vface-in2.webp" alt="經過 VAE 之前的臉" style="width:222px">
+      <img class="px" src="img/vface-in3.webp" alt="經過 VAE 之前的臉" style="width:222px">
+      <img class="px" src="img/vface-in4.webp" alt="經過 VAE 之前的臉" style="width:222px">
+      <img class="px" src="img/vface-in5.webp" alt="經過 VAE 之前的臉" style="width:222px">
+      <p class="small"><b class="rose">VAE 重建</b></p>
+      <img class="px" src="img/vface-out0.webp" alt="同一張臉，經過 VAE 之後" style="width:222px">
+      <img class="px" src="img/vface-out1.webp" alt="同一張臉，經過 VAE 之後" style="width:222px">
+      <img class="px" src="img/vface-out2.webp" alt="同一張臉，經過 VAE 之後" style="width:222px">
+      <img class="px" src="img/vface-out3.webp" alt="同一張臉，經過 VAE 之後" style="width:222px">
+      <img class="px" src="img/vface-out4.webp" alt="同一張臉，經過 VAE 之後" style="width:222px">
+      <img class="px" src="img/vface-out5.webp" alt="同一張臉，經過 VAE 之後" style="width:222px">
+    </div>
+    <p>這裡沒有 diffusion，只有 encoder 和 decoder。每一格都是從 256×384 全身圖切下來的 58×58 像素。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 和 VQGAN</p>
+  <h2>Transformer、文字模型和圖片生成</h2>
+  <div class="body fill">
+    <figure><img src="img/taming.webp" alt="VQGAN 的 encoder 把狗的照片變成 codebook 裡的 code，decoder 再把 code 變回照片，由 discriminator 判斷真假，transformer 則學習 code 的序列" style="width:1690px"></figure>
+    <p class="src">P. Esser, R. Rombach, B. Ommer, “Taming Transformers for High-Resolution Image Synthesis”, CVPR 2021, Figure 2, <a href="https://compvis.github.io/taming-transformers/">compvis.github.io/taming-transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 和 VQGAN</p>
+  <h2>先有 codebook，再用 Transformer</h2>
+  <div class="body fill">
+    <svg class="flow" viewBox="0 0 1690 540" aria-hidden="true">
+          <g><rect x="10" y="130" width="190" height="150" rx="20" fill="#fff" stroke="#9db3ac" stroke-width="4"/><text x="105.0" y="217.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">圖片</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M200 205L246 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="262,205 242,216 242,194" fill="#142b28"/><g><rect x="262" y="130" width="220" height="150" rx="20" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="372.0" y="199.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">Encoder</text><text x="372.0" y="241.0" text-anchor="middle" font-size="26" fill="#56716a">CNN</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M482 205L544 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="560,205 540,216 540,194" fill="#142b28"/><g><rect x="560" y="130" width="300" height="150" rx="20" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="710.0" y="199.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">最近的 code</text><text x="710.0" y="241.0" text-anchor="middle" font-size="26" fill="#56716a">查 codebook 𝒵</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M860 205L924 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="940,205 920,216 920,194" fill="#142b28"/><g><rect x="940" y="130" width="220" height="150" rx="20" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="1050.0" y="199.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">Decoder</text><text x="1050.0" y="241.0" text-anchor="middle" font-size="26" fill="#56716a">CNN</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M1160 205L1206 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="1222,205 1202,216 1202,194" fill="#142b28"/><g><rect x="1222" y="130" width="190" height="150" rx="20" fill="#fff" stroke="#9db3ac" stroke-width="4"/><text x="1317.0" y="217.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">結果</text></g>
+          <path class="a-draw" pathLength=1 style="--d:0s" d="M1412 205L1458 205" fill="none" stroke="#142b28" stroke-width="6"/><polygon points="1474,205 1454,216 1454,194" fill="#142b28"/><g><rect x="1474" y="130" width="206" height="150" rx="20" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="1577.0" y="199.0" text-anchor="middle" font-size="30" font-weight="700" fill="#142b28">真／假？</text><text x="1577.0" y="241.0" text-anchor="middle" font-size="26" fill="#56716a">CNN</text></g>
+          <text x="10" y="70" font-size="32" font-weight="700" fill="#6a45b0">第一階段：VQGAN 學 codebook</text>
+          <path d="M710 280V360" class="a-draw" pathLength="1" stroke="#6a45b0" stroke-width="6"/><polygon points="710,376 698,352 722,352" fill="#6a45b0"/>
+          <g font-size="30" font-weight="700" text-anchor="middle"><rect x="520" y="380" width="68" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3" /><text x="554" y="423" fill="#6a45b0">12</text><rect x="596" y="380" width="68" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3" /><text x="630" y="423" fill="#6a45b0">7</text><rect x="672" y="380" width="68" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3" /><text x="706" y="423" fill="#6a45b0">7</text><rect x="748" y="380" width="68" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3" /><text x="782" y="423" fill="#6a45b0">31</text><rect x="824" y="380" width="68" height="64" rx="10" fill="#fff" stroke="#6a45b0" stroke-width="3" stroke-dasharray="8 7"/><text x="858" y="423" fill="#6a45b0">?</text></g>
+          <text x="10" y="424" font-size="32" font-weight="700" fill="#087d66">第二階段：Transformer</text><g><rect x="1000" y="366" width="420" height="92" rx="20" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1210.0" y="424.0" text-anchor="middle" font-size="34" font-weight="700" fill="#142b28">下一個 code 是幾號？</text></g><path class="a-draw" pathLength=1 style="--d:0s" d="M906 412L984 412" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="1000,412 980,423 980,401" fill="#087d66"/>
+          <text x="10" y="512" font-size="28" fill="#56716a">圖片變成了一串 code 的編號。</text>
+        </svg>
+    <p class="src">Esser, Rombach, Ommer, Taming Transformers, <a href="https://compvis.github.io/taming-transformers/">compvis.github.io/taming-transformers</a>。<a href="https://www.notion.so/Transformers-Text-Model-and-Image-Generation-2844135c9f0c4e1dbeaca51c85255a62">筆記</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 和 VQGAN</p>
+  <h2>把圖片當成序列</h2>
+  <div class="body">
+    <p class="big">生成圖片的另一條路：把圖片變成一串 token，再讓 Transformer 接下去。</p>
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card blue"><h4>Image GPT</h4><p>像素版的 GPT，一行行畫。</p><p class="src"><a href="https://openai.com/blog/image-gpt/">openai.com/blog/image-gpt</a></p></div>
+      <div class="card green"><h4>Taming Transformers</h4><p>先用 VQGAN codebook 得到 token，再用 Transformer。</p><p class="src"><a href="https://compvis.github.io/taming-transformers/">compvis.github.io/taming-transformers</a></p></div>
+      <div class="card amber"><h4>DALL·E</h4><p>先放文字 token，再放圖片 token。</p><p class="src"><a href="https://openai.com/blog/dall-e/">openai.com/blog/dall-e</a></p></div>
+    </div>
+    <p>更多 codebook 和 Stable Diffusion 工具的介紹：<a href="../pyday-2023-diffusion/">Diffusion Generative Models 原理及應用</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="310" r="290" fill="#fff7e6"/>
+    <rect x="300" y="90" width="300" height="340" rx="16" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="443" cy="308" r="9" fill="#c6dcf3"/><circle cx="419" cy="411" r="8" fill="#c9d6d1"/><circle cx="532" cy="318" r="9" fill="#dccff2"/><circle cx="318" cy="298" r="11" fill="#f2c9cf"/><circle cx="361" cy="383" r="6" fill="#c6dcf3"/><circle cx="338" cy="317" r="8" fill="#f3dba8"/><circle cx="529" cy="135" r="11" fill="#c9d6d1"/><circle cx="452" cy="136" r="11" fill="#f3dba8"/><circle cx="348" cy="237" r="7" fill="#f2c9cf"/><circle cx="551" cy="278" r="11" fill="#bfe0d3"/><circle cx="465" cy="262" r="6" fill="#dccff2"/><circle cx="429" cy="289" r="8" fill="#f3dba8"/><circle cx="461" cy="303" r="6" fill="#c6dcf3"/><circle cx="576" cy="310" r="8" fill="#f2c9cf"/><circle cx="547" cy="225" r="8" fill="#f2c9cf"/><circle cx="380" cy="218" r="9" fill="#dccff2"/><circle cx="365" cy="224" r="10" fill="#bfe0d3"/><circle cx="455" cy="176" r="8" fill="#f3dba8"/><circle cx="372" cy="293" r="10" fill="#c6dcf3"/><circle cx="365" cy="320" r="6" fill="#f2c9cf"/><circle cx="450" cy="291" r="10" fill="#dccff2"/><circle cx="439" cy="171" r="7" fill="#f3dba8"/><circle cx="502" cy="368" r="7" fill="#c6dcf3"/><circle cx="441" cy="275" r="7" fill="#c9d6d1"/><circle cx="376" cy="293" r="11" fill="#f2c9cf"/><circle cx="365" cy="350" r="9" fill="#c6dcf3"/><circle cx="481" cy="407" r="11" fill="#dccff2"/><circle cx="359" cy="390" r="10" fill="#c9d6d1"/><circle cx="538" cy="302" r="7" fill="#dccff2"/><circle cx="451" cy="257" r="8" fill="#c9d6d1"/><circle cx="568" cy="380" r="7" fill="#f2c9cf"/><circle cx="481" cy="122" r="8" fill="#dccff2"/><circle cx="487" cy="243" r="10" fill="#c9d6d1"/><circle cx="393" cy="186" r="9" fill="#c9d6d1"/><circle cx="325" cy="278" r="7" fill="#c6dcf3"/><circle cx="382" cy="240" r="11" fill="#dccff2"/><circle cx="469" cy="327" r="11" fill="#f2c9cf"/><circle cx="519" cy="235" r="9" fill="#f3dba8"/><circle cx="526" cy="284" r="8" fill="#f2c9cf"/><circle cx="486" cy="225" r="7" fill="#c9d6d1"/><circle cx="505" cy="383" r="10" fill="#bfe0d3"/><circle cx="558" cy="271" r="10" fill="#f3dba8"/><circle cx="527" cy="324" r="7" fill="#f2c9cf"/><circle cx="565" cy="317" r="9" fill="#dccff2"/><circle cx="479" cy="172" r="9" fill="#c9d6d1"/><circle cx="422" cy="183" r="8" fill="#f2c9cf"/><circle cx="340" cy="209" r="9" fill="#c9d6d1"/><circle cx="400" cy="320" r="10" fill="#c9d6d1"/><circle cx="486" cy="241" r="7" fill="#c6dcf3"/><circle cx="447" cy="243" r="7" fill="#c9d6d1"/><circle cx="475" cy="247" r="10" fill="#bfe0d3"/><circle cx="567" cy="110" r="8" fill="#f2c9cf"/><circle cx="542" cy="317" r="7" fill="#dccff2"/><circle cx="561" cy="260" r="9" fill="#c6dcf3"/><circle cx="450" cy="226" r="9" fill="#c9d6d1"/><circle cx="384" cy="248" r="10" fill="#c6dcf3"/><circle cx="426" cy="320" r="10" fill="#dccff2"/><circle cx="496" cy="310" r="11" fill="#dccff2"/><circle cx="469" cy="203" r="10" fill="#bfe0d3"/><circle cx="403" cy="260" r="8" fill="#f2c9cf"/><circle cx="363" cy="253" r="10" fill="#c6dcf3"/><circle cx="384" cy="122" r="10" fill="#f2c9cf"/><circle cx="426" cy="299" r="7" fill="#dccff2"/><circle cx="403" cy="146" r="9" fill="#c9d6d1"/><circle cx="479" cy="346" r="8" fill="#dccff2"/><circle cx="492" cy="211" r="10" fill="#f3dba8"/><circle cx="420" cy="229" r="10" fill="#c6dcf3"/><circle cx="526" cy="362" r="7" fill="#f2c9cf"/><circle cx="456" cy="124" r="10" fill="#c9d6d1"/><circle cx="535" cy="217" r="10" fill="#f2c9cf"/>
+    <!-- seen through the lens the picture is clean -->
+    <circle cx="420" cy="262" r="112" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(420 298) scale(0.92)"><path d="M-70 0V-70L-62 -128L-26 -98H26L62 -128L70 -70V0q0 26 -30 26H-40q-30 0 -30 -26z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-26" cy="-44" r="8" fill="#142b28"/><circle cx="26" cy="-44" r="8" fill="#142b28"/><path d="M-18 -18q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-46 -22l-46 -6M-46 -10l-44 8M46 -22l46 -6M46 -10l44 8" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+    <circle cx="420" cy="262" r="112" fill="none" stroke="#087d66" stroke-width="18"/><path d="M340 344L268 420" stroke="#087d66" stroke-width="26" stroke-linecap="round"/>
+    <g transform="translate(140 330) scale(0.98)">
+      <path d="M-58 96Q-99 137 -92 150" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-92" cy="150" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q117 110 128 96" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="128" cy="96" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#6a45b0" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#6a45b0" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-18 6q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M30 536H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">3</p>
+  <h1>Denoising score matching</h1>
+  <p class="sub">用手寫數字做的實驗</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>Denoising Score Matching</h2>
+  <div class="body">
+    <p>故意在資料上加雜訊，\( \tilde{\mathbf{x}} \sim q_\sigma(\tilde{\mathbf{x}}|\mathbf{x}) \)，再去學雜訊的 score：</p>
+    <div class="eq">\[ J_{DSM q_\sigma}(\theta) = \mathbb{E}_{q_\sigma(\mathbf{x},\tilde{\mathbf{x}})} \left[ \frac{1}{2} \left\Vert \psi(\tilde{\mathbf{x}};\theta) - \frac{\partial \log q_\sigma(\tilde{\mathbf{x}}|\mathbf{x})}{\partial \tilde{\mathbf{x}}} \right\Vert^2 \right] \]</div>
+    <div class="eq s" data-step="1">\[ \tilde{\mathbf{x}} = \mathbf{x} + \sigma \boldsymbol\epsilon \quad\Rightarrow\quad \frac{\partial \log q_\sigma(\tilde{\mathbf{x}}|\mathbf{x})}{\partial \tilde{\mathbf{x}}} = \frac{\mathbf{x}-\tilde{\mathbf{x}}}{\sigma^2} = -\frac{\boldsymbol\epsilon}{\sigma} \]</div>
+    <div class="callout" data-step="2">如果是高斯雜訊，要學的目標就是雜訊本身：<em>去噪</em>就是 score matching。</div>
+    <p class="src">Vincent 2011, A Connection Between Score Matching and Denoising Autoencoders</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>為什麼簡單的目標會得到正確答案</h2>
+  <div class="body fill">
+    <canvas data-demo="dsm" width="1520" height="620" style="margin:0 auto"></canvas>
+    <p>每個資料點都把 \( \mathbf{x}_t \) 往自己拉。最好的預測是<span class="rose"><b>拉力的平均</b></span>，權重看 \( \mathbf{x}_t \) 最可能是誰產生的。這剛好就是加噪後混合分佈的 score。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>訓練資料有限時的完美答案</h2>
+  <div class="body">
+    <p class="big">訓練圖片只有有限張，loss 的最小值就有公式解：</p>
+    <div class="eq">\[ \mathbb{E}[\mathbf{x}_0 | \mathbf{x}_t] = \sum_i w_i(\mathbf{x}_t)\, \mathbf{x}_i, \qquad w_i \propto \exp\Big( -\frac{\Vert \mathbf{x}_t - \sqrt{\bar\alpha_t}\,\mathbf{x}_i \Vert^2}{2(1-\bar\alpha_t)} \Big) \]</div>
+    <div class="callout" data-step="1">在 training loss 上，沒有人贏得過它。你會想用它嗎？</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>Training loss 和 testing loss</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;grid-template-columns:1.35fr 1fr">
+      <table class="qa">
+        <tr><th></th><th class="r">Training loss</th><th class="r">Testing loss</th></tr>
+        <tr class="hl"><td><b>Score</b></td><td class="r">16.94</td><td class="r">17.3</td></tr>
+        <tr><td><b>Perfect</b></td><td class="r">3.1</td><td class="r"><span data-step="1"><b class="rose">125.9</b></span></td></tr>
+        <tr><td><b>Mean</b></td><td class="r">585</td><td class="r">589</td></tr>
+      </table>
+      <div class="stack"><div class="card"><h4>誰是誰</h4><p class="small"><b>Score</b>：訓練出來的 score model<br><b>Perfect</b>：訓練集的最佳答案<br><b>Mean</b>：直接拿平均當答案</p></div>
+      <div class="card rose" data-step="2"><h4>只有在訓練時才 perfect</h4><p>從 3.1 變成 125.9；訓練出來的模型幾乎沒變：16.94 和 17.3。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>Score、Perfect、Mean，一點一點比</h2>
+  <div class="body fill">
+    <canvas data-demo="losses" width="1640" height="610" style="margin:0 auto"></canvas>
+    <p>在最左邊，訓練出來的 <span class="blue"><b>Score</b></span> 模型遠低於 <span class="rose"><b>Perfect</b></span>。大約從 0.35 開始，Perfect 稍微低一點。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>要多少訓練資料？</h2>
+  <div class="body fill">
+    <canvas data-demo="bysize" width="1560" height="620" style="margin:0 auto"></canvas>
+    <p>資料點的數量 \( N \) 越多，曲線越低。30,000 和 60,000 幾乎重疊。0.4 右邊，七條曲線一起往零靠近。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>從雜訊到數字</h2>
+  <div class="body fill">
+    <div class="strip a-stagger">
+      <img src="img/digits-step-0.webp" alt="取樣過程，第 1 階段，共 6 階段">
+      <img src="img/digits-step-1.webp" alt="取樣過程，第 2 階段，共 6 階段">
+      <img src="img/digits-step-2.webp" alt="取樣過程，第 3 階段，共 6 階段">
+      <img src="img/digits-step-3.webp" alt="取樣過程，第 4 階段，共 6 階段">
+      <img src="img/digits-step-4.webp" alt="取樣過程，第 5 階段，共 6 階段">
+      <img src="img/digits-step-5.webp" alt="取樣過程，第 6 階段，共 6 階段">
+    </div>
+    <div class="cols mid" style="--n:2;grid-template-columns:420px 1fr"><img class="a-pop" style="--d:1.4s;width:420px;border-radius:8px" src="img/digits-final.webp" alt="生成的 64 個數字"><div class="stack"><p class="big">一次 64 個樣本，一開始是黑白雜訊，最後是數字。</p><p>到第三張圖，形狀就已經定了。之後只是把雜訊拿掉。</p></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>哪些筆畫看起來像數字？</h2>
+  <div class="body fill">
+    <div class="strip five a-stagger">
+      <img src="img/digits-final.webp" alt="樣本，第 1 組">
+      <img src="img/digits-set-2.webp" alt="樣本，第 2 組">
+      <img src="img/digits-set-3.webp" alt="樣本，第 3 組">
+      <img src="img/digits-set-4.webp" alt="樣本，第 4 組">
+      <img src="img/digits-set-5.webp" alt="樣本，第 5 組">
+    </div>
+    <p class="center">實驗生成的五組樣本。有些筆畫清楚就是數字，有些只有遠看才像。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>換成人臉呢？</h2>
+  <div class="body fill">
+    <div style="display:grid;grid-template-columns:repeat(5,220px);gap:12px;justify-content:center">
+      <img src="img/dsm-face-00.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-01.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-02.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-03.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-04.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-05.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-06.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-07.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-08.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-09.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-10.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-11.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-12.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-13.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+      <img src="img/dsm-face-14.webp" alt="生成的人臉，各個小塊兜不起來" style="width:220px">
+    </div>
+    <p class="center" style="margin-top:-8px">每一小塊單獨看，都是很好的臉。但是這些小塊<em>彼此對不起來</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Denoising score matching</p>
+  <h2>玩具版：圓環上的 24 個點</h2>
+  <div class="body fill">
+    <canvas data-demo="perfect" width="1540" height="560" style="margin:0 auto"></canvas>
+    <p>用「Perfect」取樣，只會拿回那 24 個訓練點。用圓環真正的 score，中間的點也生得出來。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="310" r="290" fill="#fdf0f1"/>
+    <path d="M40 560Q200 470 330 520T610 440V592H40z" fill="#f2c9cf"/>
+    <g transform="translate(446 340) scale(1.0)">
+      <path d="M-58 96Q-96 132 -86 140" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-86" cy="140" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q105 67 104 10" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="104" cy="10" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#b3364a" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-22 2h44q-4 26 -22 26t-22 -26z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M550 380V120" stroke="#a85a00" stroke-width="13" stroke-linecap="round"/><path class="a-bob" d="M546 126H440q18 34 0 70H546z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="500" y="176" text-anchor="middle" font-size="44" font-weight="800" fill="#142b28">y</text>
+    <g class="a-pop" style="--d:0.2s"><g transform="translate(76 592) scale(0.62)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g></g><g class="a-pop" style="--d:0.4s"><g transform="translate(176 592) scale(0.62)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g></g><g class="a-pop" style="--d:0.6s"><g transform="translate(276 592) scale(0.62)">
+      <path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><path d="M-18 -86q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g></g>
+    <path d="M30 594H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">4</p>
+  <h1>備用投影片：guidance</h1>
+  <p class="sub">跟著旗子走</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">備用投影片：guidance</p>
+  <h2>Classifier guidance</h2>
+  <div class="body">
+    <div class="eq">\[ p_{\theta,\phi}(x_t|x_{t+1}, y) = Z\, p_\theta(x_t|x_{t+1})\, p_\phi(y|x_t) \]</div>
+    <div class="algo"><p class="t"><b>Algorithm 1</b> 用 classifier guidance 的 diffusion 取樣，給定 diffusion model \( (\mu_\theta(x_t), \Sigma_\theta(x_t)) \)、classifier \( p_\phi(y|x_t) \) 和 gradient scale \( s \)。</p>
+    <p>輸入：類別 label \( y \)、gradient scale \( s \)</p>
+    <p>\( x_T \leftarrow \) 從 \( \mathcal{N}(0, \mathbf{I}) \) 取樣</p>
+    <p><b>for all</b> \( t \) from \( T \) to 1 <b>do</b></p>
+    <p class="i">\( \mu, \Sigma \leftarrow \mu_\theta(x_t), \Sigma_\theta(x_t) \)</p>
+    <p class="i hot">\( x_{t-1} \leftarrow \) 從 \( \mathcal{N}(\mu + s\Sigma\, \nabla_{x_t} \log p_\phi(y|x_t), \Sigma) \) 取樣</p>
+    <p><b>end for</b></p><p><b>return</b> \( x_0 \)</p></div>
+    <p class="src">Dhariwal and Nichol 2021, <a href="https://arxiv.org/pdf/2105.05233.pdf">arxiv.org/pdf/2105.05233.pdf</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">備用投影片：guidance</p>
+  <h2>Classifier-free guidance：訓練</h2>
+  <div class="body">
+    <div class="algo"><p class="t"><b>Algorithm 1</b> 用 classifier-free guidance 一起訓練 diffusion model</p>
+    <p><b>Require:</b> \( p_{\text{uncond}} \)：無條件訓練的機率</p>
+    <p>1: <b>repeat</b></p>
+    <p class="i">2: \( (\mathbf{x}, \mathbf{c}) \sim p(\mathbf{x}, \mathbf{c}) \)<span class="c">▷ 從資料集取出資料和條件</span></p>
+    <p class="i hot">3: \( \mathbf{c} \leftarrow \varnothing \) with probability \( p_{\text{uncond}} \)<span class="c">▷ 隨機丟掉條件，做無條件訓練</span></p>
+    <p class="i">4: \( \lambda \sim p(\lambda) \)<span class="c">▷ 取樣 log SNR 的值</span></p>
+    <p class="i">5: \( \boldsymbol\epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I}) \)</p>
+    <p class="i">6: \( \mathbf{z}_\lambda = \alpha_\lambda \mathbf{x} + \sigma_\lambda \boldsymbol\epsilon \)<span class="c">▷ 依照 log SNR 的值，在資料上加雜訊</span></p>
+    <p class="i">7: Take gradient step on \( \nabla_\theta \Vert \boldsymbol\epsilon_\theta(\mathbf{z}_\lambda, \mathbf{c}) - \boldsymbol\epsilon \Vert^2 \)<span class="c">▷ 更新去噪模型</span></p>
+    <p>8: <b>until</b> converged</p></div>
+    <p class="src">Ho and Salimans, <a href="https://arxiv.org/pdf/2207.12598.pdf">arxiv.org/pdf/2207.12598.pdf</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">備用投影片：guidance</p>
+  <h2>Classifier-free guidance：取樣</h2>
+  <div class="body">
+    <div class="algo"><p class="t"><b>Algorithm 2</b> 用 classifier-free guidance 做有條件的取樣</p>
+    <p><b>Require:</b> \( w \)：guidance 強度；\( \mathbf{c} \)：取樣用的條件</p>
+    <p><b>Require:</b> \( \lambda_1, \dots, \lambda_T \)：遞增的 log SNR 序列，\( \lambda_1 = \lambda_{\min}, \lambda_T = \lambda_{\max} \)</p>
+    <p>1: \( \mathbf{z}_1 \sim \mathcal{N}(\mathbf{0}, \mathbf{I}) \)</p>
+    <p>2: <b>for</b> \( t = 1, \dots, T \) <b>do</b></p>
+    <p class="i hot">3: \( \tilde{\boldsymbol\epsilon}_t = (1+w)\boldsymbol\epsilon_\theta(\mathbf{z}_t, \mathbf{c}) - w\boldsymbol\epsilon_\theta(\mathbf{z}_t) \)<span class="c">▷ 在 log SNR \( \lambda_t \) 的 classifier-free guided score</span></p>
+    <p class="i">4: \( \tilde{\mathbf{x}}_t = (\mathbf{z}_t - \sigma_{\lambda_t} \tilde{\boldsymbol\epsilon}_t) / \alpha_{\lambda_t} \)<span class="c">▷ 取樣一步（也可以換別的 sampler，例如 DDIM）</span></p>
+    <p class="i">5: \( \mathbf{z}_{t+1} \sim \mathcal{N}\big(\tilde{\boldsymbol\mu}_{\lambda_{t+1}|\lambda_t}(\mathbf{z}_t, \tilde{\mathbf{x}}_t), (\tilde\sigma^2_{\lambda_{t+1}|\lambda_t})^{1-v} (\sigma^2_{\lambda_t|\lambda_{t+1}})^v\big) \) if \( t &lt; T \) else \( \mathbf{z}_{t+1} = \tilde{\mathbf{x}}_t \)</p>
+    <p>6: <b>end for</b></p><p>7: <b>return</b> \( \mathbf{z}_{T+1} \)</p></div>
+    <p class="src">Ho and Salimans, <a href="https://arxiv.org/pdf/2207.12598.pdf">arxiv.org/pdf/2207.12598.pdf</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">備用投影片：guidance</p>
+  <h2>把 guidance 調大</h2>
+  <div class="body fill">
+    <canvas data-demo="guidance" width="1640" height="560" style="margin:0 auto"></canvas>
+    <p>四張圖的初始雜訊相同，都用三個類別的精確 score。<br>指定最上面的類別時，\( w \) 越大，樣本<em>越確定，變化越少</em>。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="296" fill="#f4effc"/>
+    <!-- glass of water with a drop of ink that spreads -->
+    <path d="M270 250H560L532 590H298z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M276 312H554" stroke="#c6dcf3" stroke-width="8"/>
+    <g class="a-pop" style="--d:.3s"><path d="M415 330q50 20 40 62t30 60q-10 46 -70 40t-76 -30q-16 -50 26 -66t50 -66z" fill="#6a45b0" opacity=".35"/><path d="M415 330q24 26 16 56t18 40q-8 28 -36 24t-36 -20q-6 -30 16 -40t22 -60z" fill="#6a45b0"/></g>
+    <circle cx="411" cy="506" r="6" fill="#6a45b0"/><circle cx="387" cy="515" r="7" fill="#b9a3e0"/><circle cx="428" cy="529" r="5" fill="#b9a3e0"/><circle cx="355" cy="561" r="9" fill="#b9a3e0"/><circle cx="352" cy="493" r="5" fill="#6a45b0"/><circle cx="471" cy="507" r="8" fill="#6a45b0"/><circle cx="498" cy="490" r="6" fill="#b9a3e0"/><circle cx="493" cy="544" r="9" fill="#b9a3e0"/><circle cx="376" cy="548" r="6" fill="#6a45b0"/><circle cx="491" cy="475" r="7" fill="#b9a3e0"/><circle cx="349" cy="493" r="8" fill="#6a45b0"/><circle cx="507" cy="470" r="8" fill="#6a45b0"/><circle cx="494" cy="489" r="5" fill="#6a45b0"/><circle cx="348" cy="558" r="7" fill="#b9a3e0"/>
+    <!-- pipette -->
+    <path d="M432 60l52 26l-50 104l-14 34l-16 -8l12 -34l-34 -70z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M440 40l74 38" stroke="#b3364a" stroke-width="34" stroke-linecap="round"/><path class="a-bob" d="M400 236q16 22 0 34q-18 -10 0 -34z" fill="#6a45b0"/>
+    <!-- a clock that runs backwards -->
+    <circle cx="132" cy="190" r="88" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M132 190V132M132 190H92" stroke="#142b28" stroke-width="10" stroke-linecap="round"/><path d="M196 92A118 118 0 0 0 40 116" fill="none" stroke="#087d66" stroke-width="13" stroke-linecap="round"/><path d="M42 82l-6 38l38 2" fill="none" stroke="#087d66" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(146 592) scale(1.05)">
+      <path d="M52 -66Q84 -84 104 -78" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><path d="M-62 0V-110a62 62 0 0 1 124 0V0z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-20" cy="-112" r="7" fill="#142b28"/><circle cx="20" cy="-112" r="7" fill="#142b28"/><ellipse cx="0" cy="-80" rx="9" ry="12" fill="#142b28"/>
+    </g>
+    <path d="M30 594H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <p class="no">5</p>
+  <h1>筆記內容：DDPM</h1>
+  <p class="sub">墨水在水裡散開。可以倒著播嗎？</p>
+  <div class="rule"></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>向非平衡熱力學學習</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="stack"><p class="big">用 <b>Markov chain</b> 一點一點把一個分佈變成另一個分佈。</p><p>想法來自<em>非平衡統計物理</em>和 <em>sequential Monte Carlo</em>。</p><p class="src">Sohl-Dickstein, Weiss, Maheswaranathan, Ganguli 2015, <a href="https://arxiv.org/abs/1503.03585">arXiv 1503.03585</a></p></div>
+      <div class="card green"><h4>論文說它能做到</h4><ul><li>模型結構非常有彈性</li><li>精確的取樣</li><li>很容易和其他分佈相乘，例如計算 posterior</li><li>log-likelihood 和個別狀態的機率都很好算</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>Forward trajectory</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <p>重複套用很小的 diffusion kernel，直到資料變成簡單的 \( \pi \)：</p>
+        <div class="eq s">\[ q\big(\mathbf{x}^{(t)} | \mathbf{x}^{(t-1)}\big) = T_\pi\big(\mathbf{x}^{(t)} | \mathbf{x}^{(t-1)}; \beta_t\big) \]</div>
+        <div class="eq s">\[ q\big(\mathbf{x}^{(0\cdots T)}\big) = q\big(\mathbf{x}^{(0)}\big) \prod_{t=1}^{T} q\big(\mathbf{x}^{(t)} | \mathbf{x}^{(t-1)}\big) \]</div>
+        <p class="muted">用高斯 kernel，最後就是高斯分佈。顏色記錄每個點從哪裡來。</p>
+      </div>
+      <canvas data-demo="forward" width="820" height="700" style="margin:0 auto"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>Reverse trajectory</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <p>從簡單的那一端開始，沿著鏈往回走：</p>
+        <div class="eq s">\[ p\big(\mathbf{x}^{(T)}\big) = \pi\big(\mathbf{x}^{(T)}\big) \]</div>
+        <div class="eq s">\[ p\big(\mathbf{x}^{(0\cdots T)}\big) = p\big(\mathbf{x}^{(T)}\big) \prod_{t=1}^{T} p\big(\mathbf{x}^{(t-1)} | \mathbf{x}^{(t)}\big) \]</div>
+      </div>
+      <div class="stack">
+        <div class="card green" data-step="1"><h4>為什麼這樣可行</h4><p>Gaussian diffusion 的 \( \beta \) 很小時，反向的一步和正向的一步有<em>相同的函數形式</em>。</p></div>
+        <div class="card blue" data-step="2"><h4>那到底要學什麼？</h4><p>只要學每一步高斯分佈的平均和 covariance：\( f_\mu(\mathbf{x}^{(t)}, t) \) 和 \( f_\Sigma(\mathbf{x}^{(t)}, t) \)。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>模型的機率</h2>
+  <div class="body">
+    <div class="eq s">\[ p\big(\mathbf{x}^{(0)}\big) = \int d\mathbf{x}^{(1\cdots T)}\; p\big(\mathbf{x}^{(0\cdots T)}\big) \qquad \text{直接算是算不出來的} \]</div>
+    <div class="eq s" data-step="1">\[ = \int d\mathbf{x}^{(1\cdots T)}\; p\big(\mathbf{x}^{(0\cdots T)}\big)\, \frac{q\big(\mathbf{x}^{(1\cdots T)}|\mathbf{x}^{(0)}\big)}{q\big(\mathbf{x}^{(1\cdots T)}|\mathbf{x}^{(0)}\big)} \]</div>
+    <div class="eq s" data-step="2">\[ = \int d\mathbf{x}^{(1\cdots T)}\; q\big(\mathbf{x}^{(1\cdots T)}|\mathbf{x}^{(0)}\big) \cdot p\big(\mathbf{x}^{(T)}\big) \prod_{t=1}^{T} \frac{p\big(\mathbf{x}^{(t-1)}|\mathbf{x}^{(t)}\big)}{q\big(\mathbf{x}^{(t)}|\mathbf{x}^{(t-1)}\big)} \]</div>
+    <p data-step="3">這樣就變成對<em>正向</em>的 trajectory 取平均，而它們很容易取樣。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>訓練：把 lower bound 最大化</h2>
+  <div class="body">
+    <div class="eq s">\[ L = \int d\mathbf{x}^{(0)}\, q\big(\mathbf{x}^{(0)}\big) \log p\big(\mathbf{x}^{(0)}\big) \;\ge\; K \qquad \text{(Jensen)} \]</div>
+    <div class="eq s" data-step="1">\[ \begin{aligned} K = &- \sum_{t=2}^{T} \int d\mathbf{x}^{(0)} d\mathbf{x}^{(t)}\, q\big(\mathbf{x}^{(0)}, \mathbf{x}^{(t)}\big)\, D_{KL}\Big( q\big(\mathbf{x}^{(t-1)}|\mathbf{x}^{(t)}, \mathbf{x}^{(0)}\big) \,\Big\Vert\, p\big(\mathbf{x}^{(t-1)}|\mathbf{x}^{(t)}\big) \Big) \\ &+ H_q\big(\mathbf{X}^{(T)}|\mathbf{X}^{(0)}\big) - H_q\big(\mathbf{X}^{(1)}|\mathbf{X}^{(0)}\big) - H_p\big(\mathbf{X}^{(T)}\big) \end{aligned} \]</div>
+    <div class="callout" data-step="2">每一項都是<em>兩個高斯分佈</em>之間的 divergence，或是 entropy，全都有公式解。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>DDPM：直接跳到任何一個 \( t \)</h2>
+  <div class="body fill">
+    <div class="eq s">\[ q(\mathbf{x}_t | \mathbf{x}_0) = \mathcal{N}\big(\mathbf{x}_t;\, \sqrt{\bar\alpha_t}\,\mathbf{x}_0,\, (1-\bar\alpha_t) I\big), \qquad \alpha_t = 1-\beta_t, \quad \bar\alpha_t = \prod_{s=1}^{t} \alpha_s \]</div>
+    <canvas data-demo="jump" width="1500" height="552" style="margin:0 auto"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>知道 \( \mathbf{x}_0 \)，就能往回走一步</h2>
+  <div class="body">
+    <div class="eq s">\[ q(\mathbf{x}_{t-1} | \mathbf{x}_t, \mathbf{x}_0) = \mathcal{N}\big(\mathbf{x}_{t-1};\, \tilde{\boldsymbol\mu}_t(\mathbf{x}_t, \mathbf{x}_0),\, \tilde\beta_t I\big) \]</div>
+    <div class="cols" style="--n:2;grid-template-columns:1.5fr 1fr" data-step="1">
+      <div class="eq s">\[ \tilde{\boldsymbol\mu}_t = \frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}\,\mathbf{x}_0 + \frac{\sqrt{\alpha_t}\,(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}\,\mathbf{x}_t \]</div>
+      <div class="eq s">\[ \tilde\beta_t = \frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\,\beta_t \]</div>
+    </div>
+    <div class="stack" data-step="2"><p>\( \mathbf{x}_0 \) 正是我們不知道的。用加進去的雜訊來寫它：</p>
+    <div class="eq s">\[ \mathbf{x}_0 = \frac{\mathbf{x}_t - \sqrt{1-\bar\alpha_t}\,\boldsymbol\epsilon}{\sqrt{\bar\alpha_t}} \qquad\Rightarrow\qquad \boldsymbol\mu_\theta(\mathbf{x}_t, t) = \frac{1}{\sqrt{\alpha_t}} \Big( \mathbf{x}_t - \frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\, \boldsymbol\epsilon_\theta(\mathbf{x}_t, t) \Big) \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>網路只要猜出雜訊就好</h2>
+  <div class="body">
+    <div class="eq">\[ L_{\text{simple}}(\theta) = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol\epsilon} \Big[ \big\Vert \boldsymbol\epsilon - \boldsymbol\epsilon_\theta\big( \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\boldsymbol\epsilon,\; t \big) \big\Vert^2 \Big] \]</div>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>Algorithm 1：訓練</h4><ol><li>\( \mathbf{x}_0 \sim q(\mathbf{x}_0) \)</li><li>\( t \sim \text{Uniform}(\{1, \dots, T\}) \), \( \boldsymbol\epsilon \sim \mathcal{N}(0, I) \)</li><li>對 \( \Vert \boldsymbol\epsilon - \boldsymbol\epsilon_\theta(\mathbf{x}_t, t) \Vert^2 \) 做一步梯度下降</li></ol></div>
+      <div class="card blue"><h4>Algorithm 2：取樣</h4><ol><li>\( \mathbf{x}_T \sim \mathcal{N}(0, I) \)</li><li>for \( t = T, \dots, 1 \):<br>\( \mathbf{x}_{t-1} = \boldsymbol\mu_\theta(\mathbf{x}_t, t) + \sigma_t \mathbf{z} \)</li><li>return \( \mathbf{x}_0 \)</li></ol></div>
+    </div>
+    <p class="src">Ho, Jain, Abbeel 2020, <a href="https://arxiv.org/abs/2006.11239">arXiv 2006.11239</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>取樣：一次走一小步</h2>
+  <div class="body fill">
+    <canvas data-demo="ancestral" width="1360" height="640" style="margin:0 auto"></canvas>
+    <p class="center">一開始猜的都是模糊的平均。形狀很晚才出現，猜測也跟著變清楚。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>Improved DDPM</h2>
+  <div class="body">
+    <p>幾個修改，讓 log-likelihood 變好：</p>
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><h4>連 \( \Sigma_\theta(\mathbf{x}_t, t) \) 也學</h4><p>在 log 尺度上，對 \( \beta_t \) 和 \( \tilde\beta_t \) 做內插：</p><p class="small">\[ \exp\big( v \log \beta_t + (1-v) \log \tilde\beta_t \big) \]</p></div>
+      <div class="card blue"><h4>改良 noise schedule</h4><p>對小圖來說，linear schedule 破壞得太快。\( \bar\alpha_t \) 改用 cosine。</p></div>
+      <div class="card violet"><h4>降低梯度的雜訊</h4><p>\( t \) 依重要性取樣：</p><p class="small">\[ p_t \propto \sqrt{\mathbb{E}[L_t^2]} \]</p></div>
+    </div>
+    <p class="src">Nichol and Dhariwal 2021, <a href="https://arxiv.org/abs/2102.09672">arXiv 2102.09672</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>Linear 和 cosine 的 noise schedule</h2>
+  <div class="body fill">
+    <canvas data-demo="schedules" width="1640" height="585" style="margin:0 auto"></canvas>
+    <div class="eq s">\[ \bar\alpha_t = \frac{f(t)}{f(0)}, \qquad f(t) = \cos^2\!\Big( \frac{t/T + s}{1+s} \cdot \frac{\pi}{2} \Big), \quad s = 0.008 \]</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>Diffusion Models Beat GANs</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>找出更好的架構</h4><ul class="small"><li>模型大小不變，比較加深和加寬</li><li>更多 attention head</li><li>在 32×32、16×16、8×8 都用 attention，不只在 16×16</li><li>up/downsampling 用 BigGAN 的 residual block</li><li>residual connection 乘上 \( 1/\sqrt{2} \)</li></ul></div>
+      <div class="card amber"><h4>再加上 classifier guidance</h4><table class="tight"><tr><th>ImageNet</th><th class="r">FID</th></tr><tr><td>128 × 128</td><td class="r">2.97</td></tr><tr><td>256 × 256</td><td class="r">4.59</td></tr><tr><td>512 × 512</td><td class="r">7.72</td></tr></table></div>
+    </div>
+    <p class="src">Dhariwal and Nichol 2021, <a href="https://arxiv.org/abs/2105.05233">arXiv 2105.05233</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">筆記內容：DDPM</p>
+  <h2>延伸閱讀</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>筆記和 mini course</h4><ul><li><a href="https://www.notion.so/Diffusion-Models-d1db57108d7a4882bfe71864b47625bb">Diffusion generative models 筆記</a></li><li><a href="https://www.notion.so/Diffusion-Models-d51f0d5e2a464fc08cbefa19f4731509">Diffusion Models Mini Course</a></li><li><a href="https://www.notion.so/Transformers-Text-Model-and-Image-Generation-2844135c9f0c4e1dbeaca51c85255a62">Transformers, Text Model and Image Generation</a></li><li><a href="https://tjwei.tw">tjwei.tw</a></li></ul></div>
+      <div class="card blue"><h4>部落格和 tutorial</h4><ul><li><a href="https://yang-song.github.io/blog/2021/score/">Yang Song: Generative Modeling by Estimating Gradients</a></li><li><a href="https://lilianweng.github.io/posts/2021-07-11-diffusion-models/">Lilian Weng: What are Diffusion Models?</a></li><li><a href="https://cvpr2022-tutorial-diffusion-models.github.io/">CVPR 2022 tutorial</a></li></ul></div>
+    </div>
+    <p>這個網站上的投影片：<a href="../../deep-generative-models-2026/stable-diffusion-3/">flow matching 和 Stable Diffusion 3</a>、<a href="../../deep-generative-models-2026/diffusion-distillation/">Diffusion Model 的蒸餾</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="290" fill="#eaf6f1"/>
+    <g transform="translate(420 540) scale(1.35)"><path d="M-70 0V-70L-62 -128L-26 -98H26L62 -128L70 -70V0q0 26 -30 26H-40q-30 0 -30 -26z" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-26" cy="-44" r="8" fill="#142b28"/><circle cx="26" cy="-44" r="8" fill="#142b28"/><path d="M-18 -18q18 18 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-46 -22l-46 -6M-46 -10l-44 8M46 -22l46 -6M46 -10l44 8" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+    <g transform="translate(210 330) scale(1.1)">
+      <path d="M-58 96Q-111 52 -116 -20" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="-116" cy="-20" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 96Q108 122 110 120" fill="none" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="110" cy="120" r="15" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-28 168v34M28 168v34" stroke="#142b28" stroke-width="16"/><path d="M-54 210q0 -20 26 -20t26 20zM2 210q0 -20 26 -20t26 20z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-60" y="62" width="120" height="110" rx="28" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="-30" y="88" width="60" height="42" rx="10" fill="#fff"/>
+      <path d="M-18 109h14l8 -12l8 22l6 -10h8" fill="none" stroke="#087d66" stroke-width="5"/>
+      <path d="M0 -70v-28" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-106" r="12" fill="#e8b04a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="-84" y="-70" width="168" height="124" rx="36" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="-34" cy="-20" r="10" fill="#142b28"/><circle cx="34" cy="-20" r="10" fill="#142b28"/><path d="M-22 2h44q-4 26 -22 26t-22 -26z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <circle cx="186" cy="131" r="11" fill="#dccff2"/><circle cx="311" cy="136" r="12" fill="#f3dba8"/><circle cx="197" cy="90" r="15" fill="#f3dba8"/><circle cx="347" cy="131" r="11" fill="#c6dcf3"/><circle cx="183" cy="80" r="14" fill="#f3dba8"/><circle cx="453" cy="147" r="8" fill="#dccff2"/><circle cx="83" cy="161" r="14" fill="#f2c9cf"/><circle cx="311" cy="153" r="14" fill="#f3dba8"/><circle cx="269" cy="164" r="11" fill="#c6dcf3"/><circle cx="526" cy="73" r="9" fill="#c6dcf3"/><circle cx="197" cy="147" r="13" fill="#f2c9cf"/><circle cx="283" cy="168" r="12" fill="#dccff2"/><circle cx="370" cy="136" r="14" fill="#bfe0d3"/><circle cx="514" cy="189" r="13" fill="#c6dcf3"/><circle cx="430" cy="102" r="12" fill="#dccff2"/><circle cx="362" cy="153" r="9" fill="#dccff2"/><circle cx="202" cy="76" r="11" fill="#f3dba8"/><circle cx="107" cy="164" r="11" fill="#c6dcf3"/><circle cx="71" cy="116" r="11" fill="#bfe0d3"/><circle cx="83" cy="140" r="8" fill="#dccff2"/><circle cx="235" cy="175" r="15" fill="#dccff2"/><circle cx="185" cy="65" r="8" fill="#bfe0d3"/><circle cx="378" cy="64" r="9" fill="#f3dba8"/><circle cx="215" cy="94" r="13" fill="#f2c9cf"/><circle cx="226" cy="185" r="14" fill="#f3dba8"/><circle cx="260" cy="173" r="11" fill="#dccff2"/>
+    <path d="M30 562H610" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <h1>結束</h1>
+  <p class="sub">謝謝大家</p>
+  <div class="rule"></div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

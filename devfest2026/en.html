@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevFest Taipei 2026: How I Joined an Art Exhibition with AI (tjwei)</title>
+<link rel="up" href="../en.html">
+<link rel="alternate" hreflang="zh-Hant-TW" href="index.html">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #111827;
+    --muted: #4b5563;
+    --accent: #047857;
+    --accent-2: #1d4ed8;
+    --warn: #b45309;
+    --alert: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #e5e7eb; color: var(--text);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .deck {
+    position: relative; width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .slide {
+    display: none;
+    width: min(100vw, 177.78vh);
+    height: min(100vh, 56.25vw);
+    background: radial-gradient(circle at 94% 6%, rgba(4,120,87,0.055), transparent 38%),
+                radial-gradient(circle at 6% 94%, rgba(29,78,216,0.045), transparent 38%),
+                var(--bg);
+    border: 1px solid #d1d5db;
+    box-shadow: 0 10px 30px rgba(15,23,42,0.08);
+    padding: 4.2% 5.5% 5.0%;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  .slide-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: clamp(11px, 1.0vw, 15px); color: var(--muted);
+    letter-spacing: 0.06em;
+    border-bottom: 1.5px solid var(--border); padding-bottom: 0.9%;
+    min-height: 36px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 13px; border-radius: 999px;
+    background: #ecfdf5; color: var(--accent); border: 1px solid #a7f3d0;
+    font-weight: 700; font-size: clamp(11px, 0.95vw, 14px);
+    letter-spacing: 0.04em;
+  }
+  .pill.blue { background: #eff6ff; color: var(--accent-2); border-color: #bfdbfe; }
+  .pill.amber { background: #fffbeb; color: var(--warn); border-color: #fde68a; }
+
+  .slide-body {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    gap: 2.2vh; padding: 1.8vh 0; min-height: 0;
+  }
+  .slide-body.center { align-items: center; text-align: center; }
+
+  h1 {
+    font-size: clamp(30px, 4.1vw, 66px); line-height: 1.2; font-weight: 800;
+    letter-spacing: -0.02em; color: #0f172a;
+  }
+  .hero-statement {
+    font-size: clamp(32px, 4.4vw, 72px); line-height: 1.26; font-weight: 800;
+    letter-spacing: -0.02em; color: #0f172a; max-width: 90%;
+  }
+  h2 {
+    font-size: clamp(22px, 2.7vw, 42px); line-height: 1.26; font-weight: 800;
+    letter-spacing: -0.015em; color: #0f172a;
+  }
+  h3 {
+    font-size: clamp(16px, 1.55vw, 24px); line-height: 1.35; font-weight: 700;
+    color: var(--accent);
+  }
+  p, li {
+    font-size: clamp(14px, 1.38vw, 22px); line-height: 1.6; color: #1f2937;
+  }
+  .lead { font-size: clamp(16px, 1.65vw, 26px); color: var(--muted); line-height: 1.55; }
+  .hl { color: var(--accent); font-weight: 800; }
+  .hl-blue { color: var(--accent-2); font-weight: 800; }
+  .hl-warn { color: var(--warn); font-weight: 800; }
+  .hl-red { color: var(--alert); font-weight: 800; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4vw; align-items: center; min-height: 0; }
+  .grid-2-wide { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 2.4vw; align-items: center; min-height: 0; }
+  .grid-2-media { display: grid; grid-template-columns: 0.72fr 1.28fr; gap: 2.2vw; align-items: center; min-height: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; align-items: stretch; }
+  .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5vw; }
+
+  .card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 1.7vw;
+    display: flex; flex-direction: column; gap: 0.9vh;
+  }
+  .card.accent { border-color: #a7f3d0; background: #f0fdf4; }
+  .card.blue { border-color: #bfdbfe; background: #eff6ff; }
+  .card.amber { border-color: #fde68a; background: #fffbeb; }
+  .card.subtle { background: #fafafa; border-color: #e5e7eb; padding: 1.2vw 1.4vw; }
+
+  ul.clean { list-style: none; display: flex; flex-direction: column; gap: 1.2vh; }
+  ul.clean li { position: relative; padding-left: 1.35em; }
+  ul.clean li::before {
+    content: "▸"; position: absolute; left: 0; color: var(--accent); font-weight: 800;
+  }
+
+  .media-box {
+    background: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    max-height: 64vh; box-shadow: 0 6px 20px rgba(15,23,42,0.08);
+  }
+  .media-box.light { background: #f8fafc; }
+  .media-box img, .media-box video {
+    width: 100%; height: auto; max-height: 58vh; object-fit: contain; display: block;
+  }
+  .caption {
+    font-size: clamp(11px, 0.95vw, 14px); color: #334155; font-weight: 600;
+    padding: 8px 12px; text-align: center; width: 100%;
+    background: #f8fafc; border-top: 1px solid #e2e8f0;
+  }
+
+  .stat-row { display: flex; gap: 1.5vw; flex-wrap: wrap; }
+  .stat {
+    flex: 1; min-width: 160px; background: var(--surface-2); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 1.1vw 1.4vw;
+  }
+  .stat .num { font-size: clamp(20px, 2.3vw, 38px); font-weight: 800; color: var(--accent); }
+  .stat .lbl { font-size: clamp(12px, 1.0vw, 15px); color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+  .quote {
+    border-left: 4px solid var(--accent); padding: 1.2vh 1.8vw;
+    background: #f0fdf4; border-radius: 0 12px 12px 0;
+    font-size: clamp(15px, 1.45vw, 23px); line-height: 1.55; color: #064e3b; font-weight: 600;
+  }
+  .flow {
+    display: flex; align-items: center; justify-content: space-between; gap: 1.0vw;
+    flex-wrap: nowrap;
+  }
+  .flow-step {
+    flex: 1; background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 1.4vw; text-align: center;
+  }
+  .flow-step.hero-bridge {
+    flex: 1.3; padding: 2.0vw 1.6vw;
+    border: 2.5px solid var(--accent); background: #ecfdf5;
+    box-shadow: 0 10px 26px rgba(4,120,87,0.12);
+  }
+  .flow-arrow { color: var(--accent); font-size: clamp(20px, 2.0vw, 34px); font-weight: 800; }
+
+  .slide-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: clamp(11px, 0.92vw, 14px); color: var(--muted);
+    border-top: 1.5px solid var(--border); padding-top: 0.8%;
+  }
+  .progress {
+    position: absolute; bottom: 0; left: 0; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.25s ease;
+  }
+
+  .notes-drawer {
+    position: fixed; right: 20px; bottom: 20px; width: min(540px, 90vw);
+    max-height: 42vh; overflow-y: auto; z-index: 50;
+    background: rgba(255,255,255,0.98); border: 2px solid var(--accent);
+    border-radius: 14px; padding: 16px 20px; display: none;
+    box-shadow: 0 16px 40px rgba(15,23,42,0.18);
+  }
+  .notes-drawer.open { display: block; }
+  .notes-drawer h4 { color: var(--accent); font-size: 13px; margin-bottom: 8px; letter-spacing: 0.06em; }
+  .notes-drawer p { font-size: 14px; line-height: 1.65; color: #1f2937; }
+
+  .controls {
+    position: fixed; left: 20px; bottom: 14px; z-index: 40;
+    display: flex; gap: 8px; opacity: 0.45; transition: opacity 0.2s;
+  }
+  .controls:hover { opacity: 1; }
+  .controls button, .controls a {
+    background: rgba(255,255,255,0.95); color: #111827;
+    border: 1.5px solid #cbd5e1; border-radius: 8px;
+    padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .controls a { text-decoration: none; }
+  .controls button:hover, .controls a:hover { border-color: var(--accent); color: var(--accent); }
+  .ver-btn {
+    background: #ffffff; color: #1f2937; border: 1.5px solid #cbd5e1;
+    border-radius: 8px; padding: 5px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .ver-btn.on { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+  @media print {
+    @page { size: 16in 9in; margin: 0; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body { width: 16in; height: auto; overflow: visible !important; background: #ffffff !important; }
+    .deck { display: block !important; width: 16in; height: auto; }
+    .slide {
+      display: flex !important;
+      width: 16in !important; height: 9in !important;
+      border: none !important; box-shadow: none !important;
+      page-break-after: always; break-after: page;
+    }
+    .slide:last-of-type { page-break-after: auto; break-after: auto; }
+    .controls, .notes-drawer, .progress, .ver-btn { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- SLIDE 01: Cover -->
+  <section class="slide active" data-notes="Hello everyone, I’m Tzer-jen Wei (tjwei). I’m very happy to be at DevFest Taipei for a relaxed chat about a crossover that I have really enjoyed over the past year: how I used AI and code to take part in a contemporary art exhibition that traveled from Taiwan all the way to the UK.">
+    <div class="slide-top">
+      <span class="pill">DEVFEST TAIPEI 2026 · DECEMBER 13, 2026 · LIBERAL EDUCATION CLASSROOM BUILDING, NTU</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h1>How I Joined an Art Exhibition with AI<br><span class="hl" style="font-size:.74em;">When code is cheap: crisis and opportunity for engineers</span></h1>
+      <p class="lead">Crossover notes and observations from artist Tsui Kuang-Yu’s <i>Mimicry Elise Protocol</i> (擬態艾利絲行動計畫)</p>
+      <div class="stat-row" style="margin-top:1.5vh;">
+        <div class="stat"><div class="num" style="font-size:clamp(18px,1.8vw,28px);">Tzer-jen Wei, tjwei</div><div class="lbl">Speaker</div></div>
+        <div class="stat"><div class="num" style="font-size:clamp(18px,1.8vw,28px);">C-LAB × Sheffield, UK</div><div class="lbl">Where the exhibitions took us</div></div>
+        <div class="stat"><div class="num" style="font-size:clamp(18px,1.8vw,28px);">Gemini · Antigravity · Colab</div><div class="lbl">The tech in our workflow</div></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>← / → / Space to move · N speaker notes · F full screen</span> <span>01 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: CS Trend Visualized with Real NSC & CRA Data -->
+  <section class="slide" data-notes="Quote real data: according to the US National Student Clearinghouse (NSC), undergraduate enrollment in computer science (CIS) at four-year colleges fell from a peak of about 660,000 in fall 2024 by 8.1% to about 606,000 in fall 2025, and by a preliminary 12.4% more in fall 2026, about 18.4% over the two years (27.1% for graduate students). The CRA Taulbee Survey of North America also recorded 12.9% fewer new undergraduate majors in a year. In Taiwan, graduate programs are still popular because of the demand from semiconductors, but this year’s university admissions also set off a lot of discussion. One very direct reason behind it is the fear that AI will replace programmers.">
+    <div class="slide-top">
+      <span class="pill">PART 1 · A CRISIS FOR ENGINEERS?</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>Let’s start with some real numbers:<br><span class="hl-warn">far fewer students are choosing computer science</span></h2>
+      <div class="grid-2-wide" style="margin-top:0.8vh;">
+        <div class="card" style="padding:1.3vw;">
+          <svg viewBox="0 0 560 275" style="width:100%;height:auto;" aria-label="US 4-year CS undergraduate enrollment 2024-2026 (NSC)">
+            <rect x="0" y="0" width="560" height="275" rx="10" fill="#ffffff"/>
+            <text x="20" y="24" font-size="14" font-weight="800" fill="#0f172a">CS undergraduates at US four-year colleges (thousands)</text>
+            <!-- Y axis & grid (0 to 700k -> y=220 down to y=50, scale: 170px / 700k = 0.2428px/k) -->
+            <line x1="60" y1="220" x2="530" y2="220" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="60" y1="48" x2="60" y2="220" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="60" y1="171" x2="530" y2="171" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <line x1="60" y1="123" x2="530" y2="123" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <line x1="60" y1="74"  x2="530" y2="74"  stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <text x="52" y="224" text-anchor="end" font-size="12" fill="#64748b">0</text>
+            <text x="52" y="175" text-anchor="end" font-size="12" fill="#64748b">200k</text>
+            <text x="52" y="127" text-anchor="end" font-size="12" fill="#64748b">400k</text>
+            <text x="52" y="78"  text-anchor="end" font-size="12" fill="#64748b">600k</text>
+            <!-- Bar 1: Fall 2024 Peak ~660k -> h=160, y=60 -->
+            <rect x="105" y="60" width="88" height="160" rx="6" fill="#1d4ed8"/>
+            <text x="149" y="52" text-anchor="middle" font-size="15" font-weight="800" fill="#1e3a8a">~660k</text>
+            <text x="149" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Fall 2024 (peak)</text>
+            <!-- Bar 2: Fall 2025 ~606k (-8.1% YoY) -> h=147, y=73 -->
+            <rect x="250" y="73" width="88" height="147" rx="6" fill="#f59e0b"/>
+            <text x="294" y="65" text-anchor="middle" font-size="15" font-weight="800" fill="#b45309">~606k</text>
+            <text x="294" y="102" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">-8.1%</text>
+            <text x="294" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Fall 2025</text>
+            <!-- Bar 3: Fall 2026 Prelim ~539k (cum -18.4%) -> h=131, y=89 -->
+            <rect x="395" y="89" width="88" height="131" rx="6" fill="#dc2626"/>
+            <text x="439" y="81" text-anchor="middle" font-size="15" font-weight="800" fill="#dc2626">~539k</text>
+            <text x="439" y="118" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">Total -18.4%</text>
+            <text x="439" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Fall 2026 (prelim.)</text>
+            <!-- Source caption -->
+            <text x="20" y="266" font-size="11" fill="#64748b">Source: National Student Clearinghouse (NSC), 2025–2026 reports; CRA Taulbee Survey</text>
+          </svg>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1.4vh;">
+          <div class="card amber">
+            <h3 style="color:var(--warn);">Two straight years of decline (NSC)</h3>
+            <ul class="clean" style="gap:0.8vh;">
+              <li>Undergraduates: <span class="hl-red">-18.4%</span> over two years (fall 2026: -12.4%)</li>
+              <li>Graduate students: <span class="hl-red">-27.1%</span> in two years</li>
+              <li>New CS majors at North American research universities: <span class="hl-warn">-12.9%</span> in a year (CRA Taulbee)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>The most direct worry behind it</h3>
+            <p>Tech hiring cooled, and people ask: “If AI codes this well, do we still need engineers?”</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · Source: National Student Clearinghouse (2025–2026) / CRA Taulbee Survey</span> <span>02 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: Single Question Hero -->
+  <section class="slide" data-notes="Pause for a second and let everyone think about the key question: is this really a crisis for programmers, or for programming, alone?">
+    <div class="slide-top">
+      <span class="pill">PART 1 · A CRISIS FOR ENGINEERS?</span> <span></span>
+    </div>
+    <div class="slide-body center">
+      <div class="hero-statement">Is this really a crisis<br>for <span class="hl-warn">programmers</span> only?</div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · A crisis for engineers?</span> <span>03 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: Single Statement Hero -->
+  <section class="slide" data-notes="Give the observation directly: maybe programmers just ran into it first. Every other profession will meet it in turn.">
+    <div class="slide-top">
+      <span class="pill">PART 1 · A CRISIS FOR ENGINEERS?</span> <span></span>
+    </div>
+    <div class="slide-body center">
+      <div class="hero-statement">Maybe <span class="hl">programmers</span><br>just ran into it first</div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · A crisis for engineers?</span> <span>04 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: Mathematics Contrast -->
+  <section class="slide" data-notes="Give the most vivid example: mathematics. Only last year, if you told people, even mathematicians, that AI would shake up work at the very front of mathematics, most of them didn’t quite believe it. This year we have already seen AI take part in, or take over, a lot of work at the frontier.">
+    <div class="slide-top">
+      <span class="pill blue">PART 1 · A VIVID EXAMPLE</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>The sharpest contrast: <span class="hl-blue">mathematics</span></h2>
+      <div class="grid-2" style="margin-top:1.5vh;">
+        <div class="card">
+          <h3 style="color:var(--muted);">Last year</h3>
+          <p style="font-size:clamp(18px,1.9vw,30px);font-weight:700;color:#334155;">Hardly anyone worried</p>
+          <p>If you said that AI would shake up math research, most people, mathematicians included, didn’t quite believe it.</p>
+        </div>
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">This year</h3>
+          <p style="font-size:clamp(18px,1.9vw,30px);font-weight:700;color:#1e3a8a;">The very front line has been hit</p>
+          <p>AI has quickly become part of many proofs and research projects at the very frontier, and is even rewriting some of them.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · A vivid example: mathematics</span> <span>05 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 06: Engineers as Early Movers -->
+  <section class="slide" data-notes="The old green box now has its own slide. If this isn’t the crisis of one department but a wave that reaches every profession, then engineers are the ones who stood at the front of the wave first and got the new tools first.">
+    <div class="slide-top">
+      <span class="pill">PART 1 · ANOTHER WAY TO SEE IT</span> <span></span>
+    </div>
+    <div class="slide-body center">
+      <div class="card accent" style="max-width:82%;padding:3.2vw;gap:1.8vh;">
+        <h2 style="color:#065f46;">Engineers aren’t the only victims</h2>
+        <p style="font-size:clamp(18px,2.0vw,32px);line-height:1.55;color:#064e3b;font-weight:700;">
+          They’re the pioneers: the first to meet the wave,<br>and the first to learn to ride these new tools
+        </p>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · Another way to see engineers</span> <span>06 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 07: What Got Cheaper -->
+  <section class="slide" data-notes="Avoid saying “let’s take it apart”. Just list it: when we say that technology got cheaper, what exactly got cheaper? Building, exploring, revising and collaborating.">
+    <div class="slide-top">
+      <span class="pill">PART 1 · HOW COSTS CHANGED</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>Technology got cheaper. <span class="hl">What exactly</span> got cheaper?</h2>
+      <div class="grid-4" style="margin-top:1vh;">
+        <div class="card"><h3>01 Building</h3><p>Turning an idea into code and connecting models and tools no longer takes weeks.</p></div>
+        <div class="card"><h3>02 Exploring</h3><p>Make a dozen versions in a day, and let your partners pick with their own eyes.</p></div>
+        <div class="card"><h3>03 Revising</h3><p>When the feedback is “something feels a bit off”, you can quickly adjust and run it again.</p></div>
+        <div class="card"><h3>04 Collaborating</h3><p>Turn progress into preview clips and cloud documents, so people from other fields can join in directly.</p></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · What got cheaper</span> <span>07 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 08: Previously Unprofitable Ideas Become Feasible -->
+  <section class="slide" data-notes="One slide for the key opportunity: many niche or highly customized things that made no economic sense and had no market are suddenly worth doing! For example, a program that serves a single art exhibition, or my own tool that controls a treadmill from my heart rate.">
+    <div class="slide-top">
+      <span class="pill">PART 1 · NEW ROOM TO MOVE</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>Many things that were <span class="hl-warn">never worth the cost</span><br>are now <span class="hl">worth doing</span></h2>
+      <div class="grid-3" style="margin-top:1.2vh;">
+        <div class="card accent">
+          <h3>One art exhibition</h3>
+          <p>It serves a single work, has no spec and keeps changing. Nobody could have hired a dedicated dev team for that.</p>
+        </div>
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">Your own personal tools</h3>
+          <p>For example, a program that sets my treadmill’s speed from my heart rate. There’s hardly a market for it, but I love using it.</p>
+        </div>
+        <div class="card">
+          <h3>Very small custom jobs</h3>
+          <p>Data cleanup for three people, a script just for your lab or club: now it takes an afternoon.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · Things that weren’t worth the cost</span> <span>08 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 09: Traffic / Driving Analogy Conclusion -->
+  <section class="slide" data-notes="Small conclusion of Part 1: programming may become something like driving. Driving is a profession of its own (racing drivers, professional drivers), but once it became common and cheap, most of the time we simply drive or ride ourselves and don’t need a professional driver everywhere. Programming may well blend into every kind of work in the same way.">
+    <div class="slide-top">
+      <span class="pill">PART 1 · A SMALL CONCLUSION</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>Programming may blend into every kind of work, <span class="hl">like driving</span></h2>
+      <div class="grid-2" style="margin-top:1vh;">
+        <div class="card">
+          <h3>Once driving became common</h3>
+          <ul class="clean">
+            <li>Driving is still a profession (professional drivers, logistics, racing).</li>
+            <li>But now that getting around is easy and cheap, most of the time we <strong>drive or ride ourselves</strong>. We don’t need a professional driver everywhere.</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>Once programming becomes cheap</h3>
+          <ul class="clean">
+            <li>Software engineering is still a profession.</li>
+            <li>But programming blends into research, design, art and daily work, and becomes something everyone can use.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 1 · A small conclusion</span> <span>09 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: Part 2 Artwork Intro -->
+  <section class="slide" data-notes="Start of Part 2: first show a clip of the real work, so that everyone sees at a glance what Mimicry Elise Protocol looks like! With Tsui Kuang-Yu’s site, kuangyutsui.com, and the exhibitions at C-LAB in Taiwan and in Sheffield, UK.">
+    <div class="slide-top">
+      <span class="pill">PART 2 · FROM PROGRAMMING TO AN ART EXHIBITION</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2-media">
+        <div style="display:flex;flex-direction:column;gap:1.5vh;">
+          <h2><i>Mimicry Elise Protocol</i><br><span class="hl">First, a look at the work</span></h2>
+          <p>With contemporary artist <strong>Tsui Kuang-Yu</strong>: “Elise”, an 80 cm remote-controlled trash can or a blue plastic bag, goes out on the streets of Taipei and Sheffield.</p>
+          <ul class="clean">
+            <li><strong>C-LAB, Taiwan</strong>: <i>WE Are Becoming</i> (May–Aug 2026, closed)</li>
+            <li><strong>Sheffield, UK</strong>: Bloc Projects (Nov 14–Dec 5) and C &amp; G Artpartment (Nov 21–Dec 19, <span class="hl">on view now</span>)</li>
+            <li><strong>The artist’s site</strong>: <a href="https://www.kuangyutsui.com/" target="_blank" style="color:var(--accent-2);font-weight:700;">kuangyutsui.com</a></li>
+          </ul>
+        </div>
+        <div class="media-box">
+          <video controls preload="metadata" poster="media/am_018_poster.png" style="max-height:54vh;">
+            <source src="media/am_018_real_artwork_preview.mp4" type="video/mp4">
+          </video>
+          <div class="caption">Preview of the work (am_018, in front of the Xia-Hai City God Temple): passersby meet Elise, covered in stickers, with the minimal HUD of the original</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · Working on <i>Mimicry Elise Protocol</i></span> <span>10 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: Multi-Camera & Thermal IR Footage -->
+  <section class="slide" data-notes="One slide to show what multi-camera footage looks like: a camera for the wide shot, a DJI on the 80 cm trash can for the first-person view, and an infrared thermal camera. We came home with hard drives full of different views.">
+    <div class="slide-top">
+      <span class="pill">PART 2 · WHAT DOES THE FOOTAGE LOOK LIKE?</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>The footage we had to handle: <span class="hl">several cameras + infrared</span></h2>
+      <div class="media-box light" style="max-height:60vh;">
+        <img src="media/multicam_thermal_montage.png" alt="Real multi-camera and thermal IR frames" style="max-height:56vh;">
+      </div>
+      <p style="text-align:center;color:var(--muted);">One street scene, recorded at the same time as a wide shot, a first-person view from 80 cm, and thermal imaging</p>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · Multi-camera and thermal footage</span> <span>11 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: FFT Audio Cross-Correlation Sync -->
+  <section class="slide" data-notes="One slide for one concrete piece of engineering: the timelines of the different cameras don’t agree, so a program aligns them automatically with FFT audio cross-correlation. The error is under 0.1 second, and nobody has to align tracks by ear.">
+    <div class="slide-top">
+      <span class="pill">PART 2 · ALIGNING THE FOOTAGE</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>How do you align many cameras? <span class="hl">FFT audio cross-correlation</span></h2>
+      <div class="flow" style="margin:2vh 0;">
+        <div class="flow-step"><h3>Audio from every camera</h3><p style="font-size:clamp(13px,1.15vw,18px);">Canon / Panasonic / DJI / thermal, all separate</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="border-color:var(--accent);background:#ecfdf5;"><h3>FFT Cross-Correlation</h3><p style="font-size:clamp(13px,1.15vw,18px);">Compare the waveforms of the ambient sound to find the exact time offset</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><h3>Synchronized multi-view</h3><p style="font-size:clamp(13px,1.15vw,18px);">Error <span class="hl">&lt; 0.1 s</span>; the model sees everything at once</p></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · Synchronizing many cameras</span> <span>12 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 13: Honest Tool Evolution -->
+  <section class="slide" data-notes="One slide to tell honestly how my tools changed: first Gemini CLI -> Antigravity; for a long time in the middle, Claude Code really was stronger at coding; recently Gemini 4 Neon + Antigravity caught up on engineering.">
+    <div class="slide-top">
+      <span class="pill">PART 2 · THE HONEST STORY OF MY TOOLS</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>The project took almost a year, <span class="hl">and my tools changed several times</span></h2>
+      <div class="flow" style="margin:2vh 0;">
+        <div class="flow-step"><h3>The beginning</h3><p style="font-size:clamp(13px,1.15vw,18px);"><strong>Gemini CLI</strong><br>later replaced by Antigravity</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="background:#fffbeb;border-color:#fde68a;"><h3 style="color:var(--warn);">The middle</h3><p style="font-size:clamp(13px,1.15vw,18px);"><strong>Claude Code</strong><br>really was stronger at coding for a long time</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="background:#ecfdf5;border-color:#a7f3d0;"><h3>Now (recently)</h3><p style="font-size:clamp(13px,1.15vw,18px);"><strong>Gemini 4 Neon + Antigravity</strong><br>caught up on engineering, and they work well together</p></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · How my tools changed</span> <span>13 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: Why Gemini for Video & Narrative -->
+  <section class="slide" data-notes="One slide on why video and writing always went to Gemini: understanding long video was its strength from the start, and, more practically, the artist clearly liked the flavor and the ideas of Gemini’s writing best! Note that the final edit and the voice-over were done by people.">
+    <div class="slide-top">
+      <span class="pill blue">PART 2 · WHY DO I STAY WITH GEMINI?</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>The coding tools changed, but<br><span class="hl-blue">watching video and writing ideas always went to Gemini</span></h2>
+      <div class="grid-2" style="margin-top:1vh;">
+        <div class="card">
+          <h3>Understanding long video</h3>
+          <ul class="clean">
+            <li>It watches long clips directly and sorts out events, timecodes and how people interact.</li>
+            <li>It identified the characters in the cosplay clips from Expo Park, and developed a nature-documentary narration.</li>
+          </ul>
+        </div>
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">The most direct reason</h3>
+          <p style="font-size:clamp(18px,1.8vw,28px);font-weight:800;color:#1e3a8a;line-height:1.45;">“The artist clearly prefers Gemini’s words and ideas.”</p>
+          <p style="font-size:clamp(12px,1.0vw,15px);color:var(--muted);margin-top:0.5vh;">* The final edit and the voice-over of the work were still done by people.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · What Gemini is good at</span> <span>14 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 15: Fancy VFX vs Minimal (Enlarged + Integrated Comparison Toggle) -->
+  <section class="slide" data-notes="This combines the old slides 7 and 8! The effects are shown larger so that everyone can see them, with the focus on how differently artists and engineers see things: we tried a dozen fancy effects in a day, and the artist picked the simplest one! The buttons at the top right switch to the am_022 comparison video: the minimal original vs. the enhanced remake with Gemini 4 Neon.">
+    <div class="slide-top">
+      <span class="pill">PART 2 · HOW ARTISTS AND ENGINEERS SEE THINGS</span> <span style="display:flex;gap:8px;align-items:center;"> <button class="ver-btn on" id="btnVfx4" onclick="setVfxView('grid')">Four styles, enlarged</button> <button class="ver-btn" id="btnVfxVid" onclick="setVfxView('video')">Minimal vs. enhanced, in motion</button> </span>
+    </div>
+    <div class="slide-body" style="gap:1.4vh;">
+      <h2 style="font-size:clamp(20px,2.3vw,35px);">We tried a dozen fancy effects in a day, <span class="hl">and the artist picked the simplest one</span></h2>
+      <div id="vfxGridBox" class="media-box" style="max-height:62vh;">
+        <img src="media/stage1_4styles_comparison.png" alt="Enlarged 4 HUD styles comparison" style="max-height:55vh;">
+        <div class="caption">Top left: comet trail | top right: rotating radar | bottom left: afterimage | bottom right: minimal (the artist’s final choice). The numbers are artistic humor, not physiological measurements</div>
+      </div>
+      <div id="vfxVidBox" class="media-box" style="max-height:62vh;display:none;">
+        <video id="vfxVid" controls preload="metadata" poster="media/am_022_comparison_still.png" style="max-height:55vh;">
+          <source src="media/am_022_comparison_minimal_vs_enhanced.mp4" type="video/mp4">
+        </video>
+        <div class="caption">The same tracking data (am_022). Top: the minimal version of the work. Bottom: the enhanced version remade for this talk with Gemini 4 Neon + Antigravity</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 2 · Artists and engineers have different ideas of “looks good”</span> <span>15 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 16: Engineer as Two-Way Bridge (Clear Visual Hierarchy) -->
+  <section class="slide" data-notes="Stronger visual hierarchy: “creators / clients ⇄ engineer (bridge) ⇄ AI agents” at the top is the main focus of the slide, and the three small points below step back to support it.">
+    <div class="slide-top">
+      <span class="pill">PART 3 · WHAT ENGINEERS ARE FOR</span> <span></span>
+    </div>
+    <div class="slide-body" style="gap:3.2vh;">
+      <h2>When agents write the code, engineers become <span class="hl">a two-way bridge</span></h2>
+      <!-- Primary Visual Focal Point -->
+      <div class="flow">
+        <div class="flow-step" style="padding:1.8vw 1.4vw;">
+          <h3 style="font-size:clamp(18px,1.8vw,28px);color:#1e293b;">Creators / clients</h3>
+          <p style="font-size:clamp(13px,1.15vw,18px);color:var(--muted);margin-top:6px;">Abstract feelings, a sense of beauty, ideas that change all the time</p>
+        </div>
+        <div class="flow-arrow">⇄</div>
+        <div class="flow-step hero-bridge">
+          <h3 style="font-size:clamp(20px,2.1vw,34px);color:var(--accent);">The engineer (bridge)</h3>
+          <p style="font-size:clamp(14px,1.25vw,20px);color:#064e3b;font-weight:700;margin-top:8px;">Translate intent · judge difficulty<br>guard quality · offer options</p>
+        </div>
+        <div class="flow-arrow">⇄</div>
+        <div class="flow-step" style="padding:1.8vw 1.4vw;">
+          <h3 style="font-size:clamp(18px,1.8vw,28px);color:var(--accent-2);">AI agents &amp; models</h3>
+          <p style="font-size:clamp(13px,1.15vw,18px);color:var(--muted);margin-top:6px;">Fast builds, batches, many versions</p>
+        </div>
+      </div>
+      <!-- Secondary Supporting Row -->
+      <div class="grid-3" style="opacity:0.88;">
+        <div class="card subtle"><p style="font-size:clamp(12px,1.05vw,16px);"><strong>Know the tricks</strong>: combine existing tools, no need to retrain a model.</p></div>
+        <div class="card subtle"><p style="font-size:clamp(12px,1.05vw,16px);"><strong>Know where it gets hard</strong>: drawing a skeleton is easy; keeping it stable through occlusion and hard cuts isn’t.</p></div>
+        <div class="card subtle"><p style="font-size:clamp(12px,1.05vw,16px);"><strong>Turn limits back into options</strong>: don’t just say yes or no, lay out the trade-offs.</p></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 3 · A bridge between needs and agents</span> <span>16 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 17: Three Real Pitfalls (Objective Storytelling Title) -->
+  <section class="slide" data-notes="Drop the title that jumped to conclusions, and tell the stories lightly and objectively as “three real stumbles”: statue skeletons that jump around, avoiding faces and subtitles as optimization, and AI reading 都聖者 as 都聖寺 and taking an adult for a child.">
+    <div class="slide-top">
+      <span class="pill">PART 3 · SMALL STORIES FROM THE PROJECT</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>Three real stumbles</h2>
+      <div class="grid-3" style="margin-top:1vh;">
+        <div class="card">
+          <h3>1. The dancing skeletons of the statues</h3>
+          <p>The deity statues and the reclining Buddha at Shimen Jingang Temple don’t move, but YOLO Pose made them jump in every frame.</p>
+          <p style="color:var(--muted);font-size:clamp(12px,1.05vw,16px);">→ It settled down with <strong>SAM3 masks + optical flow alignment + a consensus skeleton voted over many frames</strong>.</p>
+        </div>
+        <div class="card">
+          <h3>2. “Don’t cover the face” as optimization</h3>
+          <p>“Keep it steady, and don’t cover people or subtitles” became a cost function over the four corners, a hysteresis threshold and a minimum stay of 45 frames.</p>
+          <p style="color:var(--muted);font-size:clamp(12px,1.05vw,16px);">→ The result was <strong>10 GB of ProRes 4444 with transparency</strong> for the editor to lay on top.</p>
+        </div>
+        <div class="card">
+          <h3>3. AI misreads signs and people</h3>
+          <p>A vision model read the temple name 都聖者 as 都聖寺 (one character off), and took a red-haired woman for a child.</p>
+          <p style="color:var(--muted);font-size:clamp(12px,1.05vw,16px);">→ We then added three checks: describe → proofread → spot-check on a contact sheet.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 3 · Three real stumbles</span> <span>17 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 18: Abandoned Proposal Before/After (No Preachy Value Framing) -->
+  <section class="slide" data-notes="Drop the lofty “the value of a dropped idea” and simply tell the story: “a dropped idea, before and after: making vague, even contradictory, ideas visible”. From the Gemini low-poly collage of April 30 to the 5 Codex screenshots of Hulin Street with red notes on May 4, we kept closing in until the whole idea was dropped. It also led to the later idea of letting the client respond directly to pictures.">
+    <div class="slide-top">
+      <span class="pill amber">PART 3 · A CASE OF COMMUNICATION</span> <span></span>
+    </div>
+    <div class="slide-body" style="gap:1.5vh;">
+      <h2 style="font-size:clamp(20px,2.3vw,35px);">A dropped idea: <span class="hl-warn">making vague (even contradictory) thoughts visible</span></h2>
+      <div class="grid-3" style="align-items:center;">
+        <div class="media-box" style="max-height:42vh;">
+          <img src="media/hulin_fusion_early_v1.png" alt="Early fusion beast attempt" style="max-height:35vh;">
+          <div class="caption">① Early: street scene + wire basket (they still seem to sit in a basket)</div>
+        </div>
+        <div class="media-box" style="max-height:42vh;">
+          <img src="media/hulin_fusion_beast_final.png" alt="Final black background fusion beast" style="max-height:35vh;">
+          <div class="caption">② Revised: pure black background + thrusting umbrella + two heads in a floral black cart</div>
+        </div>
+        <div class="media-box" style="max-height:42vh;">
+          <img src="media/donmen_half_fusion.png" alt="Donmen half fusion" style="max-height:35vh;">
+          <div class="caption">③ Dongmen test: half grandma, half Din Tai Fung mascot, pushing a wheelchair</div>
+        </div>
+      </div>
+      <div class="quote" style="font-size:clamp(13px,1.15vw,18px);padding:1vh 1.4vw;">
+        <strong>April 30, Gemini (Xiaobei / Expo Park low-poly collages) → May 4, Codex (5 screenshots with red notes, back and forth)</strong>: from “the front half is a shopping cart” to “an auntie grows out of the front of the scooter, and two heads out of a black cloth cart on the back seat”. We didn’t use it in the end, but it gave us the idea of “sending pictures to the client automatically for feedback”.
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 3 · The dropped “fusion beast”, before and after</span> <span>18 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 19: Taiwan-UK 8hr Async Collab + Google Drive Logo + Progress Table -->
+  <section class="slide" data-notes="Add the Google Drive logo in its official colors! Key point to add: in asynchronous work, AI needs time to render and upload video. At first the artist saw no response, got nervous and thought that the AI had changed nothing or hadn’t understood. Later we asked the AI to keep a live progress sheet on Google Drive (how much time is left, now uploading), and that really closed the information gap!">
+    <div class="slide-top">
+      <span class="pill blue" style="gap:10px;">
+        <!-- Authentic Google Drive multicolor triangle SVG logo -->
+        <svg viewBox="0 0 87.3 78" width="20" height="18" aria-label="Google Drive">
+          <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
+          <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/>
+          <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/>
+          <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/>
+          <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
+          <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
+        </svg>
+        PART 3 · TAIWAN × UK, 8 HOURS APART
+      </span>
+      <span></span>
+    </div>
+    <div class="slide-body" style="gap:1.8vh;">
+      <h2>With <span class="hl-blue">Google Drive</span>, the artist drives<br>an AI agent on my machine from 8 time zones away</h2>
+      <div class="flow">
+        <div class="flow-step"><h3 style="color:var(--accent-2);">The AI agent on my machine</h3><p style="font-size:clamp(12px,1.05vw,16px);">Renders effects and screenshots, writes a Google Doc and uploads it to Drive</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><h3 style="color:var(--warn);">The artist (UK)</h3><p style="font-size:clamp(12px,1.05vw,16px);">Comments and draws arrows right in the document, with familiar tools</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><h3>Live progress calms nerves</h3><p style="font-size:clamp(12px,1.05vw,16px);">The agent updates a <strong>progress sheet</strong> (time left, uploading), so nobody thinks nothing was done</p></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="num">17 hours</div><div class="lbl">October 29–30: v3 → v9, seven rounds of changes</div></div>
+        <div class="stat"><div class="num">166 → 31</div><div class="lbl">jumps of the on-screen panels, far fewer than before</div></div>
+        <div class="stat"><div class="num">99.3% / 99.9%</div><div class="lbl">after a last-minute re-edit, existing effects were moved automatically by matching frame by frame</div></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 3 · Google Drive &amp; Docs as an agent interface for non-engineers</span> <span>19 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 20: Part 4 Bridge — Unfinished Idea from C-LAB First Exhibition -->
+  <section class="slide" data-notes="A smooth way into Part 4! First give the background: while preparing the first exhibition at C-LAB (opened in May 2026), we had already proposed an idea, letting AI generate an extra video by itself. But at the time (late 2025 to April 2026) AI video was at the stage of Veo 3/3.1, Kling 2.x–3.0, Runway Gen-4 and Wan 2.2, control of space and objects wasn’t stable enough, and the schedule was too tight, so we put it aside. Now, at the end of the year, we took it out and tried again!">
+    <div class="slide-top">
+      <span class="pill">PART 4 · AN IDEA WE HAD NO TIME FOR</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>Where the extra experiments began:<br><span class="hl">we wanted AI to generate its own video. Why didn’t it work?</span></h2>
+      <div class="grid-2" style="margin-top:1.2vh;">
+        <div class="card amber">
+          <h3 style="color:var(--warn);">Before the C-LAB show (late 2025 – April 2026)</h3>
+          <ul class="clean">
+            <li>We already had the idea of letting AI generate an extra interactive video.</li>
+            <li>The leading models of the time (<strong>Veo 3 / 3.1, Kling 2.x–3.0, Runway Gen-4, Wan 2.2</strong>) weren’t mature enough with several people, the number of props and control of space. With the opening so close, we had to drop it.</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>Now (late 2026), we try again</h3>
+          <ul class="clean">
+            <li>The generative models (<strong>Nano Banana 3 + Gemini Omni 1.2</strong>) and the agents’ skill at writing 3D scripts have both improved a lot.</li>
+            <li>This talk was a good excuse to actually run the idea we never finished!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · Starting from the unfinished idea of the first show</span> <span>20 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 21: Why 3D Guidance -->
+  <section class="slide" data-notes="Show the trouble with generating video from text alone: the wrong number of objects (an extra cup out of nowhere), an 80 cm trash can whose size drifts. The solution: first pin down space and movement in Blender 3D, then let the model paint the look.">
+    <div class="slide-top">
+      <span class="pill">PART 4 · 3D-GUIDED VIDEO GENERATION</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2-media">
+        <div style="display:flex;flex-direction:column;gap:1.6vh;">
+          <h2>Why start with 3D<br><span class="hl">before AI makes video?</span></h2>
+          <ul class="clean">
+            <li><strong>The trouble with text-only wishes</strong>: an extra drink out of nowhere, an 80 cm trash can at the wrong size, a drifting camera.</li>
+            <li><strong>The engineering answer</strong>: let AI lay out positions and movements in <strong>Blender</strong> first, then let a generative model paint the look.</li>
+            <li><strong>A clear split</strong>: 3D takes care of space and timing, the model of light and materials.</li>
+          </ul>
+        </div>
+        <div class="media-box">
+          <video controls preload="metadata" poster="media/process_pipeline_4panel.png">
+            <source src="media/comparison_text_vs_3d.mp4" type="video/mp4">
+          </video>
+          <div class="caption">Side by side: text only (left) vs. guided by Blender 3D (right)</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · 3D-guided video generation</span> <span>21 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 22: Multi-Style from One 3D Guide -->
+  <section class="slide" data-notes="Play the synchronized video in four styles: the same Blender 5.0 + MPFB 2 3D animation goes through Nano Banana 3 (a location plate locks the background) + Gemini Omni 1.2 at 1080p and switches between cinematic live action, hand-drawn 2D animation and Taiwanese ink print.">
+    <div class="slide-top">
+      <span class="pill">PART 4 · ONE 3D SKELETON, THREE VISUAL WORLDS</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2 style="font-size:clamp(20px,2.2vw,34px);">The same 3D guide: <span class="hl">3D / live action / 2D animation / Taiwanese print</span></h2>
+      <div class="media-box" style="max-height:66vh;">
+        <video controls preload="metadata" poster="media/oracle_4style_keyframes_grid.png" style="max-height:60vh;">
+          <source src="media/oracle_4style_sync_video.mp4" type="video/mp4">
+        </video>
+        <div class="caption">Four styles in sync: positions, the rhythm of kneeling and the moment the lid opens all match</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · One 3D guide, many styles</span> <span>22 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 23: Documentary-Authentic Character Design -->
+  <section class="slide" data-notes="The advanced challenge: how do you get AI to generate something that looks almost like the real documentary footage of Stage 2? 1. Don’t copy the faces of real passersby: write very detailed descriptions and create three everyday Taiwanese people from text alone. 2. Bring back the green Elise with stickers from Stage 2. 3. Use a 3/4 street angle. 4. Take out the acting: an engineer who hasn’t exercised for far too long squats until his legs go numb, and falls.">
+    <div class="slide-top">
+      <span class="pill">PART 4 · CAN IT LOOK LIKE A REAL DOCUMENTARY?</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2-wide">
+        <div style="display:flex;flex-direction:column;gap:1.5vh;">
+          <h2>No copied faces, only words:<br><span class="hl">an everyday mishap in Taipei</span></h2>
+          <ul class="clean">
+            <li><strong>Privacy</strong>: no footage of real passersby goes into the AI. Detailed text descriptions create three everyday Taiwanese characters.</li>
+            <li><strong>Camera and props</strong>: a 3/4 street angle, the diffuse light of a cloudy day in Taipei, and the sticker-covered Elise of Stage 2.</li>
+            <li><strong>Less acting</strong>: no staged “worshipping”. The engineer squats down to check the sensor, gets up, and <strong>falls over, because his legs went numb after far too little exercise</strong>. Then the retro CRT dashboard goes on top!</li>
+          </ul>
+        </div>
+        <div class="media-box">
+          <img src="media/character_cast_sheet.png" alt="Text-synthesized Taiwanese everyday characters">
+          <div class="caption">Character sheet: three fictional people on a Taipei street, generated from text only</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · Aiming for documentary style</span> <span>23 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 24: Finale Demo 2B (Terminator CRT / Stage 2 Orig Switcher) -->
+  <section class="slide" data-notes="Play the grand finale (24 seconds): the empty cup doesn’t open the lid -> he squats down to look at the sensor -> throws in the cup -> gets up with numb legs, loses his balance, and lands on both hands -> add the retro CRT Terminator / Stage 2 dashboard, panicking off the scale! A small tip to share: “worshipping” in the prompt looks too fake. Take it out, describe only the physics of the fall, and leave the comedy to the deadpan narration!">
+    <div class="slide-top">
+      <span class="pill amber">PART 4 · THE GRAND FINALE</span> <span style="display:flex;gap:8px;align-items:center;"> <button class="ver-btn on" id="btnTerm" onclick="setDemo2B('term')">Terminator CRT version</button> <button class="ver-btn" id="btnOrig" onclick="setDemo2B('orig')">Original Stage 2 version</button> </span>
+    </div>
+    <div class="slide-body">
+      <h2 style="font-size:clamp(20px,2.2vw,34px);">When an everyday stumble meets <span class="hl-red">a panicking retro CRT dashboard</span></h2>
+      <div class="media-box" style="max-height:66vh;">
+        <video id="demo2bVid" controls preload="metadata" poster="media/verify_terminator_crt_sheet.png" style="max-height:60vh;">
+          <source id="demo2bSrc" src="media/ORACLE_V4_TRIP_TERMINATOR_CRT_24S.mp4" type="video/mp4">
+        </video>
+        <div class="caption" id="demo2bCap">Full 24-second version: Blender angled composition + Nano Banana 3 + Omni 1.2 + retro CRT Terminator HUD + deadpan narration</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · 3D composition × AI video × retro CRT dashboard</span> <span>24 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 25: Bonus Short Film 1 — 80cm Oracle 5-Shot Short Film -->
+  <section class="slide" data-notes="Bonus 1: The 80cm Oracle, 46 seconds, five shots from different cameras + native Chinese dialogue with a Taiwanese flavor + film score + bilingual subtitles. It shows how far AI video has come in camera language and complete storytelling.">
+    <div class="slide-top">
+      <span class="pill">PART 4 · BONUS, IF TIME ALLOWS (1)</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2 style="font-size:clamp(20px,2.2vw,34px);">A story in several shots: <span class="hl"><i>The 80cm Oracle</i>, a five-shot short film</span></h2>
+      <div class="media-box" style="max-height:66vh;">
+        <video controls preload="metadata" poster="media/storyboard_5shots.png" style="max-height:60vh;">
+          <source src="media/THE_80CM_ORACLE_SHORT_FILM.mp4" type="video/mp4">
+        </video>
+        <div class="caption">46 seconds, 5 shots from different cameras + native Chinese dialogue + film score + bilingual subtitles</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · More fun experiments (1)</span> <span>25 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 26: Bonus Short Film 2 — Reborn Blue Trash Bag Parody -->
+  <section class="slide" data-notes="Bonus 2: Tsui Kuang-Yu’s blue trash bag Elise stars in a parody of the popular AI mini-dramas about rebirth, revenge and time travel: Reborn as Taipei’s Official Blue Trash Bag!">
+    <div class="slide-top">
+      <span class="pill amber">PART 4 · BONUS, IF TIME ALLOWS (2)</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2 style="font-size:clamp(20px,2.2vw,34px);">A parody of AI mini-dramas: <span class="hl-warn"><i>Reborn as Taipei’s Official Blue Trash Bag</i></span></h2>
+      <div class="media-box" style="max-height:66vh;">
+        <video controls preload="metadata" poster="media/v3_poster.png" style="max-height:60vh;">
+          <source src="media/REBORN_BLUE_BAG_V3_FINAL.mp4" type="video/mp4">
+        </video>
+        <div class="caption">Starring Elise, the blue trash bag from Tsui Kuang-Yu’s work: a parody of reborn-for-revenge mini-dramas, 8 continuous shots in 1080p</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · More fun experiments (2)</span> <span>26 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 27: Current Workflow (Local + Colab G4 & Cross-Tool Pipeline) -->
+  <section class="slide" data-notes="Describe our current workflow neutrally: development, agents and Blender run locally; GPU-hungry open-source video inference goes to Colab G4 (outputs are backed up to the local machine every minute, idle machines shut down by themselves); when high-end GPUs are scarce, switch flexibly between the API and ComfyUI. The same way of connecting tools extends to a digital human prototype (photo->ComfyUI->Blender/MPFB->Three.js).">
+    <div class="slide-top">
+      <span class="pill">PART 4 · SPLITTING THE COMPUTE, CONNECTING THE TOOLS</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>How we work now</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Local and cloud</h3>
+          <p>The agent, the coding and Blender rendering (tens of seconds) run locally; GPU-hungry open-source video inference goes to <strong>Colab G4</strong>.</p>
+        </div>
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">Backups and two tracks</h3>
+          <p>Outputs sync back to my machine every minute, and idle machines shut down by themselves. When high-end GPUs are scarce, we switch between <strong>the API and ComfyUI</strong>.</p>
+        </div>
+        <div class="card">
+          <h3>Connecting more tools</h3>
+          <p>The same workflow is used for a <strong>digital human prototype</strong> we are still exploring: photo → ComfyUI → Blender / MPFB → Three.js.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · How we work now</span> <span>27 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 28: Google AI Ultra 3P Agents (Plain Facts, No Jargon) -->
+  <section class="slide" data-notes="News from December 9, 2026: Google AI Ultra started a 30-day pilot that lets individual subscribers use the Gemini 4 models in third-party agent tools such as OpenCode, OpenClaw, Hermes Agent and Pi without an extra API key. A friendly reminder: the pilot covers inference only, must be reauthorized every 7 days and follows the data terms of the free service, so it suits personal experiments and creative prototypes.">
+    <div class="slide-top">
+      <span class="pill blue">PART 4 · NEWS FROM DECEMBER 9, 2026</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>Google AI Ultra opens up to <span class="hl-blue">third-party agent tools</span></h2>
+      <div class="grid-2" style="margin-top:1vh;">
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">What’s in the 30-day pilot</h3>
+          <ul class="clean">
+            <li>A separate quota: use the Gemini 4 models in <strong>OpenCode, OpenClaw, Hermes Agent, Pi</strong> and other tools without an extra API key.</li>
+            <li>Different development interfaces, terminals and automation tools can all call Gemini models directly.</li>
+          </ul>
+        </div>
+        <div class="card amber">
+          <h3 style="color:var(--warn);">Limits of the pilot for now</h3>
+          <ul class="clean">
+            <li>It runs until January 9, 2027, covers inference only, and must be reauthorized every 7 days.</li>
+            <li>The data terms of the free service apply (data may be used to improve the models), so it suits personal experiments and creative prototypes.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 4 · Google AI Ultra third-party agent pilot</span> <span>28 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 29: Part 5 (1/2) — Exploration & Quality Control -->
+  <section class="slide" data-notes="End of Part 5 (1): lower production costs give us more freedom to explore and experiment. But faster and cheaper generation doesn’t mean that we can give up quality. Whether the result is really usable, and whether errors hide in it, still depends on strict checking and quality control.">
+    <div class="slide-top">
+      <span class="pill">PART 5 · CHEAPER? BETTER!</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h1>Cheaper? <span class="hl">Better!</span></h1>
+      <div class="card accent" style="margin-top:1.5vh;padding:2.6vw;gap:1.6vh;">
+        <h2 style="color:#065f46;font-size:clamp(22px,2.4vw,38px);">01 Exploring is easier, but <span class="hl">quality control</span> is still the core</h2>
+        <p style="font-size:clamp(16px,1.55vw,25px);line-height:1.6;color:#1f2937;">
+          With a lower technical barrier we have more room to <strong>explore and experiment</strong>. But faster generation is no excuse for lower standards. Whether the result really works, and whether it hides small errors, still comes down to strict checking.
+        </p>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 5 · Cheaper? Better! (1) Quality control</span> <span>29 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 30: Part 5 (2/2) — Cross-Domain Communication & Feedback -->
+  <section class="slide" data-notes="End of Part 5 (2): communication and feedback across fields. On the one hand, the language and logic that designers or artists use with AI are a bit different, and someone has to help translate. On the other hand, when the result crosses into a field that we don’t know well (such as contemporary art), we still have to rely on the artist’s feedback to know whether what we delivered is right.">
+    <div class="slide-top">
+      <span class="pill blue">PART 5 · CHEAPER? BETTER!</span> <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>02 <span class="hl-blue">Communication and feedback across fields</span> make it right</h2>
+      <div class="grid-2" style="margin-top:1.2vh;">
+        <div class="card blue" style="padding:2.2vw;">
+          <h3 style="color:var(--accent-2);">The language gap with AI</h3>
+          <p>Designers and artists think and talk in ways that don’t quite match how AI works. Someone has to translate in between.</p>
+        </div>
+        <div class="card accent" style="padding:2.2vw;">
+          <h3>Two-way feedback in unfamiliar fields</h3>
+          <p>Even if we can drive AI smoothly, once the result enters a field we don’t know well, such as art, we need the artist’s feedback to know whether what we delivered is right.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Part 5 · Cheaper? Better! (2) Communication and feedback across fields</span> <span>30 / 31</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 29: Three Questions & Thank You -->
+  <section class="slide" data-notes="Finish with three easy questions for everyone to take home, thank the audience and the team of the artist Tsui Kuang-Yu, and open the Q&A!">
+    <div class="slide-top">
+      <span class="pill">THANK YOU · Q&amp;A</span>
+ <span></span>
+    </div>
+    <div class="slide-body">
+      <h2>Three small questions to take home</h2>
+      <div class="grid-3" style="margin:1vh 0 2vh;">
+        <div class="card accent">
+          <h3>01 The idea you put aside</h3>
+          <p>Is there something you never started, because “the budget is too small, the audience is too small”?</p>
+        </div>
+        <div class="card blue">
+          <h3 style="color:var(--accent-2);">02 A tool of your own</h3>
+          <p>Which small, repeated annoyances in your life or work could become a little tool of your own in one afternoon?</p>
+        </div>
+        <div class="card amber">
+          <h3 style="color:var(--warn);">03 Lend your skills</h3>
+          <p>If you lend your engineering instinct to a completely different field (art, education, everyday life), what fun things might grow?</p>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+        <div>
+          <h2 style="font-size:clamp(20px,2.2vw,34px);">Thank you! Questions and comments are welcome</h2>
+          <p style="color:var(--muted);margin-top:4px;">Tzer-jen Wei (tjwei) | Special thanks: artist Tsui Kuang-Yu and the <i>Mimicry Elise Protocol</i> team</p>
+        </div>
+        <span class="pill">DEVFEST TAIPEI 2026</span>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>N toggles speaker notes · Home goes to the first slide</span> <span>31 / 31</span>
+    </div>
+  </section>
+
+  <div class="progress" id="progress"></div>
+</div>
+
+<div class="controls">
+  <button onclick="prevSlide()">← Back</button> <button onclick="nextSlide()">Next →</button> <button onclick="toggleNotes()">Notes (N)</button> <button onclick="toggleFS()">Full screen (F)</button> <a id="lang" href="index.html" lang="zh-Hant" hreflang="zh-Hant">中文</a>
+</div>
+
+<div class="notes-drawer" id="notesDrawer">
+  <h4>Speaker notes (press N to close)</h4>
+  <p id="notesText"></p>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const progress = document.getElementById('progress');
+  const notesDrawer = document.getElementById('notesDrawer');
+  const notesText = document.getElementById('notesText');
+  let idx = 0;
+
+  function show(n) {
+    slides[idx].querySelectorAll('video').forEach(v => v.pause());
+    slides[idx].classList.remove('active');
+    idx = (n + slides.length) % slides.length;
+    slides[idx].classList.add('active');
+    progress.style.width = (((idx + 1) / slides.length) * 100) + '%';
+    notesText.textContent = slides[idx].dataset.notes || '';
+  }
+  function nextSlide() { if (idx < slides.length - 1) show(idx + 1); }
+  function prevSlide() { if (idx > 0) show(idx - 1); }
+  function toggleNotes() { notesDrawer.classList.toggle('open'); }
+  function toggleFS() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+  function setVfxView(mode) {
+    const g = document.getElementById('vfxGridBox');
+    const v = document.getElementById('vfxVidBox');
+    const vid = document.getElementById('vfxVid');
+    const bg = document.getElementById('btnVfx4');
+    const bv = document.getElementById('btnVfxVid');
+    if (mode === 'video') {
+      g.style.display = 'none'; v.style.display = 'flex';
+      bv.classList.add('on'); bg.classList.remove('on');
+    } else {
+      vid.pause();
+      v.style.display = 'none'; g.style.display = 'flex';
+      bg.classList.add('on'); bv.classList.remove('on');
+    }
+  }
+  function setDemo2B(mode) {
+    const v = document.getElementById('demo2bVid');
+    const s = document.getElementById('demo2bSrc');
+    const c = document.getElementById('demo2bCap');
+    const bt = document.getElementById('btnTerm');
+    const bo = document.getElementById('btnOrig');
+    if (mode === 'orig') {
+      s.src = 'media/ORACLE_V4_TRIP_STAGE2_ORIG_24S.mp4';
+      v.poster = 'media/verify_stage2_orig_sheet.png';
+      c.textContent = 'Full 24-second version: calls the original Stage 2 render_vfx.py directly (floating panels that dodge faces + bilingual head ring) + deadpan narration';
+      bo.classList.add('on'); bt.classList.remove('on');
+    } else {
+      s.src = 'media/ORACLE_V4_TRIP_TERMINATOR_CRT_24S.mp4';
+      v.poster = 'media/verify_terminator_crt_sheet.png';
+      c.textContent = 'Full 24-second version: Blender angled composition + Nano Banana 3 + Omni 1.2 + retro CRT Terminator HUD + deadpan narration';
+      bt.classList.add('on'); bo.classList.remove('on');
+    }
+    v.load();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) {
+      if (e.target.tagName !== 'VIDEO') { e.preventDefault(); nextSlide(); }
+    } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
+      e.preventDefault(); prevSlide();
+    } else if (e.key === 'Home') { show(0); }
+    else if (e.key === 'End') { show(slides.length - 1); }
+    else if (e.key.toLowerCase() === 'n') { toggleNotes(); }
+    else if (e.key.toLowerCase() === 'f') { toggleFS(); }
+  });
+
+  /* the language link carries the slide number, so the other version opens at the same slide */
+  document.getElementById('lang').addEventListener('click', e => { e.currentTarget.hash = idx + 1; });
+  show(Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), slides.length - 1));
+</script>
+</body>
+</html>

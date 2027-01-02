@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einstein Notation 愛因斯坦記號｜Data Science 2024</title>
+<meta name="deck" content="Data Science 2024 · Einstein Notation 愛因斯坦記號">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* Only for this deck. table.mx = matrix; cell colors: g green, b blue, v violet, am amber, r rose */
+table.mx{width:auto;font-family:var(--mono);font-size:34px;border-left:6px solid var(--ink);border-right:6px solid var(--ink);border-radius:14px;border-collapse:separate;border-spacing:8px;padding:4px}
+table.mx td{border:0;border-radius:10px;width:82px;height:72px;padding:0;text-align:center;vertical-align:middle;background:var(--gray-bg);color:var(--ink)}
+table.mx + figcaption{font-size:30px}
+table.mx .g{background:#cdeadf;color:#065a4a;font-weight:700}
+table.mx .b{background:#cfe2f8;color:#164a89;font-weight:700}
+table.mx .v{background:#e0d4f5;color:#523488;font-weight:700}
+table.mx .am{background:#ffe6b0;color:#7a4200;font-weight:700}
+table.mx .r{background:#f7d3d9;color:#8c2438;font-weight:700}
+table.mx td{transition:background .15s,color .15s}
+table.mx .hot{box-shadow:0 0 0 5px #a85a00}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2024</p>
+  <h1>Einstein Notation<br>愛因斯坦記號</h1>
+  <p class="sub">從零認識，用 <code>np.einsum</code> 實作</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true"><circle cx="320" cy="300" r="260" fill="#eaf6f1"/><path d="M30 612 H610" fill="none" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M286 520 V600 h26 M372 520 V600 h26" fill="none" stroke="#142b28" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M430 156 V120 H196 L330 316 L196 512 H438 V470" fill="none" stroke="#142b28" stroke-width="62" stroke-linejoin="round" stroke-linecap="round"/><path d="M430 156 V120 H196 L330 316 L196 512 H438 V470" fill="none" stroke="#4fb795" stroke-width="46" stroke-linejoin="round" stroke-linecap="round"/><circle cx="272" cy="112" r="9" fill="#142b28"/><circle cx="328" cy="112" r="9" fill="#142b28"/><path d="M286 124 h28 a14 14 0 0 1 -28 0Z" fill="#b3364a" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M406 330 Q483.7 356.7 548 408" fill="none" stroke="#142b28" stroke-width="21.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M406 330 Q483.7 356.7 548 408" fill="none" stroke="#4fb795" stroke-width="10.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="548" cy="408" r="12.6" fill="#4fb795" stroke="#142b28" stroke-width="5.4"/><rect x="500" y="440" width="104" height="84" rx="12" fill="#f3dba8" stroke="#142b28" stroke-width="7"/><path d="M528 440 v-18 q0 -10 12 -10 h24 q12 0 12 10 v18 M500 474 H604" fill="none" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="518" y="486" width="30" height="20" rx="4" fill="#f2c9cf" stroke="#142b28" stroke-width="4"/><path d="M264 392 Q217 333.5 150 300" fill="none" stroke="#142b28" stroke-width="21.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M264 392 Q217 333.5 150 300" fill="none" stroke="#4fb795" stroke-width="10.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="150" cy="300" r="12.6" fill="#4fb795" stroke="#142b28" stroke-width="5.4"/><path d="M112 262 l-20 -18 M106 300 h-28 M128 236 l-4 -28" fill="none" stroke="#d98200" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" class="a-fade" style="--d:.5s"/><path d="M72.6 600 v8 M111.4 600 v8" fill="none" stroke="#142b28" stroke-width="8.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M48 588 V542 A44 44 0 0 1 136 542 V588 Q136 600 124 600 H60 Q48 600 48 588Z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80.2" cy="538" r="4.8" fill="#142b28"/><circle cx="111.8" cy="538" r="4.8" fill="#142b28"/><path d="M85.4 552.1 q10.6 10.6 21.1 0" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="67.8" cy="551.2" r="5.3" fill="#e98d8d" opacity=".55"/><circle cx="124.2" cy="551.2" r="5.3" fill="#e98d8d" opacity=".55"/><path d="M54 563 Q53 571.5 52 580" fill="none" stroke="#142b28" stroke-width="14.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 563 Q53 571.5 52 580" fill="none" stroke="#c6dcf3" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="52" cy="580" r="8.5" fill="#c6dcf3" stroke="#142b28" stroke-width="4.5"/><path d="M130 563 Q132.2 520.6 150 482" fill="none" stroke="#142b28" stroke-width="14.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M130 563 Q132.2 520.6 150 482" fill="none" stroke="#c6dcf3" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="150" cy="482" r="8.5" fill="#c6dcf3" stroke="#142b28" stroke-width="4.5"/><text x="92" y="585" style="font-size:46px;font-weight:600;fill:#1d5fae;text-anchor:middle;font-family:KaTeX_Math,&quot;Times New Roman&quot;,serif" font-style="italic">i</text><path d="M186.6 600 v8 M225.4 600 v8" fill="none" stroke="#142b28" stroke-width="8.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M162 588 V542 A44 44 0 0 1 250 542 V588 Q250 600 238 600 H174 Q162 600 162 588Z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="194.2" cy="538" r="4.8" fill="#142b28"/><circle cx="225.8" cy="538" r="4.8" fill="#142b28"/><path d="M199.4 552.1 q10.6 10.6 21.1 0" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="181.8" cy="551.2" r="5.3" fill="#e98d8d" opacity=".55"/><circle cx="238.2" cy="551.2" r="5.3" fill="#e98d8d" opacity=".55"/><path d="M244 563 Q247 569.5 250 576" fill="none" stroke="#142b28" stroke-width="14.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M244 563 Q247 569.5 250 576" fill="none" stroke="#c6dcf3" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="250" cy="576" r="8.5" fill="#c6dcf3" stroke="#142b28" stroke-width="4.5"/><text x="206" y="585" style="font-size:46px;font-weight:600;fill:#1d5fae;text-anchor:middle;font-family:KaTeX_Math,&quot;Times New Roman&quot;,serif" font-style="italic">i</text></svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記號</p>
+  <h2>什麼是 Einstein notation？</h2>
+  <div class="body">
+    <p class="big">也叫做<em>愛因斯坦求和約定</em>（Einstein summation convention）。</p>
+    <svg viewBox="0 20 906 130" aria-hidden="true" style="width:900px;height:auto;flex:none;"><rect x="10" y="30" width="560" height="110" rx="14" fill="#fff" stroke="#142b28" stroke-width="6"/><text x="290" y="98" style="font-size:36px;font-weight:500;fill:#142b28;text-anchor:middle;font-family:KaTeX_Main,&quot;Times New Roman&quot;,serif">c₁x¹ + c₂x² + c₃x³ + … + cₙxⁿ</text><path d="M600 85 H690" fill="none" stroke="#087d66" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M680 60 L716 85 L680 110Z" fill="#087d66" stroke="#087d66" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="746" y="30" width="150" height="110" rx="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6"/><text x="821" y="100" style="font-size:52px;font-family:KaTeX_Math,&quot;Times New Roman&quot;,serif;font-style:italic;fill:#142b28;text-anchor:middle">c<tspan dy="12" style="font-size:32px;fill:#a85a00">i</tspan><tspan dy="-12">x</tspan><tspan dy="-20" style="font-size:32px;fill:#a85a00">i</tspan></text></svg>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h3>很好用的簡寫</h3><p>數學和物理都在用</p></div>
+      <div class="card blue"><h3>式子更簡單</h3><p>在線性代數和張量微積分裡特別明顯</p></div>
+    </div>
+    <p class="src">來源：<a href="https://en.wikipedia.org/wiki/Einstein_notation">en.wikipedia.org/wiki/Einstein_notation</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記號</p>
+  <h2>歷史背景</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:560px 1fr;gap:70px">
+      <div class="card green center"><div class="num" style="font-size:190px">1916</div><h3>由愛因斯坦提出</h3></div>
+      <div class="stack" style="gap:40px">
+        <p class="big">最早用在他的<em>廣義相對論</em>論文裡。</p>
+        <p class="big">因為<em>優雅又有效率</em>，物理和數學界很快就跟著用。</p>
+        <svg viewBox="-60 -40 960 320" aria-hidden="true" style="width:800px;height:auto;flex:none;"><path d="M-48 -10.8 L-30.9 -10.3 L-13.8 -9.9 L3.3 -9.4 L20.4 -9 L37.5 -8.5 L54.6 -8 L71.7 -7.5 L88.8 -7 L105.9 -6.5 L123 -6 L140.1 -5.5 L157.2 -5 L174.3 -4.6 L191.4 -4.2 L208.5 -3.9 L225.6 -3.6 L242.7 -3.3 L259.8 -3.1 L276.9 -3 L294 -3 L311.1 -3 L328.2 -3.1 L345.3 -3.3 L362.4 -3.6 L379.5 -3.9 L396.6 -4.2 L413.7 -4.6 L430.8 -5 L447.9 -5.5 L465 -6 L482.1 -6.5 L499.2 -7 L516.3 -7.5 L533.4 -8 L550.5 -8.5 L567.6 -9 L584.7 -9.4 L601.8 -9.9 L618.9 -10.3 L636 -10.8" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-48 -10.8 L-41.7 -4.7 L-35.4 1.3 L-29.1 7.3 L-22.8 13.4 L-16.5 19.4 L-10.2 25.5 L-3.9 31.6 L2.4 37.7 L8.7 43.7 L15 49.8 L21.3 55.9 L27.6 61.9 L33.9 67.9 L40.2 73.9 L46.5 79.8 L52.8 85.7 L59.1 91.5 L65.4 97.3 L71.7 103 L78 108.6 L84.3 114.2 L90.6 119.6 L96.9 125 L103.2 130.4 L109.5 135.6 L115.8 140.9 L122.1 146.1 L128.4 151.2 L134.7 156.3 L141 161.4 L147.3 166.5 L153.6 171.6 L159.9 176.7 L166.2 181.7 L172.5 186.8 L178.8 191.9 L185.1 197 L191.4 202.2 L197.7 207.3 L204 212.4" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-27 9.3 L-9.9 9.9 L7.2 10.5 L24.3 11.2 L41.4 11.8 L58.5 12.6 L75.6 13.3 L92.7 14.1 L109.8 14.9 L126.9 15.7 L144 16.5 L161.1 17.3 L178.2 18 L195.3 18.8 L212.4 19.5 L229.5 20.1 L246.6 20.7 L263.7 21.1 L280.8 21.4 L297.9 21.6 L315 21.7 L332.1 21.6 L349.2 21.4 L366.3 21.1 L383.4 20.7 L400.5 20.1 L417.6 19.5 L434.7 18.8 L451.8 18 L468.9 17.3 L486 16.5 L503.1 15.7 L520.2 14.9 L537.3 14.1 L554.4 13.3 L571.5 12.6 L588.6 11.8 L605.7 11.2 L622.8 10.5 L639.9 9.9 L657 9.3" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 -9.3 L15.3 -3.1 L21.6 3.1 L27.9 9.3 L34.2 15.6 L40.5 21.9 L46.8 28.2 L53.1 34.5 L59.4 40.9 L65.7 47.3 L72 53.7 L78.3 60 L84.6 66.4 L90.9 72.7 L97.2 79 L103.5 85.2 L109.8 91.3 L116.1 97.4 L122.4 103.3 L128.7 109 L135 114.7 L141.3 120.2 L147.6 125.6 L153.9 130.8 L160.2 136 L166.5 141 L172.8 146 L179.1 150.8 L185.4 155.7 L191.7 160.5 L198 165.3 L204.3 170 L210.6 174.8 L216.9 179.6 L223.2 184.4 L229.5 189.3 L235.8 194.1 L242.1 199 L248.4 204 L254.7 208.9 L261 213.9" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-6 29.6 L11.1 30.3 L28.2 31.2 L45.3 32.1 L62.4 33.1 L79.5 34.1 L96.6 35.2 L113.7 36.4 L130.8 37.6 L147.9 38.9 L165 40.3 L182.1 41.7 L199.2 43 L216.3 44.4 L233.4 45.7 L250.5 46.9 L267.6 47.9 L284.7 48.8 L301.8 49.4 L318.9 49.9 L336 50 L353.1 49.9 L370.2 49.4 L387.3 48.8 L404.4 47.9 L421.5 46.9 L438.6 45.7 L455.7 44.4 L472.8 43 L489.9 41.7 L507 40.3 L524.1 38.9 L541.2 37.6 L558.3 36.4 L575.4 35.2 L592.5 34.1 L609.6 33.1 L626.7 32.1 L643.8 31.2 L660.9 30.3 L678 29.6" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M66 -7.6 L72.3 -1.3 L78.6 5.1 L84.9 11.6 L91.2 18.2 L97.5 24.8 L103.8 31.5 L110.1 38.3 L116.4 45.1 L122.7 52 L129 58.9 L135.3 65.8 L141.6 72.8 L147.9 79.7 L154.2 86.6 L160.5 93.4 L166.8 100 L173.1 106.4 L179.4 112.7 L185.7 118.7 L192 124.4 L198.3 129.8 L204.6 135 L210.9 139.9 L217.2 144.6 L223.5 149.2 L229.8 153.5 L236.1 157.8 L242.4 162.1 L248.7 166.3 L255 170.5 L261.3 174.7 L267.6 179 L273.9 183.3 L280.2 187.7 L286.5 192.2 L292.8 196.7 L299.1 201.3 L305.4 206 L311.7 210.8 L318 215.6" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M15 49.8 L32.1 50.8 L49.2 52 L66.3 53.2 L83.4 54.6 L100.5 56.1 L117.6 57.7 L134.7 59.5 L151.8 61.4 L168.9 63.5 L186 65.8 L203.1 68.1 L220.2 70.6 L237.3 73.1 L254.4 75.6 L271.5 78 L288.6 80.2 L305.7 82.1 L322.8 83.5 L339.9 84.4 L357 84.7 L374.1 84.4 L391.2 83.5 L408.3 82.1 L425.4 80.2 L442.5 78 L459.6 75.6 L476.7 73.1 L493.8 70.6 L510.9 68.1 L528 65.8 L545.1 63.5 L562.2 61.4 L579.3 59.5 L596.4 57.7 L613.5 56.1 L630.6 54.6 L647.7 53.2 L664.8 52 L681.9 50.8 L699 49.8" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M123 -6 L129.3 0.6 L135.6 7.3 L141.9 14.2 L148.2 21.1 L154.5 28.2 L160.8 35.4 L167.1 42.8 L173.4 50.3 L179.7 58 L186 65.8 L192.3 73.7 L198.6 81.8 L204.9 89.9 L211.2 98 L217.5 105.9 L223.8 113.7 L230.1 121.1 L236.4 128.2 L242.7 134.6 L249 140.5 L255.3 145.8 L261.6 150.5 L267.9 154.6 L274.2 158.3 L280.5 161.7 L286.8 164.9 L293.1 168 L299.4 171.1 L305.7 174.2 L312 177.4 L318.3 180.7 L324.6 184.2 L330.9 187.8 L337.2 191.6 L343.5 195.6 L349.8 199.7 L356.1 203.9 L362.4 208.2 L368.7 212.7 L375 217.2" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 69.9 L53.1 71.2 L70.2 72.6 L87.3 74.2 L104.4 76 L121.5 78.1 L138.6 80.3 L155.7 82.9 L172.8 85.8 L189.9 89 L207 92.6 L224.1 96.5 L241.2 100.8 L258.3 105.5 L275.4 110.3 L292.5 115.1 L309.6 119.8 L326.7 123.9 L343.8 127.3 L360.9 129.4 L378 130.1 L395.1 129.4 L412.2 127.3 L429.3 123.9 L446.4 119.8 L463.5 115.1 L480.6 110.3 L497.7 105.5 L514.8 100.8 L531.9 96.5 L549 92.6 L566.1 89 L583.2 85.8 L600.3 82.9 L617.4 80.3 L634.5 78.1 L651.6 76 L668.7 74.2 L685.8 72.6 L702.9 71.2 L720 69.9" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M180 -4.5 L186.3 2.4 L192.6 9.4 L198.9 16.6 L205.2 24 L211.5 31.6 L217.8 39.4 L224.1 47.6 L230.4 56 L236.7 64.8 L243 74 L249.3 83.5 L255.6 93.4 L261.9 103.6 L268.2 114 L274.5 124.4 L280.8 134.7 L287.1 144.4 L293.4 153.3 L299.7 161 L306 167.3 L312.3 172.2 L318.6 175.6 L324.9 177.9 L331.2 179.3 L337.5 180.2 L343.8 181 L350.1 181.7 L356.4 182.7 L362.7 183.9 L369 185.6 L375.3 187.6 L381.6 189.9 L387.9 192.6 L394.2 195.7 L400.5 199 L406.8 202.5 L413.1 206.3 L419.4 210.3 L425.7 214.4 L432 218.7" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M57 89.6 L74.1 91.1 L91.2 92.8 L108.3 94.7 L125.4 96.8 L142.5 99.3 L159.6 102.2 L176.7 105.5 L193.8 109.3 L210.9 113.6 L228 118.7 L245.1 124.5 L262.2 131.1 L279.3 138.6 L296.4 146.8 L313.5 155.5 L330.6 164.4 L347.7 172.8 L364.8 179.8 L381.9 184.4 L399 186.1 L416.1 184.4 L433.2 179.8 L450.3 172.8 L467.4 164.4 L484.5 155.5 L501.6 146.8 L518.7 138.6 L535.8 131.1 L552.9 124.5 L570 118.7 L587.1 113.6 L604.2 109.3 L621.3 105.5 L638.4 102.2 L655.5 99.3 L672.6 96.8 L689.7 94.7 L706.8 92.8 L723.9 91.1 L741 89.6" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M237 -3.4 L243.3 3.7 L249.6 10.9 L255.9 18.4 L262.2 26.2 L268.5 34.2 L274.8 42.7 L281.1 51.5 L287.4 60.9 L293.7 70.9 L300 81.5 L306.3 92.9 L312.6 105.1 L318.9 118.1 L325.2 131.9 L331.5 146.2 L337.8 160.7 L344.1 174.6 L350.4 187.2 L356.7 197.5 L363 204.7 L369.3 208.6 L375.6 209.5 L381.9 208.1 L388.2 205.3 L394.5 202 L400.8 198.9 L407.1 196.2 L413.4 194.4 L419.7 193.3 L426 193.1 L432.3 193.6 L438.6 194.8 L444.9 196.6 L451.2 198.9 L457.5 201.6 L463.8 204.7 L470.1 208.1 L476.4 211.8 L482.7 215.7 L489 219.8" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M78 108.6 L95.1 110.2 L112.2 111.9 L129.3 114 L146.4 116.3 L163.5 118.9 L180.6 122 L197.7 125.7 L214.8 129.9 L231.9 134.8 L249 140.5 L266.1 147.3 L283.2 155.1 L300.3 164.1 L317.4 174.2 L334.5 185.4 L351.6 197 L368.7 208.3 L385.8 218 L402.9 224.6 L420 227 L437.1 224.6 L454.2 218 L471.3 208.3 L488.4 197 L505.5 185.4 L522.6 174.2 L539.7 164.1 L556.8 155.1 L573.9 147.3 L591 140.5 L608.1 134.8 L625.2 129.9 L642.3 125.7 L659.4 122 L676.5 118.9 L693.6 116.3 L710.7 114 L727.8 111.9 L744.9 110.2 L762 108.6" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M294 -3 L300.3 4.1 L306.6 11.5 L312.9 19.1 L319.2 27 L325.5 35.2 L331.8 43.9 L338.1 53.1 L344.4 62.9 L350.7 73.4 L357 84.7 L363.3 97 L369.6 110.4 L375.9 125 L382.2 140.8 L388.5 157.5 L394.8 174.7 L401.1 191.6 L407.4 206.9 L413.7 219.1 L420 227 L426.3 230.2 L432.6 229.2 L438.9 225.1 L445.2 219.4 L451.5 213.3 L457.8 207.7 L464.1 203.1 L470.4 199.7 L476.7 197.5 L483 196.3 L489.3 196.2 L495.6 196.8 L501.9 198.2 L508.2 200.2 L514.5 202.6 L520.8 205.6 L527.1 208.8 L533.4 212.4 L539.7 216.2 L546 220.2" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M99 126.8 L116.1 128.3 L133.2 130 L150.3 131.9 L167.4 134 L184.5 136.5 L201.6 139.4 L218.7 142.7 L235.8 146.5 L252.9 150.8 L270 155.9 L287.1 161.7 L304.2 168.3 L321.3 175.8 L338.4 184 L355.5 192.7 L372.6 201.6 L389.7 210 L406.8 217 L423.9 221.6 L441 223.3 L458.1 221.6 L475.2 217 L492.3 210 L509.4 201.6 L526.5 192.7 L543.6 184 L560.7 175.8 L577.8 168.3 L594.9 161.7 L612 155.9 L629.1 150.8 L646.2 146.5 L663.3 142.7 L680.4 139.4 L697.5 136.5 L714.6 134 L731.7 131.9 L748.8 130 L765.9 128.3 L783 126.8" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M351 -3.4 L357.3 3.7 L363.6 10.9 L369.9 18.4 L376.2 26.2 L382.5 34.2 L388.8 42.7 L395.1 51.5 L401.4 60.9 L407.7 70.9 L414 81.5 L420.3 92.9 L426.6 105.1 L432.9 118.1 L439.2 131.9 L445.5 146.2 L451.8 160.7 L458.1 174.6 L464.4 187.2 L470.7 197.5 L477 204.7 L483.3 208.6 L489.6 209.5 L495.9 208.1 L502.2 205.3 L508.5 202 L514.8 198.9 L521.1 196.2 L527.4 194.4 L533.7 193.3 L540 193.1 L546.3 193.6 L552.6 194.8 L558.9 196.6 L565.2 198.9 L571.5 201.6 L577.8 204.7 L584.1 208.1 L590.4 211.8 L596.7 215.7 L603 219.8" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M120 144.3 L137.1 145.6 L154.2 147 L171.3 148.6 L188.4 150.4 L205.5 152.5 L222.6 154.7 L239.7 157.3 L256.8 160.2 L273.9 163.4 L291 167 L308.1 170.9 L325.2 175.2 L342.3 179.9 L359.4 184.7 L376.5 189.5 L393.6 194.2 L410.7 198.3 L427.8 201.7 L444.9 203.8 L462 204.5 L479.1 203.8 L496.2 201.7 L513.3 198.3 L530.4 194.2 L547.5 189.5 L564.6 184.7 L581.7 179.9 L598.8 175.2 L615.9 170.9 L633 167 L650.1 163.4 L667.2 160.2 L684.3 157.3 L701.4 154.7 L718.5 152.5 L735.6 150.4 L752.7 148.6 L769.8 147 L786.9 145.6 L804 144.3" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M408 -4.5 L414.3 2.4 L420.6 9.4 L426.9 16.6 L433.2 24 L439.5 31.6 L445.8 39.4 L452.1 47.6 L458.4 56 L464.7 64.8 L471 74 L477.3 83.5 L483.6 93.4 L489.9 103.6 L496.2 114 L502.5 124.4 L508.8 134.7 L515.1 144.4 L521.4 153.3 L527.7 161 L534 167.3 L540.3 172.2 L546.6 175.6 L552.9 177.9 L559.2 179.3 L565.5 180.2 L571.8 181 L578.1 181.7 L584.4 182.7 L590.7 183.9 L597 185.6 L603.3 187.6 L609.6 189.9 L615.9 192.6 L622.2 195.7 L628.5 199 L634.8 202.5 L641.1 206.3 L647.4 210.3 L653.7 214.4 L660 218.7" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M141 161.4 L158.1 162.4 L175.2 163.6 L192.3 164.8 L209.4 166.2 L226.5 167.7 L243.6 169.3 L260.7 171.1 L277.8 173 L294.9 175.1 L312 177.4 L329.1 179.7 L346.2 182.2 L363.3 184.7 L380.4 187.2 L397.5 189.6 L414.6 191.8 L431.7 193.7 L448.8 195.1 L465.9 196 L483 196.3 L500.1 196 L517.2 195.1 L534.3 193.7 L551.4 191.8 L568.5 189.6 L585.6 187.2 L602.7 184.7 L619.8 182.2 L636.9 179.7 L654 177.4 L671.1 175.1 L688.2 173 L705.3 171.1 L722.4 169.3 L739.5 167.7 L756.6 166.2 L773.7 164.8 L790.8 163.6 L807.9 162.4 L825 161.4" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M465 -6 L471.3 0.6 L477.6 7.3 L483.9 14.2 L490.2 21.1 L496.5 28.2 L502.8 35.4 L509.1 42.8 L515.4 50.3 L521.7 58 L528 65.8 L534.3 73.7 L540.6 81.8 L546.9 89.9 L553.2 98 L559.5 105.9 L565.8 113.7 L572.1 121.1 L578.4 128.2 L584.7 134.6 L591 140.5 L597.3 145.8 L603.6 150.5 L609.9 154.6 L616.2 158.3 L622.5 161.7 L628.8 164.9 L635.1 168 L641.4 171.1 L647.7 174.2 L654 177.4 L660.3 180.7 L666.6 184.2 L672.9 187.8 L679.2 191.6 L685.5 195.6 L691.8 199.7 L698.1 203.9 L704.4 208.2 L710.7 212.7 L717 217.2" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M162 178.4 L179.1 179.1 L196.2 180 L213.3 180.9 L230.4 181.9 L247.5 182.9 L264.6 184 L281.7 185.2 L298.8 186.4 L315.9 187.7 L333 189.1 L350.1 190.5 L367.2 191.8 L384.3 193.2 L401.4 194.5 L418.5 195.7 L435.6 196.7 L452.7 197.6 L469.8 198.2 L486.9 198.7 L504 198.8 L521.1 198.7 L538.2 198.2 L555.3 197.6 L572.4 196.7 L589.5 195.7 L606.6 194.5 L623.7 193.2 L640.8 191.8 L657.9 190.5 L675 189.1 L692.1 187.7 L709.2 186.4 L726.3 185.2 L743.4 184 L760.5 182.9 L777.6 181.9 L794.7 180.9 L811.8 180 L828.9 179.1 L846 178.4" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M522 -7.6 L528.3 -1.3 L534.6 5.1 L540.9 11.6 L547.2 18.2 L553.5 24.8 L559.8 31.5 L566.1 38.3 L572.4 45.1 L578.7 52 L585 58.9 L591.3 65.8 L597.6 72.8 L603.9 79.7 L610.2 86.6 L616.5 93.4 L622.8 100 L629.1 106.4 L635.4 112.7 L641.7 118.7 L648 124.4 L654.3 129.8 L660.6 135 L666.9 139.9 L673.2 144.6 L679.5 149.2 L685.8 153.5 L692.1 157.8 L698.4 162.1 L704.7 166.3 L711 170.5 L717.3 174.7 L723.6 179 L729.9 183.3 L736.2 187.7 L742.5 192.2 L748.8 196.7 L755.1 201.3 L761.4 206 L767.7 210.8 L774 215.6" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M183 195.3 L200.1 195.9 L217.2 196.5 L234.3 197.2 L251.4 197.8 L268.5 198.6 L285.6 199.3 L302.7 200.1 L319.8 200.9 L336.9 201.7 L354 202.5 L371.1 203.3 L388.2 204 L405.3 204.8 L422.4 205.5 L439.5 206.1 L456.6 206.7 L473.7 207.1 L490.8 207.4 L507.9 207.6 L525 207.7 L542.1 207.6 L559.2 207.4 L576.3 207.1 L593.4 206.7 L610.5 206.1 L627.6 205.5 L644.7 204.8 L661.8 204 L678.9 203.3 L696 202.5 L713.1 201.7 L730.2 200.9 L747.3 200.1 L764.4 199.3 L781.5 198.6 L798.6 197.8 L815.7 197.2 L832.8 196.5 L849.9 195.9 L867 195.3" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M579 -9.3 L585.3 -3.1 L591.6 3.1 L597.9 9.3 L604.2 15.6 L610.5 21.9 L616.8 28.2 L623.1 34.5 L629.4 40.9 L635.7 47.3 L642 53.7 L648.3 60 L654.6 66.4 L660.9 72.7 L667.2 79 L673.5 85.2 L679.8 91.3 L686.1 97.4 L692.4 103.3 L698.7 109 L705 114.7 L711.3 120.2 L717.6 125.6 L723.9 130.8 L730.2 136 L736.5 141 L742.8 146 L749.1 150.8 L755.4 155.7 L761.7 160.5 L768 165.3 L774.3 170 L780.6 174.8 L786.9 179.6 L793.2 184.4 L799.5 189.3 L805.8 194.1 L812.1 199 L818.4 204 L824.7 208.9 L831 213.9" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M204 212.4 L221.1 212.9 L238.2 213.3 L255.3 213.8 L272.4 214.2 L289.5 214.7 L306.6 215.2 L323.7 215.7 L340.8 216.2 L357.9 216.7 L375 217.2 L392.1 217.7 L409.2 218.2 L426.3 218.6 L443.4 219 L460.5 219.3 L477.6 219.6 L494.7 219.9 L511.8 220.1 L528.9 220.2 L546 220.2 L563.1 220.2 L580.2 220.1 L597.3 219.9 L614.4 219.6 L631.5 219.3 L648.6 219 L665.7 218.6 L682.8 218.2 L699.9 217.7 L717 217.2 L734.1 216.7 L751.2 216.2 L768.3 215.7 L785.4 215.2 L802.5 214.7 L819.6 214.2 L836.7 213.8 L853.8 213.3 L870.9 212.9 L888 212.4" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M636 -10.8 L642.3 -4.7 L648.6 1.3 L654.9 7.3 L661.2 13.4 L667.5 19.4 L673.8 25.5 L680.1 31.6 L686.4 37.7 L692.7 43.7 L699 49.8 L705.3 55.9 L711.6 61.9 L717.9 67.9 L724.2 73.9 L730.5 79.8 L736.8 85.7 L743.1 91.5 L749.4 97.3 L755.7 103 L762 108.6 L768.3 114.2 L774.6 119.6 L780.9 125 L787.2 130.4 L793.5 135.6 L799.8 140.9 L806.1 146.1 L812.4 151.2 L818.7 156.3 L825 161.4 L831.3 166.5 L837.6 171.6 L843.9 176.7 L850.2 181.7 L856.5 186.8 L862.8 191.9 L869.1 197 L875.4 202.2 L881.7 207.3 L888 212.4" fill="none" stroke="#7db9a5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="420" cy="193" r="44" fill="#ffd76a" stroke="#142b28" stroke-width="6"/><circle cx="404" cy="189" r="5" fill="#142b28"/><circle cx="436" cy="189" r="5" fill="#142b28"/><path d="M410 201 q10 10 20 0" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><g class="a-bob"><circle cx="612" cy="150" r="14" fill="#c6dcf3" stroke="#142b28" stroke-width="5"/></g></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記號</p>
+  <h2>約定的內容</h2>
+  <div class="body">
+    <div class="card" style="font-size:42px;padding:14px 38px">\[ y=\sum_{i=1}^{3} c_i x^i = c_1x^1+c_2x^2+c_3x^3 \]</div>
+    <p class="center" data-step="1"><svg viewBox="0 0 110 74" style="width:84px" role="img" aria-label="寫成"><path d="M35 2h40v36h30L55 72 5 38h30z" fill="#087d66"/></svg></p>
+    <div data-step="1" class="card green" style="font-size:66px;padding:14px 38px">\[ y = c_{\color{#a85a00}i}\, x^{\color{#a85a00}i} \]</div>
+    <p class="big center" data-step="2">出現<em>兩次</em>的指標就要加總。<br>上標的 \(i\) 是指標，不是次方。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記號</p>
+  <h2>要對哪個指標加總？</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 120px 1fr;gap:30px">
+      <div class="card" style="font-size:54px">\[ v_i=\sum\nolimits_{j}\left(a_i b_j x^j\right) \]</div>
+      <svg data-step="1" viewBox="0 0 110 90" role="img" aria-label="寫成"><path d="M4 30h60V6l42 39-42 39V60H4z" fill="#087d66"/></svg>
+      <div data-step="1" class="card green" style="font-size:60px">\[ v_{\color{#1d5fae}i} = a_{\color{#1d5fae}i}\, b_{\color{#a85a00}j}\, x^{\color{#a85a00}j} \]</div>
+    </div>
+    <div class="cols" style="--n:2">
+      <div data-step="2" class="card blue"><h4>\(i\) 是自由的</h4><p>在乘積裡只出現一次，留在等號左邊。</p></div>
+      <div data-step="3" class="card amber"><h4>\(j\) 要加總</h4><p>在乘積裡出現兩次，結果裡就不見了。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記號</p>
+  <h2>向量：列乘以行</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green" style="padding:32px 20px;font-size:38px">\[ v = v^i e_i = \begin{bmatrix} e_1 & e_2 & \cdots & e_n \end{bmatrix} \begin{bmatrix} v^1 \\ v^2 \\ \vdots \\ v^n \end{bmatrix} \]</div>
+      <div class="card blue" style="padding:32px 20px;font-size:38px">\[ w = w_i e^i = \begin{bmatrix} w_1 & w_2 & \cdots & w_n \end{bmatrix} \begin{bmatrix} e^1 \\ e^2 \\ \vdots \\ e^n \end{bmatrix} \]</div>
+    </div>
+    <div class="callout">這裡<em>下標</em>排成列（row），<em>上標</em>排成行（column）。</div>
+    <p class="src">來源：<a href="https://en.wikipedia.org/wiki/Einstein_notation">en.wikipedia.org/wiki/Einstein_notation</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記號</p>
+  <h2>矩陣乘法</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 760px;gap:50px"><div class="stack">
+    <div class="card" style="font-size:42px;padding:14px 38px">\[ \mathbf{C}_{ik} = (\mathbf{A}\mathbf{B})_{ik} = \sum_{j=1}^{N} A_{ij}B_{jk} \]</div>
+    <p class="center"><svg viewBox="0 0 110 74" style="width:84px" role="img" aria-label="寫成"><path d="M35 2h40v36h30L55 72 5 38h30z" fill="#087d66"/></svg></p>
+    <div class="card green" style="font-size:62px;padding:14px 38px">\[ {C^i}_k = {A^i}_{\color{#a85a00}j}\, {B^{\color{#a85a00}j}}_k \]</div>
+    <p class="big center">中間的指標 \(j\) 出現兩次，所以要加總。</p>
+    </div><canvas data-demo="matmul" width="760" height="640"></canvas></div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">寫成程式</p>
+  <h1>np.einsum</h1>
+  <div class="rule"></div>
+  <p class="sub">同樣的想法搬到 NumPy：把指標寫成字串</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true"><circle cx="320" cy="320" r="280" fill="#eaf6f1"/><path d="M30 612 H610" fill="none" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g class="a-bob"><g transform="rotate(-10 198 84)"><rect x="150" y="36" width="96" height="96" rx="8" fill="#fff" stroke="#142b28" stroke-width="6"/><rect x="162" y="48" width="20" height="20" rx="4" fill="#c6dcf3"/><rect x="162" y="74" width="20" height="20" rx="4" fill="#c6dcf3"/><rect x="162" y="100" width="20" height="20" rx="4" fill="#c6dcf3"/><rect x="188" y="48" width="20" height="20" rx="4" fill="#c6dcf3"/><rect x="188" y="74" width="20" height="20" rx="4" fill="#c6dcf3"/><rect x="188" y="100" width="20" height="20" rx="4" fill="#c6dcf3"/><rect x="214" y="48" width="20" height="20" rx="4" fill="#c6dcf3"/><rect x="214" y="74" width="20" height="20" rx="4" fill="#c6dcf3"/><rect x="214" y="100" width="20" height="20" rx="4" fill="#c6dcf3"/></g></g><g class="a-bob" style="--d:0.6s"><g transform="rotate(12 378 108)"><rect x="330" y="60" width="96" height="96" rx="8" fill="#fff" stroke="#142b28" stroke-width="6"/><rect x="342" y="72" width="20" height="20" rx="4" fill="#f3dba8"/><rect x="342" y="98" width="20" height="20" rx="4" fill="#f3dba8"/><rect x="342" y="124" width="20" height="20" rx="4" fill="#f3dba8"/><rect x="368" y="72" width="20" height="20" rx="4" fill="#f3dba8"/><rect x="368" y="98" width="20" height="20" rx="4" fill="#f3dba8"/><rect x="368" y="124" width="20" height="20" rx="4" fill="#f3dba8"/><rect x="394" y="72" width="20" height="20" rx="4" fill="#f3dba8"/><rect x="394" y="98" width="20" height="20" rx="4" fill="#f3dba8"/><rect x="394" y="124" width="20" height="20" rx="4" fill="#f3dba8"/></g></g><path d="M130 200 H450 L380 286 H200Z" fill="#dbe8e2" stroke="#142b28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="110" y="286" width="360" height="240" rx="24" fill="#bfe0d3" stroke="#142b28" stroke-width="7"/><rect x="140" y="314" width="300" height="64" rx="12" fill="#142b28" stroke="#142b28" stroke-width="5"/><text x="290" y="358" style="font-size:38px;font-weight:700;fill:#ffd76a;text-anchor:middle;font-family:var(--mono)">ij,jk-&gt;ik</text><circle cx="240" cy="424" r="13" fill="#142b28"/><circle cx="340" cy="424" r="13" fill="#142b28"/><path d="M265 450 q25 25 50 0" fill="none" stroke="#142b28" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 526 v80 M430 526 v80" fill="none" stroke="#142b28" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M110 420 h-44 v-60" fill="none" stroke="#142b28" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><circle cx="66" cy="350" r="15" fill="#b3364a" stroke="#142b28" stroke-width="6"/><path d="M470 440 H540 V470" fill="none" stroke="#142b28" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path d="M470 440 H540 V470" fill="none" stroke="#dbe8e2" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><g class="a-pop" style="--d:0.6s"><g transform="rotate(0 542 554)"><rect x="494" y="506" width="96" height="96" rx="8" fill="#fff" stroke="#142b28" stroke-width="6"/><rect x="506" y="518" width="20" height="20" rx="4" fill="#7fd0b4"/><rect x="506" y="544" width="20" height="20" rx="4" fill="#7fd0b4"/><rect x="506" y="570" width="20" height="20" rx="4" fill="#7fd0b4"/><rect x="532" y="518" width="20" height="20" rx="4" fill="#7fd0b4"/><rect x="532" y="544" width="20" height="20" rx="4" fill="#7fd0b4"/><rect x="532" y="570" width="20" height="20" rx="4" fill="#7fd0b4"/><rect x="558" y="518" width="20" height="20" rx="4" fill="#7fd0b4"/><rect x="558" y="544" width="20" height="20" rx="4" fill="#7fd0b4"/><rect x="558" y="570" width="20" height="20" rx="4" fill="#7fd0b4"/></g></g></svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">np.einsum</p>
+  <h2>範例用的陣列</h2>
+  <div class="body fill">
+    <pre><code class="language-python">&gt;&gt;&gt; a = np.arange(25).reshape(5,5)
+&gt;&gt;&gt; b = np.arange(5)
+&gt;&gt;&gt; c = np.arange(6).reshape(2,3)</code></pre>
+    <div class="cols mid" style="--n:3;grid-template-columns:auto auto auto;justify-content:space-between">
+      <figure>
+        <table class="mx">
+          <tr><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+          <tr><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+          <tr><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td></tr>
+          <tr><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td></tr>
+          <tr><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td></tr>
+        </table>
+        <figcaption><code>a</code></figcaption>
+      </figure>
+      <figure>
+        <table class="mx">
+          <tr><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+        </table>
+        <figcaption><code>b</code></figcaption>
+      </figure>
+      <figure>
+        <table class="mx">
+          <tr><td>0</td><td>1</td><td>2</td></tr>
+          <tr><td>3</td><td>4</td><td>5</td></tr>
+        </table>
+        <figcaption><code>c</code></figcaption>
+      </figure>
+    </div>
+    <p class="src">範例來自 <a href="https://numpy.org/doc/stable/reference/generated/numpy.einsum.html">numpy.einsum 的官方文件</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">np.einsum</p>
+  <h2>矩陣的 trace</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr auto;gap:70px">
+      <pre class="l"><code class="language-python">&gt;&gt;&gt; np.einsum('ii', a)
+60
+&gt;&gt;&gt; np.einsum(a, [0,0])
+60
+&gt;&gt;&gt; np.trace(a)
+60</code></pre>
+      <figure>
+        <table class="mx">
+          <tr><td class="g">0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+          <tr><td>5</td><td class="g">6</td><td>7</td><td>8</td><td>9</td></tr>
+          <tr><td>10</td><td>11</td><td class="g">12</td><td>13</td><td>14</td></tr>
+          <tr><td>15</td><td>16</td><td>17</td><td class="g">18</td><td>19</td></tr>
+          <tr><td>20</td><td>21</td><td>22</td><td>23</td><td class="g">24</td></tr>
+        </table>
+        <figcaption><code>a</code></figcaption>
+        <canvas data-demo="trace" width="460" height="54"></canvas>
+      </figure>
+    </div>
+    <div class="callout"><code>'ii'</code>：指標重複，所以把對角線<em>加總</em>：0 + 6 + 12 + 18 + 24 = 60。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">np.einsum</p>
+  <h2>取出對角線</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr auto;gap:70px">
+      <pre class="l"><code class="language-python">&gt;&gt;&gt; np.einsum('ii-&gt;i', a)
+array([ 0,  6, 12, 18, 24])
+&gt;&gt;&gt; np.einsum(a, [0,0], [0])
+array([ 0,  6, 12, 18, 24])
+&gt;&gt;&gt; np.diag(a)
+array([ 0,  6, 12, 18, 24])</code></pre>
+      <figure>
+        <table class="mx">
+          <tr><td class="g">0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+          <tr><td>5</td><td class="b">6</td><td>7</td><td>8</td><td>9</td></tr>
+          <tr><td>10</td><td>11</td><td class="v">12</td><td>13</td><td>14</td></tr>
+          <tr><td>15</td><td>16</td><td>17</td><td class="am">18</td><td>19</td></tr>
+          <tr><td>20</td><td>21</td><td>22</td><td>23</td><td class="r">24</td></tr>
+        </table>
+        <figcaption><code>a</code></figcaption>
+        <canvas data-demo="diag" width="460" height="76"></canvas>
+      </figure>
+    </div>
+    <div class="callout">要用<em>明確的寫法</em>（explicit form）：<code>-&gt;i</code> 讓 \(i\) 留在輸出裡，不加總。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">np.einsum</p>
+  <h2>沿著一個軸加總</h2>
+  <div class="body">
+    <div class="cols mid" data-demo="rows" style="grid-template-columns:1fr auto auto;gap:34px">
+      <pre class="l" style="padding:26px 24px"><code class="language-python" style="font-size:32px">&gt;&gt;&gt; np.einsum('ij-&gt;i', a)
+array([ 10,  35,  60,  85, 110])
+&gt;&gt;&gt; np.einsum(a, [0,1], [0])
+array([ 10,  35,  60,  85, 110])
+&gt;&gt;&gt; np.sum(a, axis=1)
+array([ 10,  35,  60,  85, 110])</code></pre>
+      <figure>
+        <table class="mx">
+          <tr><td class="g">0</td><td class="g">1</td><td class="g">2</td><td class="g">3</td><td class="g">4</td></tr>
+          <tr><td class="b">5</td><td class="b">6</td><td class="b">7</td><td class="b">8</td><td class="b">9</td></tr>
+          <tr><td class="v">10</td><td class="v">11</td><td class="v">12</td><td class="v">13</td><td class="v">14</td></tr>
+          <tr><td class="am">15</td><td class="am">16</td><td class="am">17</td><td class="am">18</td><td class="am">19</td></tr>
+          <tr><td class="r">20</td><td class="r">21</td><td class="r">22</td><td class="r">23</td><td class="r">24</td></tr>
+        </table>
+        <figcaption><code>a</code></figcaption>
+      </figure>
+      <figure>
+        <table class="mx">
+          <tr><td class="g">10</td></tr>
+          <tr><td class="b">35</td></tr>
+          <tr><td class="v">60</td></tr>
+          <tr><td class="am">85</td></tr>
+          <tr><td class="r">110</td></tr>
+        </table>
+        <figcaption>每列的和</figcaption>
+      </figure>
+    </div>
+    <div class="callout">要用<em>明確的寫法</em>（explicit form）：箭頭後面沒有 \(j\)，所以對它加總。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">np.einsum</p>
+  <h2>轉置，或重排任意多個軸</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr auto;gap:70px">
+      <div class="stack" style="gap:18px">
+        <pre><code class="language-python">&gt;&gt;&gt; np.einsum('ij-&gt;ji', c)
+array([[0, 3],
+       [1, 4],
+       [2, 5]])</code></pre>
+        <p>下面幾種寫法，結果都一樣：</p>
+        <pre><code class="language-python">&gt;&gt;&gt; np.einsum('ji', c)
+&gt;&gt;&gt; np.einsum(c, [1,0])
+&gt;&gt;&gt; np.transpose(c)</code></pre>
+      </div>
+      <div class="stack" data-demo="transpose" style="align-items:center;gap:30px">
+      <figure>
+        <table class="mx">
+          <tr><td class="g">0</td><td class="g">1</td><td class="g">2</td></tr>
+          <tr><td class="b">3</td><td class="b">4</td><td class="b">5</td></tr>
+        </table>
+        <figcaption><code>c</code></figcaption>
+      </figure>
+      <figure>
+        <table class="mx">
+          <tr><td class="g">0</td><td class="b">3</td></tr>
+          <tr><td class="g">1</td><td class="b">4</td></tr>
+          <tr><td class="g">2</td><td class="b">5</td></tr>
+        </table>
+        <figcaption>轉置之後</figcaption>
+      </figure>
+      </div>
+    </div>
+    <div class="callout">沒寫箭頭時，輸出的軸照<em>字母順序</em>排，所以只寫 <code>'ji'</code> 就是轉置。</div>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

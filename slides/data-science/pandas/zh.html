@@ -1,0 +1,2096 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pandas 實作｜Data Science 2024</title>
+<meta name="deck" content="Data Science 2024 · Pandas 實作">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* Only for this deck
+   pre.out = printed output, table.df = DataFrame (long, wide = narrower padding), .chips = column names by dtype, .win = app window mock-up */
+pre.out{background:#fff;border-left-color:#9db3ab}
+pre{flex:none}
+table.df{font-size:26px;line-height:1.35}
+table.df th,table.df td{padding:10px 14px}
+table.df.tight th,table.df.tight td{padding:5px 14px}
+table.long{font-size:24px}
+table.df.long th,table.df.long td{padding:5px 8px}
+table.wide{font-size:24px}
+table.df.wide th,table.df.wide td{padding:9px 7px;white-space:nowrap}
+table.df td:first-child{color:var(--muted);white-space:nowrap}
+table.df th{white-space:nowrap}
+table.df .nan{color:#8a9a94}
+.chips{display:flex;flex-wrap:wrap;gap:10px 12px;font-family:var(--mono);font-size:24px;line-height:1.35}
+.chips span{padding:5px 14px;border-radius:10px;border:2px solid;color:var(--ink)}
+.chips .i{background:var(--blue-bg);border-color:var(--blue-line)}
+.chips .f{background:var(--amber-bg);border-color:var(--amber-line)}
+.chips .o{background:var(--green-bg);border-color:var(--green-line)}
+.win{border:2px solid #cfdad6;border-radius:18px;background:#fff;box-shadow:0 10px 34px #142b2814;overflow:hidden;font-size:26px;line-height:1.4;min-width:0}
+.win .top{display:flex;gap:12px;align-items:center;background:#eef4f2;border-bottom:2px solid var(--line);padding:12px 22px;font-size:24px;color:var(--muted)}
+.win .in{padding:22px 26px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.win pre{border-radius:12px;border-left-width:2px;padding:16px 22px}
+.win .mark{outline:4px solid var(--rose);outline-offset:4px;border-radius:6px;color:var(--ink);font-weight:700;padding:0 8px}
+/* illustrations: ink outline, dot eyes */
+.k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}.k.t{stroke-width:4}.k.b{stroke-width:9}.n{fill:none}.eye{fill:#142b28}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2024</p>
+  <h1>Pandas 實作</h1>
+  <p class="sub">用台北的 Airbnb 資料集動手做</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b>，陽明交大</p>
+  <svg class="art" viewBox="0 0 640 680" aria-hidden="true">
+    <circle class="k" cx="520" cy="120" r="64" fill="#ffd76a"/>
+    <path class="k" fill="#bfe0d3" d="M20 420L150 240L250 350L370 190L600 420Z"/>
+    <path class="k" fill="#f2c9cf" d="M40 420V330H150V420Z"/><path class="k" fill="#b3364a" d="M26 330L95.0 275.0L164 330Z"/><rect class="k t" x="62" y="355.2" width="26.4" height="26.4" rx="4" fill="#ffd76a"/><rect class="k t" x="101.6" y="375" width="30.8" height="45" rx="4" fill="#e7c48d"/>
+    <path class="k" fill="#c6dcf3" d="M200 420V300H310V420Z"/><path class="k" fill="#1d5fae" d="M186 300L255.0 245.0L324 300Z"/><rect class="k t" x="222" y="333.6" width="26.4" height="26.4" rx="4" fill="#ffd76a"/><rect class="k t" x="261.6" y="360" width="30.8" height="60" rx="4" fill="#e7c48d"/>
+    <path class="k" fill="#f3dba8" d="M470 420V320H590V420Z"/><path class="k" fill="#d98200" d="M456 320L530.0 260.0L604 320Z"/><rect class="k t" x="494" y="348" width="28.8" height="28.8" rx="4" fill="#ffd76a"/><rect class="k t" x="537.2" y="370" width="33.6" height="50" rx="4" fill="#e7c48d"/>
+    <path d="M10 420H630" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(320 664) scale(1.02)"><ellipse class="k" cx="-58" cy="-22" rx="40" ry="24" fill="#142b28"/><ellipse class="k" cx="58" cy="-22" rx="40" ry="24" fill="#142b28"/><path class="k" fill="#fff" d="M0 -196C74 -196 88 -120 88 -76C88 -20 56 -4 0 -4C-56 -4 -88 -20 -88 -76C-88 -120 -74 -196 0 -196Z"/><path d="M-84 -120Q-60 -166 0 -166T84 -120Q78 -180 40 -192H-40Q-78 -180 -84 -120Z" fill="#142b28"/><circle class="k" cx="-70" cy="-306" r="28" fill="#142b28"/><circle class="k" cx="70" cy="-306" r="28" fill="#142b28"/><ellipse class="k" cx="0" cy="-246" rx="96" ry="82" fill="#fff"/><ellipse cx="-38" cy="-248" rx="22" ry="28" transform="rotate(28 -38 -248)" fill="#142b28"/><ellipse cx="38" cy="-248" rx="22" ry="28" transform="rotate(-28 38 -248)" fill="#142b28"/><circle cx="-34" cy="-252" r="9" fill="#fff"/><circle cx="34" cy="-252" r="9" fill="#fff"/><ellipse class="k t" cx="0" cy="-222" rx="11" ry="7" fill="#142b28"/><path d="M-16 -208q8 10 16 0q8 10 16 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.2s"><rect class="k" x="180" y="486" width="280" height="160" rx="10" fill="#fff"/><path d="M180 526V496Q180 486 190 486H450Q460 486 460 496V526Z" fill="#087d66"/><rect x="184" y="530" width="62" height="32" rx="4" fill="#c6dcf3"/><rect x="254" y="530" width="62" height="32" rx="4" fill="#f3dba8"/><rect x="324" y="530" width="62" height="32" rx="4" fill="#bfe0d3"/><rect x="394" y="530" width="62" height="32" rx="4" fill="#fff"/><rect x="184" y="570" width="62" height="32" rx="4" fill="#c6dcf3"/><rect x="254" y="570" width="62" height="32" rx="4" fill="#f3dba8"/><rect x="324" y="570" width="62" height="32" rx="4" fill="#bfe0d3"/><rect x="184" y="610" width="62" height="32" rx="4" fill="#c6dcf3"/><rect x="254" y="610" width="62" height="32" rx="4" fill="#f3dba8"/><rect x="324" y="610" width="62" height="32" rx="4" fill="#bfe0d3"/><rect x="394" y="570" width="62" height="32" rx="4" fill="#f2c9cf"/><path d="M250 486V646M320 486V646M390 486V646M180 526H460M180 566H460M180 606H460" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect class="k n" x="180" y="486" width="280" height="160" rx="10" fill="none"/></g>
+    <path d="M250 486Q190 500 178 540M390 486Q450 500 462 540" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle class="k" cx="176" cy="548" r="17" fill="#142b28"/>
+    <circle class="k" cx="464" cy="548" r="17" fill="#142b28"/>
+    <path d="M10 664H630" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pandas</p>
+  <h2>pandas 是什麼？</h2>
+  <div class="body">
+    <p class="statement">pandas 是快速、強大、有彈性又好用的開源資料分析和處理工具，以 <em>Python</em> 程式語言為基礎。</p>
+    <p class="src">來源：<a href="https://pandas.pydata.org/">pandas.pydata.org</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pandas</p>
+  <h2>我們在 notebook 裡工作</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:430px minmax(0,1fr)">
+      <div class="win">
+        <div class="top"><b>/ data /</b></div>
+        <div class="in mono" style="font-size:24px;gap:12px">
+          <span>bar.vl.json</span>
+          <span>Dockerfile</span>
+          <span style="background:var(--green-bg);border-radius:8px;padding:4px 10px;margin:0 -10px;color:var(--ink);font-weight:700">iris.csv</span>
+          <span>README.md</span>
+        </div>
+      </div>
+      <div class="win">
+        <div class="top"><b>Data.ipynb</b></div>
+        <div class="in">
+          <h3>Open a CSV file using Pandas</h3>
+          <pre><code class="language-python">import pandas
+df = pandas.read_csv('../data/iris.csv')
+df.head(20)</code></pre>
+          <table class="df tight">
+            <tr><th></th><th class="r">sepal_length</th><th class="r">sepal_width</th><th class="r">petal_length</th></tr>
+            <tr><td>0</td><td class="r">5.1</td><td class="r">3.5</td><td class="r">1.4</td></tr>
+            <tr><td>1</td><td class="r">4.9</td><td class="r">3.0</td><td class="r">1.4</td></tr>
+            <tr><td>2</td><td class="r">4.7</td><td class="r">3.2</td><td class="r">1.3</td></tr>
+            <tr><td>3</td><td class="r">4.6</td><td class="r">3.1</td><td class="r">1.5</td></tr>
+            <tr><td>4</td><td class="r">5.0</td><td class="r">3.6</td><td class="r">1.4</td></tr>
+            <tr><td>5</td><td class="r">5.4</td><td class="r">3.9</td><td class="r">1.7</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="src center">重畫自 <a href="https://github.com/jupyterlab/jupyterlab">JupyterLab</a> 的示範：左邊是檔案，右邊是程式和執行結果</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pandas</p>
+  <h2>10 分鐘認識 pandas</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1fr 1.25fr">
+      <div class="stack" style="font-size:32px">
+        <pre><code class="language-python">import numpy as np
+import pandas as pd</code></pre>
+        <div class="card green" style="padding:22px 34px"><h4><code>Series</code></h4><p>一維的陣列，每個元素有 label，可以放任何型別的資料：整數、字串、Python 物件等等。</p></div>
+        <div class="card blue" style="padding:22px 34px"><h4><code>DataFrame</code></h4><p>二維的資料結構，像二維陣列，也像有列有欄的表格。</p></div>
+      </div>
+      <figure style="--h:560px">
+        <svg viewBox="0 0 900 560" font-size="26" fill="#2b423e" role="img" aria-label="Series 是一欄有 label 的資料；DataFrame 是共用同一個 index 的好幾欄">
+          <text x="150" y="36" text-anchor="middle" font-size="32" font-weight="700" fill="#087d66">Series</text>
+          <text x="600" y="36" text-anchor="middle" font-size="32" font-weight="700" fill="#1d5fae">DataFrame</text>
+          <!-- Series -->
+          <rect x="30" y="120" width="60" height="320" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+          <rect x="90" y="120" width="180" height="320" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="3"/>
+          <g stroke="#bfe0d3" stroke-width="2"><line x1="30" x2="270" y1="200" y2="200"/><line x1="30" x2="270" y1="280" y2="280"/><line x1="30" x2="270" y1="360" y2="360"/></g>
+          <g text-anchor="middle" fill="#56716a"><text x="60" y="169">1</text><text x="60" y="249">3</text><text x="60" y="329">4</text><text x="60" y="409">5</text></g>
+          <g text-anchor="end"><text x="250" y="169">5.0</text><text x="250" y="249">1552.0</text><text x="250" y="329">3688.0</text><text x="250" y="409">4323.0</text></g>
+          <text x="180" y="100" text-anchor="middle" font-weight="700" fill="#142b28">price</text>
+          <!-- DataFrame -->
+          <rect x="360" y="120" width="60" height="320" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+          <rect x="420" y="60" width="450" height="60" fill="#dbe9f9" stroke="#c6dcf3" stroke-width="3"/>
+          <rect x="420" y="120" width="450" height="320" fill="#edf4fc" stroke="#c6dcf3" stroke-width="3"/>
+          <g stroke="#c6dcf3" stroke-width="2"><line x1="360" x2="870" y1="200" y2="200"/><line x1="360" x2="870" y1="280" y2="280"/><line x1="360" x2="870" y1="360" y2="360"/><line x1="650" x2="650" y1="60" y2="440"/><line x1="750" x2="750" y1="60" y2="440"/></g>
+          <g text-anchor="middle" fill="#56716a"><text x="390" y="169">1</text><text x="390" y="249">3</text><text x="390" y="329">4</text><text x="390" y="409">5</text></g>
+          <g font-weight="700" fill="#142b28" text-anchor="middle"><text x="535" y="99">room_type</text><text x="700" y="99">beds</text><text x="810" y="99">price</text></g>
+          <g><text x="435" y="169">Private room</text><text x="435" y="249">Entire home/apt</text><text x="435" y="329">Entire home/apt</text><text x="435" y="409">Entire home/apt</text></g>
+          <g text-anchor="end"><text x="725" y="169">1.0</text><text x="725" y="249">1.0</text><text x="725" y="329">1.0</text><text x="725" y="409">3.0</text><text x="855" y="169">5.0</text><text x="855" y="249">1552.0</text><text x="855" y="329">3688.0</text><text x="855" y="409">4323.0</text></g>
+          <text x="60" y="490" text-anchor="middle" fill="#56716a">index</text><text x="390" y="490" text-anchor="middle" fill="#56716a">index</text>
+          <text x="645" y="490" text-anchor="middle" fill="#56716a">各欄共用同一個 index</text>
+        </svg>
+      </figure>
+    </div>
+    <p class="src">定義來自 pandas user guide，<a href="https://pandas.pydata.org/docs/user_guide/10min.html">10 minutes to pandas</a>。更複雜的用法可以看 <a href="https://pandas.pydata.org/docs/user_guide/cookbook.html">Cookbook</a>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pandas</p>
+  <h2>實作範例</h2>
+  <div class="body">
+    <div class="callout">今天：<a href="https://github.com/tjwei/DataScienceSoftware2024/tree/main/02-pandas">探索 Airbnb 資料集</a></div>
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4>音樂</h4><p><a href="https://github.com/tjwei/AICA30019/tree/main/05-data_analysis_example">探索 KKBOX 資料集</a></p></div>
+      <div class="card amber"><h4>教育</h4><p><a href="https://github.com/tjwei/AICA30019/blob/main/03-pandas_and_polars/01-pandas_intro.ipynb">探索教育資料集</a></p></div>
+      <div class="card violet"><h4>交通</h4><p>探索 ETC 資料集：<br><a href="https://github.com/tjwei/HackNTU_Data_2017/tree/master/Week03">第 1 部分</a>、<a href="https://github.com/tjwei/HackNTU_Data_2017/tree/master/Week04">第 2 部分</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>取得資料</h1>
+  <p class="sub">下載、載入，看看裡面有什麼</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M20 604H620" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="k" fill="#e7c48d" d="M330 360H590V590H330Z"/>
+    <path class="k" fill="#d2ab70" d="M330 360L370 300H630L590 360Z"/>
+    <rect class="k t" x="400" y="420" width="120" height="70" rx="8" fill="#fff"/>
+    <text x="460" y="468" font-size="44" font-weight="800" fill="#087d66" text-anchor="middle" font-family="JetBrains Mono,monospace">.gz</text>
+    <g class="a-bob"><rect class="k" x="370" y="196" width="86" height="120" rx="6" fill="#fff"/><rect x="376" y="204" width="74" height="24" rx="3" fill="#087d66"/><path d="M384 252h58M384 276h58M384 300h40" fill="none" stroke="#dbe8e2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="413" y="223" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" font-family="JetBrains Mono,monospace">csv</text></g>
+    <g class="a-pop" style="--d:0.3s"><path class="k" fill="#fff" d="M480 230L560 214L580 316L500 330Z"/><path d="M492 252l62-12M498 282l62-12" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <path d="M330 360H590V400H330Z" fill="#e7c48d"/>
+    <path d="M330 360H590" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(150 602) scale(1.0)"><ellipse class="k" cx="-58" cy="-22" rx="40" ry="24" fill="#142b28"/><ellipse class="k" cx="58" cy="-22" rx="40" ry="24" fill="#142b28"/><path class="k" fill="#fff" d="M0 -196C74 -196 88 -120 88 -76C88 -20 56 -4 0 -4C-56 -4 -88 -20 -88 -76C-88 -120 -74 -196 0 -196Z"/><path d="M-84 -120Q-60 -166 0 -166T84 -120Q78 -180 40 -192H-40Q-78 -180 -84 -120Z" fill="#142b28"/><circle class="k" cx="-70" cy="-306" r="28" fill="#142b28"/><circle class="k" cx="70" cy="-306" r="28" fill="#142b28"/><ellipse class="k" cx="0" cy="-246" rx="96" ry="82" fill="#fff"/><ellipse cx="-28" cy="-248" rx="22" ry="28" transform="rotate(28 -28 -248)" fill="#142b28"/><ellipse cx="48" cy="-248" rx="22" ry="28" transform="rotate(-28 48 -248)" fill="#142b28"/><circle cx="-24" cy="-252" r="9" fill="#fff"/><circle cx="44" cy="-252" r="9" fill="#fff"/><ellipse class="k t" cx="10" cy="-222" rx="11" ry="7" fill="#142b28"/><path d="M-6 -208q8 10 16 0q8 10 16 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 -160Q130 -190 190 -196" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <circle class="k" cx="342" cy="402" r="17" fill="#142b28"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">取得資料</p>
+  <h2>Inside Airbnb：讓資料加入討論</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green stack">
+        <h3>免費下載</h3>
+        <p>每個地區過去一年的資料，每季一份。</p>
+        <p>整個國家的壓縮檔：澳洲、加拿大、法國、德國、希臘、義大利、荷蘭、葡萄牙、西班牙、瑞典、英國和美國。</p>
+      </div>
+      <div class="card blue stack">
+        <h3>授權</h3>
+        <p><a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a></p>
+        <p>要其他資料或更舊的存檔，<br>可以在網站上申請。</p>
+      </div>
+    </div>
+    <p class="big"><a href="https://insideairbnb.com/get-the-data/">insideairbnb.com/get-the-data</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">取得資料</p>
+  <h2>台北（Northern Taiwan），2024 年 6 月 30 日</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:30%">檔名</th><th>說明</th></tr>
+      <tr class="hl"><td><code>listings.csv.gz</code></td><td>詳細的房源資料</td></tr>
+      <tr class="hl"><td><code>calendar.csv.gz</code></td><td>詳細的日曆資料</td></tr>
+      <tr class="hl"><td><code>reviews.csv.gz</code></td><td>詳細的評論資料</td></tr>
+      <tr><td><code>listings.csv</code></td><td>台北房源的摘要資訊和指標（適合做視覺化）</td></tr>
+      <tr><td><code>reviews.csv</code></td><td>評論摘要和 listing ID（做時間分析，以及和房源有關的視覺化）</td></tr>
+      <tr><td><code>neighbourhoods.csv</code></td><td>用來篩選地區的行政區列表，來自市政府或開源 GIS 檔案</td></tr>
+      <tr><td><code>neighbourhoods.geojson</code></td><td>台北各行政區的 GeoJSON 檔</td></tr>
+    </table>
+    <p>我們用三個<em>詳細</em>的檔案。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">取得資料</p>
+  <h2>用 Python 下載、解壓縮</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">import gzip
+import urllib.request
+from pathlib import Path
+base_url = 'https://data.insideairbnb.com/taiwan/northern-taiwan/taipei/2024-06-30/data/'
+data_root = Path('airbnb_data')
+data_root.mkdir(exist_ok=True)
+for filename in ['listings.csv.gz', 'calendar.csv.gz', 'reviews.csv.gz']:
+    # download the file, extract with gzip if necessary, save it to the airbnb_data folder
+    print(f'Downloading {filename}...')
+    url = f'{base_url}{filename}'
+    with urllib.request.urlopen(url) as response:
+        in_file = gzip.open(response) if filename.endswith('.gz') else response
+        out_filename = filename[:-3] if filename.endswith('.gz') else filename
+        with open(data_root/out_filename, 'wb') as out_file:
+            out_file.write(in_file.read())
+
+list(data_root.iterdir())</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">取得資料</p>
+  <h2>硬碟裡的三個 CSV 檔</h2>
+  <div class="body">
+    <pre class="out"><code>Downloading listings.csv.gz...
+Downloading calendar.csv.gz...
+Downloading reviews.csv.gz...
+
+[WindowsPath('airbnb_data/calendar.csv'),
+ WindowsPath('airbnb_data/listings.csv'),
+ WindowsPath('airbnb_data/reviews.csv')]</code></pre>
+    <p><code>gzip.open</code> 一邊讀取一邊解壓縮，所以只存下 <code>.csv</code> 檔。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">取得資料</p>
+  <h2>把 CSV 讀成 DataFrame</h2>
+  <div class="body fill">
+    <pre><code class="language-python">import pandas as pd
+listings = pd.read_csv(data_root / 'listings.csv')
+listings.head(10)</code></pre>
+    <table class="df tight" style="white-space:nowrap;font-size:25px">
+      <tr><th></th><th>id</th><th>last_scraped</th><th>source</th><th>name</th><th>room_type</th><th class="r">price</th></tr>
+      <tr><td>0</td><td>1152489199286926244</td><td>2024-06-30</td><td>previous scrape</td><td>中華路西門町商圈優質房源</td><td>Entire home/apt</td><td class="r nan">NaN</td></tr>
+      <tr><td>1</td><td>983231432200751416</td><td>2024-06-30</td><td>city scrape</td><td>Cozy Room D @ Linguang MRT 2 mins</td><td>Private room</td><td class="r">$5.00</td></tr>
+      <tr><td>2</td><td>904948491486302171</td><td>2024-06-30</td><td>previous scrape</td><td>短期月租/台大醫院/西門/北車</td><td>Entire home/apt</td><td class="r nan">NaN</td></tr>
+      <tr><td>3</td><td>996828202033196618</td><td>2024-06-30</td><td>city scrape</td><td>西門町精緻雙人房 Ximending Double Room</td><td>Entire home/apt</td><td class="r">$1,552.00</td></tr>
+      <tr><td>4</td><td>52928274</td><td>2024-06-30</td><td>city scrape</td><td>Good area電梯二樓，2nd floor…</td><td>Entire home/apt</td><td class="r">$3,688.00</td></tr>
+      <tr><td>…</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <p class="row"><span class="tag blue">10 rows × 75 columns</span> 這裡只列出其中六欄。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">取得資料</p>
+  <h2>資料有多大？</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.2fr;gap:60px">
+      <div class="stack">
+        <pre><code class="language-python"># another important thing to know
+# is the shape of the dataframe
+print(listings.shape)</code></pre>
+        <pre class="out l"><code>(5610, 75)</code></pre>
+      </div>
+      <div class="cols">
+        <div data-step="1" class="card green"><div class="num">5,610</div><p>列，一列是一筆 listing（房源）</p></div>
+        <div data-step="2" class="card blue"><div class="num blue">75</div><p>欄，一個畫面看不完</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>看表格的工具</h1>
+  <p class="sub">不只看前幾列</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M20 612H620" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect class="k" x="250" y="60" width="372" height="468" rx="10" fill="#fff"/><path d="M250 112V70Q250 60 260 60H612Q622 60 622 70V112Z" fill="#087d66"/><rect x="316" y="168" width="54" height="44" rx="4" fill="#c6dcf3"/><rect x="440" y="220" width="54" height="44" rx="4" fill="#f3dba8"/><rect x="502" y="168" width="54" height="44" rx="4" fill="#f2c9cf"/><rect x="378" y="324" width="54" height="44" rx="4" fill="#bfe0d3"/><rect x="564" y="376" width="54" height="44" rx="4" fill="#c6dcf3"/><rect x="440" y="428" width="54" height="44" rx="4" fill="#dccff2"/><rect x="316" y="428" width="54" height="44" rx="4" fill="#f3dba8"/><rect x="502" y="324" width="54" height="44" rx="4" fill="#bfe0d3"/><path d="M312 60V528M374 60V528M436 60V528M498 60V528M560 60V528M250 112H622M250 164H622M250 216H622M250 268H622M250 320H622M250 372H622M250 424H622M250 476H622" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect class="k n" x="250" y="60" width="372" height="468" rx="10" fill="none"/>
+    <path d="M430 528V612M330 528V612M530 528V612" fill="none" stroke="#142b28" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(150 610) scale(1.0)"><ellipse class="k" cx="-58" cy="-22" rx="40" ry="24" fill="#142b28"/><ellipse class="k" cx="58" cy="-22" rx="40" ry="24" fill="#142b28"/><path class="k" fill="#fff" d="M0 -196C74 -196 88 -120 88 -76C88 -20 56 -4 0 -4C-56 -4 -88 -20 -88 -76C-88 -120 -74 -196 0 -196Z"/><path d="M-84 -120Q-60 -166 0 -166T84 -120Q78 -180 40 -192H-40Q-78 -180 -84 -120Z" fill="#142b28"/><circle class="k" cx="-70" cy="-306" r="28" fill="#142b28"/><circle class="k" cx="70" cy="-306" r="28" fill="#142b28"/><ellipse class="k" cx="0" cy="-246" rx="96" ry="82" fill="#fff"/><ellipse cx="-26" cy="-248" rx="22" ry="28" transform="rotate(28 -26 -248)" fill="#142b28"/><ellipse cx="50" cy="-248" rx="22" ry="28" transform="rotate(-28 50 -248)" fill="#142b28"/><circle cx="-22" cy="-252" r="9" fill="#fff"/><circle cx="46" cy="-252" r="9" fill="#fff"/><ellipse class="k t" cx="12" cy="-222" rx="11" ry="7" fill="#142b28"/><path d="M-4 -208q8 10 16 0q8 10 16 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 -166Q120 -190 104 -238" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M-66 -166Q-100 -190 -40 -230" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="rotate(-10 170 360)"><path class="k" fill="#93a9ba" d="M120 330h46v64h-46ZM184 330h46v64h-46Z"/><rect class="k" x="112" y="318" width="62" height="20" rx="6" fill="#142b28"/><rect class="k" x="176" y="318" width="62" height="20" rx="6" fill="#142b28"/><rect class="k" x="164" y="348" width="24" height="24" rx="4" fill="#93a9ba"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">看表格的工具</p>
+  <h2>在 VS Code 裡：打開 DataFrame 的兩種方法</h2>
+  <div class="body fill">
+    <div class="win">
+      <div class="top" style="font-size:27px;gap:34px"><b>explore_airbnb.ipynb</b><span>Run All</span><span>Restart</span><span>Clear All Outputs</span><span class="mark">View data</span><span class="mark">Variables</span><span>Outline</span></div>
+      <div class="in">
+        <pre><code class="language-python">import pandas as pd
+listings = pd.read_csv(data_root / 'listings.csv')
+listings.head(10)</code></pre>
+        <p><span class="green">✓</span> 0.1s <span class="mark" style="margin-left:16px">Open 'listings' in Data Wrangler</span></p>
+      </div>
+    </div>
+    <div class="cols" style="--n:2">
+      <div class="card rose"><h4>工具列</h4><p><b>View data</b> 會打開表格。<b>Variables</b> 列出 kernel 裡的每個變數。</p></div>
+      <div class="card rose"><h4>在 cell 下方</h4><p>裝好 Data Wrangler 擴充套件，就會出現這個按鈕。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">看表格的工具</p>
+  <h2>VS Code 的 Data Wrangler</h2>
+  <div class="body fill">
+    <div class="callout">以程式碼為中心的資料檢視和清理工具，整合在 VS Code 和 VS Code 的 Jupyter Notebook 裡。</div>
+    <div class="cols" style="--n:3">
+      <div class="card green"><div class="num">1</div><h3>檢視</h3><p>介面豐富，方便檢視和分析</p></div>
+      <div class="card blue"><div class="num blue">2</div><h3>探索</h3><p>每欄都有統計和圖表</p></div>
+      <div class="card amber"><div class="num amber">3</div><h3>清理</h3><p>一邊操作，一邊產生 pandas 程式碼，最後匯出回 notebook</p></div>
+    </div>
+    <p class="src">文字來自擴充套件的頁面：<a href="https://marketplace.visualstudio.com/items?itemName=ms-toolsai.datawrangler">Data Wrangler, Microsoft</a>（2024 年上課時是 v1.8.1）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">看表格的工具</p>
+  <h2>Data Wrangler 視窗長什麼樣子</h2>
+  <div class="body fill">
+    <div class="win">
+      <div class="top"><b>test.ipynb (df) - Data Wrangler</b><span style="margin-left:auto">3818 rows × 14 columns</span></div>
+      <div class="cols" style="grid-template-columns:430px minmax(0,1fr);gap:0">
+        <div class="in" style="border-right:2px solid var(--line);font-size:24px;gap:8px">
+          <h4 style="font-size:26px">Operations</h4>
+          <p>Find and replace, Format, Formulas, Numeric, Schema, Sort and filter</p>
+          <p>Group by and aggregate</p>
+          <p>New column by example</p>
+          <h4 style="font-size:26px;margin-top:12px">Data summary</h4>
+          <p>Rows <b style="float:right">3,818</b></p>
+          <p>Columns <b style="float:right">14</b></p>
+          <p>Missing values <b style="float:right">4,811</b></p>
+          <h4 style="font-size:26px;margin-top:12px">Cleaning steps</h4>
+          <p>1 Load data from variable</p>
+          <p style="background:var(--blue-bg);border-radius:8px;padding:4px 10px;margin:0 -10px"><b>2 New operation</b></p>
+        </div>
+        <div class="in">
+          <table class="df tight" style="font-size:24px">
+            <tr><th>index</th><th class="r">id</th><th>host_since</th><th>host_is_superhost</th><th>neighbourhood</th></tr>
+            <tr style="background:var(--gray-bg)"><td>Missing<br>Distinct</td><td class="r">0 (0%)<br>3818 (100%)</td><td>2 (&lt;1%)<br>1380 (36%)</td><td>2 (&lt;1%)<br>2 (&lt;1%)</td><td>416 (11%)<br>81 (2%)</td></tr>
+            <tr style="background:var(--gray-bg)"><td></td><td class="r muted">直方圖</td><td><b>1380</b> distinct values</td><td>f: 80%<br>t: 20%</td><td>Capitol Hill: 9%<br>Ballard: 6%</td></tr>
+            <tr><td>0</td><td class="r">241032</td><td>2011-08-11</td><td>f</td><td>Queen Anne</td></tr>
+            <tr><td>1</td><td class="r">953595</td><td>2013-02-21</td><td>t</td><td>Queen Anne</td></tr>
+            <tr><td>2</td><td class="r">3308979</td><td>2014-06-12</td><td>f</td><td>Queen Anne</td></tr>
+          </table>
+          <pre style="margin-top:auto"><code class="language-python"># Choose an operation to get started</code></pre>
+          <p class="muted" style="font-size:24px">每做一步，程式碼預覽就會更新：<b>Apply</b> 套用，或 <b>Discard</b> 放棄</p>
+        </div>
+      </div>
+    </div>
+    <p class="src center">重畫自 <a href="https://github.com/microsoft/vscode-data-wrangler">Data Wrangler 擴充套件</a>的示範</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">看表格的工具</p>
+  <h2>itables：notebook 裡的互動式表格</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1fr 1.16fr;gap:32px">
+      <pre class="s"><code class="language-python"># 1. Activate ITables
+from itables import init_notebook_mode
+
+init_notebook_mode(all_interactive=True)
+
+# 2. Display a DataFrame
+# - explore the data shown over multiple pages
+# - expand or reduce the number of rows
+# - use the sort and/or search controls
+from itables.sample_dfs import get_countries
+
+df = get_countries(html=False)
+df</code></pre>
+      <div class="win">
+        <div class="top"><span>10 ▾ entries per page</span><span style="margin-left:auto">Search: <span style="display:inline-block;width:170px;height:36px;border:2px solid var(--line);border-radius:8px;background:#fff;vertical-align:middle"></span></span></div>
+        <div class="in">
+          <table class="df tight" style="font-size:24px">
+            <tr><th>code ↕</th><th>region ↕</th><th>country ↕</th><th>capital ↕</th></tr>
+            <tr><td>AW</td><td>Latin America &amp; Caribbean</td><td>Aruba</td><td>Oranjestad</td></tr>
+            <tr><td>AF</td><td>South Asia</td><td>Afghanistan</td><td>Kabul</td></tr>
+            <tr><td>AO</td><td>Sub-Saharan Africa</td><td>Angola</td><td>Luanda</td></tr>
+            <tr><td>AL</td><td>Europe &amp; Central Asia</td><td>Albania</td><td>Tirane</td></tr>
+            <tr><td>AD</td><td>Europe &amp; Central Asia</td><td>Andorra</td><td>Andorra la Vella</td></tr>
+          </table>
+          <p class="muted" style="font-size:24px">Showing 1 to 10 of 208 entries <span style="float:right">‹ <b>1</b> 2 3 4 5 … 21 ›</span></p>
+        </div>
+      </div>
+    </div>
+    <p class="src center">重畫自 <a href="https://github.com/mwouts/itables">itables</a> 的 quick start</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">看表格的工具</p>
+  <h2>ipydatagrid：可以依條件上色的表格</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:minmax(0,1fr) 400px">
+      <div class="win">
+        <table class="df" style="font-size:26px">
+          <tr style="background:#eef4f2"><th>index</th><th style="width:280px">Acceleration</th><th>Cylinders</th><th>Displacement</th><th>Name</th></tr>
+          <tr><td>25</td><td style="background:linear-gradient(90deg,#fbe48a 100%,#fff 0)">20.5</td><td>4</td><td class="rose">97</td><td>volkswagen 1131 deluxe sedan</td></tr>
+          <tr><td>26</td><td style="background:linear-gradient(90deg,#d5e88f 85%,#fff 0)">17.5</td><td style="background:#d3dbd8">4</td><td class="rose">110</td><td>peugeot 504</td></tr>
+          <tr><td>23</td><td style="background:linear-gradient(90deg,#aee0a4 78%,#fff 0)">16</td><td>6</td><td class="amber">200</td><td style="background:#c6dcf3">ford maverick</td></tr>
+          <tr><td>20</td><td style="background:linear-gradient(90deg,#a2ddb0 73%,#fff 0)">15</td><td style="background:#d3dbd8">4</td><td class="rose">113</td><td>toyota corona mark ii</td></tr>
+          <tr><td>24</td><td style="background:linear-gradient(90deg,#97d9b5 71%,#fff 0)">14.5</td><td style="background:#d3dbd8">4</td><td class="rose">97</td><td>datsun pl510</td></tr>
+          <tr><td>29</td><td style="background:linear-gradient(90deg,#8ad0bb 61%,#fff 0)">12.5</td><td>4</td><td class="rose">121</td><td>bmw 2002</td></tr>
+          <tr><td>0</td><td style="background:linear-gradient(90deg,#84ccbd 58%,#fff 0)">12</td><td>8</td><td class="green">307</td><td style="background:#c6dcf3">chevrolet chevelle malibu</td></tr>
+        </table>
+      </div>
+      <div class="card green stack">
+        <h4>欄位選單</h4>
+        <ul style="font-size:30px">
+          <li>Sort ascending</li>
+          <li>Sort descending</li>
+          <li>Filter by condition</li>
+          <li>Filter by value</li>
+          <li>Clear this filter</li>
+          <li>Clear filters in all columns</li>
+        </ul>
+      </div>
+    </div>
+    <p>每一欄可以有自己的 renderer：長條、背景色，或依數值變色的文字。</p>
+    <p class="src">重畫自 <a href="https://github.com/jupyter-widgets/ipydatagrid">ipydatagrid</a> 的示範</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>欄位和型別</h1>
+  <p class="sub">listings 有 75 欄，還有另外兩個檔案</p>
+  <svg class="art" viewBox="0 0 640 650" aria-hidden="true">
+    <path d="M10 594H630" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-pop" style="--d:0.1s"><path class="k" fill="#c6dcf3" d="M40 250H170V276H156V560H170V590H40V560H54V276H40Z"/><path d="M78 400V548M105 400V548M132 400V548" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle class="eye" cx="81.6" cy="316" r="7.7"/><circle class="eye" cx="128.4" cy="316" r="7.7"/><path d="M88.8 340.3q16.2 14.4 32.4 0" fill="none" stroke="#142b28" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><g><path class="k" fill="#1d5fae" d="M66 250V190H144V250Z"/><path d="M46 250H164" fill="none" stroke="#142b28" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><text x="105" y="238" font-size="44" font-weight="800" fill="#fff" text-anchor="middle">1</text></g><text x="105" y="634" font-size="30" font-weight="700" fill="#142b28" text-anchor="middle" font-family="JetBrains Mono,monospace">int64</text></g>
+    <g class="a-pop" style="--d:0.25s"><path class="k" fill="#f3dba8" d="M255 250H385V276H371V560H385V590H255V560H269V276H255Z"/><path d="M293 400V548M320 400V548M347 400V548" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle class="eye" cx="296.6" cy="316" r="7.7"/><circle class="eye" cx="343.4" cy="316" r="7.7"/><path class="eye" d="M302 337.6h36q-1.8 23.4 -18 23.4t-18 -23.4Z"/><g><path class="k" fill="#fff" d="M270 250Q270 176 320 176T370 250Z"/><text x="320" y="240" font-size="42" font-weight="800" fill="#a85a00" text-anchor="middle">.5</text><path d="M320 176v-16" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle class="k t" cx="320" cy="150" r="12" fill="#d98200"/></g><text x="320" y="634" font-size="30" font-weight="700" fill="#142b28" text-anchor="middle" font-family="JetBrains Mono,monospace">float64</text></g>
+    <g class="a-pop" style="--d:0.4s"><path class="k" fill="#bfe0d3" d="M470 250H600V276H586V560H600V590H470V560H484V276H470Z"/><path d="M508 400V548M535 400V548M562 400V548" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle class="eye" cx="511.6" cy="316" r="7.7"/><circle class="eye" cx="558.4" cy="316" r="7.7"/><path d="M513.4 345.7q7.2 -10.8 14.4 0t14.4 0t14.4 0" fill="none" stroke="#142b28" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><g><path class="k" fill="#ffd76a" d="M478 250L500 186L528 216L540 176L560 214L584 188L594 250Z"/><text x="536" y="252" font-size="44" font-weight="800" fill="#087d66" text-anchor="middle">“ ”</text></g><text x="535" y="634" font-size="30" font-weight="700" fill="#142b28" text-anchor="middle" font-family="JetBrains Mono,monospace">object</text></g>
+    <text x="602" y="120" font-size="84" font-weight="800" fill="#b3364a" text-anchor="middle">?</text>
+    <path d="M20 120H140M20 90H110" fill="none" stroke="#dbe8e2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">欄位和型別</p>
+  <h2>dtypes：中間的被 pandas 藏起來了</h2>
+  <div class="body fill" style="gap:10px">
+    <pre><code class="language-python">from rich import print
+# show dtypes of each column
+# there are too many columns, so by default pandas will not show all of them
+print(listings.dtypes)</code></pre>
+    <pre class="out s"><code>id                                                int64
+listing_url                                      object
+scrape_id                                         int64
+last_scraped                                     object
+source                                           object
+                                                 ...
+calculated_host_listings_count                    int64
+calculated_host_listings_count_entire_homes       int64
+calculated_host_listings_count_private_rooms      int64
+calculated_host_listings_count_shared_rooms       int64
+reviews_per_month                               float64
+Length: 75, dtype: object</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">欄位和型別</p>
+  <h2>有很多方法可以解決</h2>
+  <div class="body fill">
+    <div class="stack">
+      <div class="card green" style="padding:20px 34px 24px"><h4>1. 改顯示設定</h4>
+        <pre style="padding:18px 30px"><code class="language-python">pd.set_option('display.max_columns', 100)
+pd.set_option('display.max_rows', 100)</code></pre></div>
+      <div class="card blue" style="padding:20px 34px 24px"><h4>2. 把輸出轉成 dict</h4>
+        <pre style="padding:18px 30px"><code class="language-python">print(listings.dtypes.to_dict())</code></pre></div>
+      <div class="card amber" style="padding:20px 34px 24px"><h4>3. 用看表格的工具</h4>
+        <pre style="padding:18px 30px"><code class="language-python">listings_dtype = listings.dtypes
+listings_dtype    # then open it in Data Wrangler: 75 rows x 1 column</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">欄位和型別</p>
+  <h2>全部 75 欄：房源和房東</h2>
+  <div class="body fill">
+    <p class="row"><span class="tag blue">int64</span><span class="tag amber">float64</span><span class="tag">object（字串）</span></p>
+    <div class="card">
+      <h4>房源 (9)</h4>
+      <div class="chips">
+        <span class="i">id</span>
+        <span class="o">listing_url</span>
+        <span class="i">scrape_id</span>
+        <span class="o">last_scraped</span>
+        <span class="o">source</span>
+        <span class="o">name</span>
+        <span class="o">description</span>
+        <span class="o">neighborhood_overview</span>
+        <span class="o">picture_url</span>
+      </div>
+    </div>
+    <div class="card">
+      <h4>房東 (18)</h4>
+      <div class="chips">
+        <span class="i">host_id</span>
+        <span class="o">host_url</span>
+        <span class="o">host_name</span>
+        <span class="o">host_since</span>
+        <span class="o">host_location</span>
+        <span class="o">host_about</span>
+        <span class="o">host_response_time</span>
+        <span class="o">host_response_rate</span>
+        <span class="o">host_acceptance_rate</span>
+        <span class="o">host_is_superhost</span>
+        <span class="o">host_thumbnail_url</span>
+        <span class="o">host_picture_url</span>
+        <span class="o">host_neighbourhood</span>
+        <span class="i">host_listings_count</span>
+        <span class="i">host_total_listings_count</span>
+        <span class="o">host_verifications</span>
+        <span class="o">host_has_profile_pic</span>
+        <span class="o">host_identity_verified</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">欄位和型別</p>
+  <h2>全部 75 欄：地點、晚數和日期</h2>
+  <div class="body fill">
+    <p class="row"><span class="tag blue">int64</span><span class="tag amber">float64</span><span class="tag">object（字串）</span></p>
+    <div class="card">
+      <h4>地點和價格 (14)</h4>
+      <div class="chips">
+        <span class="o">neighbourhood</span>
+        <span class="o">neighbourhood_cleansed</span>
+        <span class="f">neighbourhood_group_cleansed</span>
+        <span class="f">latitude</span>
+        <span class="f">longitude</span>
+        <span class="o">property_type</span>
+        <span class="o">room_type</span>
+        <span class="i">accommodates</span>
+        <span class="f">bathrooms</span>
+        <span class="o">bathrooms_text</span>
+        <span class="f">bedrooms</span>
+        <span class="f">beds</span>
+        <span class="o">amenities</span>
+        <span class="o">price</span>
+      </div>
+    </div>
+    <div class="card">
+      <h4>晚數和可訂天數 (15)</h4>
+      <div class="chips">
+        <span class="i">minimum_nights</span>
+        <span class="i">maximum_nights</span>
+        <span class="i">minimum_minimum_nights</span>
+        <span class="i">maximum_minimum_nights</span>
+        <span class="i">minimum_maximum_nights</span>
+        <span class="i">maximum_maximum_nights</span>
+        <span class="f">minimum_nights_avg_ntm</span>
+        <span class="f">maximum_nights_avg_ntm</span>
+        <span class="f">calendar_updated</span>
+        <span class="o">has_availability</span>
+        <span class="i">availability_30</span>
+        <span class="i">availability_60</span>
+        <span class="i">availability_90</span>
+        <span class="i">availability_365</span>
+        <span class="o">calendar_last_scraped</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">欄位和型別</p>
+  <h2>全部 75 欄：評論和數量</h2>
+  <div class="body fill">
+    <p class="row"><span class="tag blue">int64</span><span class="tag amber">float64</span><span class="tag">object（字串）</span></p>
+    <div class="card">
+      <h4>評論和數量 (19)</h4>
+      <div class="chips">
+        <span class="i">number_of_reviews</span>
+        <span class="i">number_of_reviews_ltm</span>
+        <span class="i">number_of_reviews_l30d</span>
+        <span class="o">first_review</span>
+        <span class="o">last_review</span>
+        <span class="f">review_scores_rating</span>
+        <span class="f">review_scores_accuracy</span>
+        <span class="f">review_scores_cleanliness</span>
+        <span class="f">review_scores_checkin</span>
+        <span class="f">review_scores_communication</span>
+        <span class="f">review_scores_location</span>
+        <span class="f">review_scores_value</span>
+        <span class="f">license</span>
+        <span class="o">instant_bookable</span>
+        <span class="i">calculated_host_listings_count</span>
+        <span class="i">calculated_host_listings_count_entire_homes</span>
+        <span class="i">calculated_host_listings_count_private_rooms</span>
+        <span class="i">calculated_host_listings_count_shared_rooms</span>
+        <span class="f">reviews_per_month</span>
+      </div>
+    </div>
+    <div data-step="1" class="callout amber">再看一次上一頁的 <code>price</code>。價格應該是字串嗎？</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">欄位和型別</p>
+  <h2>字串欄位的 dtype 是 object</h2>
+  <div class="body fill">
+    <pre><code class="language-python"># string columns are of type object, we can convert them to string type if we want, e.g.
+string_columns = listings.select_dtypes(include='object').columns
+listings[string_columns] = listings[string_columns].astype('string')</code></pre>
+    <p>通常用 object 型別就夠了。其他套件，例如 Polars，預設就用字串型別：</p>
+    <pre><code class="language-python">import polars as pl
+print(pl.read_csv(data_root / 'listings.csv').dtypes[:10])</code></pre>
+    <pre class="out s"><code>[Int64, String, Int64, String, String, String, String, String, String, Int64]</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">欄位和型別</p>
+  <h2>載入 calendar.csv 和 reviews.csv</h2>
+  <div class="body">
+    <pre><code class="language-python"># let's load calendar.csv and reviews.csv
+calendar = pd.read_csv(data_root / 'calendar.csv')
+reviews = pd.read_csv(data_root / 'reviews.csv')
+# let's check the shape of the dataframes
+print("calendar shape: ", calendar.shape)
+print(calendar.dtypes.to_dict())
+print("reviews shape: ", reviews.shape)
+print(reviews.dtypes.to_dict())</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">欄位和型別</p>
+  <h2>calendar 有兩百萬列</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <div class="card green"><h4>calendar</h4><p class="big"><b>2,047,650</b> rows × 7 columns</p></div>
+        <pre class="out"><code>{
+    'listing_id': dtype('int64'),
+    'date': dtype('O'),
+    'available': dtype('O'),
+    'price': dtype('O'),
+    'adjusted_price': dtype('float64'),
+    'minimum_nights': dtype('int64'),
+    'maximum_nights': dtype('int64')
+}</code></pre>
+      </div>
+      <div class="stack">
+        <div class="card blue"><h4>reviews</h4><p class="big"><b>176,522</b> rows × 6 columns</p></div>
+        <pre class="out"><code>{
+    'listing_id': dtype('int64'),
+    'id': dtype('int64'),
+    'date': dtype('O'),
+    'reviewer_id': dtype('int64'),
+    'reviewer_name': dtype('O'),
+    'comments': dtype('O')
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">欄位和型別</p>
+  <h2>接下來呢？</h2>
+  <div class="body">
+    <p class="big">第一步完成了。拿到這些 DataFrame，接下來要做什麼？</p>
+    <p class="statement" data-step="1">我們要來<em>問問題！</em></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>問問題</h1>
+  <p class="sub">從 DataFrame 裡挖出知識和資訊</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M20 612H620" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(230 610) scale(1.12)"><ellipse class="k" cx="-58" cy="-22" rx="40" ry="24" fill="#142b28"/><ellipse class="k" cx="58" cy="-22" rx="40" ry="24" fill="#142b28"/><path class="k" fill="#fff" d="M0 -196C74 -196 88 -120 88 -76C88 -20 56 -4 0 -4C-56 -4 -88 -20 -88 -76C-88 -120 -74 -196 0 -196Z"/><path d="M-84 -120Q-60 -166 0 -166T84 -120Q78 -180 40 -192H-40Q-78 -180 -84 -120Z" fill="#142b28"/><circle class="k" cx="-70" cy="-306" r="28" fill="#142b28"/><circle class="k" cx="70" cy="-306" r="28" fill="#142b28"/><ellipse class="k" cx="0" cy="-246" rx="96" ry="82" fill="#fff"/><ellipse cx="-28" cy="-248" rx="22" ry="28" transform="rotate(28 -28 -248)" fill="#142b28"/><ellipse cx="48" cy="-248" rx="22" ry="28" transform="rotate(-28 48 -248)" fill="#142b28"/><circle cx="-24" cy="-252" r="9" fill="#fff"/><circle cx="44" cy="-252" r="9" fill="#fff"/><ellipse class="k t" cx="10" cy="-222" rx="11" ry="7" fill="#142b28"/><path d="M-3 -204h26" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 -160Q130 -160 156 -206" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M-74 -150Q-104 -110 -66 -80" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <path class="k" fill="#c39c62" d="M126 296Q140 214 240 208Q340 214 352 296Z"/><path d="M96 300Q240 268 384 300" fill="none" stroke="#142b28" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 300Q240 268 384 300" fill="none" stroke="#c39c62" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 268Q240 240 342 268" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M404 372L384 420" fill="none" stroke="#142b28" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="M404 372L384 420" fill="none" stroke="#e7c48d" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle class="k b" cx="446" cy="296" r="86" fill="#fff"/><circle cx="446" cy="296" r="80" fill="#edf4fc"/><text x="446" y="332" font-size="104" font-weight="800" fill="#b3364a" text-anchor="middle">?</text><path d="M394 262q14-26 40-32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-fade" style="--d:0.3s"><ellipse class="k t" cx="400" cy="580" rx="17" ry="11" fill="#93a9ba"/></g><g class="a-fade" style="--d:0.44999999999999996s"><ellipse class="k t" cx="446" cy="556" rx="17" ry="11" fill="#93a9ba"/></g><g class="a-fade" style="--d:0.6s"><ellipse class="k t" cx="492" cy="584" rx="17" ry="11" fill="#93a9ba"/></g><g class="a-fade" style="--d:0.75s"><ellipse class="k t" cx="538" cy="560" rx="17" ry="11" fill="#93a9ba"/></g><g class="a-fade" style="--d:0.8999999999999999s"><ellipse class="k t" cx="584" cy="586" rx="17" ry="11" fill="#93a9ba"/></g>
+    <g class="a-pop" style="--d:0.5s"><text x="540" y="170" font-size="76" font-weight="800" fill="#a85a00" text-anchor="middle">?</text><text x="590" y="250" font-size="48" font-weight="800" fill="#087d66" text-anchor="middle">?</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>資料裡有沒有奇怪的地方？</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card rose"><h4>無限大或缺失的資料</h4><p><code>NaN</code>、<code>inf</code>、空的格子</p></div>
+      <div class="card amber"><h4>不尋常的值</h4><p>大得離譜、小得離譜、沒解碼的文字、型別不對</p></div>
+      <div class="card violet"><h4>重複</h4><p>不該出現的重複列</p></div>
+    </div>
+    <div data-step="1" class="callout">這個過程叫做<em>資料清理 data cleaning</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>基本統計</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green stack"><h3>平均、標準差、中位數等等</h3><p><code>describe()</code></p></div>
+      <div class="card blue stack"><h3>有幾種不同的值？</h3><p><code>nunique()</code></p></div>
+      <div class="card amber stack"><h3>用 value counts 數一數</h3><p><code>value_counts()</code></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>欄位之間有沒有關係？</h2>
+  <div class="body fill">
+    <figure style="--h:480px">
+      <svg viewBox="0 0 1690 480" font-size="28" fill="#2b423e" role="img" aria-label="calendar 和 reviews 裡的 listing_id，對應到 listings 裡的 id">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker></defs>
+        <!-- calendar -->
+        <rect x="20" y="30" width="430" height="400" rx="18" fill="#fff" stroke="#c6dcf3" stroke-width="3"/>
+        <path d="M20 48a18 18 0 0 1 18-18H432a18 18 0 0 1 18 18V100H20z" fill="#edf4fc"/>
+        <text x="235" y="77" text-anchor="middle" font-size="32" font-weight="700" fill="#1d5fae">calendar</text>
+        <rect x="40" y="118" width="390" height="54" rx="10" fill="#eaf6f1"/>
+        <text x="60" y="155" font-weight="700" fill="#142b28">listing_id</text><text x="60" y="215">date</text><text x="60" y="265">available</text><text x="60" y="315">price</text><text x="60" y="365">…</text>
+        <!-- listings -->
+        <rect x="630" y="30" width="430" height="400" rx="18" fill="#fff" stroke="#bfe0d3" stroke-width="3"/>
+        <path d="M630 48a18 18 0 0 1 18-18H1042a18 18 0 0 1 18 18V100H630z" fill="#eaf6f1"/>
+        <text x="845" y="77" text-anchor="middle" font-size="32" font-weight="700" fill="#087d66">listings</text>
+        <rect x="650" y="118" width="390" height="54" rx="10" fill="#eaf6f1"/>
+        <text x="670" y="155" font-weight="700" fill="#142b28">id</text><text x="670" y="215">name</text><text x="670" y="265">room_type</text><text x="670" y="315">price</text><text x="670" y="365">…</text>
+        <!-- reviews -->
+        <rect x="1240" y="30" width="430" height="400" rx="18" fill="#fff" stroke="#f3dba8" stroke-width="3"/>
+        <path d="M1240 48a18 18 0 0 1 18-18H1652a18 18 0 0 1 18 18V100H1240z" fill="#fff7e6"/>
+        <text x="1455" y="77" text-anchor="middle" font-size="32" font-weight="700" fill="#a85a00">reviews</text>
+        <rect x="1260" y="118" width="390" height="54" rx="10" fill="#eaf6f1"/>
+        <text x="1280" y="155" font-weight="700" fill="#142b28">listing_id</text><text x="1280" y="215">id</text><text x="1280" y="265">date</text><text x="1280" y="315">comments</text><text x="1280" y="365">…</text>
+        <g stroke="#087d66" stroke-width="5" fill="none" marker-end="url(#ar)"><path d="M434 145H640"/><path d="M1256 145H1050"/></g>
+      </svg>
+    </figure>
+    <ul>
+      <li>有沒有意思一樣的欄位？calendar 和 reviews 裡的 <code>listing_id</code>，看起來就是 listings 裡的 <code>id</code>。</li>
+      <li>有沒有 <code>listing_id</code> 不在 <code>listings.id</code> 裡？</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>首先，拿掉用不到的欄位</h2>
+  <div class="body fill">
+    <pre><code class="language-python"># remove some columns that are not useful
+for k in ['listing_url', 'scrape_id', 'source', 'last_scraped', 'picture_url']:
+    if k in listings.columns:
+        del listings[k]
+listings.head()</code></pre>
+    <table class="df">
+      <tr><th></th><th>id</th><th>name</th><th>description</th><th>neighborhood_overview</th></tr>
+      <tr><td>0</td><td>1152489199286926244</td><td>中華路西門町商圈優質房源</td><td>Stay in this centrally located place for easy …</td><td class="nan">NaN</td></tr>
+      <tr><td>1</td><td>983231432200751416</td><td>Cozy Room D @ Linguang MRT 2 mins</td><td>Keep it simple at this peaceful and centrally-…</td><td class="nan">NaN</td></tr>
+      <tr><td>2</td><td>904948491486302171</td><td>短期月租/台大醫院/西門/北車</td><td>It is very convenient to stay here in the cent…</td><td class="nan">NaN</td></tr>
+    </table>
+    <p class="muted">有了 <code>if</code>，這個 cell 跑兩次也不會出錯。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>Fancy indexing：只看有興趣的欄位</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:50px">
+      <div class="stack">
+        <pre><code class="language-python">listings[['room_type', 'accommodates']]</code></pre>
+        <p>給一串欄位名稱（<em>list</em>），會得到比較小的 DataFrame。只給一個名稱，會得到 Series。</p>
+      </div>
+      <table class="df tight" style="font-size:28px">
+        <tr><th></th><th>room_type</th><th class="r">accommodates</th></tr>
+        <tr><td>0</td><td>Entire home/apt</td><td class="r">4</td></tr>
+        <tr><td>1</td><td>Private room</td><td class="r">2</td></tr>
+        <tr><td>2</td><td>Entire home/apt</td><td class="r">5</td></tr>
+        <tr><td>3</td><td>Entire home/apt</td><td class="r">2</td></tr>
+        <tr><td>4</td><td>Entire home/apt</td><td class="r">1</td></tr>
+        <tr><td>…</td><td>…</td><td class="r">…</td></tr>
+        <tr><td>5605</td><td>Entire home/apt</td><td class="r">2</td></tr>
+        <tr><td>5606</td><td>Entire home/apt</td><td class="r">8</td></tr>
+        <tr><td>5607</td><td>Entire home/apt</td><td class="r">3</td></tr>
+        <tr><td>5608</td><td>Private room</td><td class="r">2</td></tr>
+        <tr><td>5609</td><td>Entire home/apt</td><td class="r">8</td></tr>
+        <tr><td colspan="3">5610 rows × 2 columns</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>loc：用 label 選列和欄</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:50px">
+      <div class="stack">
+        <pre class="s"><code class="language-python"># use loc to select rows and columns
+listings.loc[100:110, ['room_type', 'accommodates']]</code></pre>
+        <div class="callout">Label 100 到 110，<em>頭尾都算</em>：11 列。</div>
+      </div>
+      <table class="df tight" style="font-size:28px">
+        <tr><th></th><th>room_type</th><th class="r">accommodates</th></tr>
+        <tr><td>100</td><td>Private room</td><td class="r">2</td></tr>
+        <tr><td>101</td><td>Entire home/apt</td><td class="r">2</td></tr>
+        <tr><td>102</td><td>Entire home/apt</td><td class="r">4</td></tr>
+        <tr><td>103</td><td>Private room</td><td class="r">2</td></tr>
+        <tr><td>104</td><td>Entire home/apt</td><td class="r">6</td></tr>
+        <tr><td>105</td><td>Entire home/apt</td><td class="r">5</td></tr>
+        <tr><td>106</td><td>Shared room</td><td class="r">2</td></tr>
+        <tr><td>107</td><td>Entire home/apt</td><td class="r">2</td></tr>
+        <tr><td>108</td><td>Entire home/apt</td><td class="r">2</td></tr>
+        <tr><td>109</td><td>Entire home/apt</td><td class="r">12</td></tr>
+        <tr><td>110</td><td>Entire home/apt</td><td class="r">2</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>iloc：用位置選列和欄</h2>
+  <div class="body fill">
+    <pre class="l"><code class="language-python">listings.iloc[100:110, 5:8]</code></pre>
+    <table class="df">
+      <tr><th></th><th>name</th><th>description</th><th>neighborhood_overview</th></tr>
+      <tr><td>100</td><td>全新套房/松山機場/中山國中捷運站/一張大床(one double bed)</td><td class="nan">NaN</td><td class="nan">NaN</td></tr>
+      <tr><td>101</td><td>H54/Lift/WiFi/Ximending/350mToBeimenStation</td><td>Route:&lt;br /&gt;1. Take the Airport metro to Taipe…</td><td class="nan">NaN</td></tr>
+      <tr><td>102</td><td>225B 位於2樓的獨立房源 整層使用 巷內非常安靜 走路到饒河夜市 松山車站…</td><td>You're welcome to review the highlights below&lt;…</td><td class="nan">NaN</td></tr>
+      <tr><td>…</td><td></td><td></td><td></td></tr>
+    </table>
+    <div data-step="1" class="callout">和 Python 的 slice 一樣，<em>不含</em>最後一個，所以是 10 列、3 欄。</div>
+    <p class="src">欄的位置依原本的 75 欄來算，也就是拿掉那五欄之前</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>誰的房源最多？</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:44px">
+      <div class="stack">
+        <pre><code class="language-python"># who has most number of listings
+(listings[['host_id', 'host_name']]
+         .value_counts()
+         .sort_values(ascending=False)
+         .head(40)
+)</code></pre>
+        <p>用小括號把整串包起來，每一步就可以自己一行。</p>
+      </div>
+      <figure style="--h:560px">
+        <svg viewBox="0 0 850 550" font-size="28" fill="#2b423e" role="img" aria-label="每個房東的房源數，前八名">
+        <rect x="150" y="20" width="608" height="44" rx="6" fill="#087d66"/><text x="130" y="51" text-anchor="end">房東 1</text><text x="773" y="51" font-weight="700" fill="#142b28">98</text>
+        <rect x="150" y="86" width="440" height="44" rx="6" fill="#087d66"/><text x="130" y="117" text-anchor="end">房東 2</text><text x="605" y="117" font-weight="700" fill="#142b28">71</text>
+        <rect x="150" y="152" width="372" height="44" rx="6" fill="#087d66"/><text x="130" y="183" text-anchor="end">房東 3</text><text x="537" y="183" font-weight="700" fill="#142b28">60</text>
+        <rect x="150" y="218" width="347" height="44" rx="6" fill="#087d66"/><text x="130" y="249" text-anchor="end">房東 4</text><text x="512" y="249" font-weight="700" fill="#142b28">56</text>
+        <rect x="150" y="284" width="341" height="44" rx="6" fill="#087d66"/><text x="130" y="315" text-anchor="end">房東 5</text><text x="506" y="315" font-weight="700" fill="#142b28">55</text>
+        <rect x="150" y="350" width="279" height="44" rx="6" fill="#087d66"/><text x="130" y="381" text-anchor="end">房東 6</text><text x="444" y="381" font-weight="700" fill="#142b28">45</text>
+        <rect x="150" y="416" width="273" height="44" rx="6" fill="#087d66"/><text x="130" y="447" text-anchor="end">房東 7</text><text x="438" y="447" font-weight="700" fill="#142b28">44</text>
+        <rect x="150" y="482" width="254" height="44" rx="6" fill="#087d66"/><text x="130" y="513" text-anchor="end">房東 8</text><text x="419" y="513" font-weight="700" fill="#142b28">41</text>
+        </svg>
+        <figcaption>每個房東的房源數，40 名裡的前 8 名</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>同一個 host_id 會有不同的名字嗎？</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># List the number of unique host_id
+unique_host_ids = listings['host_id'].nunique()
+print(f"Number of unique host_id: {unique_host_ids}")
+
+# Drop duplicates for host_id and host_name
+unique_hosts = listings[['host_id', 'host_name']].drop_duplicates()
+
+# Check if one host_id is associated with different host_name
+host_name_conflicts = unique_hosts.groupby('host_id').size().reset_index(name='count')
+conflicting_hosts = host_name_conflicts[host_name_conflicts['count'] > 1]</code></pre>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>nunique</h4><p>數一數有幾個不同的 id</p></div>
+      <div class="card blue"><h4>drop_duplicates</h4><p>每組 (id, name) 只留一列</p></div>
+      <div class="card amber"><h4>groupby + size</h4><p>超過一列，就表示有衝突</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>不會：每個 host_id 只有一個名字</h2>
+  <div class="body">
+    <pre><code class="language-python">if not conflicting_hosts.empty:
+    print("There are host_id(s) associated with different host_name(s):")
+    print(conflicting_hosts)
+else:
+    print("No host_id is associated with different host_name.")</code></pre>
+    <pre data-step="1" class="out"><code>Number of unique host_id: 1353
+
+No host_id is associated with different host_name.</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>不同的房東會同名嗎？</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># Are there different hosts (identified by host_id) with the same name?
+# Drop duplicates based on host_id
+unique_hosts = listings[['host_id', 'host_name']].drop_duplicates()
+
+# Check if there are different hosts (identified by host_id) with the same name
+host_name_counts = unique_hosts['host_name'].value_counts()</code></pre>
+    <div data-step="1" class="cols" style="--n:5;gap:20px">
+      <div class="card green center"><div class="num">10</div><p>James</p></div>
+      <div class="card center"><div class="num" style="font-size:80px;line-height:109px">7</div><p>Eric</p></div>
+      <div class="card center" style="grid-column:span 2"><div class="num" style="font-size:80px;line-height:109px">6</div><p>Amy、Jack、Anna、Jenny、Paul</p></div>
+      <div class="card center"><div class="num" style="font-size:80px;line-height:109px">5</div><p>Sally、<br>David、Grace</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>最常見的房東名字是哪一個？</h2>
+  <div class="body">
+    <pre><code class="language-python"># who is associated with the most popular host name?
+most_popular_host_name = host_name_counts.idxmax()
+print(unique_hosts.query('host_name == @most_popular_host_name'))</code></pre>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>結果</h4><p>10 列：十個 <code>host_id</code>，都叫 James。</p></div>
+      <div class="card blue"><h4>在 <code>query</code> 裡</h4><p><code>@name</code> 是外面的 Python 變數。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">問問題</p>
+  <h2>房東住在哪裡？</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1.05fr 1.4fr;gap:44px">
+      <div class="stack" style="justify-content:center">
+        <pre class="s"><code class="language-python"># Where are the hosts located?
+(listings['host_location']
+      .value_counts()
+      .sort_values(ascending=False)
+      .head(40))</code></pre>
+        <p>同一個城市，寫法不同：「Taipei City, Taiwan」和「Taipei, Taiwan」分開計算。</p>
+      </div>
+      <div class="cols" style="gap:28px">
+        <table class="df" style="font-size:27px">
+          <tr><th>host_location</th><th class="r">count</th></tr>
+          <tr><td>Taipei City, Taiwan</td><td class="r">1819</td></tr>
+          <tr><td>Taiwan</td><td class="r">792</td></tr>
+          <tr><td>Taipei, Taiwan</td><td class="r">717</td></tr>
+          <tr><td>New Taipei City, Taiwan</td><td class="r">246</td></tr>
+          <tr><td>Los Angeles, CA</td><td class="r">83</td></tr>
+          <tr><td>Taichung City, Taiwan</td><td class="r">48</td></tr>
+          <tr><td>Hong Kong</td><td class="r">37</td></tr>
+        </table>
+        <table class="df" style="font-size:27px">
+          <tr><th>host_location</th><th class="r">count</th></tr>
+          <tr><td>Taoyuan, Taiwan</td><td class="r">29</td></tr>
+          <tr><td>Singapore</td><td class="r">23</td></tr>
+          <tr><td>Vancouver, Canada</td><td class="r">23</td></tr>
+          <tr><td>Hsinchu, Taiwan</td><td class="r">20</td></tr>
+          <tr><td>Taoyuan District, Taiwan</td><td class="r">20</td></tr>
+          <tr><td>Telford, United Kingdom</td><td class="r">15</td></tr>
+          <tr><td>…</td><td></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">5</p>
+  <h1>評論分數</h1>
+  <p class="sub">統計、直方圖、密度</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#c6dcf3" d="M110 350C160.4 350 180 388 180 435.5V523.2Q180 540 161.8 540H58.2Q40 540 40 523.2V435.5C40 388 59.6 350 110 350Z"/><circle class="eye" cx="87.2" cy="414.6" r="7.4"/><circle class="eye" cx="132.8" cy="414.6" r="7.4"/><path d="M94.2 438.2q15.8 14 31.5 0" fill="none" stroke="#142b28" stroke-width="5.25" stroke-linecap="round" stroke-linejoin="round"/><g class="a-pop" style="--d:0.1s"><path d="M154 440V330" fill="none" stroke="#142b28" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 440V330" fill="none" stroke="#e7c48d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle class="k" cx="154" cy="280" r="58" fill="#fff"/><text x="154" y="296" font-size="46" font-weight="800" fill="#b3364a" text-anchor="middle">5.0</text></g>
+    <path class="k" fill="#bfe0d3" d="M310 350C360.4 350 380 388 380 435.5V523.2Q380 540 361.8 540H258.2Q240 540 240 523.2V435.5C240 388 259.6 350 310 350Z"/><circle class="eye" cx="287.2" cy="414.6" r="7.4"/><circle class="eye" cx="332.8" cy="414.6" r="7.4"/><path class="eye" d="M292.5 435.6h35q-1.8 22.8 -17.5 22.8t-17.5 -22.8Z"/><g class="a-pop" style="--d:0.3s"><path d="M354 440V330" fill="none" stroke="#142b28" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M354 440V330" fill="none" stroke="#e7c48d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle class="k" cx="354" cy="280" r="58" fill="#fff"/><text x="354" y="296" font-size="46" font-weight="800" fill="#b3364a" text-anchor="middle">4.9</text></g>
+    <path class="k" fill="#f3dba8" d="M510 350C560.4 350 580 388 580 435.5V523.2Q580 540 561.8 540H458.2Q440 540 440 523.2V435.5C440 388 459.6 350 510 350Z"/><circle class="eye" cx="487.2" cy="414.6" r="7.4"/><circle class="eye" cx="532.8" cy="414.6" r="7.4"/><path d="M494.2 438.2q15.8 14 31.5 0" fill="none" stroke="#142b28" stroke-width="5.25" stroke-linecap="round" stroke-linejoin="round"/><g class="a-pop" style="--d:0.5s"><path d="M554 440V330" fill="none" stroke="#142b28" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M554 440V330" fill="none" stroke="#e7c48d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle class="k" cx="554" cy="280" r="58" fill="#fff"/><text x="554" y="296" font-size="46" font-weight="800" fill="#b3364a" text-anchor="middle">5.0</text></g>
+    <rect class="k" x="24" y="500" width="592" height="112" rx="16" fill="#e7c48d"/>
+    <path class="k t" fill="#ffd76a" d="M150 529L157 546.4L175.7 547.7L161.3 559.7L165.9 577.8L150 567.9L134.1 577.8L138.7 559.7L124.3 547.7L143 546.4Z"/><path class="k t" fill="#ffd76a" d="M235 529L242 546.4L260.7 547.7L246.3 559.7L250.9 577.8L235 567.9L219.1 577.8L223.7 559.7L209.3 547.7L228 546.4Z"/><path class="k t" fill="#ffd76a" d="M320 529L327 546.4L345.7 547.7L331.3 559.7L335.9 577.8L320 567.9L304.1 577.8L308.7 559.7L294.3 547.7L313 546.4Z"/><path class="k t" fill="#ffd76a" d="M405 529L412 546.4L430.7 547.7L416.3 559.7L420.9 577.8L405 567.9L389.1 577.8L393.7 559.7L379.3 547.7L398 546.4Z"/><path class="k t" fill="#ffd76a" d="M490 529L497 546.4L515.7 547.7L501.3 559.7L505.9 577.8L490 567.9L474.1 577.8L478.7 559.7L464.3 547.7L483 546.4Z"/>
+    <path d="M10 612H630" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-pop" style="--d:0.6s"><path class="k t" fill="#ffd76a" d="M90 84L96.7 100.7L114.7 102L100.9 113.5L105.3 131L90 121.4L74.7 131L79.1 113.5L65.3 102L83.3 100.7Z"/></g><g class="a-pop" style="--d:0.7s"><path class="k t" fill="#ffd76a" d="M320 46L328.8 67.9L352.3 69.5L334.2 84.6L340 107.5L320 95L300 107.5L305.8 84.6L287.7 69.5L311.2 67.9Z"/></g><g class="a-pop" style="--d:0.8s"><path class="k t" fill="#ffd76a" d="M560 96L566.2 111.5L582.8 112.6L570 123.3L574.1 139.4L560 130.6L545.9 139.4L550 123.3L537.2 112.6L553.8 111.5Z"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">評論分數</p>
+  <h2>用字首找出欄位</h2>
+  <div class="body">
+    <pre><code class="language-python"># check columns related to review_scores
+review_columns = [k for k in listings.columns if k.startswith('review_scores')]
+print(review_columns)</code></pre>
+    <pre class="out"><code>[
+    'review_scores_rating',
+    'review_scores_accuracy',
+    'review_scores_cleanliness',
+    'review_scores_checkin',
+    'review_scores_communication',
+    'review_scores_location',
+    'review_scores_value'
+]</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">評論分數</p>
+  <h2>describe：大家的分數都很高</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># check the statistics of review_scores columns
+listings[review_columns].describe()</code></pre>
+    <table class="df tight" style="font-size:25px">
+      <tr><th></th><th class="r">rating</th><th class="r">accuracy</th><th class="r">cleanliness</th><th class="r">checkin</th><th class="r">communication</th><th class="r">location</th><th class="r">value</th></tr>
+      <tr><td>count</td><td class="r">4600</td><td class="r">4594</td><td class="r">4593</td><td class="r">4594</td><td class="r">4594</td><td class="r">4594</td><td class="r">4594</td></tr>
+      <tr><td>mean</td><td class="r">4.705</td><td class="r">4.738</td><td class="r">4.649</td><td class="r">4.806</td><td class="r">4.855</td><td class="r">4.819</td><td class="r">4.652</td></tr>
+      <tr><td>std</td><td class="r">0.388</td><td class="r">0.382</td><td class="r">0.428</td><td class="r">0.336</td><td class="r">0.297</td><td class="r">0.269</td><td class="r">0.404</td></tr>
+      <tr><td>min</td><td class="r">1.000</td><td class="r">1.000</td><td class="r">1.000</td><td class="r">1.000</td><td class="r">1.000</td><td class="r">1.000</td><td class="r">1.000</td></tr>
+      <tr><td>25%</td><td class="r">4.610</td><td class="r">4.670</td><td class="r">4.530</td><td class="r">4.760</td><td class="r">4.830</td><td class="r">4.750</td><td class="r">4.550</td></tr>
+      <tr><td>50%</td><td class="r">4.800</td><td class="r">4.830</td><td class="r">4.750</td><td class="r">4.890</td><td class="r">4.940</td><td class="r">4.890</td><td class="r">4.740</td></tr>
+      <tr><td>75%</td><td class="r">4.950</td><td class="r">4.970</td><td class="r">4.920</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">4.880</td></tr>
+      <tr><td>max</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td><td class="r">5.000</td></tr>
+    </table>
+    <p class="src">欄位名稱省略字首 review_scores_，數值取到小數第 3 位</p>
+    <p>大部分欄位的中位數在 4.8 左右或更高。<b>rating</b> 拿到 4.6，已經是倒數四分之一。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">評論分數</p>
+  <h2>評論分數的直方圖</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># plot histograms of review scores
+import matplotlib.pyplot as plt
+plt.hist(listings[review_columns], label=review_columns, bins=10)
+plt.legend();</code></pre>
+    <figure style="--h:528px"><img src="img/review-hist.svg" alt="七種評論分數的直方圖，從 1 到 5：幾乎所有房源都在 4.6 到 5 之間"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">評論分數</p>
+  <h2>Kernel density estimation 核密度估計</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python"># The code performs Kernel Density Estimation on non-NaN values
+# of specified columns and plots the results.
+import scipy.stats as stats
+import numpy as np
+
+# Generate 101 evenly spaced numbers between 1 and 5
+x = np.linspace(1, 5, 101)
+
+# Iterate over each column in review_columns
+for k in review_columns:
+    # Perform KDE on the non-NaN values of the column
+    y = stats.gaussian_kde(listings[k].dropna())
+
+    # Plot the KDE result against the x values
+    plt.plot(x, y(x), label=k)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">評論分數</p>
+  <h2>密度曲線比較好比較</h2>
+  <div class="body fill">
+    <figure style="--h:680px"><img src="img/review-kde.svg" alt="七種評論分數的密度曲線，都在 4.5 到 5 之間急速上升">
+      <figcaption>Communication 的尖峰最尖，靠近 5。Value 的尖峰早一點，大約在 4.8。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">6</p>
+  <h1>價格</h1>
+  <p class="sub">先清理欄位，再懷疑數字</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M20 612H620" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M330 230V604M600 230V604" fill="none" stroke="#142b28" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect class="k" x="324" y="292" width="284" height="34" rx="8" fill="#e7c48d"/>
+    <rect class="k" x="324" y="480" width="284" height="34" rx="8" fill="#e7c48d"/>
+    <rect class="k" x="336" y="258" width="262" height="40" rx="14" fill="#c6dcf3"/>
+    <rect class="k" x="336" y="446" width="262" height="40" rx="14" fill="#f2c9cf"/>
+    <ellipse class="k t" cx="368" cy="256" rx="30" ry="20" fill="#fff"/>
+    <ellipse class="k t" cx="368" cy="444" rx="30" ry="20" fill="#fff"/>
+    <path d="M560 326V480M528 326V480M528 364H560M528 402H560M528 440H560" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-pop" style="--d:0.3s"><g transform="rotate(-6 470 140)"><path class="k" fill="#ffd76a" d="M380 80H606V196H380L330 138Z"/><circle class="k t" cx="366" cy="138" r="12" fill="#fff"/><text x="488" y="154" font-size="42" font-weight="800" fill="#b3364a" text-anchor="middle">$800,000</text></g><path d="M362 140Q332 170 336 224" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(160 610) scale(1.05)"><ellipse class="k" cx="-58" cy="-22" rx="40" ry="24" fill="#142b28"/><ellipse class="k" cx="58" cy="-22" rx="40" ry="24" fill="#142b28"/><path class="k" fill="#fff" d="M0 -196C74 -196 88 -120 88 -76C88 -20 56 -4 0 -4C-56 -4 -88 -20 -88 -76C-88 -120 -74 -196 0 -196Z"/><path d="M-84 -120Q-60 -166 0 -166T84 -120Q78 -180 40 -192H-40Q-78 -180 -84 -120Z" fill="#142b28"/><circle class="k" cx="-70" cy="-306" r="28" fill="#142b28"/><circle class="k" cx="70" cy="-306" r="28" fill="#142b28"/><ellipse class="k" cx="0" cy="-246" rx="96" ry="82" fill="#fff"/><ellipse cx="-26" cy="-248" rx="22" ry="28" transform="rotate(28 -26 -248)" fill="#142b28"/><ellipse cx="50" cy="-248" rx="22" ry="28" transform="rotate(-28 50 -248)" fill="#142b28"/><circle cx="-22" cy="-252" r="9" fill="#fff"/><circle cx="46" cy="-252" r="9" fill="#fff"/><ellipse class="k t" cx="12" cy="-222" rx="11" ry="7" fill="#142b28"/><ellipse class="eye" cx="12" cy="-200" rx="8" ry="10"/><path d="M70 -160Q116 -186 92 -224" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 -160Q-116 -186 -92 -224" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <path d="M42 220l-22-20M60 190l-10-28M286 210l20-18" fill="none" stroke="#d98200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">價格</p>
+  <h2>看不到價格的統計。為什麼？</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">coordinate_columns = ['latitude', 'longitude']
+price_columns = ['price']
+# check the statistics of coordinate columns and price columns
+print(listings[coordinate_columns+price_columns].describe())
+# the price statistics is not showing, why?</code></pre>
+    <pre class="out s"><code>          latitude    longitude
+count  5610.000000  5610.000000
+mean     25.044914   121.530097
+std       0.018386     0.024151
+min      24.983430   121.464840
+25%      25.035930   121.507765
+50%      25.043820   121.524600
+75%      25.049639   121.546803
+max      25.152680   121.621450</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">價格</p>
+  <h2>「$1,552.00」這種價格是字串</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;gap:50px">
+      <div class="stack">
+        <pre class="l"><code class="language-python"># Check the price column
+print(listings['price'].head())</code></pre>
+        <pre class="out l"><code>0          NaN
+1        $5.00
+2          NaN
+3    $1,552.00
+4    $3,688.00
+Name: price, dtype: object</code></pre>
+      </div>
+      <div class="card amber stack">
+        <h3>這不是數字</h3>
+        <p>值裡面有錢號和逗號。</p>
+        <p><code>describe()</code> 跳過這一欄，因為它不是數值。</p>
+        <p>我們得清理一下。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">價格</p>
+  <h2>拿掉「$」和「,」，再轉成 float</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr;gap:44px">
+      <pre><code class="language-python">listings['price'] = (
+    listings['price']
+        .str
+        .replace(r'[\$,]', '', regex=True)
+        .astype(float))
+print(listings['price'].head())</code></pre>
+      <pre class="out"><code>0       NaN
+1       5.0
+2       NaN
+3    1552.0
+4    3688.0
+Name: price, dtype: float64</code></pre>
+    </div>
+    <p>正規表示式 <code>[\$,]</code> 對應一個字元：錢號或逗號。</p>
+    <canvas data-demo="strip" width="1690" height="200" role="img" aria-label="五個價格裡的錢號和逗號掉下來，字串再變成 float"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">價格</p>
+  <h2>現在看得到統計了</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2;gap:50px">
+      <div class="stack">
+        <pre class="s"><code class="language-python"># now we can see the statistics of price column
+print(listings['price'].describe())</code></pre>
+        <pre class="out"><code>count      5190.000000
+mean       3063.493834
+std       13966.489122
+min           4.000000
+25%        1250.000000
+50%        1946.500000
+75%        3199.000000
+max      800000.000000
+Name: price, dtype: float64</code></pre>
+      </div>
+      <div class="stack">
+        <div data-step="1" class="card rose"><h4>max</h4><div class="num rose">800,000</div><p>住一晚？</p></div>
+        <div data-step="2" class="card amber"><h4>min</h4><div class="num amber">4</div><p>比一份點心還便宜？</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">價格</p>
+  <h2>看看最貴和最便宜的</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">from IPython.display import display
+# Set columns to display
+info_columns = ['name', 'price', 'neighbourhood', 'room_type', 'property_type',
+                'accommodates', 'review_scores_rating']
+# See the most expensive listings
+most_expensive_listings = listings.nlargest(10, 'price')
+display(
+    most_expensive_listings[info_columns]
+)
+# See the cheapest listings
+cheapest_listings = listings.nsmallest(10, 'price')
+display(
+    cheapest_listings[info_columns]
+)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">價格</p>
+  <h2>最貴的房源</h2>
+  <div class="body">
+    <table class="df">
+      <tr><th></th><th>name</th><th class="r">price</th><th>neighbourhood</th><th>room_type</th><th>property_type</th></tr>
+      <tr><td>2026</td><td>Taipei NTU Green Room 2F-1</td><td class="r rose"><b class="rose">800000.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>1113</td><td>市府捷運站Metro TaipeiCityHall Bunk bed</td><td class="r"><b class="rose">325510.0</b></td><td>Xinyi District, Taipei, Taiwan</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>272</td><td>Test Loft</td><td class="r"><b class="rose">279000.0</b></td><td class="nan">NaN</td><td>Shared room</td><td>Shared room in rental unit</td></tr>
+      <tr><td>4840</td><td>One night with 書道</td><td class="r"><b class="rose">250000.0</b></td><td class="nan">NaN</td><td>Shared room</td><td>Shared room in home</td></tr>
+      <tr><td>1193</td><td>市府捷運站Metro Taipei CityHall bunk bed</td><td class="r"><b class="rose">233019.0</b></td><td>信義區 Xinyi District, Taipei, Taiwan</td><td>Private room</td><td>Private room in rental unit</td></tr>
+    </table>
+    <div data-step="1" class="callout rose">上下舖，還有一間「Test Loft」：這些價格不合理。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">價格</p>
+  <h2>最便宜的房源</h2>
+  <div class="body fill">
+    <table class="df">
+      <tr><th></th><th>name</th><th class="r">price</th><th>neighbourhood</th><th>room_type</th><th>property_type</th></tr>
+      <tr><td>3304</td><td>Tpe 101 Room H @ Taipei 101 MRT</td><td class="r"><b class="amber">4.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>3926</td><td>Tpe 101 Room B @ Taipei 101 MRT</td><td class="r"><b class="amber">4.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>4317</td><td>Room 3C @ LiuZhangLi MRT (3 min)</td><td class="r"><b class="amber">4.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>1</td><td>Cozy Room D @ Linguang MRT 2 mins</td><td class="r"><b class="amber">5.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>2708</td><td>Room 3B @ LiuZhangLi MRT(3 min)</td><td class="r"><b class="amber">5.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>3382</td><td>Simple Room @ Longshan MRT - Room E</td><td class="r"><b class="amber">5.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>4852</td><td>Great Room B @ ZhongShan MRT (9 min walk)</td><td class="r"><b class="amber">5.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+    </table>
+    <div data-step="1" class="callout amber">一晚四、五塊錢。這些數字看起來像什麼？</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">價格</p>
+  <h2>先假設，再驗證</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card amber stack">
+        <h4>假設</h4>
+        <p class="big">這些低得離譜的價格，看起來是<b>評論分數</b>放錯欄位了。</p>
+      </div>
+      <div data-step="1" class="card green stack">
+        <h4>驗證</h4>
+        <p class="big">評論分數最高是 5。有沒有價格在 <b>10 到 100</b> 之間？</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">價格</p>
+  <h2>10 到 100 之間還有幾筆</h2>
+  <div class="body">
+    <pre><code class="language-python">listings.query('price > 10 and price &lt; 100')[info_columns]</code></pre>
+    <table class="df">
+      <tr><th></th><th>name</th><th class="r">price</th><th>neighbourhood</th><th>room_type</th><th>property_type</th></tr>
+      <tr><td>97</td><td>Tpe main station (4 mins walk) Room A</td><td class="r"><b>75.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>1009</td><td>Tpe 101 Room D @ Taipei 101 MRT</td><td class="r"><b>81.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>4936</td><td>Taipei 101 MRT (5 min) Room C</td><td class="r"><b>91.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+      <tr><td>5393</td><td>Tpe main station (4 mins walk) Room B</td><td class="r"><b>91.0</b></td><td class="nan">NaN</td><td>Private room</td><td>Private room in rental unit</td></tr>
+    </table>
+    <div data-step="1" class="callout">所以價格太低還有別的原因。後面的分析要<em>排除太低或太高的價格</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">價格</p>
+  <h2>依 room type 和 property type 統計</h2>
+  <div class="body fill" style="gap:22px">
+    <pre class="s" style="padding:16px 34px;line-height:1.4"><code class="language-python" style="line-height:1.4"># check statistics of price by different room_type and property_type
+# and should omit price greater than 30000 and less than 300
+# to get more reasonable statistics
+statistics = (listings
+              .query('price > 300 and price &lt; 30000')
+              .groupby(['room_type', 'property_type'])['price']
+              .describe())
+# list only types with more than 30 listings and sort by mean price
+statistics[statistics['count'] > 30].sort_values('mean')</code></pre>
+    <p class="row"><span class="tag">query</span> 篩選列 <span class="tag blue">groupby</span> 用兩個 key 分組 <span class="tag amber">describe</span> 算每組的統計</p>
+    <canvas data-demo="groups" width="1690" height="304" role="img" aria-label="抽出 15 筆房源：拿掉價格超出範圍的列，其他的依 room type 分組，每組算出筆數和平均"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">價格</p>
+  <h2>Shared room 最便宜，整間出租最貴</h2>
+  <div class="body fill">
+    <table class="df tight" style="font-size:27px">
+      <tr><th>room_type</th><th>property_type</th><th class="r">count</th><th class="r">mean</th><th class="r">std</th><th class="r">min</th></tr>
+      <tr><td><span class="amber">Shared room</span></td><td>Shared room in rental unit</td><td class="r">139</td><td class="r"><b>864.76</b></td><td class="r">1963.93</td><td class="r">306</td></tr>
+      <tr><td><span class="blue">Private room</span></td><td>Private room in condo</td><td class="r">105</td><td class="r"><b>1349.28</b></td><td class="r">792.55</td><td class="r">380</td></tr>
+      <tr><td><span class="amber">Shared room</span></td><td>Shared room in hostel</td><td class="r">43</td><td class="r"><b>1368.42</b></td><td class="r">1890.74</td><td class="r">379</td></tr>
+      <tr><td><span class="blue">Private room</span></td><td>Private room in rental unit</td><td class="r">777</td><td class="r"><b>1388.60</b></td><td class="r">1571.17</td><td class="r">350</td></tr>
+      <tr><td><span class="blue">Private room</span></td><td>Private room in home</td><td class="r">77</td><td class="r"><b>1682.78</b></td><td class="r">1478.90</td><td class="r">330</td></tr>
+      <tr><td><span class="blue">Private room</span></td><td>Room in hotel</td><td class="r">58</td><td class="r"><b>2452.78</b></td><td class="r">1186.40</td><td class="r">1066</td></tr>
+      <tr><td><span class="green">Entire home/apt</span></td><td>Entire loft</td><td class="r">155</td><td class="r"><b>2520.85</b></td><td class="r">1228.97</td><td class="r">1000</td></tr>
+      <tr><td><span class="blue">Private room</span></td><td>Private room in bed and breakfast</td><td class="r">34</td><td class="r"><b>2735.21</b></td><td class="r">1533.09</td><td class="r">714</td></tr>
+      <tr><td><span class="green">Entire home/apt</span></td><td>Entire rental unit</td><td class="r">2542</td><td class="r"><b>2843.07</b></td><td class="r">2096.52</td><td class="r">308</td></tr>
+      <tr><td><span class="green">Entire home/apt</span></td><td>Entire condo</td><td class="r">556</td><td class="r"><b>3321.72</b></td><td class="r">2150.09</td><td class="r">599</td></tr>
+      <tr><td><span class="green">Entire home/apt</span></td><td>Minsu</td><td class="r">54</td><td class="r"><b>3437.31</b></td><td class="r">2533.03</td><td class="r">890</td></tr>
+      <tr><td><span class="green">Entire home/apt</span></td><td>Entire home</td><td class="r">256</td><td class="r"><b>3889.59</b></td><td class="r">3166.96</td><td class="r">800</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">7</p>
+  <h1>地圖</h1>
+  <p class="sub">貴的房源在哪裡？</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#eaf6f1" d="M30 250L220 190L420 250L610 190V540L420 600L220 540L30 600Z"/>
+    <path d="M220 190L420 250V600L220 540Z" fill="#dff0e8"/>
+    <path d="M34 440C140 380 200 470 300 430S470 380 606 430" fill="none" stroke="#c6dcf3" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M120 226L150 560M330 224L300 566M520 220L500 574M34 330L220 300L420 350L606 310" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M220 190V540M420 250V600" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="k n" d="M30 250L220 190L420 250L610 190V540L420 600L220 540L30 600Z"/>
+    <g class="a-pop" style="--d:0.1s"><g transform="translate(150 420) scale(1.05)"><path class="k" fill="#f2c9cf" d="M0 0C-14 -34 -60 -62 -60 -112C-60 -148 -32 -172 0 -172S60 -148 60 -112C60 -62 14 -34 0 0Z"/><circle class="eye" cx="-20.8" cy="-118" r="6.8"/><circle class="eye" cx="20.8" cy="-118" r="6.8"/><path d="M-14.4 -96.4q14.4 12.8 28.8 0" fill="none" stroke="#142b28" stroke-width="4.800000000000001" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+    <g class="a-pop" style="--d:0.3s"><g transform="translate(330 350) scale(1.35)"><path class="k" fill="#d98200" d="M0 0C-14 -34 -60 -62 -60 -112C-60 -148 -32 -172 0 -172S60 -148 60 -112C60 -62 14 -34 0 0Z"/><circle class="eye" cx="-20.8" cy="-118" r="6.8"/><circle class="eye" cx="20.8" cy="-118" r="6.8"/><path class="eye" d="M-16 -98.8h32q-1.6 20.8 -16 20.8t-16 -20.8Z"/></g></g>
+    <g class="a-pop" style="--d:0.5s"><g transform="translate(500 470) scale(1.05)"><path class="k" fill="#c6dcf3" d="M0 0C-14 -34 -60 -62 -60 -112C-60 -148 -32 -172 0 -172S60 -148 60 -112C60 -62 14 -34 0 0Z"/><circle class="eye" cx="-20.8" cy="-118" r="6.8"/><circle class="eye" cx="20.8" cy="-118" r="6.8"/><ellipse class="eye" cx="0" cy="-91.6" rx="6.4" ry="8"/></g></g>
+    <g class="a-pop" style="--d:0.7s"><text x="560" y="150" font-size="64" font-weight="800" fill="#087d66" text-anchor="middle">$</text><text x="420" y="130" font-size="72" font-weight="800" fill="#087d66" text-anchor="middle">$$</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">地圖</p>
+  <h2>先篩選</h2>
+  <div class="body fill" style="gap:24px">
+    <pre><code class="language-python"># Filter out listings with improper or NaN prices
+filtered_listings = listings.dropna(subset=['price'])</code></pre>
+    <pre><code class="language-python"># filter out listings with price less than 10 or greater than 30000
+filtered_listings = filtered_listings.query('price > 10 and price &lt; 30000')</code></pre>
+    <canvas data-demo="mask" width="1690" height="384" role="img" aria-label="兩個條件各給每一列 True 或 False；兩個都是 True 的列，才會進到篩選後的表格"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">地圖</p>
+  <h2>依座標畫出房源，顏色代表價格</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.08fr 1.08fr;gap:32px">
+      <div class="stack">
+        <pre><code class="language-python">scatter = plt.scatter(
+    filtered_listings['longitude'],
+    filtered_listings['latitude'],
+    c=np.log(filtered_listings['price']),
+    cmap='plasma',
+    alpha=1,
+    s=0.5
+    )</code></pre>
+        <p>顏色用 <code>log(price)</code>，這樣少數很貴的房源才不會讓其他點看起來都一樣。</p>
+      </div>
+      <figure style="--h:740px"><img src="img/price-map.webp" alt="台北房源的散佈圖，依經緯度畫出，顏色代表價格的 log"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">地圖</p>
+  <h2>Plotly Express：同一張散佈圖，疊在街道圖上</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">import plotly.express as px
+
+# choose a better cmap for scatter plot for street map background
+cmap = px.colors.sequential.Agsunset
+fig = px.scatter_mapbox(
+    filtered_listings,
+    lat='latitude',
+    lon='longitude',
+    # using name field as hover data
+    hover_name='name',
+    color=np.log(filtered_listings['price']),
+    color_continuous_scale=cmap,
+    size_max=15,
+    zoom=10,
+    mapbox_style='open-street-map',
+    title='Listings by Coordinates Colored by Price'
+)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">地圖</p>
+  <h2>放大來看：西門町擠滿房源</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:36px">
+      <figure style="--h:740px"><img src="img/price-map-zoom.webp" alt="放大的散佈圖：捷運西門站西邊有一大群密集的房源，台北車站附近有一小群"></figure>
+      <div class="stack">
+        <div class="card green"><h4>在 notebook 裡</h4><p>在 OpenStreetMap 的街道圖上拖曳、縮放，滑鼠移過去就能看到房源名稱。</p></div>
+        <p class="src">用同一份資料畫的，沒有街道圖層。車站位置是大約的。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">地圖</p>
+  <h2>密度地圖</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># Create KDE density plot with Plotly
+fig = px.density_mapbox(
+    filtered_listings,
+    lat='latitude',
+    lon='longitude',
+    # using log of price as z value
+    z=np.log(filtered_listings['price']),
+    # using price and name as hover data
+    hover_data={'price': True, 'name': True},
+    radius=15,
+    color_continuous_scale=cmap,
+    center=dict(lat=filtered_listings['latitude'].mean(),
+                lon=filtered_listings['longitude'].mean()),
+    zoom=13,
+    opacity=0.8,
+    mapbox_style='open-street-map',
+    title='KDE Density of Listings by Coordinates'
+)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">地圖</p>
+  <h2>依座標畫房源的 KDE 密度</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:36px">
+      <figure style="--h:740px"><img src="img/price-density.webp" alt="台北市中心的房源密度，最高在萬華、靠近西門町的地方"></figure>
+      <div class="stack">
+        <p>每筆房源把自己的權重分散到一個小圓裡，重疊的圓加在一起。</p>
+        <div class="card blue"><h4>熱點</h4><p>表示房源很多，價格不一定高：加總時兩者混在一起。</p></div>
+        <p class="src">用同一份資料畫的，半徑 15 像素，沒有街道圖層</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">8</p>
+  <h1>日曆</h1>
+  <p class="sub">每筆房源、每一天，各一列</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M40 612H600" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M250 540V604M400 540V604M226 606H262M388 606H424" fill="none" stroke="#142b28" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect class="k" x="150" y="150" width="350" height="396" rx="24" fill="#fff"/>
+    <path class="k" fill="#b3364a" d="M150 250V174Q150 150 174 150H476Q500 150 500 174V250Z"/>
+    <path d="M230 120V178M325 120V178M420 120V178" fill="none" stroke="#142b28" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="325" y="232" font-size="56" font-weight="800" fill="#fff" text-anchor="middle">365</text>
+    <circle class="eye" cx="280.8" cy="330" r="14.4"/><circle class="eye" cx="369.2" cy="330" r="14.4"/><path d="M294.4 375.9q30.6 27.2 61.2 0" fill="none" stroke="#142b28" stroke-width="10.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect class="k t" x="184" y="426" width="38" height="38" rx="6" fill="#bfe0d3"/><rect class="k t" x="232" y="426" width="38" height="38" rx="6" fill="#bfe0d3"/><rect class="k t" x="280" y="426" width="38" height="38" rx="6" fill="#f2c9cf"/><rect class="k t" x="328" y="426" width="38" height="38" rx="6" fill="#bfe0d3"/><rect class="k t" x="376" y="426" width="38" height="38" rx="6" fill="#f2c9cf"/><rect class="k t" x="424" y="426" width="38" height="38" rx="6" fill="#bfe0d3"/><rect class="k t" x="184" y="474" width="38" height="38" rx="6" fill="#f2c9cf"/><rect class="k t" x="232" y="474" width="38" height="38" rx="6" fill="#bfe0d3"/><rect class="k t" x="280" y="474" width="38" height="38" rx="6" fill="#bfe0d3"/><rect class="k t" x="328" y="474" width="38" height="38" rx="6" fill="#bfe0d3"/><rect class="k t" x="376" y="474" width="38" height="38" rx="6" fill="#f2c9cf"/><rect class="k t" x="424" y="474" width="38" height="38" rx="6" fill="#bfe0d3"/>
+    <path d="M150 380Q90 360 70 300M500 380Q560 360 566 300" fill="none" stroke="#142b28" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-pop" style="--d:0.3s"><g transform="translate(20 180) rotate(-18)"><rect class="k t" x="0" y="0" width="90" height="96" rx="8" fill="#fff"/><rect x="4" y="4" width="82" height="22" rx="4" fill="#b3364a"/><text x="45" y="80" font-size="46" font-weight="800" fill="#142b28" text-anchor="middle">1</text></g></g>
+    <g class="a-pop" style="--d:0.5s"><g transform="translate(540 190) rotate(16)"><rect class="k t" x="0" y="0" width="90" height="96" rx="8" fill="#fff"/><rect x="4" y="4" width="82" height="22" rx="4" fill="#b3364a"/><text x="45" y="80" font-size="46" font-weight="800" fill="#142b28" text-anchor="middle">2</text></g></g>
+    <g class="a-bob"><g transform="translate(536 40) rotate(-12)"><rect class="k t" x="0" y="0" width="80" height="86" rx="8" fill="#fff"/><rect x="4" y="4" width="72" height="20" rx="4" fill="#b3364a"/><text x="40" y="72" font-size="40" font-weight="800" fill="#142b28" text-anchor="middle">3</text></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">日曆</p>
+  <h2>calendar 表格</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">calendar = pd.read_csv(data_root / 'calendar.csv')
+calendar.head(10)</code></pre>
+    <table class="df tight">
+      <tr><th></th><th class="r">listing_id</th><th class="r">date</th><th class="r">available</th><th class="r">price</th><th class="r">adjusted_price</th><th class="r">minimum_nights</th><th class="r">maximum_nights</th></tr>
+      <tr><td>0</td><td class="r">68398</td><td class="r">2024-06-30</td><td class="r">f</td><td class="r">$34.00</td><td class="r nan">NaN</td><td class="r">30</td><td class="r">365</td></tr>
+      <tr><td>1</td><td class="r">68398</td><td class="r">2024-07-01</td><td class="r">f</td><td class="r">$34.00</td><td class="r nan">NaN</td><td class="r">30</td><td class="r">365</td></tr>
+      <tr><td>2</td><td class="r">68398</td><td class="r">2024-07-02</td><td class="r">f</td><td class="r">$34.00</td><td class="r nan">NaN</td><td class="r">30</td><td class="r">365</td></tr>
+      <tr><td>…</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>9</td><td class="r">68398</td><td class="r">2024-07-09</td><td class="r">f</td><td class="r">$34.00</td><td class="r nan">NaN</td><td class="r">30</td><td class="r">365</td></tr>
+    </table>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>大小</h4><p><b>(2047650, 7)</b><br>5,610 筆房源 × 365 天</p></div>
+      <div class="card amber"><h4><code>price</code> 是 <code>object</code></h4><p>和 listings 一樣，有「$」的問題</p></div>
+      <div class="card blue"><h4><code>available</code> 是 <code>object</code></h4><p>內容是字母 <code>t</code> 和 <code>f</code>，不是布林值</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">日曆</p>
+  <h2>準備合併</h2>
+  <div class="body">
+    <pre><code class="language-python"># Fix the price column in the calendar dataframe
+calendar['price'] = (calendar['price'].str
+                     .replace(r'[\$,]', '', regex=True).astype(float))</code></pre>
+    <pre><code class="language-python"># In the following code, we want to merge the calendar and listings
+# dataframes on the listing_id column.
+# Rename the price column in listings to listing_price
+listings.rename(columns={'price': 'listing_price'}, inplace=True)</code></pre>
+    <p>兩個表格都有 <code>price</code> 欄位。先改掉其中一個的名字，合併後才看得懂。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">日曆</p>
+  <h2>用 listing_id 把 listings 接到 calendar</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:36px">
+      <pre><code class="language-python"># Join the listings to calendar on listing_id
+calendar_with_listings = calendar.merge(
+    listings[['id', 'name', 'listing_price']],
+    left_on='listing_id',
+    right_on='id',
+    how='left')
+
+# Drop the redundant 'id' column
+calendar_with_listings.drop(columns=['id'],
+                            inplace=True)</code></pre>
+      <figure style="--h:560px">
+        <canvas data-demo="merge" width="740" height="540" role="img" aria-label="Left join：calendar 的每一列都去查自己的 listing_id，留在原位，再加上 listing_price"></canvas>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">日曆</p>
+  <h2>合併後的表格</h2>
+  <div class="body">
+    <table class="df tight" style="font-size:25px">
+      <tr><th></th><th class="r">listing_id</th><th class="r">date</th><th class="r">available</th><th class="r">price</th><th class="r">minimum_nights</th><th>name</th><th class="r">listing_price</th></tr>
+      <tr><td>0</td><td class="r">68398</td><td class="r">2024-06-30</td><td class="r">f</td><td class="r">34.0</td><td class="r">30</td><td>Tonghua Studio C near MRT &amp; Taipei 101</td><td class="r">1107.0</td></tr>
+      <tr><td>1</td><td class="r">68398</td><td class="r">2024-07-01</td><td class="r">f</td><td class="r">34.0</td><td class="r">30</td><td>Tonghua Studio C near MRT &amp; Taipei 101</td><td class="r">1107.0</td></tr>
+      <tr><td>2</td><td class="r">68398</td><td class="r">2024-07-02</td><td class="r">f</td><td class="r">34.0</td><td class="r">30</td><td>Tonghua Studio C near MRT &amp; Taipei 101</td><td class="r">1107.0</td></tr>
+      <tr><td>3</td><td class="r">68398</td><td class="r">2024-07-03</td><td class="r">f</td><td class="r">34.0</td><td class="r">30</td><td>Tonghua Studio C near MRT &amp; Taipei 101</td><td class="r">1107.0</td></tr>
+      <tr><td>…</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <div data-step="1" class="callout amber">calendar 裡是 34.0，listings 裡是 1107.0。這兩個價格到底有沒有關係？</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">日曆</p>
+  <h2>listing 價格和 calendar 價格</h2>
+  <div class="body fill">
+    <figure style="--h:690px"><img src="img/listing-vs-calendar.webp" alt="listing 價格對 calendar 價格的散佈圖：大部分的點沿著對角線，有一條帶子貼近 0，少數到 100,000">
+      <figcaption>大部分的點在一條線上。有一條帶子貼近 0，還有少數 calendar 價格到了 100,000。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">日曆</p>
+  <h2>價格會隨月份改變嗎？</h2>
+  <div class="body">
+    <pre><code class="language-python"># Convert the 'date' column to datetime format
+calendar['date'] = pd.to_datetime(calendar['date'])
+
+# Extract the year and month from the 'date' column
+calendar['year_month'] = calendar['date'].dt.to_period('M')
+
+# Group by 'listing_id' and 'year_month' and calculate the average price
+average_price_by_month = (
+    calendar
+    .groupby(['listing_id', 'year_month'])['price']
+    .mean().reset_index())</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">日曆</p>
+  <h2>前三筆房源：13 個月，同一個價格</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;gap:44px">
+      <table class="df" style="font-size:28px">
+        <tr><th></th><th>listing_id</th><th>year_month</th><th class="r">price</th></tr>
+        <tr><td>0</td><td>68398</td><td>2024-06</td><td class="r">34.0</td></tr>
+        <tr><td>1</td><td>68398</td><td>2024-07</td><td class="r">34.0</td></tr>
+        <tr><td>2</td><td>68398</td><td>2024-08</td><td class="r">34.0</td></tr>
+        <tr><td>…</td><td></td><td></td><td></td></tr>
+        <tr><td>11</td><td>68398</td><td>2025-05</td><td class="r">34.0</td></tr>
+        <tr><td>12</td><td>68398</td><td>2025-06</td><td class="r">34.0</td></tr>
+      </table>
+      <table class="df" style="font-size:28px">
+        <tr><th></th><th>listing_id</th><th>year_month</th><th class="r">price</th></tr>
+        <tr><td>13</td><td>271733</td><td>2024-06</td><td class="r">1350.0</td></tr>
+        <tr><td>14</td><td>271733</td><td>2024-07</td><td class="r">1350.0</td></tr>
+        <tr><td>15</td><td>271733</td><td>2024-08</td><td class="r">1350.0</td></tr>
+        <tr><td>…</td><td></td><td></td><td></td></tr>
+        <tr><td>24</td><td>271733</td><td>2025-05</td><td class="r">1350.0</td></tr>
+        <tr><td>25</td><td>271733</td><td>2025-06</td><td class="r">1350.0</td></tr>
+      </table>
+      <table class="df" style="font-size:28px">
+        <tr><th></th><th>listing_id</th><th>year_month</th><th class="r">price</th></tr>
+        <tr><td>26</td><td>289296</td><td>2024-06</td><td class="r">86.0</td></tr>
+        <tr><td>27</td><td>289296</td><td>2024-07</td><td class="r">86.0</td></tr>
+        <tr><td>28</td><td>289296</td><td>2024-08</td><td class="r">86.0</td></tr>
+        <tr><td>…</td><td></td><td></td><td></td></tr>
+        <tr><td>37</td><td>289296</td><td>2025-05</td><td class="r">86.0</td></tr>
+        <tr><td>38</td><td>289296</td><td>2025-06</td><td class="r">86.0</td></tr>
+      </table>
+    </div>
+    <p>每筆房源都是這樣嗎？</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">日曆</p>
+  <h2>用標準差來檢查</h2>
+  <div class="body fill" style="gap:14px">
+    <pre class="s"><code class="language-python"># Group by listing_id and calculate the standard deviation of the price
+price_variability = (
+    average_price_by_month
+    .groupby('listing_id')['price']
+    .std().reset_index())
+
+# Keep the listings where the standard deviation of the price is greater than zero
+variable_price_listings = price_variability[price_variability['price'] > 0]
+
+# Display the listings with variable prices
+variable_price_listings</code></pre>
+    <pre data-step="1" class="out s"><code>Empty DataFrame
+Columns: [listing_id, price]
+Index: []</code></pre>
+    <div data-step="1" class="callout" style="padding:14px 38px">在這份 calendar 檔案裡，<em>沒有任何房源的價格</em>隨月份改變。</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">9</p>
+  <h1>可訂狀況</h1>
+  <p class="sub">房源有多滿？</p>
+  <svg class="art" viewBox="0 0 640 660" aria-hidden="true">
+    <path d="M30 626H610" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="k" fill="#ffd76a" d="M540 60A66 66 0 1 0 590 160A54 54 0 0 1 540 60Z"/>
+    <path class="k t" fill="#ffd76a" d="M110 92L114.7 103.6L127.1 104.4L117.5 112.4L120.6 124.6L110 117.9L99.4 124.6L102.5 112.4L92.9 104.4L105.3 103.6Z"/>
+    <path class="k t" fill="#ffd76a" d="M70 238L73.1 245.7L81.4 246.3L75 251.6L77.1 259.7L70 255.3L62.9 259.7L65 251.6L58.6 246.3L66.9 245.7Z"/>
+    <path class="k t" fill="#ffd76a" d="M590 287L593.4 295.4L602.4 296L595.4 301.8L597.6 310.5L590 305.7L582.4 310.5L584.6 301.8L577.6 296L586.6 295.4Z"/>
+    <rect class="k" x="160" y="150" width="310" height="476" rx="14" fill="#c6dcf3"/>
+    <path class="k" fill="#1d5fae" d="M140 156L180 96H450L490 156Z"/>
+    <rect class="k t" x="196" y="190" width="62" height="62" rx="8" fill="#ffd76a"/><path d="M211.5 222q4.6 3.8 9.2 0" fill="none" stroke="#142b28" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M233.3 222q4.6 3.8 9.2 0" fill="none" stroke="#142b28" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M223.2 234.6q3.8 3.4 7.6 0" fill="none" stroke="#142b28" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><rect class="k t" x="196" y="282" width="62" height="62" rx="8" fill="#ffd76a"/><rect class="k t" x="196" y="374" width="62" height="62" rx="8" fill="#ffd76a"/><path d="M211.5 406q4.6 3.8 9.2 0" fill="none" stroke="#142b28" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M233.3 406q4.6 3.8 9.2 0" fill="none" stroke="#142b28" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M223.2 418.6q3.8 3.4 7.6 0" fill="none" stroke="#142b28" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><rect class="k t" x="288" y="190" width="62" height="62" rx="8" fill="#ffd76a"/><rect class="k t" x="288" y="282" width="62" height="62" rx="8" fill="#3b5a54"/><rect class="k t" x="288" y="374" width="62" height="62" rx="8" fill="#ffd76a"/><rect class="k t" x="380" y="190" width="62" height="62" rx="8" fill="#ffd76a"/><path d="M395.5 222q4.6 3.8 9.2 0" fill="none" stroke="#142b28" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M417.3 222q4.6 3.8 9.2 0" fill="none" stroke="#142b28" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M407.2 234.6q3.8 3.4 7.6 0" fill="none" stroke="#142b28" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><rect class="k t" x="380" y="282" width="62" height="62" rx="8" fill="#ffd76a"/><rect class="k t" x="380" y="374" width="62" height="62" rx="8" fill="#3b5a54"/>
+    <path class="k" fill="#e7c48d" d="M270 626V500Q270 476 294 476H336Q360 476 360 500V626Z"/>
+    <circle cx="344" cy="560" r="6" fill="#142b28"/>
+    <g class="a-pop" style="--d:0.5s"><path d="M392 500L418 474L444 500" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect class="k t" x="380" y="498" width="78" height="52" rx="8" fill="#b3364a"/><text x="419" y="533" font-size="30" font-weight="800" fill="#fff" text-anchor="middle">客滿</text></g>
+    <path class="k" fill="#f2c9cf" d="M560 512C592.4 512 605 534.4 605 562.4V613.2Q605 624 593.3 624H526.7Q515 624 515 613.2V562.4C515 534.4 527.6 512 560 512Z"/><circle class="eye" cx="543.1" cy="552.3" r="4.8"/><circle class="eye" cx="572.4" cy="552.3" r="4.8"/><path d="M549.1 573.7q9.6 -8.4 19.1 0" fill="none" stroke="#142b28" stroke-width="3.375" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect class="k t" x="500" y="570" width="40" height="54" rx="8" fill="#a85a00"/>
+    <path d="M510 570v-16h20v16" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>available 欄位：「t」或「f」</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1.5fr;gap:44px">
+      <div class="stack">
+        <pre><code class="language-python">calendar['available']</code></pre>
+        <pre class="out s"><code>0          f
+1          f
+2          f
+          ..
+2047648    t
+2047649    t
+Name: available,
+Length: 2047650, dtype: object</code></pre>
+      </div>
+      <div class="stack">
+        <pre class="s"><code class="language-python"># Assert that the 'available' column
+# contains only 't' or 'f'
+assert calendar['available'].isin(['t', 'f']).all(), (
+    "The 'available' column contains values "
+    "other than 't' or 'f'")
+
+# Print the value counts of the 'available' column
+print(calendar['available'].value_counts())</code></pre>
+        <pre class="out s"><code>available
+f    1120282
+t     927368
+Name: count, dtype: int64</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>改成真正的布林值</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.6fr 1fr;gap:44px">
+      <pre><code class="language-python"># Change the dtype of 'available' to boolean
+calendar['available'] = calendar['available'] == 't'
+print(calendar['available'].head())</code></pre>
+      <pre class="out"><code>0    False
+1    False
+2    False
+3    False
+4    False
+Name: available, dtype: bool</code></pre>
+    </div>
+    <div class="callout">布林值當成 0 和 1 來算，所以 <em>mean</em> 就是 <code>True</code> 的比例。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>下一個任務</h2>
+  <div class="body fill" style="gap:22px">
+    <p class="statement" style="font-size:58px">對每一組 <em>(month, listing_id)</em>，算出<em>不能訂</em>的日期比例</p>
+    <canvas data-demo="ratio" width="1690" height="500" role="img" aria-label="兩筆房源，2024 年 7 月到 9 月：逐月數出不能訂的天數"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>兩種寫法，速度差很多</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:minmax(0,1fr) 360px;gap:28px">
+      <pre class="s"><code class="language-python"># Method 1: a Python lambda for each group
+availability_ratio = (
+    calendar
+    .groupby(['listing_id', 'year_month'])['available']
+    .apply(lambda x: (x == False).mean())
+    .reset_index(name='not_available_ratio')
+)</code></pre>
+      <div data-step="1" class="card rose" style="display:flex;flex-direction:column;justify-content:center"><div class="num rose">4.16</div><p>秒</p></div>
+      <pre class="s"><code class="language-python"># Method 2: the built-in mean, then 1 - x
+availability_ratio = (1-
+    calendar
+    .groupby(['listing_id', 'year_month'])['available']
+    .mean()
+).reset_index(name='not_available_ratio')</code></pre>
+      <div data-step="2" class="card green" style="display:flex;flex-direction:column;justify-content:center"><div class="num">0.077</div><p>秒</p></div>
+    </div>
+    <p class="muted">時間是課程 notebook 印出來的結果。能用內建的彙總函數，就不要用 <code>apply</code> 加 lambda。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>每筆房源、每個月，各一列</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:32px">
+      <table class="df tight long">
+        <tr><th>listing_id</th><th>year_month</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>68398</td><td>2024-06</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2024-07</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2024-08</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2024-09</td><td class="r">0.533333</td></tr>
+        <tr><td>68398</td><td>2024-10</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2024-11</td><td class="r">0.233333</td></tr>
+        <tr><td>68398</td><td>2024-12</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2025-01</td><td class="r">1.000000</td></tr>
+        <tr><td>68398</td><td>2025-02</td><td class="r">0.000000</td></tr>
+        <tr><td>68398</td><td>2025-03</td><td class="r">0.000000</td></tr>
+        <tr><td>68398</td><td>2025-04</td><td class="r">0.000000</td></tr>
+        <tr><td>68398</td><td>2025-05</td><td class="r">0.000000</td></tr>
+        <tr><td>68398</td><td>2025-06</td><td class="r">0.000000</td></tr>
+      </table>
+      <table class="df tight long">
+        <tr><th>listing_id</th><th>year_month</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>271733</td><td>2024-06</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2024-07</td><td class="r">0.548387</td></tr>
+        <tr><td>271733</td><td>2024-08</td><td class="r">0.741935</td></tr>
+        <tr><td>271733</td><td>2024-09</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2024-10</td><td class="r">0.451613</td></tr>
+        <tr><td>271733</td><td>2024-11</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2024-12</td><td class="r">0.870968</td></tr>
+        <tr><td>271733</td><td>2025-01</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2025-02</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2025-03</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2025-04</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2025-05</td><td class="r">1.000000</td></tr>
+        <tr><td>271733</td><td>2025-06</td><td class="r">1.000000</td></tr>
+      </table>
+      <table class="df tight long">
+        <tr><th>listing_id</th><th>year_month</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>289296</td><td>2024-06</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2024-07</td><td class="r">0.645161</td></tr>
+        <tr><td>289296</td><td>2024-08</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2024-09</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2024-10</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2024-11</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2024-12</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-01</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-02</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-03</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-04</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-05</td><td class="r">0.000000</td></tr>
+        <tr><td>289296</td><td>2025-06</td><td class="r">0.000000</td></tr>
+      </table>
+    </div>
+    <p>這是 <em>long</em> 格式：好計算，但很難比較各個房源。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>Pivot：從 long 到 wide</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;gap:40px">
+      <pre class="s"><code class="language-python"># Pivot the table
+availability_pivot = availability_ratio.pivot(
+    index='listing_id',
+    columns='year_month',
+    values='not_available_ratio'
+)</code></pre>
+      <figure style="--h:600px">
+        <canvas data-demo="pivot" width="820" height="560" role="img" aria-label="Pivot 把 listing_id 放到列，year_month 放到欄，比例放進格子裡"></canvas>
+        <figcaption>兩筆房源，2024 年 7 月到 9 月</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>一年的資料，一頁就放得下</h2>
+  <div class="body">
+    <table class="df wide" style="font-size:23px">
+      <tr><th>listing_id</th><th class="r">2024-06</th><th class="r">2024-07</th><th class="r">2024-08</th><th class="r">2024-09</th><th class="r">2024-10</th><th class="r">2024-11</th><th class="r">2024-12</th><th class="r">2025-01</th><th class="r">2025-02</th><th class="r">2025-03</th><th class="r">2025-04</th><th class="r">2025-05</th><th class="r">2025-06</th></tr>
+      <tr><td>68398</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.22)">0.53</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.1)">0.23</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>271733</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.23)">0.55</td><td class="r" style="background:rgba(29,95,174,0.31)">0.74</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.19)">0.45</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.37)">0.87</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td></tr>
+      <tr><td>289296</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.27)">0.65</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>289298</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.26)">0.61</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>333362</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.38)">0.90</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.34)">0.80</td><td class="r" style="background:rgba(29,95,174,0.04)">0.10</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.11)">0.26</td><td class="r" style="background:rgba(29,95,174,0.04)">0.10</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.07)">0.16</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>646629</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.22)">0.52</td><td class="r" style="background:rgba(29,95,174,0.26)">0.61</td><td class="r" style="background:rgba(29,95,174,0.13)">0.30</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.07)">0.17</td><td class="r" style="background:rgba(29,95,174,0.33)">0.77</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td></tr>
+      <tr><td>697760</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.36)">0.86</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+    </table>
+    <p class="muted">不能訂的日期比例，取到小數第 2 位。顏色越深越滿。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>把 listing_id 換成名稱</h2>
+  <div class="body fill">
+    <pre><code class="language-python"># Replace the listing_id by name in the availability_pivot dataframe
+availability_pivot_with_names = (
+    availability_pivot
+    .rename(index=listings.set_index('id')['name'])
+)</code></pre>
+    <table class="df wide">
+      <tr><th>name</th><th class="r">2024-06</th><th class="r">2024-07</th><th class="r">2024-08</th><th class="r">2024-09</th><th class="r">2024-10</th><th class="r">2024-11</th><th class="r">2024-12</th></tr>
+      <tr><td>Tonghua Studio C near MRT &amp; Taipei 101</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.22)">0.53</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.1)">0.23</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td></tr>
+      <tr><td>Taipei Rooftop - Whole apartment!</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.23)">0.55</td><td class="r" style="background:rgba(29,95,174,0.31)">0.74</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.19)">0.45</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.37)">0.87</td></tr>
+      <tr><td>Fabulous studio - Center Taipei-- Monthly only</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.27)">0.65</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>Fabulous Studio in heart of Taipei----Monthly only</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.26)">0.61</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td></tr>
+      <tr><td>3min walk to MRT, Quiet good sleep</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.38)">0.90</td><td class="r" style="background:rgba(29,95,174,0.42)">1.00</td><td class="r" style="background:rgba(29,95,174,0.34)">0.80</td><td class="r" style="background:rgba(29,95,174,0.04)">0.10</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.11)">0.26</td></tr>
+      <tr><td>[Re-Open Special!] Skygarden Central Apartment</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.22)">0.52</td><td class="r" style="background:rgba(29,95,174,0.26)">0.61</td><td class="r" style="background:rgba(29,95,174,0.13)">0.30</td><td class="r" style="background:rgba(29,95,174,0.0)">0.00</td><td class="r" style="background:rgba(29,95,174,0.07)">0.17</td><td class="r" style="background:rgba(29,95,174,0.33)">0.77</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>哪些房源永遠訂不到？</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># Sort the listings by the average of not_available_ratio in descending order
+sorted_availability = (availability_pivot_with_names.mean(axis=1)
+                       .sort_values(ascending=False))
+
+# Display the listings with the highest average not_available_ratio
+print(sorted_availability.head(150).to_dict())</code></pre>
+    <pre class="out s"><code>{
+    '台北市大安區公寓': 1.0,
+    '古亭捷運站3號出口 .離師大夜市.台大.公館.西門町都很近': 1.0,
+    'DAAN PARK-2 bunk bed private room': 1.0,
+    '西門雙層四人房': 1.0,
+    '大安公園旅店 - 4人景觀套房': 1.0,
+    'Deluxe classic apartment[305]': 1.0,
+    'Convenient spacious apartment in Taipei!': 1.0,
+    ...</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>比例的分位數</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># Calculate the average not_available_ratio for each listing_id
+average_not_available_ratio = (availability_ratio
+    .groupby('listing_id')['not_available_ratio'].mean())
+
+# Calculate the quantiles
+quantiles = average_not_available_ratio.quantile(np.linspace(0, 1, 51))</code></pre>
+    <pre class="s"><code class="language-python"># Show both the quantiles and the ratio in percentage
+quantiles_df = pd.DataFrame(quantiles, columns=['not_available_ratio'])
+quantiles_df['not_available_ratio'] = (
+    quantiles_df['not_available_ratio'].map(lambda x: f'{x:.2%}'))
+quantiles_df.index = quantiles_df.index.map(lambda x: f'{x:.0%}')
+quantiles_df.index.name = 'Quantile'
+quantiles_df</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>從兩端讀這張表</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;gap:44px">
+      <table class="df" style="font-size:28px">
+        <tr><th>分位數</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>0%</td><td class="r">0.00%</td></tr>
+        <tr><td>2%</td><td class="r">0.00%</td></tr>
+        <tr><td>4%</td><td class="r">0.74%</td></tr>
+        <tr><td>6%</td><td class="r">7.94%</td></tr>
+        <tr><td>8%</td><td class="r">11.42%</td></tr>
+        <tr><td>10%</td><td class="r">15.38%</td></tr>
+        <tr><td>12%</td><td class="r">20.27%</td></tr>
+      </table>
+      <table class="df" style="font-size:28px">
+        <tr><th>分位數</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>20%</td><td class="r">30.76%</td></tr>
+        <tr><td>30%</td><td class="r">45.60%</td></tr>
+        <tr><td>40%</td><td class="r">52.97%</td></tr>
+        <tr class="hl"><td>50%</td><td class="r"><b>59.55%</b></td></tr>
+        <tr><td>60%</td><td class="r">67.00%</td></tr>
+        <tr><td>70%</td><td class="r">71.48%</td></tr>
+        <tr><td>80%</td><td class="r">79.16%</td></tr>
+      </table>
+      <table class="df" style="font-size:28px">
+        <tr><th>分位數</th><th class="r">not_available_ratio</th></tr>
+        <tr><td>88%</td><td class="r">84.88%</td></tr>
+        <tr><td>90%</td><td class="r">86.66%</td></tr>
+        <tr><td>92%</td><td class="r">89.35%</td></tr>
+        <tr><td>94%</td><td class="r">92.31%</td></tr>
+        <tr><td>96%</td><td class="r">96.28%</td></tr>
+        <tr><td>98%</td><td class="r">100.00%</td></tr>
+        <tr><td>100%</td><td class="r">100.00%</td></tr>
+      </table>
+    </div>
+    <p data-step="1">有一半的房源，大約 60% 以上的日期都不能訂。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">可訂狀況</p>
+  <h2>不能訂比例的分位數</h2>
+  <div class="body fill">
+    <figure style="--h:740px"><canvas data-demo="quantiles" width="1400" height="740" role="img" aria-label="把 5,610 筆房源的比例排序；分位數曲線從最低的 0 開始上升，到第 98 百分位數就是 1"></canvas></figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">10</p>
+  <h1>其他選擇</h1>
+  <p class="sub">資料變大的時候：Dask、Polars、Vaex、DuckDB</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M20 604H620" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(120 600) scale(0.92)"><ellipse class="k" cx="-58" cy="-22" rx="40" ry="24" fill="#142b28"/><ellipse class="k" cx="58" cy="-22" rx="40" ry="24" fill="#142b28"/><path class="k" fill="#fff" d="M0 -196C74 -196 88 -120 88 -76C88 -20 56 -4 0 -4C-56 -4 -88 -20 -88 -76C-88 -120 -74 -196 0 -196Z"/><path d="M-84 -120Q-60 -166 0 -166T84 -120Q78 -180 40 -192H-40Q-78 -180 -84 -120Z" fill="#142b28"/><circle class="k" cx="-70" cy="-306" r="28" fill="#142b28"/><circle class="k" cx="70" cy="-306" r="28" fill="#142b28"/><ellipse class="k" cx="0" cy="-246" rx="96" ry="82" fill="#fff"/><ellipse cx="-28" cy="-248" rx="22" ry="28" transform="rotate(28 -28 -248)" fill="#142b28"/><ellipse cx="48" cy="-248" rx="22" ry="28" transform="rotate(-28 48 -248)" fill="#142b28"/><circle cx="-24" cy="-252" r="9" fill="#fff"/><circle cx="44" cy="-252" r="9" fill="#fff"/><ellipse class="k t" cx="10" cy="-222" rx="11" ry="7" fill="#142b28"/><path d="M-6 -208q8 10 16 0q8 10 16 0" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 -150Q110 -110 60 -90" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 -160Q-120 -200 -84 -240" fill="none" stroke="#142b28" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="210" y="250" font-size="84" font-weight="800" fill="#a85a00" text-anchor="middle">?</text>
+    <g class="a-bob"><path class="k" fill="#fff" d="M430 60C492 110 500 200 486 300H374C360 200 368 110 430 60Z"/><path class="k" fill="#b3364a" d="M430 60C458 84 474 112 482 144H378C386 112 402 84 430 60Z"/><circle class="k" cx="430" cy="200" r="30" fill="#c6dcf3"/><path class="k" fill="#b3364a" d="M374 240L330 310L376 304ZM486 240L530 310L484 304Z"/><path class="k" fill="#d98200" d="M400 304H460L430 366Z"/></g>
+    <g class="a-pop" style="--d:0.2s"><path class="k" fill="#bfe0d3" d="M250 560V500Q250 480 270 480H420V560Z"/><path class="k" fill="#1d5fae" d="M420 560V500H470L500 530V560Z"/><circle class="k" cx="300" cy="566" r="28" fill="#142b28"/><circle class="k" cx="460" cy="566" r="28" fill="#142b28"/><circle cx="300" cy="566" r="10" fill="#fff"/><circle cx="460" cy="566" r="10" fill="#fff"/><circle class="eye" cx="321.8" cy="512" r="5.9"/><circle class="eye" cx="358.2" cy="512" r="5.9"/><path d="M327.4 530.9q12.6 11.2 25.2 0" fill="none" stroke="#142b28" stroke-width="4.199999999999999" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="a-pop" style="--d:0.4s"><circle class="k b" cx="545" cy="570" r="30" fill="#fff"/><circle class="k b" cx="610" cy="570" r="26" fill="#fff"/><path d="M545 570L566 500H596M566 516L604 520L610 570M556 500H574" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">其他選擇</p>
+  <h2>Dask：平行的 Python，又快又簡單</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:44px">
+      <div class="stack">
+        <div class="card amber stack">
+          <h3>大型 pandas</h3>
+          <p>Dask DataFrame 底層就是 pandas，所以你現在的程式多半可以直接跑。比 Spark 快，也比較簡單。</p>
+        </div>
+        <p>還有：平行的 for 迴圈、大型陣列、機器學習</p>
+        <p class="src">文字和程式來自 <a href="https://www.dask.org/">dask.org</a></p>
+      </div>
+      <pre><code class="language-python">import dask.dataframe as dd
+
+df = dd.read_parquet("s3://data/uber/")
+
+# How much did NYC pay Uber?
+df.base_passenger_fare.sum().compute()
+
+# And how much did drivers make?
+df.driver_pay.sum().compute()</code></pre>
+    </div>
+    <div class="callout">呼叫 <code>compute()</code> 之前，什麼都不會算。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">其他選擇</p>
+  <h2>Polars：新時代的 DataFrame</h2>
+  <div class="body">
+    <pre><code class="language-python">import polars as pl
+
+q = (
+    pl.scan_csv("docs/assets/data/iris.csv")
+    .filter(pl.col("sepal_length") > 5)
+    .group_by("species")
+    .agg(pl.all().sum())
+)
+
+df = q.collect()</code></pre>
+    <p><code>scan_csv</code> 建立一個 <em>lazy</em> 查詢，<code>collect()</code> 才真的執行。</p>
+    <p class="src">範例來自 Polars user guide，<a href="https://docs.pola.rs/">docs.pola.rs</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">其他選擇</p>
+  <h2>Vaex：大資料也能很簡單</h2>
+  <div class="body fill">
+    <table>
+      <tr><td style="width:27%"><b>效能</b></td><td>可以處理巨大的表格資料，每秒超過 10<sup>9</sup> 列</td></tr>
+      <tr><td><b>Lazy／虛擬欄位</b></td><td>要用時才算，不浪費 RAM</td></tr>
+      <tr><td><b>省記憶體</b></td><td>篩選、選取、取子集都不會複製記憶體</td></tr>
+      <tr><td><b>視覺化</b></td><td>直接支援，常常一行就夠</td></tr>
+      <tr><td><b>好用的 API</b></td><td>只要面對一個 DataFrame 物件。有 tab 自動完成和 docstring 可以幫忙：<code>ds.mean&lt;tab&gt;</code>。用起來很像 pandas。</td></tr>
+    </table>
+    <p class="muted">「資料科學解決方案、洞察、儀表板、機器學習、部署。我們從 100GB 起跳。」</p>
+    <p class="src">來自 <a href="https://vaex.io/">vaex.io</a> 和 <a href="https://github.com/vaexio/vaex">vaex README</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">其他選擇</p>
+  <h2>記憶體用量（GiB）</h2>
+  <div class="body fill">
+    <figure style="--h:680px">
+      <svg viewBox="0 0 1600 640" font-size="28" fill="#2b423e" role="img" aria-label="三個查詢的記憶體用量，單位 GiB">
+      <line x1="90" x2="1580" y1="540" y2="540" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="550" text-anchor="end">0</text>
+      <line x1="90" x2="1580" y1="468" y2="468" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="478" text-anchor="end">2</text>
+      <line x1="90" x2="1580" y1="396" y2="396" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="406" text-anchor="end">4</text>
+      <line x1="90" x2="1580" y1="324" y2="324" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="334" text-anchor="end">6</text>
+      <line x1="90" x2="1580" y1="252" y2="252" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="262" text-anchor="end">8</text>
+      <line x1="90" x2="1580" y1="180" y2="180" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="190" text-anchor="end">10</text>
+      <line x1="90" x2="1580" y1="108" y2="108" stroke="#dbe8e2" stroke-width="2"/><text x="72" y="118" text-anchor="end">12</text>
+      <rect x="150" y="522" width="80" height="18" rx="5" fill="#1d5fae"/><text x="190" y="512" text-anchor="middle" font-weight="700" fill="#142b28">0.5</text>
+      <rect x="246" y="511" width="80" height="29" rx="5" fill="#d98200"/><text x="286" y="501" text-anchor="middle" font-weight="700" fill="#142b28">0.8</text>
+      <rect x="342" y="475" width="80" height="65" rx="5" fill="#087d66"/><text x="382" y="465" text-anchor="middle" font-weight="700" fill="#142b28">1.8</text>
+      <rect x="438" y="418" width="80" height="122" rx="5" fill="#9aaba4"/><text x="478" y="408" text-anchor="middle" font-weight="700" fill="#142b28">3.4</text>
+      <text x="334" y="585" text-anchor="middle" font-size="30" font-weight="700" fill="#142b28">Window</text>
+      <rect x="640" y="511" width="80" height="29" rx="5" fill="#1d5fae"/><text x="680" y="501" text-anchor="middle" font-weight="700" fill="#142b28">0.8</text>
+      <rect x="736" y="454" width="80" height="86" rx="5" fill="#d98200"/><text x="776" y="444" text-anchor="middle" font-weight="700" fill="#142b28">2.4</text>
+      <rect x="832" y="436" width="80" height="104" rx="5" fill="#087d66"/><text x="872" y="426" text-anchor="middle" font-weight="700" fill="#142b28">2.9</text>
+      <rect x="928" y="418" width="80" height="122" rx="5" fill="#9aaba4"/><text x="968" y="408" text-anchor="middle" font-weight="700" fill="#142b28">3.4</text>
+      <text x="824" y="585" text-anchor="middle" font-size="30" font-weight="700" fill="#142b28">Agg-Trade</text>
+      <rect x="1130" y="500" width="80" height="40" rx="5" fill="#1d5fae"/><text x="1170" y="490" text-anchor="middle" font-weight="700" fill="#142b28">1.1</text>
+      <rect x="1226" y="346" width="80" height="194" rx="5" fill="#d98200"/><text x="1266" y="336" text-anchor="middle" font-weight="700" fill="#142b28">5.4</text>
+      <rect x="1322" y="270" width="80" height="270" rx="5" fill="#087d66"/><text x="1362" y="260" text-anchor="middle" font-weight="700" fill="#142b28">7.5</text>
+      <rect x="1418" y="72" width="80" height="468" rx="5" fill="#9aaba4"/><text x="1458" y="62" text-anchor="middle" font-weight="700" fill="#142b28">13</text>
+      <text x="1314" y="585" text-anchor="middle" font-size="30" font-weight="700" fill="#142b28">Agg-Quote</text>
+      <rect x="150" y="22" width="30" height="30" rx="6" fill="#1d5fae"/><text x="192" y="47">DuckDB</text>
+      <rect x="380" y="22" width="30" height="30" rx="6" fill="#d98200"/><text x="422" y="47">Vaex</text>
+      <rect x="610" y="22" width="30" height="30" rx="6" fill="#087d66"/><text x="652" y="47">Polars</text>
+      <rect x="840" y="22" width="30" height="30" rx="6" fill="#9aaba4"/><text x="882" y="47">檔案大小</text>
+      </svg>
+      <figcaption>三個 benchmark 查詢。數值從 2024 年投影片的圖表讀出，精確到約 0.1 GiB。</figcaption>
+    </figure>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>
