@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numba：快速迴圈｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · Numba：快速迴圈">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* this deck only */
+.body>pre,.stack>pre{flex:none}
+pre.out{border-left-color:var(--blue);background:var(--blue-bg)}
+.tag.q{font-size:34px;padding:2px 24px;margin-right:10px;vertical-align:.18em}
+.card h3 code,.card h4 code{background:none;padding:0;color:inherit}
+.shot{border:2px solid var(--line);border-radius:14px}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="a-fade" style="--d:.3s"><path d="M10 330 h80 M0 386 h50 M24 440 h40" stroke="#bfe0d3" stroke-width="10" stroke-linecap="round"/></g>
+    <g transform="translate(300 480) scale(1.2)"><g class="a-bob" style="--d:0s">
+    <path d="M-150 0 q30 -44 90 -46 H110 q40 -4 40 -50 q0 -58 48 -58 q48 0 48 56 q0 98 -96 98 Z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M184 -152 q-4 -30 -22 -48 M212 -150 q8 -30 28 -42" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="160" cy="-204" r="11" fill="#142b28"/><circle cx="243" cy="-196" r="11" fill="#142b28"/>
+    <circle cx="184" cy="-124" r="6" fill="#142b28"/><circle cx="212" cy="-124" r="6" fill="#142b28"/>
+    <path d="M182 -108 q12 12 26 2" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-10" cy="-96" r="84" fill="#f3c98b" stroke="#142b28" stroke-width="6"/>
+    <path d="M-10 -96 a12 12 0 0 1 22 8 a26 26 0 0 1 -48 6 a42 42 0 0 1 60 -46 a56 56 0 0 1 -6 104" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round"/>
+    <path d="M-118 -186 q-54 6 -86 30 q34 2 40 8 q-24 10 -34 24 q50 -4 80 -18 Z" fill="#f0a020" stroke="#a85a00" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-112 -196 H20 q56 12 74 34 q-18 22 -74 34 H-112 Z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" transform="translate(-10 -34) rotate(0)"/>
+    <path d="M10 -230 q56 12 74 34 q-18 22 -74 34 Z" fill="#b3364a" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M-122 -238 h-26 v84 h26 Z" fill="#56716a" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <text x="-56" y="-186" font-size="32" font-weight="700" fill="#1d5fae" text-anchor="middle" style="font-family:var(--mono)">@njit</text>
+    </g></g>
+    <path d="M20 500 H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>Numba：<br>快速迴圈</h1>
+  <p class="sub">Python 迴圈照寫，<br>跑的事交給編譯器</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">大綱</p>
+  <h2>打開 notebook</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green stack">
+        <h3>01 Numba Basics</h3>
+        <ul class="small">
+          <li>Python 迴圈為什麼慢</li>
+          <li><code>@njit</code>、編譯和型別</li>
+          <li>會跳過工作的迴圈：畫圓、Mandelbrot</li>
+        </ul>
+        <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">GitHub 上的 notebook</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">在 Colab 開啟</a></p>
+      </div>
+      <div class="card blue stack">
+        <h3>02 Loops You Cannot Vectorize</h3>
+        <ul class="small">
+          <li>賭徒破產問題</li>
+          <li>編輯距離</li>
+          <li>Ising 模型</li>
+        </ul>
+        <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/02-Loops-You-Cannot-Vectorize.ipynb">GitHub 上的 notebook</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/02-Loops-You-Cannot-Vectorize.ipynb">在 Colab 開啟</a></p>
+      </div>
+    </div>
+    <p class="row"><span class="tag">執行環境</span> 用 CPU 就夠了。Colab 已經裝好 Numba。</p>
+    <p class="row"><span class="tag amber">Q</span> 是練習題。參考解答是 notebook 旁邊的 <code>q_*.py</code> 檔案。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g transform="translate(300 480) scale(1.2)"><g>
+    <path d="M-150 0 q30 -44 90 -46 H110 q40 -4 40 -50 q0 -58 48 -58 q48 0 48 56 q0 98 -96 98 Z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M184 -152 q-4 -30 -22 -48 M212 -150 q8 -30 28 -42" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="160" cy="-204" r="11" fill="#142b28"/><circle cx="243" cy="-196" r="11" fill="#142b28"/>
+    <circle cx="184" cy="-124" r="6" fill="#142b28"/><circle cx="212" cy="-124" r="6" fill="#142b28"/>
+    <path d="M184 -104 h22" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-10" cy="-96" r="84" fill="#f3c98b" stroke="#142b28" stroke-width="6"/>
+    <path d="M-10 -96 a12 12 0 0 1 22 8 a26 26 0 0 1 -48 6 a42 42 0 0 1 60 -46 a56 56 0 0 1 -6 104" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round"/>
+    
+    </g></g>
+    <path d="M20 500 H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:.3s"><path d="M150 40 h300 a20 20 0 0 1 20 20 v80 a20 20 0 0 1 -20 20 h-20 l24 44 l-70 -44 h-234 a20 20 0 0 1 -20 -20 v-80 a20 20 0 0 1 20 -20 Z" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <text x="300" y="112" font-size="34" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">i 是什麼型別？</text>
+    </g>
+  </svg>
+  <p class="no">1</p>
+  <h1>Python 迴圈<br>為什麼慢？</h1>
+  <p class="sub">編譯器又能幫什麼忙</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">07-numba/01-Numba-Basics.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">在 Colab 開啟</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">一個 Python 迴圈</p>
+  <h2>迴圈太慢，有兩條路</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <pre class=""><code class="language-python" style="font-size:34px">def py_sum_sq(n):
+    s = 0.0
+    for i in range(n):
+        s += i * i
+    return s</code></pre>
+        <p class="muted">我們的例子：一個很小的迴圈，跑一千萬圈。</p>
+      </div>
+      <div class="stack">
+        <div class="card blue stack">
+          <span><span class="tag blue">NumPy 單元</span></span>
+          <h3>不寫迴圈</h3>
+          <p>改寫成整個陣列的運算。迴圈還是在跑，只是在 C 裡面跑。</p>
+        </div>
+        <div class="card green stack">
+          <span><span class="tag">這個單元</span></span>
+          <h3>迴圈留著</h3>
+          <p>讓 <em>Numba</em> 把它變成機器碼。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">一個 Python 迴圈</p>
+  <h2>真正花在算術上的時間很少</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="overhead" width="1396" height="430"></canvas><figcaption>上下兩排的時間一樣長，都是 Python 迴圈跑一圈的時間：47 ns。編譯過的迴圈一圈只要 0.62 ns。雲端 Xeon 2.3 GHz 單核心量測，Numba 0.68。</figcaption></figure>
+    <div class="callout">每次 <code>s += i * i</code>，直譯器都要問型別、找運算子、建立物件。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">一個 Python 迴圈</p>
+  <h2>NumPy 的做法：改寫演算法</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python">(np.arange(10_000_000, dtype=np.float64) ** 2).sum()</code></pre>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>得到什麼</h4><p>迴圈在 C 裡面跑：只有一種型別，整個陣列檢查一次就好。</p></div>
+      <div class="card amber"><h4>付出什麼</h4><p>要換一種寫法，還多一個一千萬個元素的暫存陣列，80 MB。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba</p>
+  <h2>Numba 的做法：程式不變，加一個 decorator</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <h4 class="muted">Python</h4>
+        <pre class=""><code class="language-python" style="font-size:32px">def py_sum_sq(n):
+    s = 0.0
+    for i in range(n):
+        s += i * i
+    return s</code></pre>
+      </div>
+      <div class="stack">
+        <h4>Numba</h4>
+        <pre class=""><code class="language-python" style="font-size:32px">@njit
+def nb_sum_sq(n):
+    s = 0.0
+    for i in range(n):
+        s += i * i
+    return s</code></pre>
+      </div>
+    </div>
+    <p class="big center"><code>@njit</code> 是 <code>@jit(nopython=True)</code> 的簡寫。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba</p>
+  <h2>跑一千萬圈要多久</h2>
+  <div class="body fill">
+    <figure style="--h:460px">
+      <svg viewBox="-3 -3 1706 396" role="img" aria-label="Python 470 ms，NumPy 50 ms，Numba 第一次呼叫 275 ms，第二次 6.2 ms">
+              <text x="342" y="47.9" font-size="34" fill="#142b28" text-anchor="end" font-weight="650">Python 迴圈</text>
+              <rect class="a-grow" style="--d:0.15s" x="360" y="0" width="1150.0" height="72" rx="8" fill="#a85a00"/>
+              <text x="1526" y="47.9" font-size="34" fill="#a85a00" text-anchor="start" font-weight="750" style="--d:0.6s" class="a-fade">470 ms</text>
+              <text x="342" y="153.9" font-size="34" fill="#142b28" text-anchor="end" font-weight="650">NumPy</text>
+              <rect class="a-grow" style="--d:0.40s" x="360" y="106" width="122.3" height="72" rx="8" fill="#1d5fae"/>
+              <text x="498.34" y="153.9" font-size="34" fill="#1d5fae" text-anchor="start" font-weight="750" style="--d:0.85s" class="a-fade">50 ms</text>
+              <text x="342" y="259.9" font-size="34" fill="#142b28" text-anchor="end" font-weight="650">Numba 第一次</text>
+              <rect class="a-grow" style="--d:0.65s" x="360" y="212" width="672.9" height="72" rx="8" fill="#56716a"/>
+              <text x="1048.87" y="259.9" font-size="34" fill="#56716a" text-anchor="start" font-weight="750" style="--d:1.1s" class="a-fade">275 ms：先編譯再執行</text>
+              <text x="342" y="365.9" font-size="34" fill="#142b28" text-anchor="end" font-weight="650">Numba 第二次</text>
+              <rect class="a-grow" style="--d:0.90s" x="360" y="318" width="15.2" height="72" rx="8" fill="#087d66"/>
+              <text x="391.17" y="365.9" font-size="34" fill="#087d66" text-anchor="start" font-weight="750" style="--d:1.35s" class="a-fade">6.2 ms</text>
+            </svg>
+      <figcaption>雲端 Xeon 2.3 GHz 單核心量測，Numba 0.68</figcaption>
+    </figure>
+    <div class="callout">同樣的程式，編譯完之後大約<em>快 75 倍</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba</p>
+  <h2>Just-in-time：第一次呼叫才編譯</h2>
+  <div class="body fill">
+    <figure style="--h:360px">
+      <svg viewBox="-3 -3 1696 341" role="img" aria-label="第一次呼叫：看型別、推論其餘的型別、LLVM、機器碼。之後的呼叫直接跑機器碼。">
+              <g class="a-pop" style="--d:0.0s"><rect x="0" y="60" width="296" height="150" rx="14" fill="#ffffff" stroke="#56716a" stroke-width="3"/></g>
+              <text x="148" y="118" font-size="30" fill="#56716a" text-anchor="middle" font-weight="720" style="--d:0.0s" class="a-fade">你的函數</text>
+              <text x="148" y="166" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;--d:0.0s" class="a-fade">def nb_sum_sq(n)</text>
+              <g class="a-pop" style="--d:0.25s"><rect x="346" y="60" width="296" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g>
+              <text x="494" y="118" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="720" style="--d:0.25s" class="a-fade">看型別</text>
+              <text x="494" y="166" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;--d:0.25s" class="a-fade">n 是 int64</text>
+              <g class="a-fade" style="--d:0.25s"><path d="M300 135 L325.0 135.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="340.0,135.0 325.0,143.6 325.0,126.4" fill="#56716a"/></g>
+              <g class="a-pop" style="--d:0.5s"><rect x="692" y="60" width="296" height="150" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/></g>
+              <text x="840" y="118" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="720" style="--d:0.5s" class="a-fade">推論其餘型別</text>
+              <text x="840" y="166" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="font-family:var(--mono);white-space:pre;--d:0.5s" class="a-fade">s: float64, i: int64</text>
+              <g class="a-fade" style="--d:0.5s"><path d="M646 135 L671.0 135.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="686.0,135.0 671.0,143.6 671.0,126.4" fill="#56716a"/></g>
+              <g class="a-pop" style="--d:0.75s"><rect x="1038" y="60" width="296" height="150" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+              <text x="1186" y="118" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="720" style="--d:0.75s" class="a-fade">LLVM</text>
+              <text x="1186" y="156" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="--d:0.75s" class="a-fade">clang、Rust、Julia</text>
+              <text x="1186" y="186" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="--d:0.75s" class="a-fade">背後的編譯器</text>
+              <g class="a-fade" style="--d:0.75s"><path d="M992 135 L1017.0 135.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1032.0,135.0 1017.0,143.6 1017.0,126.4" fill="#56716a"/></g>
+              <g class="a-pop" style="--d:1.0s"><rect x="1384" y="60" width="296" height="150" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+              <text x="1532" y="118" font-size="30" fill="#087d66" text-anchor="middle" font-weight="720" style="--d:1.0s" class="a-fade">機器碼</text>
+              <text x="1532" y="166" font-size="23" fill="#142b28" text-anchor="middle" font-weight="500" style="--d:1.0s" class="a-fade">留給下次呼叫用</text>
+              <g class="a-fade" style="--d:1.0s"><path d="M1338 135 L1363.0 135.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1378.0,135.0 1363.0,143.6 1363.0,126.4" fill="#56716a"/></g>
+              <path d="M20 330 V270 H1528 V218" fill="none" stroke="#087d66" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+              <text x="774" y="312" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">下次呼叫型別相同：直接跑機器碼</text>
+              <path d="M1528 250 L1528.0 233.0" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="1528.0,216.0 1537.5,233.0 1518.5,233.0" fill="#087d66"/>
+            </svg>
+    </figure>
+    <div class="cols" style="--n:2">
+      <div class="card amber"><h4>第一次呼叫之前</h4><p><code>@njit</code> 什麼都不做。</p></div>
+      <div class="card green"><h4>之後</h4><p>引數型別相同的呼叫，所有步驟都跳過。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">型別</p>
+  <h2>每種型別，各編譯一個版本</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <pre class=""><code class="language-python" style="font-size:29px">@njit
+def add(a, b):
+    return a + b
+
+add(1, 2)               # 3
+add(1.5, 2)             # 3.5
+add(np.arange(3), 10)   # [10 11 12]
+
+add.signatures</code></pre>
+      <table>
+        <tr><th>呼叫</th><th>為這些型別編譯新版本</th></tr>
+        <tr data-step="1"><td><code>add(1, 2)</code></td><td>int64, int64</td></tr>
+        <tr data-step="2"><td><code>add(1.5, 2)</code></td><td>float64, int64</td></tr>
+        <tr data-step="3"><td><code>add(np.arange(3), 10)</code></td><td>int64 陣列, int64</td></tr>
+      </table>
+    </div>
+    <div class="callout">Python 函數什麼型別都能用，機器碼不行，所以引數型別的<em>每一種組合</em>，Numba 都編譯一個版本。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">型別</p>
+  <h2>每個 JIT 編譯器都在問同一個問題</h2>
+  <div class="body">
+    <p class="statement center">之前編譯好的，什麼時候還能用？</p>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>Numba</h4><p>只要引數的<em>型別</em>沒變就能用。不管陣列多長，都共用一個版本。</p></div>
+      <div class="card violet"><h4><code>torch.compile</code></h4><p>只要 <em>guard</em> 還成立就能用。換了 shape 或 dtype 可能要重新編譯，見 <a href="../torch-compile/zh.html">torch.compile 和好朋友們</a>。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器裡的數字</p>
+  <h2>int64 有盡頭，到了就從頭再來</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <figure><canvas data-demo="wrap" width="980" height="620"></canvas><figcaption>用 64 位元整數累加 \(i^2\)：先算出精確值，再對 \(2^{64}\) 取餘數</figcaption></figure>
+      <div class="stack">
+        <pre class="s"><code class="language-python">def py_sum_sq_int(n):
+    s = 0
+    for i in range(n):
+        s += i * i
+    return s
+
+nb_sum_sq_int = njit(py_sum_sq_int)</code></pre>
+        <table class="tight" style="font-size:27px">
+          <tr><th>n = 10,000,000</th><th></th></tr>
+          <tr><td>Python</td><td class="mono">333333283333335000000</td></tr>
+          <tr><td>Numba</td><td class="mono rose">1291890006563070912</td></tr>
+        </table>
+        <p>沒有錯誤、沒有警告，就是<b class="rose">答案錯了</b>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">機器裡的數字</p>
+  <h2>不是 Numba 才有的問題</h2>
+  <div class="body">
+    <div class="cols" style="--n:4">
+      <div class="card rose"><h4>C</h4><p>溢位不會警告</p></div>
+      <div class="card rose"><h4>Rust，release 模式</h4><p>溢位不會警告</p></div>
+      <div class="card rose"><h4>NumPy</h4><p>溢位不會警告</p></div>
+      <div class="card rose"><h4>PyTorch</h4><p>溢位不會警告</p></div>
+    </div>
+    <p class="statement center">程式加速之後，一定要和慢的版本比對結果。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber q">Q</span> 不會變大的總和</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <p class="big">寫一個 Numba 函數，計算</p>
+        <p>\[ \Big(\sum_{i=0}^{n-1} i^2\Big) \bmod 1000000007 \]</p>
+        <p class="big">而且不能溢位。</p>
+      </div>
+      <div class="stack">
+        <div class="card amber">
+          <h4>檢查</h4>
+          <p>用 <code>n = 10_000_000</code>，和公式的精確答案比對。公式用 Python 整數算：</p>
+          <p>\[ \sum_{i=0}^{n-1} i^2 = \frac{(n-1)\,n\,(2n-1)}{6} \]</p>
+        </div>
+      </div>
+    </div>
+    <p class="src">參考解答：07-numba/q_sum_sq_mod.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba 看得懂什麼</p>
+  <h2>看得懂 Python 裡做數值計算的部分</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.7fr 1fr">
+      <div class="card green"><h3>可以</h3>
+        <ul class="small">
+          <li><code>int</code>, <code>float</code>, <code>complex</code>, <code>bool</code>, <code>math</code>, <code>cmath</code></li>
+          <li>NumPy 陣列：索引、切片、大部分的 method、很多 <code>np.*</code> 函數、<code>np.random</code></li>
+          <li><code>for</code>、<code>while</code>、<code>if</code>、tuple、其他 <code>@njit</code> 函數</li>
+          <li><code>numba.typed.List</code> 和 <code>Dict</code>，裡面的元素要同一種型別</li>
+        </ul>
+      </div>
+      <div class="card rose"><h3>不行</h3>
+        <ul class="small">
+          <li>pandas</li>
+          <li>大部分的第三方函式庫</li>
+          <li>一般的 Python 物件</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">最重要的規則：每個變數只能有<em>一種型別</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba 看得懂什麼</p>
+  <h2>中途換型別的變數</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr">
+      <pre class=""><code class="language-python" style="font-size:29px">@njit
+def sign_name(x):
+    result = 0
+    if x &gt; 0:
+        result = "positive"   # was an int
+    return result
+
+sign_name(3)</code></pre>
+      <pre class="s out"><code style="font-size:26px">TypingError
+Failed in nopython mode pipeline
+(step: nopython frontend)
+Cannot unify Literal[int](0) and
+Literal[str](positive) for 'result.2'
+...
+File "...", line 7:
+def sign_name(x):
+    &lt;source elided&gt;
+    return result
+    ^</code></pre>
+    </div>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>出了什麼錯</h4><p>看最前面幾行</p></div>
+      <div class="card blue"><h4>錯在哪裡</h4><p>看 <code>File ..., line ...</code> 那部分</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="330" y="60" width="270" height="360" rx="10" fill="#fff" stroke="#142b28" stroke-width="6"/>
+    <circle class="a-pop" style="--d:.2s" cx="410" cy="160" r="44" fill="#1d5fae"/><circle class="a-pop" style="--d:.4s" cx="520" cy="130" r="30" fill="#b3364a"/><circle class="a-pop" style="--d:.6s" cx="500" cy="320" r="52" fill="#f0a020"/>
+    <rect class="a-fade" style="--d:.8s" x="440" y="260" width="120" height="120" fill="none" stroke="#56716a" stroke-width="4" stroke-dasharray="12 9"/>
+    <path d="M360 420 L330 500 M570 420 L600 500" stroke="#142b28" stroke-width="8" stroke-linecap="round"/>
+    <rect x="60" y="250" width="180" height="170" rx="26" fill="#bfe0d3" stroke="#142b28" stroke-width="6"/>
+    <rect x="78" y="110" width="144" height="116" rx="28" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <path d="M150 110 V76" stroke="#142b28" stroke-width="6"/><circle cx="150" cy="66" r="12" fill="#b3364a" stroke="#142b28" stroke-width="5"/>
+    <circle cx="124" cy="160" r="9" fill="#142b28"/><circle cx="176" cy="160" r="9" fill="#142b28"/><path d="M130 190 q20 18 40 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <path d="M150 226 V250" stroke="#142b28" stroke-width="16"/>
+    <path d="M110 420 V496 M190 420 V496" stroke="#142b28" stroke-width="18" stroke-linecap="round"/>
+    <path d="M240 300 Q300 330 372 330" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/>
+    <path d="M360 330 L436 326" stroke="#a85a00" stroke-width="12" stroke-linecap="round"/><path d="M432 312 q34 2 40 14 q-10 16 -40 14 Z" fill="#f0a020" stroke="#142b28" stroke-width="4"/>
+    <path d="M20 500 H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <p class="no">2</p>
+  <h1>會跳過工作<br>的迴圈</h1>
+  <p class="sub">最快的一步，就是不用走的那一步</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">07-numba/01-Numba-Basics.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">在 Colab 開啟</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用迴圈畫圖</p>
+  <h2>同一個圓，三種畫法</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:26px">def slow_circle(img, cx, cy, r, color):
+    for y in range(img.shape[0]):
+        for x in range(img.shape[1]):
+            if (x-cx)**2 + (y-cy)**2 &lt; r*r:
+                img[y, x] = color
+
+def numpy_circle(img, cx, cy, r, color):
+    y, x = np.indices(img.shape[:2])
+    img[(x-cx)**2 + (y-cy)**2 &lt; r*r] = color
+
+fast_circle = njit(slow_circle)</code></pre>
+      <figure style="--h:320px">
+        <svg viewBox="-3 -3 766 278" role="img" aria-label="slow_circle 26 ms，numpy_circle 2.4 ms，fast_circle 0.27 ms">
+                <text x="202" y="42.5" font-size="30" fill="#142b28" text-anchor="end" font-weight="650">slow_circle</text>
+                <rect class="a-grow" style="--d:0.15s" x="220" y="0" width="350.0" height="64" rx="8" fill="#a85a00"/>
+                <text x="586" y="42.5" font-size="30" fill="#a85a00" text-anchor="start" font-weight="750" style="--d:0.6s" class="a-fade">26 ms</text>
+                <text x="202" y="146.5" font-size="30" fill="#142b28" text-anchor="end" font-weight="650">numpy_circle</text>
+                <rect class="a-grow" style="--d:0.40s" x="220" y="104" width="32.3" height="64" rx="8" fill="#1d5fae"/>
+                <text x="268.308" y="146.5" font-size="30" fill="#1d5fae" text-anchor="start" font-weight="750" style="--d:0.85s" class="a-fade">2.4 ms</text>
+                <text x="202" y="250.5" font-size="30" fill="#142b28" text-anchor="end" font-weight="650">fast_circle</text>
+                <rect class="a-grow" style="--d:0.65s" x="220" y="208" width="6.0" height="64" rx="8" fill="#087d66"/>
+                <text x="242" y="250.5" font-size="30" fill="#087d66" text-anchor="start" font-weight="750" style="--d:1.1s" class="a-fade">0.27 ms</text>
+              </svg>
+        <figcaption>畫布 600 × 400。雲端 Xeon 2.3 GHz 單核心量測，Numba 0.68</figcaption>
+      </figure>
+    </div>
+    <p class="big center">最慢的版本只要<em>編譯一下</em>，就變成最快的。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用迴圈畫圖</p>
+  <h2>小小的圓，不用檢查整張畫布</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="paint" width="1560" height="620"></canvas></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用迴圈畫圖</p>
+  <h2>300 個小圓</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:25px">@njit
+def nb_circles(img, cxs, cys, rs, colors):
+    H, W = img.shape[:2]
+    for k in range(len(rs)):
+        cx, cy, r = cxs[k], cys[k], rs[k]
+        for y in range(max(cy-r, 0), min(cy+r+1, H)):
+            for x in range(max(cx-r, 0), min(cx+r+1, W)):
+                if (x-cx)**2 + (y-cy)**2 &lt; r*r:
+                    img[y, x] = colors[k]</code></pre>
+      <figure style="--h:460px"><img class="shot" src="img/circles.webp" alt="白色畫布上，300 個大小隨機的彩色圓"></figure>
+    </div>
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h4>NumPy，每個圓一張 mask</h4><p class="big"><b>748 ms</b></p></div>
+      <div class="card green"><h4>Numba，只看 bounding box</h4><p class="big"><b>8.8 ms</b>，畫出來一樣</p></div>
+    </div>
+    <p class="src">雲端 Xeon 2.3 GHz 單核心量測，Numba 0.68</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用迴圈畫圖</p>
+  <h2>向量化不等於快</h2>
+  <div class="body">
+    <figure style="--h:300px">
+      <svg viewBox="-3 -3 1706 214" role="img" aria-label="檢查 7200 萬個像素，對上 70.3 萬個">
+              <text x="152" y="55.3" font-size="38" fill="#142b28" text-anchor="end" font-weight="650">NumPy</text>
+              <rect class="a-grow" style="--d:0.15s" x="170" y="0" width="1260.0" height="84" rx="8" fill="#1d5fae"/>
+              <text x="1446" y="55.3" font-size="38" fill="#1d5fae" text-anchor="start" font-weight="750" style="--d:0.6s" class="a-fade">72,000,000</text>
+              <text x="152" y="179.3" font-size="38" fill="#142b28" text-anchor="end" font-weight="650">Numba</text>
+              <rect class="a-grow" style="--d:0.40s" x="170" y="124" width="12.3" height="84" rx="8" fill="#087d66"/>
+              <text x="198.308" y="179.3" font-size="38" fill="#087d66" text-anchor="start" font-weight="750" style="--d:0.85s" class="a-fade">703,302</text>
+            </svg>
+      <figcaption>畫上一頁那 300 個圓，實際數出檢查了幾個像素</figcaption>
+    </figure>
+    <div class="callout">向量化的程式做的事常常比迴圈<em>更多</em>，只是在 C 裡面做。有了 Numba，懂得跳過工作的迴圈會贏。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber q">Q</span> 畫 2000 個半透明的圓</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr">
+      <div class="stack">
+        <p class="big">在圓裡面，把舊的像素和顏色混合：</p>
+        <p>\[ (1-\alpha)\cdot \text{old} + \alpha\cdot\text{color}, \quad \alpha = 0.3 \]</p>
+        <div class="card amber"><h4>提示</h4><p>畫布用浮點數 <code>np.ones((400, 600, 3))</code>，最後要顯示時再轉成 <code>uint8</code>。</p></div>
+        <p class="src">參考解答：07-numba/q_circles.py</p>
+      </div>
+      <figure style="--h:600px"><img class="shot" src="img/q-circles.webp" alt="兩千個重疊的半透明圓，色彩柔和"><figcaption>做對了就會看到這張圖</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mandelbrot 集合</p>
+  <h2>跟著一個點走</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:900px 1fr">
+      <figure><canvas data-demo="orbit" width="900" height="720" style="width:900px"></canvas></figure>
+      <div class="stack">
+        <p>\[ z \leftarrow z^2 + c, \quad z_0 = 0 \]</p>
+        <p>數幾步之後 \(|z| > 2\)，這時候點就<em>逃走</em>了。</p>
+        <div class="card green"><p>永遠不逃走的點屬於 <b>Mandelbrot 集合</b>。</p></div>
+        <p class="muted small">滑鼠移到圖上可以選 \(c\)，就是橘色的點。虛線圓的半徑是 2。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mandelbrot 集合</p>
+  <h2>每個像素要走的步數都不同</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="mandel" width="1660" height="720"></canvas></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mandelbrot 集合</p>
+  <h2>NumPy 不擅長的那種迴圈</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <h4 class="blue">NumPy：所有像素，一步一步一起走</h4>
+        <pre class="s"><code class="language-python" style="font-size:27px">for i in range(max_iter):
+    z[alive] = z[alive]**2 + c[alive]
+    escaped = alive &amp; (np.abs(z) &gt; 2)
+    count[escaped] = i
+    alive &amp;= ~escaped</code></pre>
+        <p class="small">用 mask 記錄誰還在，每一步都要重算 mask，很花時間。</p>
+      </div>
+      <div class="stack">
+        <h4>Numba：一次算一個像素</h4>
+        <pre class="s"><code class="language-python" style="font-size:27px">z = 0j
+n = 0
+while (n &lt; max_iter and
+       z.real*z.real + z.imag*z.imag &lt;= 4.0):
+    z = z * z + c
+    n += 1
+count[row, col] = n</code></pre>
+        <p class="small">點一逃走，<code>while</code> 迴圈馬上停。</p>
+      </div>
+    </div>
+    <div class="cols mid" style="--n:2">
+      <div class="card blue"><p class="big"><b>291 ms</b></p></div>
+      <div class="card green"><p class="big"><b>34 ms</b></p></div>
+    </div>
+    <p class="src">600 × 480 像素，最多 200 步。雲端 Xeon 2.3 GHz 單核心量測，Numba 0.68</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mandelbrot 集合</p>
+  <h2>快到可以一直放大</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:940px 1fr">
+      <figure style="--h:720px"><img src="img/mandel-zoom.webp" alt="Mandelbrot 集合邊緣的螺旋，深紫、粉紅、黃色" style="border-radius:14px"></figure>
+      <div class="stack">
+        <div class="num">4000</div>
+        <p>步為上限，原本是 200 步</p>
+        <div class="num blue">69 ms</div>
+        <p>算完 600 × 460 個像素</p>
+        <p class="small muted">視窗寬 \(6 \times 10^{-9}\)，中心 \(c \approx -0.74877 + 0.12364i\)。</p>
+        <p class="src">雲端 Xeon 2.3 GHz 單核心量測，Numba 0.68</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber q">Q</span> 畫一個 Julia 集合</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.35fr">
+      <div class="stack">
+        <p class="big">同樣迭代 \(z \leftarrow z^2 + c\)，但角色互換：</p>
+        <ul>
+          <li>\(c\) 是<b>固定的常數</b>：試試 \(c = -0.8 + 0.156i\)</li>
+          <li>起點 \(z\) 是<b>像素</b>的位置</li>
+        </ul>
+        <p>寫出 <code>julia_numba</code>，畫在 \([-1.6, 1.6] \times [-1, 1]\) 上。</p>
+        <p class="src">參考解答：07-numba/q_julia.py</p>
+      </div>
+      <figure style="--h:620px"><img src="img/q-julia.webp" alt="Julia 集合：黑底上發亮的橘色螺旋" style="border-radius:14px"><figcaption>做對了就會看到這張圖</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber q">Q</span> Collatz 冠軍</h2>
+  <div class="body">
+    <figure style="--h:190px">
+      <svg viewBox="-3 -3 1596 166" role="img" aria-label="Collatz 數列從 6 走到 1">
+              <g class="a-pop" style="--d:0.0s"><rect x="10" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="70" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">6</text></g>
+              <g class="a-pop" style="--d:0.18s"><rect x="190" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="250" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">3</text></g>
+              <g class="a-fade" style="--d:0.18s"><path d="M136 105 L169.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="184.0,105.0 169.0,113.6 169.0,96.4" fill="#56716a"/></g>
+              <text x="160" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:0.18s" class="a-fade">÷2</text>
+              <g class="a-pop" style="--d:0.36s"><rect x="370" y="60" width="120" height="90" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+              <text x="430" y="118.3" font-size="38" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">10</text></g>
+              <g class="a-fade" style="--d:0.36s"><path d="M316 105 L349.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="364.0,105.0 349.0,113.6 349.0,96.4" fill="#56716a"/></g>
+              <text x="340" y="40" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="500" style="--d:0.36s" class="a-fade">×3+1</text>
+              <g class="a-pop" style="--d:0.54s"><rect x="550" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="610" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">5</text></g>
+              <g class="a-fade" style="--d:0.54s"><path d="M496 105 L529.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="544.0,105.0 529.0,113.6 529.0,96.4" fill="#56716a"/></g>
+              <text x="520" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:0.54s" class="a-fade">÷2</text>
+              <g class="a-pop" style="--d:0.72s"><rect x="730" y="60" width="120" height="90" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+              <text x="790" y="118.3" font-size="38" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">16</text></g>
+              <g class="a-fade" style="--d:0.72s"><path d="M676 105 L709.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="724.0,105.0 709.0,113.6 709.0,96.4" fill="#56716a"/></g>
+              <text x="700" y="40" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="500" style="--d:0.72s" class="a-fade">×3+1</text>
+              <g class="a-pop" style="--d:0.8999999999999999s"><rect x="910" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="970" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">8</text></g>
+              <g class="a-fade" style="--d:0.8999999999999999s"><path d="M856 105 L889.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="904.0,105.0 889.0,113.6 889.0,96.4" fill="#56716a"/></g>
+              <text x="880" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:0.8999999999999999s" class="a-fade">÷2</text>
+              <g class="a-pop" style="--d:1.08s"><rect x="1090" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="1150" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">4</text></g>
+              <g class="a-fade" style="--d:1.08s"><path d="M1036 105 L1069.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1084.0,105.0 1069.0,113.6 1069.0,96.4" fill="#56716a"/></g>
+              <text x="1060" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:1.08s" class="a-fade">÷2</text>
+              <g class="a-pop" style="--d:1.26s"><rect x="1270" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="1330" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">2</text></g>
+              <g class="a-fade" style="--d:1.26s"><path d="M1216 105 L1249.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1264.0,105.0 1249.0,113.6 1249.0,96.4" fill="#56716a"/></g>
+              <text x="1240" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:1.26s" class="a-fade">÷2</text>
+              <g class="a-pop" style="--d:1.44s"><rect x="1450" y="60" width="120" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+              <text x="1510" y="118.3" font-size="38" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text></g>
+              <g class="a-fade" style="--d:1.44s"><path d="M1396 105 L1429.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1444.0,105.0 1429.0,113.6 1429.0,96.4" fill="#56716a"/></g>
+              <text x="1420" y="40" font-size="26" fill="#087d66" text-anchor="middle" font-weight="500" style="--d:1.44s" class="a-fade">÷2</text>
+            </svg>
+      <figcaption>從 6 開始：走八步到 1</figcaption>
+    </figure>
+    <div class="cols mid" style="--n:2">
+      <p class="big">\(n\) 是偶數：\(n \to n/2\)。\(n\) 是奇數：\(n \to 3n+1\)。有個猜想：最後一定會走到 1。</p>
+      <div class="card amber"><h4>1,000,000 以下的起點，哪一個要走最多步？</h4><ul class="small"><li>先用純 Python，計時算到 100,000 以下</li><li>再用 Numba，算到 1,000,000 以下</li></ul></div>
+    </div>
+    <p class="src">參考解答：07-numba/q_collatz.py</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g transform="rotate(62 262 500)"><rect x="232" y="320" width="30" height="180" rx="8" fill="#bfe0d3" stroke="#142b28" stroke-width="6"/></g>
+    <g transform="rotate(50 334 500)"><rect x="304" y="320" width="30" height="180" rx="8" fill="#c6dcf3" stroke="#142b28" stroke-width="6"/></g>
+    <g transform="rotate(36 406 500)"><rect x="376" y="320" width="30" height="180" rx="8" fill="#f3dba8" stroke="#142b28" stroke-width="6"/></g>
+    <g transform="rotate(20 478 500)"><rect x="448" y="320" width="30" height="180" rx="8" fill="#f2c9cf" stroke="#142b28" stroke-width="6"/></g>
+    <g transform="rotate(0 550 500)"><rect x="520" y="320" width="30" height="180" rx="8" fill="#dccff2" stroke="#142b28" stroke-width="6"/></g>
+    <g transform="rotate(0 622 500)"><rect x="592" y="320" width="30" height="180" rx="8" fill="#bfe0d3" stroke="#142b28" stroke-width="6"/></g>
+    <circle cx="601" cy="366" r="4.5" fill="#142b28"/><circle cx="613" cy="366" r="4.5" fill="#142b28"/><path d="M601 386 a6 7 0 1 0 12 0 a6 7 0 1 0 -12 0" fill="none" stroke="#142b28" stroke-width="4"/>
+    <g transform="translate(118 494) scale(0.52)"><g>
+    <path d="M-150 0 q30 -44 90 -46 H110 q40 -4 40 -50 q0 -58 48 -58 q48 0 48 56 q0 98 -96 98 Z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M184 -152 q-4 -30 -22 -48 M212 -150 q8 -30 28 -42" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="160" cy="-204" r="11" fill="#142b28"/><circle cx="243" cy="-196" r="11" fill="#142b28"/>
+    <circle cx="184" cy="-124" r="6" fill="#142b28"/><circle cx="212" cy="-124" r="6" fill="#142b28"/>
+    <path d="M182 -108 q12 12 26 2" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-10" cy="-96" r="84" fill="#f3c98b" stroke="#142b28" stroke-width="6"/>
+    <path d="M-10 -96 a12 12 0 0 1 22 8 a26 26 0 0 1 -48 6 a42 42 0 0 1 60 -46 a56 56 0 0 1 -6 104" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round"/>
+    
+    </g></g>
+    <path d="M20 500 H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <p class="no">3</p>
+  <h1>無法向量化<br>的迴圈</h1>
+  <p class="sub">每一步都要用到前一步的結果</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/02-Loops-You-Cannot-Vectorize.ipynb">07-numba/02-Loops-You-Cannot-Vectorize.ipynb</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/07-numba/02-Loops-You-Cannot-Vectorize.ipynb">在 Colab 開啟</a></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">有先後順序的迴圈</p>
+  <h2>NumPy 要的是互相獨立的元素</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>停止時間是隨機的</h4><h3>賭徒破產問題</h3><p>每次跑的長度都不一樣。</p></div>
+      <div class="card blue"><h4>動態規劃</h4><h3>編輯距離</h3><p>表格的每一格都要看鄰居。</p></div>
+      <div class="card violet"><h4>Markov chain Monte Carlo</h4><h3>Ising 模型</h3><p>每次更新都看目前狀態。</p></div>
+    </div>
+    <p class="big center">Python 太慢，NumPy 很彆扭或根本做不到，用 Numba 就<em>很快</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">賭徒破產問題</p>
+  <h2>從 $50 開始，到 $100 或 $0 就停</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="ruin" width="1560" height="570"></canvas><figcaption>各模擬 20 局。橫軸是 $1 賭注的次數，最多到 9,000 次。</figcaption></figure>
+    <p class="center">每次下注贏的機率是 \(p\)。達標的機會有多大？</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">賭徒破產問題</p>
+  <h2>用 <code>while</code> 寫最自然</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2">
+      <pre class="s"><code class="language-python" style="font-size:27px">def ruin_games(k, N, p, n_games):
+    wins = 0
+    for g in range(n_games):
+        money = k
+        while 0 &lt; money &lt; N:
+            if np.random.random() &lt; p:
+                money += 1
+            else:
+                money -= 1
+        if money == N:
+            wins += 1
+    return wins / n_games
+
+nb_ruin_games = njit(ruin_games)</code></pre>
+      <div class="stack">
+        <table>
+          <tr><th>1,000 局</th><th class="r">時間</th></tr>
+          <tr><td>Python</td><td class="r">0.46 s</td></tr>
+          <tr class="hl"><td>Numba</td><td class="r"><b>0.017 s</b></td></tr>
+        </table>
+        <p>1.7 秒內，Numba 可以玩 <b>100,000</b> 局。</p>
+        <div class="card"><p class="small">每一局下注的次數都不同，沒有陣列可以拿來向量化。</p></div>
+        <p class="src">k = 50, N = 100, p = 0.5。雲端 Xeon 2.3 GHz 單核心量測，Numba 0.68</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">賭徒破產問題</p>
+  <h2>Numba 有自己的骰子</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:27px">@njit
+def nb_seed(s):
+    np.random.seed(s)
+
+nb_seed(0)
+nb_ruin_games(50, 100, 0.5, 100_000)   # 0.50026
+nb_seed(0)
+nb_ruin_games(50, 100, 0.5, 100_000)   # 0.50026</code></pre>
+      <div class="stack">
+        <p class="big">編譯過的函數裡可以用 <code>np.random</code>，但是亂數產生器的狀態是 Numba <em>自己的</em>。</p>
+        <div class="card amber"><h4>想重現結果</h4><p>要在編譯過的函數<b>裡面</b>設 seed。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">賭徒破產問題</p>
+  <h2>賭場只要 1% 的優勢就夠了</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <p>\[ P = \frac{1-(q/p)^k}{1-(q/p)^N}, \quad q = 1-p \]</p>
+        <p class="small muted">從 $50 走到 $100 的機率。公平賭局：\(P = k/N\)。</p>
+        <table>
+          <tr><th class="r">p</th><th class="r">模擬</th><th class="r">精確值</th></tr>
+          <tr><td class="r">0.50</td><td class="r">0.4999</td><td class="r">0.5000</td></tr>
+          <tr class="hl"><td class="r"><b>0.49</b></td><td class="r"><b>0.1204</b></td><td class="r"><b>0.1192</b></td></tr>
+          <tr><td class="r">0.47</td><td class="r">0.0023</td><td class="r">0.0025</td></tr>
+          <tr><td class="r">0.45</td><td class="r">0.0001</td><td class="r">0.0000</td></tr>
+        </table>
+        <p class="src">每列各模擬 200,000 局</p>
+      </div>
+      <div class="stack">
+        <div class="row" style="gap:60px;justify-content:center"><div class="center"><div class="num blue">50%</div><p class="muted">公平硬幣</p></div><p class="big">→</p><div class="center"><div class="num rose">12%</div><p class="muted">p = 0.49</p></div></div>
+        <div class="callout">模擬和公式一致，兩邊都可以相信。</div>
+        <p class="small">怎麼用 SymPy 檢查這種公式：<a href="../math-tools/zh.html">用電腦檢查數學</a>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber q">Q</span> 一局會玩多久？</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack">
+        <p class="big">公平賭局下，到結束為止的下注次數，期望值是 \(k(N-k)\)。</p>
+        <p>修改模擬，讓它也傳回<b>平均下注次數</b>。</p>
+      </div>
+      <div class="card amber stack">
+        <h4>檢查公式</h4>
+        <table>
+          <tr><th class="r">k</th><th class="r">N</th><th class="r">k(N − k)</th><th class="r">你的結果</th></tr>
+          <tr><td class="r">50</td><td class="r">100</td><td class="r">2500</td><td class="r"><b class="amber">?</b></td></tr>
+          <tr><td class="r">10</td><td class="r">100</td><td class="r">900</td><td class="r"><b class="amber">?</b></td></tr>
+        </table>
+      </div>
+    </div>
+    <p class="src">參考解答：07-numba/q_ruin_time.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編輯距離</p>
+  <h2>從 kitten 改三次變成 sitting</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr">
+      <figure style="--h:470px">
+        <svg viewBox="-3 -3 1136 476" role="img" aria-label="kitten、sitten、sittin、sitting">
+                <g>
+                <rect x="0" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="41" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">k</text>
+                <rect x="92" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="133" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="184" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="225" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="276" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="317" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="368" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="409" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text>
+                <rect x="460" y="6" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="501" y="61" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text>
+                <text x="720" y="58" font-size="34" fill="#56716a" text-anchor="start" font-weight="650">起點</text>
+                </g>
+                <g data-step="1">
+                <rect x="0" y="124" width="82" height="82" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+                <text x="41" y="179" font-size="40" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text>
+                <rect x="92" y="124" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="133" y="179" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="184" y="124" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="225" y="179" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="276" y="124" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="317" y="179" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="368" y="124" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="409" y="179" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text>
+                <rect x="460" y="124" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="501" y="179" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text>
+                <text x="720" y="176" font-size="34" fill="#a85a00" text-anchor="start" font-weight="650">把 k 換成 s</text>
+                </g>
+                <g data-step="2">
+                <rect x="0" y="242" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="41" y="297" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text>
+                <rect x="92" y="242" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="133" y="297" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="184" y="242" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="225" y="297" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="276" y="242" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="317" y="297" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="368" y="242" width="82" height="82" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+                <text x="409" y="297" font-size="40" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="460" y="242" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="501" y="297" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text>
+                <text x="720" y="294" font-size="34" fill="#a85a00" text-anchor="start" font-weight="650">把 e 換成 i</text>
+                </g>
+                <g data-step="3">
+                <rect x="0" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="41" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text>
+                <rect x="92" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="133" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="184" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="225" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="276" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="317" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+                <rect x="368" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="409" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+                <rect x="460" y="360" width="82" height="82" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+                <text x="501" y="415" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text>
+                <rect x="552" y="360" width="82" height="82" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+                <text x="593" y="415" font-size="40" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">g</text>
+                <text x="720" y="412" font-size="34" fill="#a85a00" text-anchor="start" font-weight="650">插入 g</text>
+                </g>
+              </svg>
+      </figure>
+      <div class="stack">
+        <p>最少要幾次</p>
+        <ul>
+          <li>插入</li>
+          <li>刪除</li>
+          <li>替換</li>
+        </ul>
+        <p>每次只動一個字元。</p>
+        <div class="card green"><h4>用在哪裡</h4><p>拼字檢查、DNA 比對、diff</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編輯距離</p>
+  <h2>填一張表，一次填一格</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:780px 1fr">
+      <figure><canvas data-demo="edit" width="740" height="660" style="width:780px"></canvas></figure>
+      <div class="stack">
+        <p><code>D[i, j]</code>：一個字串的前 <code>i</code> 個字元，和另一個字串的前 <code>j</code> 個字元，兩者的距離。</p>
+        <p>\[ D_{i,j} = \min \begin{cases} D_{i-1,j} + 1 \\ D_{i,j-1} + 1 \\ D_{i-1,j-1} + [a_i \ne b_j] \end{cases} \]</p>
+        <div class="card amber"><p>每一格都要用到同一列<b>左邊</b>的鄰居，所以 NumPy 沒辦法一次算完一整列。</p></div>
+        <p class="small">右下角就是答案：<b class="green">3</b>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編輯距離</p>
+  <h2>兩股「DNA」，各 1000 個字母</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:27px">for i in range(1, n + 1):
+    for j in range(1, m + 1):
+        cost = 0 if a[i-1] == b[j-1] else 1
+        D[i, j] = min(D[i-1, j] + 1,
+                      D[i, j-1] + 1,
+                      D[i-1, j-1] + cost)</code></pre>
+      <figure style="--h:260px">
+        <svg viewBox="-3 -3 746 198" role="img" aria-label="Python 0.56 秒，Numba 0.038 秒">
+                <text x="132" y="49.2" font-size="32" fill="#142b28" text-anchor="end" font-weight="650">Python</text>
+                <rect class="a-grow" style="--d:0.15s" x="150" y="0" width="400.0" height="76" rx="8" fill="#a85a00"/>
+                <text x="566" y="49.2" font-size="32" fill="#a85a00" text-anchor="start" font-weight="750" style="--d:0.6s" class="a-fade">0.56 s</text>
+                <text x="132" y="165.2" font-size="32" fill="#142b28" text-anchor="end" font-weight="650">Numba</text>
+                <rect class="a-grow" style="--d:0.40s" x="150" y="116" width="26.8" height="76" rx="8" fill="#087d66"/>
+                <text x="192.762" y="165.2" font-size="32" fill="#087d66" text-anchor="start" font-weight="750" style="--d:0.85s" class="a-fade">0.038 s</text>
+              </svg>
+        <figcaption>一百萬格。雲端 Xeon 2.3 GHz 單核心量測，Numba 0.68</figcaption>
+      </figure>
+    </div>
+    <pre class="s out"><code style="font-size:28px">TGGCCAAAATGTGGTGGGGTCTGACTGATGTAATAGACCCCAAAAGGGCGTCCTTTCGTG ...
+TGGCCAAAATGAGCTGGGGTCTGACTGATGTAATAGACCCCGAAAGGGCGTCCTTTCGTG ...</code></pre>
+    <p>第二股隨機突變了 50 次。距離是 <em>37</em>，因為有些突變又抽到原來的字母。Numba 也看得懂 Python 字串。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber q">Q</span> 最長共同子序列</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr">
+      <div class="stack">
+        <p>兩個字串裡都有的最長字元序列，順序要一樣，但不用連在一起。</p>
+        <p>\[ L_{i,j} = \begin{cases} L_{i-1,j-1} + 1 & a_i = b_j \\ \max(L_{i-1,j},\, L_{i,j-1}) & \text{otherwise} \end{cases} \]</p>
+        <p>寫出 <code>nb_lcs(a, b)</code>，先檢查範例，再試 <code>dna1</code>、<code>dna2</code>。</p>
+      </div>
+      <figure style="--h:360px">
+        <svg viewBox="-3 -3 1006 326" role="img" aria-label="字串 ABCBDAB 和 BDCABA">
+                <rect x="150" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="196" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text>
+                <rect x="260" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="306" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+                <rect x="370" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="416" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">C</text>
+                <rect x="480" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="526" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+                <rect x="590" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="636" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">D</text>
+                <rect x="700" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="746" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text>
+                <rect x="810" y="10" width="92" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                <text x="856" y="66" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+                <rect x="205" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="251" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+                <rect x="315" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="361" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">D</text>
+                <rect x="425" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="471" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">C</text>
+                <rect x="535" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="581" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text>
+                <rect x="645" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="691" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+                <rect x="755" y="230" width="92" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+                <text x="801" y="286" font-size="40" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text>
+                <text x="500" y="176" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">哪些字母可以連起來，而且線不交叉？</text>
+              </svg>
+        <figcaption>範例：LCS(“ABCBDAB”, “BDCABA”) 的長度是 4，例如「BCBA」</figcaption>
+      </figure>
+    </div>
+    <p class="src">參考解答：07-numba/q_lcs.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ising 模型</p>
+  <h2>電腦裡的一塊磁鐵</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.7fr">
+      <div class="stack">
+        <figure style="--h:420px">
+          <svg viewBox="-3 -3 406 406" role="img" aria-label="3 × 3 的自旋格子，正要測試中間那一個">
+                  <circle cx="70" cy="70" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M70 100 L70.0 61.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="70.0,40.0 81.3,61.0 58.7,61.0" fill="#1d5fae"/>
+                  <circle cx="200" cy="70" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M200 100 L200.0 61.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="200.0,40.0 211.3,61.0 188.7,61.0" fill="#1d5fae"/>
+                  <circle cx="330" cy="70" r="52" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+                  <path d="M330 40 L330.0 79.0" fill="none" stroke="#b3364a" stroke-width="7"/><polygon points="330.0,100.0 318.7,79.0 341.3,79.0" fill="#b3364a"/>
+                  <circle cx="70" cy="200" r="52" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+                  <path d="M70 170 L70.0 209.0" fill="none" stroke="#b3364a" stroke-width="7"/><polygon points="70.0,230.0 58.7,209.0 81.3,209.0" fill="#b3364a"/>
+                  <circle cx="200" cy="200" r="52" fill="#fdf0f1" stroke="#a85a00" stroke-width="8"/>
+                  <path d="M200 170 L200.0 209.0" fill="none" stroke="#b3364a" stroke-width="7"/><polygon points="200.0,230.0 188.7,209.0 211.3,209.0" fill="#b3364a"/>
+                  <circle cx="330" cy="200" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M330 230 L330.0 191.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="330.0,170.0 341.3,191.0 318.7,191.0" fill="#1d5fae"/>
+                  <circle cx="70" cy="330" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M70 360 L70.0 321.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="70.0,300.0 81.3,321.0 58.7,321.0" fill="#1d5fae"/>
+                  <circle cx="200" cy="330" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M200 360 L200.0 321.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="200.0,300.0 211.3,321.0 188.7,321.0" fill="#1d5fae"/>
+                  <circle cx="330" cy="330" r="52" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+                  <path d="M330 360 L330.0 321.0" fill="none" stroke="#1d5fae" stroke-width="7"/><polygon points="330.0,300.0 341.3,321.0 318.7,321.0" fill="#1d5fae"/>
+                </svg>
+          <figcaption>自旋 \(s_{ij} = \pm 1\)，朝上或朝下的小磁鐵</figcaption>
+        </figure>
+      </div>
+      <ol>
+        <li data-step="1">隨機挑一個自旋。</li>
+        <li data-step="2">翻轉的能量變化：\(\Delta E = 2\, s_{ij} \sum_{\text{neighbors}} s\)</li>
+        <li data-step="3">\(\Delta E \le 0\) 就翻轉，否則以機率 \(e^{-\Delta E / T}\) 翻轉。</li>
+        <li data-step="4">重複幾百萬次。</li>
+      </ol>
+    </div>
+    <div class="callout">鄰居喜歡朝同一個方向，溫度 \(T\) 加進隨機性。這就是 <em>Metropolis 演算法</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ising 模型</p>
+  <h2>三種溫度，各更新一千兩百萬次</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="ising" width="1560" height="590"></canvas><figcaption>在 200 × 200 的格子上跑 Metropolis 迴圈，從隨機的自旋開始。臨界溫度：\(T_c = 2/\ln(1+\sqrt2) \approx 2.269\)</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ising 模型</p>
+  <h2>從頭到尾照順序的迴圈</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.45fr 1fr">
+      <pre class="s"><code class="language-python" style="font-size:27px">def ising_sweeps(s, T, n_sweeps):
+    L = s.shape[0]
+    for _ in range(n_sweeps * L * L):
+        i = np.random.randint(L)
+        j = np.random.randint(L)
+        nb = (s[(i+1) % L, j] + s[(i-1) % L, j]
+            + s[i, (j+1) % L] + s[i, (j-1) % L])
+        dE = 2 * s[i, j] * nb
+        if (dE &lt;= 0 or
+                np.random.random() &lt; np.exp(-dE / T)):
+            s[i, j] = -s[i, j]</code></pre>
+      <div class="stack">
+        <p>一輪 sweep：更新 40,000 次</p>
+        <div><div class="num amber">297 ms</div><p class="muted">Python</p></div>
+        <div><div class="num">1.9 ms</div><p class="muted">Numba，快了大約 150 倍</p></div>
+        <p class="src">雲端 Xeon 2.3 GHz 單核心量測，Numba 0.68</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber q">Q</span> 看磁鐵失去磁性</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr">
+      <div class="stack">
+        <p>磁化強度：\( m = \left|\tfrac{1}{L^2}\sum s_{ij}\right| \)</p>
+        <ul>
+          <li>畫出 \(T\) 從 1.0 到 4.0 的 \(m\)</li>
+          <li>\(L = 64\)，一開始全部朝上，每個 \(T\) 跑 1000 輪 sweep</li>
+          <li>\(T &lt; T_c\) 時，和 Onsager 的精確結果比較：</li>
+        </ul>
+        <p>\[ m(T) = \left(1 - \sinh(2/T)^{-4}\right)^{1/8} \]</p>
+        <p class="small">\(T > T_c\) 時，\(m = 0\)。</p>
+        <p class="src">參考解答：07-numba/q_ising_m.py</p>
+      </div>
+      <figure style="--h:620px">
+        <svg viewBox="-3 -3 896 596" role="img" aria-label="磁化強度對溫度的圖：模擬的點沿著精確曲線走，到臨界溫度就掉下來">
+                <path d="M90 500 H880" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M90 500 V40" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="90" y="540" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">1</text>
+                <text x="350" y="540" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">2</text>
+                <text x="610" y="540" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">3</text>
+                <text x="870" y="540" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">4</text>
+                <text x="74" y="508" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">0</text>
+                <text x="74" y="288" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">0.5</text>
+                <text x="74" y="68" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">1</text>
+                <path d="M420.0 500 V40" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+                <text x="433.988" y="70" font-size="24" fill="#56716a" text-anchor="start" font-weight="500">臨界 T ≈ 2.269</text>
+                <path d="M90.0 60.3 L98.0 60.4 L106.0 60.5 L114.0 60.6 L122.0 60.8 L130.0 61.0 L138.0 61.2 L146.0 61.4 L154.0 61.7 L162.0 62.0 L170.0 62.4 L178.0 62.8 L186.0 63.3 L194.0 63.8 L202.0 64.4 L210.0 65.0 L218.0 65.7 L226.0 66.6 L234.0 67.4 L242.0 68.4 L250.0 69.5 L258.0 70.7 L266.0 72.1 L274.0 73.5 L282.0 75.2 L290.0 77.0 L298.0 79.0 L306.0 81.2 L314.0 83.7 L322.0 86.4 L330.0 89.5 L338.0 92.9 L346.0 96.9 L354.0 101.3 L362.0 106.5 L370.0 112.5 L378.0 119.7 L386.0 128.4 L394.0 139.6 L402.0 154.7 L402.0 154.7 L403.8 158.9 L405.4 163.2 L406.9 167.6 L408.3 172.1 L409.6 176.7 L410.8 181.3 L411.8 186.0 L412.8 190.9 L413.7 195.8 L414.5 200.8 L415.2 205.9 L415.9 211.2 L416.4 216.5 L417.0 222.0 L417.4 227.5 L417.8 233.2 L418.2 239.0 L418.5 245.0 L418.7 251.1 L419.0 257.4 L419.2 263.9 L419.3 270.5 L419.5 277.3 L419.6 284.4 L419.7 291.7 L419.8 299.3 L419.8 307.2 L419.9 315.4 L419.9 323.9 L419.9 333.0 L420.0 342.5 L420.0 352.7 L420.0 363.6 L420.0 375.5 L420.0 388.7 L420.0 403.6 L420.0 421.3 L420.0 444.3 L420.0 500.0 L870.0 500.0" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/>
+                <circle class="a-pop" style="--d:0.40s" cx="90.0" cy="60.7" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.44s" cx="116.0" cy="61.1" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.48s" cx="142.0" cy="61.7" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.52s" cx="168.0" cy="63.0" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.56s" cx="194.0" cy="63.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.60s" cx="220.0" cy="65.4" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.64s" cx="246.0" cy="68.8" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.68s" cx="272.0" cy="72.7" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.72s" cx="298.0" cy="79.3" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.76s" cx="324.0" cy="89.0" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.80s" cx="350.0" cy="99.1" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.84s" cx="376.0" cy="117.2" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.88s" cx="402.0" cy="146.8" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.92s" cx="428.0" cy="432.8" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:0.96s" cx="454.0" cy="464.8" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.00s" cx="480.0" cy="489.0" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.04s" cx="506.0" cy="385.5" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.08s" cx="532.0" cy="485.6" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.12s" cx="558.0" cy="476.2" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.16s" cx="584.0" cy="481.3" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.20s" cx="610.0" cy="462.0" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.24s" cx="636.0" cy="478.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.28s" cx="662.0" cy="494.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.32s" cx="688.0" cy="490.3" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.36s" cx="714.0" cy="494.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.40s" cx="740.0" cy="494.6" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.44s" cx="766.0" cy="493.6" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.48s" cx="792.0" cy="495.3" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.52s" cx="818.0" cy="483.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.56s" cx="844.0" cy="483.9" r="9" fill="#1d5fae"/>
+                <circle class="a-pop" style="--d:1.60s" cx="870.0" cy="472.7" r="9" fill="#1d5fae"/>
+                <circle cx="560" cy="170" r="9" fill="#1d5fae"/>
+                <text x="584" y="179" font-size="26" fill="#1d5fae" text-anchor="start" font-weight="650">模擬，L = 64</text>
+                <path d="M544 216 H576" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="584" y="225" font-size="26" fill="#a85a00" text-anchor="start" font-weight="650">Onsager，無限大格子</text>
+                <text x="480" y="580" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">溫度 T</text>
+                <text x="100" y="24" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">|m|</text>
+              </svg>
+        <figcaption>做對了就會看到這張圖</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總結</p>
+  <h2>模擬的結果，用精確公式來檢查</h2>
+  <div class="body">
+    <table>
+      <tr><th>模擬</th><th>精確結果</th></tr>
+      <tr><td>達標的機率</td><td>\(\dfrac{1-(q/p)^k}{1-(q/p)^N}\)</td></tr>
+      <tr><td>公平賭局的平均長度</td><td>\(k(N-k)\)</td></tr>
+      <tr><td>Ising 模型的磁化強度</td><td>Onsager 的曲線</td></tr>
+    </table>
+    <div class="callout">答案錯了，再快也沒有用。兩種獨立的方法算出同一個數字，就是最好的檢查。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總結</p>
+  <h2>Numba 幫得上忙嗎？</h2>
+  <div class="body">
+    <table>
+      <tr><th>程式</th><th>Numba</th></tr>
+      <tr class="hl"><td>對數字和 NumPy 陣列跑的 Python 迴圈</td><td><b class="green">可以</b>，常常快 10 到 100 倍，甚至更多</td></tr>
+      <tr class="hl"><td>會提早結束、會跳過工作的迴圈</td><td><b class="green">可以</b>，常常贏過向量化的 NumPy</td></tr>
+      <tr><td>已經是整個陣列運算的 NumPy 程式</td><td>幾乎沒有幫助</td></tr>
+      <tr><td>pandas、一般的 Python 物件、讀檔</td><td><b class="rose">編譯不過</b>：把數值計算的核心搬到獨立的函數</td></tr>
+    </table>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>只編譯一次</h4><p><code>@njit(cache=True)</code> 把機器碼存到硬碟，下次執行可以直接用。</p></div>
+      <div class="card amber"><h4>讓 AI 幫你加速，然後檢查</h4><p>和原本的版本比對：<code>np.array_equal</code>、<code>np.allclose</code>。還要量時間。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">下一步</p>
+  <h2>到目前為止，只用了一個 CPU 核心</h2>
+  <div class="body">
+    <p class="statement center">其他的核心呢？還有 GPU？</p>
+    <div class="callout center"><a href="../numba-parallel-gpu/zh.html">Numba：平行迴圈和 GPU kernel</a></div>
+    <p class="src center">Notebook：<a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/01-Numba-Basics.ipynb">01-Numba-Basics</a> · <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/07-numba/02-Loops-You-Cannot-Vectorize.ipynb">02-Loops-You-Cannot-Vectorize</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

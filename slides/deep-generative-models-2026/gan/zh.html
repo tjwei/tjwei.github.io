@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative Adversarial Networks｜Deep Generative Model</title>
+<meta name="deck" content="Deep Generative Model · GAN">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+  /* shared look of the inline diagrams in this deck */
+  svg .t{font-size:30px;font-weight:650;fill:#142b28;text-anchor:middle}
+  svg .c{font-size:25px;fill:#56716a;text-anchor:middle}
+  svg .m{font-family:KaTeX_Math,KaTeX_Main,Georgia,serif;font-style:italic;font-size:42px;fill:#142b28;text-anchor:middle}
+  svg .mb{font-style:normal;font-family:KaTeX_Main,Georgia,serif;font-weight:700;font-size:42px;fill:#142b28;text-anchor:middle}
+  svg .sub{font-size:.68em}
+  svg .w{fill:#fff}
+  svg .s{text-anchor:start} svg .e{text-anchor:end}
+  svg .ln{stroke:#56716a;stroke-width:4;fill:none}
+  svg .dash{stroke-dasharray:12 10}
+  svg .g{fill:#eaf6f1;stroke:#087d66;stroke-width:3}
+  svg .b{fill:#edf4fc;stroke:#1d5fae;stroke-width:3}
+  svg .a{fill:#fff7e6;stroke:#a85a00;stroke-width:3}
+  svg .r{fill:#fdf0f1;stroke:#b3364a;stroke-width:3}
+  svg .v{fill:#f4effc;stroke:#6a45b0;stroke-width:3}
+  svg .n{fill:#fff;stroke:#a9beb6;stroke-width:3}
+  svg .B{fill:#1d5fae;stroke:#1d5fae;stroke-width:3}
+  svg .L{fill:#9fc1e6;stroke:#1d5fae;stroke-width:3}
+  svg .R{fill:#b3364a;stroke:#b3364a;stroke-width:3}
+  svg .G{fill:#087d66;stroke:#087d66;stroke-width:3}
+  /* illustrations */
+  .ill .k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+  .ill .f{fill:none} .ill .h{stroke-width:4} .ill .eye{fill:#142b28}
+  svg .ln.real{stroke:#087d66} svg .ln.fake{stroke:#b3364a} svg .ln.ar{stroke:#142b28}
+  img.px,image.px{image-rendering:pixelated}
+  .btns{display:flex;gap:14px;align-items:center;justify-content:center;font-size:30px;color:#56716a}
+  .btns button{font:650 28px/1.3 var(--sans);color:#142b28;background:#fff;border:3px solid #bfe0d3;border-radius:14px;padding:10px 26px;cursor:pointer}
+  .btns button.on{background:#087d66;border-color:#087d66;color:#fff}
+  .slide canvas{align-self:center;margin:0 auto}
+  .collage{display:grid;grid-template-columns:7fr 6fr 7fr;width:1200px;text-align:center;font-size:32px;font-weight:650;color:#142b28}
+  .hacks{gap:26px}.hacks .card{padding:26px 32px}.hacks p{font-size:33px}
+  .algo{font-size:31px;line-height:1.5;padding:22px 36px}.algo .in{margin-left:44px}.algo .blueb,.algo .greenb{border-radius:16px;padding:12px 28px;margin:10px 0 10px 44px}.algo .blueb{background:#edf4fc}.algo .greenb{background:#eaf6f1;margin-left:0}
+  .tightc{gap:16px}.tightc .card{padding:18px 30px}.tightc p{font-size:30px}
+  .guide td,.cmp td{padding:20px 18px}
+  .rowlab{display:grid;grid-template-rows:repeat(3,1fr);height:481px;align-items:center;text-align:right;font-size:32px;font-weight:650;color:#142b28}
+  a.nb{text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:14px;align-items:center}
+  .video.code::before{content:"</>";font-size:30px;padding:0;font-weight:700}</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Deep Generative Model · Spring 2024</p>
+  <h1>Generative Adversarial Networks</h1>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b><br>陽明交大</p>
+  <svg class="art ill" viewBox="0 0 640 700" aria-hidden="true">
+    <path d="M250 320L190 640M390 320L450 640" stroke="#c98a4b" stroke-width="18" stroke-linecap="round"/>
+    <rect class="k" x="150" y="40" width="340" height="272" rx="10" fill="#fff"/>
+    <rect x="170" y="60" width="300" height="232" fill="#dcebfa"/><circle cx="424" cy="102" r="24" fill="#ffd76a"/><path d="M170 256Q250 226 330 248T470 240V292H170Z" fill="#bfe0d3"/>
+    <rect class="k" x="262" y="160" width="116" height="96" fill="#f6cf8e"/><path class="k" d="M242 164L320 92L398 164Z" fill="#cf7b88"/><rect class="k h" x="304" y="200" width="34" height="56" fill="#8c6a4a"/><rect class="k h" x="274" y="182" width="22" height="24" fill="#fff"/><rect class="k h" x="346" y="182" width="22" height="24" fill="#fff"/>
+    <rect class="k" x="130" y="310" width="380" height="24" rx="8" fill="#c98a4b"/>
+    <!-- G, the forger -->
+    <g>
+      <path d="M70 612C14 604 14 530 52 512" fill="none" stroke="#142b28" stroke-width="50" stroke-linecap="round"/><path d="M70 612C14 604 14 530 52 512" fill="none" stroke="#b4c4be" stroke-width="38" stroke-linecap="round"/><path d="M70 612C14 604 14 530 52 512" fill="none" stroke="#4a5f59" stroke-width="38" stroke-dasharray="18 24"/>
+      <path class="k" d="M54 646C42 520 70 480 134 480C198 480 226 520 214 646Z" fill="#b4c4be"/>
+      <path class="k" d="M96 540H172V646H96Z" fill="#fff7e6"/><text x="134" y="618" font-size="58" font-weight="750" fill="#a85a00" text-anchor="middle">G</text>
+      <circle class="k" cx="72" cy="374" r="26" fill="#b4c4be"/><circle class="k" cx="196" cy="374" r="26" fill="#b4c4be"/>
+      <ellipse class="k" cx="134" cy="430" rx="88" ry="72" fill="#d3deda"/>
+      <path d="M58 428C62 396 104 396 122 426C112 456 74 458 58 428ZM210 428C206 396 164 396 146 426C156 456 194 458 210 428Z" fill="#4a5f59"/>
+      <circle cx="96" cy="426" r="13" fill="#fff"/><circle cx="172" cy="426" r="13" fill="#fff"/><circle class="eye" cx="100" cy="423" r="7"/><circle class="eye" cx="176" cy="423" r="7"/>
+      <ellipse cx="134" cy="462" rx="30" ry="21" fill="#fff"/><ellipse class="eye" cx="134" cy="452" rx="11" ry="8"/><path class="k f h" d="M120 468Q134 480 148 468"/>
+      <path class="k" d="M188 520C226 516 244 480 242 428L216 424C216 462 204 480 182 490Z" fill="#b4c4be"/>
+      <g class="a-bob"><path d="M230 424L252 300" stroke="#c98a4b" stroke-width="12" stroke-linecap="round"/><path class="k h" d="M243 300Q240 272 262 254Q272 282 261 304Z" fill="#cf7b88"/></g>
+    </g>
+    <!-- D, the judge -->
+    <g>
+      <path class="k" d="M404 646C374 520 396 372 500 372C604 372 626 520 596 646Z" fill="#dcb98a"/>
+      <path class="k" d="M430 408L414 346L470 380ZM570 408L586 346L530 380Z" fill="#dcb98a"/>
+      <ellipse cx="500" cy="584" rx="60" ry="62" fill="#fff3da"/><text x="500" y="614" font-size="58" font-weight="750" fill="#1d5fae" text-anchor="middle">D</text>
+      <circle class="k" cx="540" cy="446" r="36" fill="#fff"/><circle class="eye" cx="532" cy="446" r="13"/>
+      <circle class="k" cx="460" cy="446" r="36" fill="#fff"/>
+      <path class="k h" d="M488 470L500 500L512 470Z" fill="#ffd76a"/>
+      <g class="a-pop" style="--d:.6s"><path d="M414 488L372 540" stroke="#142b28" stroke-width="18" stroke-linecap="round"/><circle cx="450" cy="444" r="56" fill="#edf4fc" stroke="#142b28" stroke-width="10"/><circle class="eye" cx="442" cy="446" r="24"/><circle cx="434" cy="438" r="7" fill="#fff"/></g>
+      <path class="k" d="M404 560C376 556 356 540 360 522C380 514 404 520 416 530Z" fill="#c9a273"/>
+      <path d="M470 646V660M530 646V660" stroke="#d98200" stroke-width="12" stroke-linecap="round"/>
+    </g>
+    <path d="M20 664H620" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>總覽</h1>
+  <p class="sub">兩個神經網路，一場對抗</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <g transform="translate(196 330) scale(1 1) rotate(10)">
+      <rect class="k" x="-26" y="70" width="52" height="60" fill="#dbe8e2"/><path class="k" d="M-100 300V190Q-100 126 -44 126H44Q100 126 100 190V300Z" fill="#bfe0d3"/>
+      <rect class="k" x="-100" y="-80" width="200" height="156" rx="34" fill="#eaf6f1"/>
+      <path class="k" d="M-104 -56C-104 -150 -54 -176 0 -176C54 -176 104 -150 104 -56Z" fill="#2f9d80"/><path class="k f h" d="M-52 -164V-84M0 -174V-84M52 -164V-84"/><rect class="k" x="-112" y="-86" width="224" height="38" rx="19" fill="#fff7e6"/>
+      <circle class="k" cx="0" cy="-192" r="32" fill="#ffd76a"/>
+      <circle cx="16" cy="6" r="21" fill="#fff"/><circle cx="72" cy="6" r="21" fill="#fff"/><circle class="eye" cx="24" cy="8" r="11"/><circle class="eye" cx="80" cy="8" r="11"/>
+      <path class="k f" d="M-12 -28L34 -14M104 -28L60 -14"/><path class="k f" d="M22 48Q46 34 72 48"/>
+    </g>
+    <text x="178" y="576" font-size="70" font-weight="760" fill="#087d66" text-anchor="middle">G</text>
+    <g transform="translate(444 330) scale(-1 1) rotate(10)">
+      <rect class="k" x="-26" y="70" width="52" height="60" fill="#dbe8e2"/><path class="k" d="M-100 300V190Q-100 126 -44 126H44Q100 126 100 190V300Z" fill="#dccff2"/>
+      <rect class="k" x="-100" y="-80" width="200" height="156" rx="34" fill="#f4effc"/>
+      <path class="k" d="M-104 -56C-104 -150 -54 -176 0 -176C54 -176 104 -150 104 -56Z" fill="#6a45b0"/><path class="k f h" d="M-52 -164V-84M0 -174V-84M52 -164V-84"/><rect class="k" x="-112" y="-86" width="224" height="38" rx="19" fill="#fff7e6"/>
+      <circle class="k" cx="0" cy="-192" r="32" fill="#f2a0ae"/>
+      <circle cx="16" cy="6" r="21" fill="#fff"/><circle cx="72" cy="6" r="21" fill="#fff"/><circle class="eye" cx="24" cy="8" r="11"/><circle class="eye" cx="80" cy="8" r="11"/>
+      <path class="k f" d="M-12 -28L34 -14M104 -28L60 -14"/><path class="k f" d="M22 48Q46 34 72 48"/>
+    </g>
+    <text x="462" y="576" font-size="70" font-weight="760" fill="#6a45b0" text-anchor="middle">D</text>
+    <g class="a-pop" style="--d:.5s"><path d="M320 180V120M296 186L272 136M344 186L368 136" stroke="#d98200" stroke-width="12" stroke-linecap="round"/></g>
+    <rect x="0" y="600" width="640" height="40" fill="#fff"/><path d="M16 600H624" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>第一批圖：MNIST</h2>
+  <div class="body fill">
+    <figure><img src="img/mnist-collage.webp" alt="三組手寫數字：真正的 MNIST、GAN 生成的、DCGAN 生成的" style="width:1200px;max-height:none">
+      <div class="collage"><span>真正的 MNIST</span><span>GAN</span><span>DCGAN</span></div>
+      <figcaption>Radford, Metz, Chintala, <a href="https://arxiv.org/abs/1511.06434">DCGAN</a> (2015)；圖來自作者的<a href="https://github.com/Newmu/dcgan_code">程式碼</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>這些臉的主人並不存在</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:767px 1fr;gap:64px">
+      <img src="img/dcgan-faces.webp" alt="14 乘 14 張臉，全部由 DCGAN 生成" style="width:767px;height:767px;border-radius:6px">
+      <div class="stack">
+        <p class="big">每一張臉都是 <em>G</em> 從亂數畫出來的。</p>
+        <p class="src">Radford, Metz, Chintala, <a href="https://arxiv.org/abs/1511.06434">DCGAN</a> (2015)；圖來自作者的<a href="https://github.com/Newmu/dcgan_code">程式碼</a>，“More faces”</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>Latent space 裡的「轉頭」向量</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1180px 1fr;gap:46px">
+      <img src="img/dcgan-turn.webp" alt="五張生成的臉，一列一張，從看左邊一步一步轉到看右邊" style="width:1180px">
+      <div class="stack">
+        <p>「轉頭」向量的做法：拿看左邊和看右邊的臉，<em>四個樣本平均</em>之後算出來。</p>
+        <p>在隨機樣本上，沿著這個方向做內插，就能穩定地<em>改變臉的角度</em>。</p>
+        <p class="src">Radford, Metz, Chintala, <a href="https://arxiv.org/abs/1511.06434">DCGAN</a> (2015), Figure 8；圖來自作者的<a href="https://github.com/Newmu/dcgan_code">程式碼</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>同樣的招數用在數字上</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 520px;gap:50px">
+      <canvas data-demo="lean" width="1120" height="680" role="img" aria-label="五個隨機的數字，在 z 加上同一個方向，從左傾一步一步變成右傾"></canvas>
+      <div class="stack">
+        <p>把<em>左傾</em>樣本的 \(z\) 平均，<em>右傾</em>樣本的 \(z\) 也平均。兩者的差就是 latent space 裡的一個方向。</p>
+        <p>加到任何一個 \(z\) 上，圖就會<em>跟著轉</em>。</p>
+        <p class="src">用 MNIST 訓練的小 GAN，直接在這個網頁裡執行。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>在 latent space 裡散步</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 520px;gap:50px">
+      <canvas data-demo="walk" width="1120" height="660" role="img" aria-label="latent space 的正方形地圖，上面有一個移動的點，旁邊是 G 對這個點畫出的數字"></canvas>
+      <div class="stack">
+        <p>地圖上的每一點都是一個 \(z\)，G 把它變成一張圖。</p>
+        <p>靠近的點，畫出來的圖也<em>很像</em>。一路走過去，數字會慢慢變成另一個數字。</p>
+        <div class="callout" style="font-size:34px">點一下地圖，\(z\) 自己選。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>不存在的臥室</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:44px">
+      <figure><img src="img/bedrooms-dcgan.webp" alt="DCGAN 生成的臥室" style="width:826px"><figcaption>DCGAN，在 LSUN 臥室上訓練五個 epoch<br>Radford et al., <a href="https://arxiv.org/abs/1511.06434">DCGAN</a> (2015)</figcaption></figure>
+      <figure><img src="img/bedrooms-lsgan.webp" alt="LSGAN 生成的臥室" style="width:826px"><figcaption>LSGAN<br>Mao et al., <a href="https://arxiv.org/abs/1611.04076">Least Squares GAN</a> (2016)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>一個想法，很多用途</h2>
+  <div class="body fill">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green center stack"><h4>雜訊 → 圖片</h4><img src="img/cifar-dcgan.webp" alt="十二張生成的小圖" class="px" style="width:100%"><p class="small">CIFAR-10，課程程式碼的 DCGAN</p></div>
+      <div class="card amber center stack"><h4>Label → 圖片</h4><img src="img/digits-acgan.webp" alt="生成的數字 0 到 9" class="px" style="width:100%"><p class="small">MNIST，課程程式碼的 ACGAN</p></div>
+      <div class="card blue center stack"><h4>圖片 → 圖片</h4><div class="row" style="justify-content:center;gap:14px;flex-wrap:nowrap"><img src="img/label-in.webp" alt="建築立面的彩色標示圖" style="height:205px"><b>→</b><img src="img/label-out.webp" alt="生成的建築立面" style="height:205px"></div><div class="row" style="justify-content:center;gap:14px;flex-wrap:nowrap"><img src="img/shoe-edges.webp" alt="鞋子的邊緣線稿" style="height:205px"><b>→</b><img src="img/shoe-output.webp" alt="生成的鞋子" style="height:205px"></div><p class="small">標示圖變建築、線稿變鞋子，Pix2Pix</p></div>
+    </div>
+    <p class="src center">左、中：<a href="https://github.com/tjwei/GAN_Tutorial">GAN_Tutorial</a>。右：Isola et al., <a href="https://github.com/phillipi/pix2pix">Pix2Pix</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>雜訊進去，臉出來</h2>
+  <div class="body fill">
+    <figure><img src="img/faces-strip.webp" alt="四列、每列八張生成的臉；頭髮、皮膚和背景看得出 generator 留下的痕跡" style="width:1440px;max-height:none"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>拿臉來做加減法</h2>
+  <div class="body fill">
+    <figure><img src="img/dcgan-smile.webp" alt="微笑的女人減沒表情的女人，加沒表情的男人，等於微笑的男人：每一項有三個生成的樣本和它們的平均，結果有九張" style="width:1330px;max-height:none"></figure>
+    <p class="src center">每一項都是三個樣本的 \(z\) 平均。Radford, Metz, Chintala, <a href="https://arxiv.org/abs/1511.06434">DCGAN</a> (2015), Figure 7；圖來自作者的<a href="https://github.com/Newmu/dcgan_code">程式碼</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>數字也能加減</h2>
+  <div class="body fill">
+    <canvas data-demo="sums" width="1500" height="560" role="img" aria-label="粗的數字減細的數字，加上另一個細的數字，得到粗的數字"></canvas>
+    <p class="center">粗的減細的，再加另一個細的。加減法做在 \(z\) 上，再讓 G 把結果畫出來。</p>
+    <p class="src center">用 MNIST 訓練的小 GAN，直接在這個網頁裡執行。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>從頭髮到鞋子，畫出整個角色</h2>
+  <div class="body fill">
+    <figure><img src="img/anime-full-body.webp" alt="九個生成的動漫角色，服裝和姿勢都不同" style="width:1660px;max-height:none"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>為什麼用 GAN？</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1fr">
+      <div class="card green row" style="flex-wrap:nowrap"><svg viewBox="0 0 120 120" width="120" class="ill" aria-hidden="true"><g class="a-stagger"><rect class="k" x="8" y="10" width="46" height="42" rx="8" fill="#fff"/><rect class="k" x="66" y="10" width="46" height="42" rx="8" fill="#fff"/><rect class="k" x="8" y="66" width="46" height="42" rx="8" fill="#fff"/><rect class="k" x="66" y="66" width="46" height="42" rx="8" fill="#fff"/></g></svg><h3>可以平行生成</h3></div>
+      <div class="card blue row" style="flex-wrap:nowrap"><svg viewBox="0 0 120 120" width="120" class="ill" aria-hidden="true"><path class="k" d="M30 56V104H90V56Z" fill="#fff"/><path class="k f" d="M40 56V34C40 6 80 6 80 30"/><circle class="eye" cx="60" cy="78" r="8"/></svg><h3>限制很少</h3></div>
+      <div class="card violet row" style="flex-wrap:nowrap"><svg viewBox="0 0 120 120" width="120" class="ill" aria-hidden="true"><circle class="k" cx="24" cy="60" r="16" fill="#fff"/><circle class="k" cx="96" cy="60" r="16" fill="#fff"/><path class="k f" d="M42 60H76" stroke-dasharray="2 12"/><path class="k" d="M44 30L76 92" stroke="#b3364a" style="stroke:#b3364a"/></svg><div><h3>不需要 Markov chain</h3><p class="muted">（維度高，計算量大）</p></div></div>
+      <div class="card amber row" style="flex-wrap:nowrap"><svg viewBox="0 0 120 120" width="120" class="ill" aria-hidden="true"><path class="k" d="M34 14H86V46C86 78 34 78 34 46Z" fill="#ffd76a"/><path class="k f" d="M34 24H14C14 50 26 54 38 56M86 24H106C106 50 94 54 82 56M60 70V96"/><path class="k" d="M36 96H84V110H36Z" fill="#fff"/></svg><div><h3>結果比較好</h3><p class="muted">（但是比較難訓練）</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>Generator vs Discriminator</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 700" style="--h:620px" role="img" aria-label="z 進到 G，畫出一張建築立面；D 看生成的和真實的建築立面，判斷是真是假">
+      <defs><marker id="gd-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="a" x="30" y="100" width="130" height="110" rx="18"/><text class="m" x="95" y="172" style="font-size:60px">z</text>
+      <rect class="g" x="330" y="60" width="210" height="190" rx="22"/><text class="t" x="435" y="184" style="font-size:96px;fill:#087d66">G</text>
+      <image href="img/facade-fake.webp" x="780" y="50" width="210" height="210"/><rect class="n" x="780" y="50" width="210" height="210" rx="4" style="fill:none"/><text class="t s" x="1014" y="110" style="font-size:36px">生成的圖</text>
+      <g data-step="1"><image href="img/facade-real.webp" x="400" y="440" width="210" height="210"/><rect class="n" x="400" y="440" width="210" height="210" rx="4" style="fill:none"/><text class="t e" x="372" y="558" style="font-size:36px">資料</text></g>
+      <path class="ln" d="M160 155H322" marker-end="url(#gd-tip)"/><path class="ln" d="M540 155H772" marker-end="url(#gd-tip)"/>
+      <rect class="b" x="1070" y="400" width="210" height="190" rx="22"/><text class="t" x="1175" y="526" style="font-size:96px;fill:#1d5fae">D</text>
+      <path class="ln" d="M910 264L1098 392" marker-end="url(#gd-tip)"/><path data-step="1" class="ln" d="M616 520L1062 498" marker-end="url(#gd-tip)"/>
+      <g data-step="2"><path class="ln dash" d="M1284 460L1440 372" marker-end="url(#gd-tip)"/><path class="ln dash" d="M1284 530L1440 604" marker-end="url(#gd-tip)"/><circle class="g" cx="1530" cy="336" r="86"/><text class="t" x="1530" y="348" style="font-size:38px;fill:#087d66">真</text><circle class="r" cx="1530" cy="610" r="86"/><text class="t" x="1530" y="622" style="font-size:38px;fill:#b3364a">假</text></g>
+    </svg></figure>
+    <p class="center" data-step="2">D 學著分辨真假；G 學著讓 D 說<em>「真」</em>。</p>
+    <p class="src center" data-step="2">建築立面：facades 資料集和 <a href="https://arxiv.org/abs/1611.07004">Pix2Pix</a> 的輸出</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>Loss = cross entropy</h2>
+  <div class="body">
+    <div class="card center" style="font-size:50px">\[-\frac{1}{2}\,\mathbb{E}_{\boldsymbol{x}\sim p_{\text{data}}}\log D(\boldsymbol{x})\;-\;\frac{1}{2}\,\mathbb{E}_{\boldsymbol{z}}\log\bigl(1-D(G(\boldsymbol{z}))\bigr)\]</div>
+    <div class="cols">
+      <div class="card blue"><h4>前半</h4><p>真實圖片的 label 是 <b>1</b>：D 的 loss 是 \(-\log D(\boldsymbol{x})\)</p></div>
+      <div class="card green"><h4>後半</h4><p>生成圖片的 label 是 <b>0</b>：D 的 loss 是 \(-\log(1-D(G(\boldsymbol{z})))\)</p></div>
+    </div>
+    <ul data-step="1">
+      <li>可以看成一個 <em>min-max game</em></li>
+      <li>理論上等同於讓 <em>JS divergence</em> 越小越好</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>用數字來玩 min-max game</h2>
+  <div class="body fill">
+    <p class="center" style="font-size:33px;margin-bottom:-14px">\(\displaystyle\min_G\max_D V(D,G)=\mathbb{E}_{\boldsymbol{x}\sim p_{\text{data}}(\boldsymbol{x})}[\log D(\boldsymbol{x})]+\mathbb{E}_{\boldsymbol{z}\sim p_{\boldsymbol{z}}(\boldsymbol{z})}[\log(1-D(G(\boldsymbol{z})))]\)</p>
+    <canvas data-demo="one" width="1560" height="610" role="img" aria-label="在一維資料上訓練一個很小的 GAN：生成的密度移到資料的密度上，D 變平，到處都是二分之一"></canvas>
+    <p class="src center">真的跑出來的結果：G 和 D 都是小網路，用數字訓練，而不是圖片。版面依 Goodfellow et al., <a href="https://arxiv.org/abs/1406.2661">Generative Adversarial Networks</a> (2014) 的 Figure 1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>同一個遊戲，搬到平面上</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1060px 1fr;gap:40px">
+      <canvas data-demo="plane" data-run="ring" width="1060" height="680" role="img" aria-label="在八個群上訓練一個小 GAN：背景是 D 的看法，紫色的點是生成的"></canvas>
+      <div class="stack">
+        <p>背景是 <em>D 對每一點的看法</em>。</p>
+        <p>G 從頭到尾只聽得到這個看法，它會把點移向<em class="green">綠色</em>那一邊。</p>
+        <p>生成的點和資料一致的地方，背景會變<b>白</b>：D 說 ½，分不出來。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>G 固定時，最好的 D 是什麼？</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:640px 1fr;gap:50px">
+      <div class="stack" style="gap:34px">
+        <div class="card blue"><h4>Proposition 1</h4><p>固定 \(G\)，最佳的 \(D\) 是</p><p style="font-size:42px">\[D^*_G(\boldsymbol{x})=\frac{p_{\text{data}}(\boldsymbol{x})}{p_{\text{data}}(\boldsymbol{x})+p_g(\boldsymbol{x})}\]</p></div>
+        <p data-step="1">為什麼：\(a\log y+b\log(1-y)\) 在 \(y=\dfrac{a}{a+b}\) 最大，每個 \(\boldsymbol{x}\) 都這樣選。</p>
+      </div>
+      <figure><canvas data-demo="best" width="900" height="620" role="img" aria-label="兩條鐘形曲線互相靠近；最佳的 discriminator 從一個階梯變成固定的二分之一"></canvas><figcaption>兩個分佈分開時，\(D^*\) 像階梯；重合時，\(D^*\) 平平的都是 ½</figcaption></figure>
+    </div>
+    <p class="src">Goodfellow et al., <a href="https://arxiv.org/abs/1406.2661">Generative Adversarial Networks</a> (2014)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>D 完美的時候，G 在最小化什麼</h2>
+  <div class="body fill">
+    <p>回想一下</p>
+    <div class="card" style="padding:14px 38px">\[\begin{aligned}V(G,D)&=\int_{\boldsymbol{x}}p_{\text{data}}(\boldsymbol{x})\log D(\boldsymbol{x})\,dx+\int_{\boldsymbol{z}}p_{\boldsymbol{z}}(\boldsymbol{z})\log(1-D(g(\boldsymbol{z})))\,dz\\&=\int_{\boldsymbol{x}}p_{\text{data}}(\boldsymbol{x})\log D(\boldsymbol{x})+p_g(\boldsymbol{x})\log(1-D(\boldsymbol{x}))\,dx\end{aligned}\]</div>
+    <div class="card blue" data-step="1" style="padding:14px 38px"><p>把 \(D^*_G\) 代進去，再用 \(\displaystyle KL(P\,\|\,Q)=\int_{-\infty}^{\infty}p(x)\log\frac{p(x)}{q(x)}\,dx\)</p>\[C(G)=-\log 4+KL\!\left(p_{\text{data}}\,\middle\|\,\frac{p_{\text{data}}+p_g}{2}\right)+KL\!\left(p_g\,\middle\|\,\frac{p_{\text{data}}+p_g}{2}\right)\]</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>…就是 JS divergence</h2>
+  <div class="body">
+    <p class="big center">\(\displaystyle JSD(P\,\|\,Q)=\tfrac12 KL(P\,\|\,M)+\tfrac12 KL(Q\,\|\,M),\qquad M=\tfrac12(P+Q)\)</p>
+    <div class="card green center" data-step="1" style="font-size:60px">\[C(G)=-\log 4+2\cdot JSD\left(p_{\text{data}}\,\|\,p_g\right)\]</div>
+    <p class="center" data-step="1">D 完美的時候，訓練 G 就是把 \(p_g\) 拉向 \(p_{\text{data}}\)，用 JSD 來量距離。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>這個遊戲只有一個最好的結局</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:640px 1fr;gap:50px">
+      <div class="stack" style="gap:34px">
+        <div class="card green"><h4>定理 1</h4><p>訓練目標 \(C(G)\) 達到全域最小值，若且唯若 \(p_g=p_{\text{data}}\)。這時候 \(C(G)\) 的值是 \(-\log 4\)。</p></div>
+        <p>到了最低點，D 到處都只能用猜的：\(D^*=\tfrac12\)。</p>
+      </div>
+      <figure><canvas data-demo="value" width="940" height="620" role="img" aria-label="C(G) 隨生成的鐘形曲線和資料的距離變化；最小值是 −log 4"></canvas><figcaption>用兩條一樣寬的鐘形曲線計算，滑動其中一條</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Generator vs Discriminator</p>
+  <h2>第一篇論文的結果</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1000px 1fr;gap:56px">
+      <div class="cols" style="--n:2;gap:14px 30px">
+        <figure><img src="img/paper-mnist.webp" alt="MNIST 的生成結果" style="width:478px"><figcaption>a) MNIST</figcaption></figure>
+        <figure><img src="img/paper-tfd.webp" alt="生成的臉" style="width:478px"><figcaption>b) TFD，Toronto Face Database</figcaption></figure>
+        <figure><img src="img/paper-cifar-fc.webp" alt="全連接模型的 CIFAR-10 生成結果" style="width:478px"><figcaption>c) CIFAR-10，全連接的模型</figcaption></figure>
+        <figure><img src="img/paper-cifar-conv.webp" alt="convolutional 模型的 CIFAR-10 生成結果" style="width:478px"><figcaption>d) CIFAR-10，convolutional 模型</figcaption></figure>
+      </div>
+      <div class="stack">
+        <div class="callout amber">黃框那一欄：訓練資料裡和旁邊的樣本<em class="amber">最接近</em>的圖。可見 G 不是把訓練資料背下來而已。</div>
+        <p>c) 和 d) 是同一個資料集。d) 的 D 用 convolution，G 用「deconvolution」。</p>
+        <p class="src">Goodfellow et al., <a href="https://arxiv.org/abs/1406.2661">Generative Adversarial Networks</a> (2014), Figure 2</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DCGAN 的程式</p>
+  <h2>DCGAN 的實作</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <a class="card green nb" href="https://github.com/tjwei/GAN_Tutorial/blob/master/DCGAN_intro_for_MNIST.ipynb"><h4>MNIST</h4><img src="img/tile-mnist.webp" alt="" class="px"><p>28 × 28，灰階</p></a>
+      <a class="card blue nb" href="https://github.com/tjwei/GAN_Tutorial/blob/master/DCGAN_intro_for_Fashion_MNIST.ipynb"><h4>Fashion MNIST</h4><img src="img/tile-fashion.webp" alt="" class="px"><p>28 × 28，灰階</p></a>
+      <a class="card amber nb" href="https://github.com/tjwei/GAN_Tutorial/blob/master/DCGAN_intro_for_cifar10.ipynb"><h4>CIFAR-10</h4><img src="img/tile-cifar10.webp" alt="" class="px"><p>32 × 32，彩色</p></a>
+    </div>
+    <a class="video code" href="https://github.com/tjwei/GAN_Tutorial"><span><b>github.com/tjwei/GAN_Tutorial</b><br><span class="muted">Notebook 可以在 Colab 打開</span></span></a>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DCGAN 的程式</p>
+  <h2>Generator</h2>
+  <div class="body fill">
+<pre class="s"><code class="language-python">latent_dim = 100
+generator = tf.keras.Sequential([
+    Dense(7*7*256, use_bias=False, input_shape=(latent_dim,)),
+    BatchNormalization(),
+    LeakyReLU(),
+    Reshape((7, 7, 256)),
+    Conv2DTranspose(128, (5, 5), strides=(1, 1), padding='same', use_bias=False),
+    BatchNormalization(),
+    LeakyReLU(),
+    Conv2DTranspose(64, (5, 5), strides=(2, 2), padding='same', use_bias=False),
+    BatchNormalization(),
+    LeakyReLU(),
+    Conv2DTranspose(1, (5, 5), strides=(2, 2), padding='same',
+                    use_bias=False, activation='tanh')
+])</code></pre>
+    <p class="center" style="font-size:33px"><span class="tag amber">100</span> → <span class="tag">7 × 7 × 256</span> → <span class="tag">7 × 7 × 128</span> → <span class="tag">14 × 14 × 64</span> → <span class="tag blue">28 × 28 × 1</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DCGAN 的程式</p>
+  <h2>Discriminator</h2>
+  <div class="body fill">
+<pre><code class="language-python">discriminator = tf.keras.Sequential([
+    Conv2D(64, (5, 5), strides=(2, 2), padding='same', input_shape=(28, 28, 1)),
+    BatchNormalization(),
+    LeakyReLU(),
+    Dropout(0.3),
+    Conv2D(128, (5, 5), strides=(2, 2), padding='same'),
+    BatchNormalization(),
+    LeakyReLU(),
+    Dropout(0.3),
+    Flatten(),
+    Dense(1)
+])</code></pre>
+    <p class="center" style="font-size:33px"><span class="tag blue">28 × 28 × 1</span> → <span class="tag">14 × 14 × 64</span> → <span class="tag">7 × 7 × 128</span> → <span class="tag amber">1 個 logit</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DCGAN 的程式</p>
+  <h2>兩個 loss，一個訓練步驟</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1fr 1fr;gap:30px">
+      <div class="stack"><pre class="s"><code class="language-python">loss_fn = BinaryCrossentropy(from_logits=True)
+
+def generator_loss(generated_output):
+    return loss_fn(tf.ones_like(generated_output),
+                   generated_output)
+
+def discriminator_loss(real_output,
+                       generated_output):
+    real_loss = loss_fn(tf.ones_like(real_output),
+                        real_output)
+    generated_loss = loss_fn(
+        tf.zeros_like(generated_output),
+        generated_output)
+    return real_loss + generated_loss</code></pre></div>
+      <div class="stack"><pre class="s"><code class="language-python">noise = tf.random.normal([BATCH_SIZE, latent_dim])
+with tf.GradientTape() as gen_tape, \
+     tf.GradientTape() as disc_tape:
+    generated = generator(noise, training=True)
+    real_logits = discriminator(images,
+                                training=True)
+    fake_logits = discriminator(generated,
+                                training=True)
+    gen_loss = generator_loss(fake_logits)
+    disc_loss = discriminator_loss(real_logits,
+                                   fake_logits)</code></pre>
+      <div class="card amber"><p>G 希望自己畫的圖拿到 label <b>1</b>。兩個 optimizer（<code>Adam(1e-4)</code>）各管各的網路。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DCGAN 的程式</p>
+  <h2>看它訓練</h2>
+  <div class="body fill">
+    <div class="btns"><button class="on" data-set="mnist">MNIST</button><button data-set="fashion">Fashion MNIST</button><button data-set="cifar10">CIFAR-10</button></div>
+    <canvas data-demo="epochs" data-set="mnist" width="1500" height="440" role="img" aria-label="十六張生成的圖，每訓練一個 epoch 就重畫一次"></canvas>
+    <p class="src center"><a href="https://github.com/tjwei/GAN_Tutorial">GAN_Tutorial</a> notebook 存下來的輸出。每個 epoch 都用同樣的十六個 \(z\)。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>實作細節</h1>
+  <p class="sub">規則很好講，訓練起來很難</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" d="M190 470V330Q190 262 258 262H382Q450 262 450 330V470Z" fill="#bfe0d3"/><rect class="k" x="294" y="224" width="52" height="42" fill="#dbe8e2"/>
+    <path class="k f" d="M320 62V26"/><circle class="k" cx="320" cy="22" r="14" fill="#ffd76a"/><rect class="k" x="212" y="62" width="216" height="164" rx="36" fill="#eaf6f1"/>
+    <circle class="k" cx="272" cy="136" r="34" fill="#fff"/><circle class="k" cx="368" cy="136" r="34" fill="#fff"/><path class="k f" d="M306 136H334"/><circle class="eye" cx="278" cy="146" r="12"/><circle class="eye" cx="374" cy="146" r="12"/><path class="k f" d="M296 196H344"/>
+    <path class="k f" d="M196 350C130 380 120 420 176 470" style="stroke-width:34px"/><path d="M196 350C130 380 120 420 176 470" fill="none" stroke="#bfe0d3" stroke-width="22"/>
+    <path d="M440 352C500 360 536 350 530 296" fill="none" stroke="#142b28" stroke-width="34" stroke-linecap="round"/><path d="M440 352C500 360 536 350 530 296" fill="none" stroke="#bfe0d3" stroke-width="22" stroke-linecap="round"/>
+    <g class="a-bob"><g transform="translate(520 330)"><path class="k h" d="M-24 -16L-14 -92H14L24 -16Z" fill="#fff7e6"/><path class="k h" d="M-14 -92L-28 -128Q0 -146 28 -128L14 -92Z" fill="#fff7e6"/><path class="k" d="M0 -138V-170M-13 -156H13"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#fff7e6"/></g><path class="k" d="M494 284C490 262 506 250 522 256C544 250 556 266 550 284C544 302 502 302 494 284Z" fill="#eaf6f1"/></g>
+    <path class="k" d="M40 512L96 440H544L600 512Z" fill="#fff"/>
+    <path fill="#c98a4b" d="M96 440H152L138 464H77ZM208 440H264L259 464H198ZM320 440H376L381 464H320ZM432 440H488L502 464H442ZM138 464H198L189 488H124ZM259 464H320L320 488H254ZM381 464H442L451 488H386ZM502 464H563L582 488H516ZM58 488H124L110 512H40ZM189 488H254L250 512H180ZM320 488H386L390 512H320ZM451 488H516L530 512H460Z"/>
+    <path class="k" d="M40 512H600V548H40Z" fill="#c98a4b"/>
+    <g transform="translate(120 490)"><path class="k h" d="M-24 -16L-18 -78H18L24 -16Z" fill="#4a5f59"/><path class="k h" d="M-28 -78V-108H-14V-96H-7V-108H7V-96H14V-108H28V-78Z" fill="#4a5f59"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#4a5f59"/></g><g transform="translate(214 496)"><path class="k h" d="M-20 -16L-10 -62H10L20 -16Z" fill="#4a5f59"/><circle class="k h" cx="0" cy="-74" r="18" fill="#4a5f59"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#4a5f59"/></g><g transform="translate(300 488)"><path class="k h" d="M-24 -16C-20 -50 -8 -52 -4 -66C-20 -62 -30 -54 -38 -62C-44 -78 -22 -98 -10 -106L-6 -122L8 -108C34 -96 36 -52 26 -16Z" fill="#4a5f59"/><circle class="eye" cx="-8" cy="-86" r="5"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#4a5f59"/></g><g transform="translate(400 498)"><path class="k h" d="M-20 -16L-10 -62H10L20 -16Z" fill="#fff7e6"/><circle class="k h" cx="0" cy="-74" r="18" fill="#fff7e6"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#fff7e6"/></g><g transform="translate(566 498)"><path class="k h" d="M-24 -16L-18 -78H18L24 -16Z" fill="#fff7e6"/><path class="k h" d="M-28 -78V-108H-14V-96H-7V-108H7V-96H14V-108H28V-78Z" fill="#fff7e6"/><path class="k h" d="M-34 0H34L28 -16H-28Z" fill="#fff7e6"/></g>
+    <path d="M100 548V624M540 548V624" stroke="#142b28" stroke-width="14" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實作細節</p>
+  <h2>實際上用的 G loss</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:760px 1fr;gap:50px">
+      <div class="stack" style="gap:34px">
+        <div class="card rose" style="position:relative"><h4>不是這個：最大化</h4><p style="font-size:29px">\[-\tfrac12\mathbb{E}_{\boldsymbol{x}\sim p_{\text{data}}}\log D(\boldsymbol{x})-\tfrac12\mathbb{E}_{\boldsymbol{z}}\log(1-D(G(\boldsymbol{z})))\]</p>
+          <svg viewBox="0 0 100 100" width="58" style="position:absolute;right:26px;top:20px" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#b3364a" stroke-width="13"/><path d="M22 22L78 78" stroke="#b3364a" stroke-width="13"/></svg></div>
+        <div class="card green" data-step="1"><h4>是這個：最小化</h4><p style="font-size:46px">\[-\tfrac12\,\mathbb{E}_{\boldsymbol{z}}\log D(G(\boldsymbol{z}))\]</p></div>
+        <p data-step="1">訓練初期，D 什麼都說是假的。這時第一個 loss 幾乎<em class="rose">沒有梯度</em>給 G，偏偏 G 最需要梯度。</p>
+      </div>
+      <figure><canvas data-demo="gloss" width="860" height="600" role="img" aria-label="隨著 D 從「確定是假的」變成「被騙」，G 從兩個 loss 收到的梯度大小"></canvas><figcaption>兩個 loss 對 D 的 logit 推的力道</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實作細節</p>
+  <h2>Algorithm 1：訓練 GAN</h2>
+  <div class="body fill">
+    <div class="card algo">
+      <p><b>for</b> 每個訓練 iteration <b>do</b></p>
+      <div class="in"><p><b>for</b> \(k\) 步 <b>do</b> <span class="muted">（論文用 \(k=1\)）</span></p>
+        <div class="in blueb">
+          <p>抽一個 minibatch：\(m\) 個雜訊樣本 \(\{\boldsymbol{z}^{(1)},\dots,\boldsymbol{z}^{(m)}\}\) 和 \(m\) 筆資料 \(\{\boldsymbol{x}^{(1)},\dots,\boldsymbol{x}^{(m)}\}\)</p>
+          <p>沿隨機梯度上升，更新 <em class="blue">discriminator</em>：</p>
+          <p>\(\displaystyle\nabla_{\theta_d}\frac1m\sum_{i=1}^m\Bigl[\log D\bigl(\boldsymbol{x}^{(i)}\bigr)+\log\Bigl(1-D\bigl(G\bigl(\boldsymbol{z}^{(i)}\bigr)\bigr)\Bigr)\Bigr]\)</p></div>
+        <div class="in greenb" data-step="1">
+          <p>抽一個 minibatch：\(m\) 個雜訊樣本 \(\{\boldsymbol{z}^{(1)},\dots,\boldsymbol{z}^{(m)}\}\)</p>
+          <p>沿隨機梯度下降，更新 <em>generator</em>：</p>
+          <p>\(\displaystyle\nabla_{\theta_g}\frac1m\sum_{i=1}^m\log\Bigl(1-D\bigl(G\bigl(\boldsymbol{z}^{(i)}\bigr)\bigr)\Bigr)\)</p></div>
+      </div>
+    </div>
+    <p class="src">更新時，任何標準的梯度方法都可以；論文用的是 momentum。Goodfellow et al., <a href="https://arxiv.org/abs/1406.2661">arXiv:1406.2661</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實作細節</p>
+  <h2>DCGAN：讓 GAN 穩定的準則</h2>
+  <div class="body">
+    <table style="font-size:34px" class="guide">
+      <tr><th></th><th>Generator</th><th>Discriminator</th></tr>
+      <tr><td><b>取代 pooling</b></td><td>fractional-strided convolution</td><td>strided convolution</td></tr>
+      <tr><td><b>Batchnorm</b></td><td>有</td><td>有</td></tr>
+      <tr><td><b>全連接的 hidden layer</b></td><td>架構比較深的時候就拿掉</td><td>架構比較深的時候就拿掉</td></tr>
+      <tr><td><b>Activation</b></td><td>每層都用 ReLU，輸出用 Tanh</td><td>每層都用 LeakyReLU</td></tr>
+    </table>
+    <p class="src">Radford, Metz, Chintala, <a href="https://arxiv.org/abs/1511.06434">Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks</a>（DCGAN）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實作細節</p>
+  <h2>DCGAN 的 generator</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 640" style="--h:640px" role="img" aria-label="DCGAN 的 generator：100 個數字，投影並 reshape 成 4 × 4 × 1024，再經過四層 fractionally-strided convolution，變成 64 × 64 × 3">
+      <defs><marker id="dc-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="a" x="60" y="230" width="34" height="200" rx="8"/><text class="t" x="77" y="206">100 <tspan style="font-family:KaTeX_Math,Georgia,serif;font-style:italic">z</tspan></text>
+      <path class="ln" d="M104 330H238" marker-end="url(#dc-tip)"/><text class="c" x="172" y="506">投影再</text><text class="c" x="172" y="538">reshape</text>
+      <g class="a-fade" style="--d:0.20s"><g><path d="M250 325h230l-34 34h-230Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round" transform="translate(34 -34)"/><path d="M480 325l34 -34v44l-34 34Z" fill="#9fc1e6" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round"/><rect x="250" y="325" width="230" height="44" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g><text class="t" x="382.0" y="273">1024</text><text class="c" x="365.0" y="407" style="fill:#142b28">4 × 4</text></g>
+      <path class="ln a-draw" pathLength="1" style="--d:0.35s" d="M524 330H578" marker-end="url(#dc-tip)"/>
+      <text class="c" x="552" y="584">CONV 1</text>
+      <g class="a-fade" style="--d:0.55s"><g><path d="M590 310h170l-48 48h-170Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round" transform="translate(48 -48)"/><path d="M760 310l48 -48v88l-48 48Z" fill="#9fc1e6" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round"/><rect x="590" y="310" width="170" height="88" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g><text class="t" x="699.0" y="244">512</text><text class="c" x="675.0" y="436" style="fill:#142b28">8 × 8</text></g>
+      <path class="ln a-draw" pathLength="1" style="--d:0.70s" d="M818 330H888" marker-end="url(#dc-tip)"/>
+      <text class="c" x="854" y="584">CONV 2</text>
+      <g class="a-fade" style="--d:0.90s"><g><path d="M900 279h120l-66 66h-120Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round" transform="translate(66 -66)"/><path d="M1020 279l66 -66v168l-66 66Z" fill="#9fc1e6" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round"/><rect x="900" y="279" width="120" height="168" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g><text class="t" x="993.0" y="195">256</text><text class="c" x="960.0" y="485" style="fill:#142b28">16 × 16</text></g>
+      <path class="ln a-draw" pathLength="1" style="--d:1.05s" d="M1096 330H1168" marker-end="url(#dc-tip)"/>
+      <text class="c" x="1133" y="584">CONV 3</text>
+      <g class="a-fade" style="--d:1.25s"><g><path d="M1180 238h80l-84 84h-80Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round" transform="translate(84 -84)"/><path d="M1260 238l84 -84v268l-84 84Z" fill="#9fc1e6" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round"/><rect x="1180" y="238" width="80" height="268" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g><text class="t" x="1262.0" y="136">128</text><text class="c" x="1220.0" y="544" style="fill:#142b28">32 × 32</text></g>
+      <path class="ln a-draw" pathLength="1" style="--d:1.40s" d="M1354 330H1428" marker-end="url(#dc-tip)"/>
+      <text class="c" x="1378" y="584">CONV 4</text>
+      <g class="a-fade" style="--d:1.60s"><g><path d="M1440 177h20l-104 104h-20Z" fill="#c6dcf3" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round" transform="translate(104 -104)"/><path d="M1460 177l104 -104v410l-104 104Z" fill="#9fc1e6" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round"/><rect x="1440" y="177" width="20" height="410" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/></g><text class="t" x="1502.0" y="55">3</text><text class="c" x="1450.0" y="625" style="fill:#142b28">64 × 64</text></g>
+      <text class="t" x="1560" y="636" style="fill:#1d5fae"><tspan style="font-family:KaTeX_Math,Georgia,serif;font-style:italic;font-size:38px">G</tspan>(<tspan style="font-family:KaTeX_Math,Georgia,serif;font-style:italic;font-size:38px">z</tspan>)</text>
+    </svg></figure>
+    <p class="center">四層 <em>fractionally-strided convolution</em>，5 × 5，stride 2（有些論文誤稱為 deconvolution）。<br>沒有全連接層，也沒有 pooling layer。</p>
+    <p class="src center">依 Radford et al., <a href="https://arxiv.org/abs/1511.06434">DCGAN</a> 的 Figure 1 重畫（生成 LSUN 場景的 generator）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實作細節</p>
+  <h2>Fractional-strided convolution 怎麼算</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1200px 1fr;gap:44px">
+      <canvas data-demo="tconv" width="1200" height="640" role="img" aria-label="7 乘 7 輸入的每一格，在 14 乘 14 的輸出上蓋一個 5 乘 5 的印章"></canvas>
+      <div class="stack">
+        <p>輸入的每一格，都拿 5 × 5 的 kernel 在輸出上<em class="amber">蓋一個章</em>，值越大，顏色越深。</p>
+        <p>輸入移動一格，章在輸出上就移動<b>兩</b>格，所以圖的邊長變兩倍。</p>
+        <p class="muted small">這裡的 kernel 是固定的平滑小凸起；GAN 的 kernel 是學來的。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">怎麼訓練 GAN</p>
+  <h2>怎麼訓練 GAN：訣竅 1 到 6</h2>
+  <div class="body">
+    <div class="cols hacks" style="--n:3">
+      <div class="card green"><h4>1. 輸入要 normalize</h4><p>圖片放到 −1 到 1 之間，G 的最後一層用 Tanh</p></div>
+      <div class="card green"><h4>2. 改一下 loss function</h4><p>對 G：最大化 \(\log D\)，而不是最小化 \(\log(1-D)\)</p></div>
+      <div class="card green"><h4>3. Z 要用球形的</h4><p>從高斯分佈取樣，不要從均勻的方塊取樣</p></div>
+      <div class="card blue"><h4>4. BatchNorm / Instance Norm</h4><p>每個 minibatch 要嘛全真，要嘛全是生成的</p></div>
+      <div class="card blue"><h4>5. 避免稀疏的梯度</h4><p>不用 ReLU、不用 MaxPool。G 和 D 都用 LeakyReLU</p></div>
+      <div class="card blue"><h4>6. Label 要軟、要有雜訊</h4><p>真：0.7 到 1.2。假：0 到 0.3。給 D 的 label 偶爾故意弄反幾個</p></div>
+    </div>
+    <p class="src">Chintala, Denton, Arjovsky, Mathieu, <a href="https://github.com/soumith/ganhacks">How to Train a GAN? Tips and tricks to make GANs work</a>。作者已經不再維護這份清單。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">怎麼訓練 GAN</p>
+  <h2>怎麼訓練 GAN：訣竅 7 到 12</h2>
+  <div class="body">
+    <div class="cols hacks" style="--n:3">
+      <div class="card amber"><h4>7. 從 RL 借來的穩定技巧</h4><p>Experience replay：給 D 看一些以前生成的圖</p></div>
+      <div class="card amber"><h4>8. 用 ADAM optimizer</h4><p>G 用 ADAM，D 用 SGD</p></div>
+      <div class="card amber"><h4>9. 早點發現訓練失敗</h4><p>D 的 loss 變成 0 就是失敗，gradient norm 超過 100 也是</p></div>
+      <div class="card violet"><h4>10. 不要靠統計數字平衡 loss</h4><p>不要替 G 和 D 的步數排時間表。“It’s hard and we’ve all tried it.”（很難，大家都試過）</p></div>
+      <div class="card violet"><h4>11. 有 label 就用</h4><p>讓 D 順便做分類</p></div>
+      <div class="card violet"><h4>12. G 裡面放 dropout</h4><p>訓練<b>和</b>測試的時候都要開</p></div>
+    </div>
+    <p class="src">Chintala, Denton, Arjovsky, Mathieu, <a href="https://github.com/soumith/ganhacks">How to Train a GAN? Tips and tricks to make GANs work</a>。作者已經不再維護這份清單。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">怎麼訓練 GAN</p>
+  <h2>Z 為什麼要用球形的？</h2>
+  <div class="body fill">
+    <canvas data-demo="sphere" width="1560" height="560" role="img" aria-label="左：100 維高斯向量長度的直方圖，集中在 10 附近。右：兩個向量之間的直線，中間掉到大約 7；大圓則一直在 10 附近"></canvas>
+    <p class="center">100 維的高斯 \(\boldsymbol z\) 都住在一層<em>球殼</em>上。兩個樣本之間的直線會穿過空的地方，所以內插要沿著<em>大圓</em>。</p>
+    <p class="src center">White, <a href="https://arxiv.org/abs/1609.04468">Sampling Generative Networks</a> (2016)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">怎麼訓練 GAN</p>
+  <h2>加減法要做在 z 上，不是像素上</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:980px 1fr;gap:56px">
+      <img src="img/dcgan-glasses.webp" alt="戴眼鏡的男人減沒戴眼鏡的男人，加沒戴眼鏡的女人，等於戴眼鏡的女人。下面是直接對像素做同樣的加減，得到模糊的疊影" style="width:980px">
+      <div class="stack">
+        <p>加減法做在 <em>\(z\)</em> 上，再讓 G 畫：九張清楚的臉，都戴著墨鏡。</p>
+        <p>同樣的加減法直接做在<em class="rose">像素</em>上，就是最下面兩列：模糊的疊影。</p>
+        <p class="src">Radford, Metz, Chintala, <a href="https://arxiv.org/abs/1511.06434">DCGAN</a> (2015), Figure 7；圖來自作者的<a href="https://github.com/Newmu/dcgan_code">程式碼</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">怎麼訓練 GAN</p>
+  <h2>比較難訓練：看一次失敗的例子</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1060px 1fr;gap:40px">
+      <canvas data-demo="plane" data-run="hop" width="1060" height="680" role="img" aria-label="失敗的訓練：所有生成的點擠在同一群，從一群跳到另一群"></canvas>
+      <div class="stack">
+        <p>一樣的資料，不同的設定：網路比較小、G 學得比 D 快、momentum 0.9、輸入沒有加雜訊。</p>
+        <p>G 把所有的點都放到 D 相信的<em class="rose">同一個</em>地方。D 學會拒絕，G 就換地方。</p>
+        <div class="callout rose" style="font-size:34px">Mode collapse：不管 \(\boldsymbol z\) 怎麼換，圖看起來都一樣。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Condition 條件</h1>
+  <p class="sub">告訴 G 要畫什麼</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="a-bob"><path class="k f" d="M96 130V60L150 46V116"/><circle cx="82" cy="132" r="16" class="eye"/><circle cx="136" cy="118" r="16" class="eye"/><path class="k f" d="M548 150V84"/><circle cx="534" cy="152" r="16" class="eye"/><path class="k f" d="M548 84Q576 92 574 118"/></g>
+    <path class="k" d="M196 440V340Q196 276 260 276H380Q444 276 444 340V440Z" fill="#dccff2"/><rect class="k" x="294" y="244" width="52" height="38" fill="#dbe8e2"/>
+    <rect class="k" x="214" y="86" width="212" height="162" rx="38" fill="#f4effc"/><circle class="eye" cx="278" cy="156" r="13"/><circle class="eye" cx="362" cy="156" r="13"/><path class="k f" d="M286 198Q320 226 354 198"/>
+    <path class="k f" d="M206 160C196 20 444 20 434 160" style="stroke-width:16px"/><rect class="k" x="176" y="124" width="46" height="84" rx="20" fill="#b3364a"/><rect class="k" x="418" y="124" width="46" height="84" rx="20" fill="#b3364a"/>
+    <path d="M208 350C150 370 142 410 162 452" fill="none" stroke="#142b28" stroke-width="34" stroke-linecap="round"/><path d="M208 350C150 370 142 410 162 452" fill="none" stroke="#dccff2" stroke-width="22" stroke-linecap="round"/>
+    <path d="M432 350C480 376 470 410 440 440" fill="none" stroke="#142b28" stroke-width="34" stroke-linecap="round"/><path d="M432 350C480 376 470 410 440 440" fill="none" stroke="#dccff2" stroke-width="22" stroke-linecap="round"/>
+    <path class="k" d="M44 600L84 420H556L596 600Z" fill="#edf4fc"/><path class="k" d="M44 600H596V630H44Z" fill="#9fc1e6"/>
+    <ellipse class="k" cx="160" cy="510" rx="76" ry="58" fill="#142b28"/><ellipse cx="160" cy="510" rx="52" ry="39" fill="none" stroke="#56716a" stroke-width="4"/><ellipse class="k h" cx="160" cy="510" rx="24" ry="18" fill="#ffd76a"/>
+    <path d="M286 450V572M350 450V572M414 450V572M478 450V572" stroke="#56716a" stroke-width="8" stroke-linecap="round"/>
+    <rect class="k h" x="264" y="532" width="44" height="26" rx="8" fill="#6a45b0"/><rect class="k h" x="328" y="478" width="44" height="26" rx="8" fill="#087d66"/><rect class="k h a-pop" style="--d:.6s" x="392" y="446" width="44" height="26" rx="8" fill="#d98200"/><rect class="k h" x="456" y="516" width="44" height="26" rx="8" fill="#b3364a"/>
+    <circle class="k h" cx="540" cy="470" r="16" fill="#ffd76a"/><circle class="k h" cx="548" cy="530" r="16" fill="#bfe0d3"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>make.girls.moe</h2>
+  <div class="body fill">
+    <figure><img src="img/make-girls-moe.webp" alt="十二張生成的動漫頭像，髮型、眼睛、衣服都不同" style="width:1640px;max-height:none"></figure>
+    <p class="center"><em class="amber">條件</em>是你選的：頭髮、眼睛、微笑、蝴蝶結。其他的全部由 \(\boldsymbol z\) 決定。</p>
+    <p class="src center"><a href="http://make.girls.moe">make.girls.moe</a>. Jin et al., <a href="https://arxiv.org/abs/1708.05509">Towards the Automatic Anime Characters Creation with Generative Adversarial Networks</a> (2017)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>試試看：自己選特徵</h2>
+  <div class="body fill">
+    <canvas data-demo="attrs" width="1500" height="520" role="img" aria-label="六隻畫出來的小動物；按鈕會改變全部小動物的顏色、耳朵和眼鏡，身材和長相不變"></canvas>
+    <div class="row" style="justify-content:center;gap:40px">
+      <div class="btns"><span>顏色</span><button data-hue="green" class="on">綠色</button><button data-hue="violet">紫色</button><button data-hue="amber">黃色</button></div>
+      <div class="btns"><span>耳朵</span><button data-ear="round">圓的</button><button data-ear="pointed" class="on">尖的</button><button data-ear="long">長的</button></div>
+      <div class="btns"><span>眼鏡</span><button data-gls="yes" class="on">有</button><button data-gls="no">沒有</button></div>
+    </div>
+    <p class="center">六個 \(\boldsymbol z\) 都不變，變的只有<em class="amber">條件</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>使用 label 的四種方法</h2>
+  <div class="body">
+    <table style="font-size:33px">
+      <tr><th style="width:330px"></th><th>論文</th><th style="width:330px"></th></tr>
+      <tr><td><b>Conditional GAN</b></td><td>Conditional Generative Adversarial Nets</td><td><a href="https://arxiv.org/abs/1411.1784">arXiv:1411.1784</a></td></tr>
+      <tr><td><b>Semi-supervised GAN</b></td><td>Semi-Supervised Learning with Generative Adversarial Networks</td><td><a href="https://arxiv.org/abs/1606.01583">arXiv:1606.01583</a></td></tr>
+      <tr><td><b>InfoGAN</b></td><td>InfoGAN: Interpretable Representation Learning by Information Maximizing Generative Adversarial Nets</td><td><a href="https://arxiv.org/abs/1606.03657">arXiv:1606.03657</a></td></tr>
+      <tr><td><b>ACGAN</b></td><td>Conditional Image Synthesis with Auxiliary Classifier GANs</td><td><a href="https://arxiv.org/abs/1610.09585">arXiv:1610.09585</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>Conditional GAN</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 590" style="--h:590px" role="img" aria-label="CGAN 的示意圖">
+      <defs><marker id="CGAN-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker><marker id="CGAN-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="CGAN-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker></defs>
+      <rect class="n" x="40" y="30" width="230" height="110" rx="20"/><text class="m" x="155" y="102" style="font-size:56px">X</text>
+      <rect class="a" x="40" y="215" width="230" height="110" rx="20"/><text class="t" x="155" y="283" style="font-size:42px">類別</text>
+      <path class="ln" d="M155 140V213"/>
+      <rect class="n" x="40" y="450" width="230" height="100" rx="20"/><text class="m" x="155" y="514" style="font-size:54px">z</text>
+      <path class="ln real" d="M274 85C640 85 820 226 1050 228" marker-end="url(#CGAN-g)"/>
+      <path class="ln " d="M274 270H1050" marker-end="url(#CGAN-n)"/>
+      <path class="ln " d="M274 270C450 270 480 462 630 466" marker-end="url(#CGAN-n)"/>
+      <path class="ln " d="M274 500H630" marker-end="url(#CGAN-n)"/>
+      <path class="ln fake" d="M824 495C960 495 930 322 1050 314" marker-end="url(#CGAN-r)"/>
+      <rect class="g" x="640" y="420" width="180" height="150" rx="22"/><text class="t" x="730" y="520" style="font-size:78px;fill:#087d66">G</text>
+      <rect class="b" x="1060" y="190" width="240" height="160" rx="22"/><text class="t" x="1180" y="298" style="font-size:84px;fill:#1d5fae">D</text>
+      <path class="ln dash" d="M1306 250L1482 160" marker-end="url(#CGAN-n)"/><path class="ln dash" d="M1306 292L1482 380" marker-end="url(#CGAN-n)"/>
+      <circle class="g" cx="1552" cy="130" r="72"/><text class="t" x="1552" y="142" style="font-size:34px;fill:#087d66">真</text><circle class="r" cx="1552" cy="410" r="72"/><text class="t" x="1552" y="422" style="font-size:34px;fill:#b3364a">假</text>
+    </svg></figure>
+    <div class="callout blue">類別同時給<em class="blue">兩個</em>網路。D 判斷的是一對：這是不是<b>這個類別的</b>真實圖片？</div>
+    <p class="src">Mirza, Osindero, <a href="https://arxiv.org/abs/1411.1784">arXiv:1411.1784</a> (2014)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>Conditional GAN：同樣的 <i>z</i>，三種 label</h2>
+  <div class="body fill">
+    <canvas data-demo="cond" width="1560" height="596" role="img" aria-label="三個畫面，一個 label 一個。label 0 的點排成圓環，label 1 排成斜線，label 2 排成微笑"></canvas>
+    <p class="center">只有一個 G、一個 D。換了 label，G 畫的東西和 D 接受的東西都跟著換。</p>
+    <p class="src center">在平面的點上真的訓練出來的結果，三個畫面都用同樣的 80 個 \(\boldsymbol z\)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>Semi-supervised GAN</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 590" style="--h:590px" role="img" aria-label="SGAN 的示意圖">
+      <defs><marker id="SGAN-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker><marker id="SGAN-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="SGAN-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker></defs>
+      <rect class="n" x="40" y="215" width="230" height="110" rx="20"/><text class="m" x="155" y="287" style="font-size:56px">X</text>
+      <rect class="a" x="40" y="30" width="230" height="110" rx="20"/><text class="t" x="155" y="98" style="font-size:42px">類別</text>
+      <path class="ln" d="M155 140V213"/>
+      <rect class="n" x="40" y="450" width="230" height="100" rx="20"/><text class="m" x="155" y="514" style="font-size:54px">z</text>
+      <path class="ln real" d="M274 270H1050" marker-end="url(#SGAN-g)"/>
+      <path class="ln " d="M274 500H630" marker-end="url(#SGAN-n)"/>
+      <path class="ln fake" d="M824 495C1000 495 1180 480 1180 362" marker-end="url(#SGAN-r)"/>
+      <path data-step="1" class="ln dash" d="M1180 186C1180 60 700 85 280 85" marker-end="url(#SGAN-n)"/>
+      <rect class="g" x="640" y="420" width="180" height="150" rx="22"/><text class="t" x="730" y="520" style="font-size:78px;fill:#087d66">G</text>
+      <rect class="b" x="1060" y="190" width="240" height="160" rx="22"/><text class="t" x="1180" y="292" style="font-size:66px;fill:#1d5fae">D/C</text>
+      <path class="ln dash" d="M1306 250L1482 160" marker-end="url(#SGAN-n)"/><path class="ln dash" d="M1306 292L1482 380" marker-end="url(#SGAN-n)"/>
+      <circle class="g" cx="1552" cy="130" r="72"/><text class="t" x="1552" y="142" style="font-size:34px;fill:#087d66">真</text><circle class="r" cx="1552" cy="410" r="72"/><text class="t" x="1552" y="422" style="font-size:34px;fill:#b3364a">假</text>
+    </svg></figure>
+    <div class="callout blue">D 同時也是 <em class="blue">classifier</em>：說出圖片的類別，或是說它是假的。少量有 label 的圖和大量沒有 label 的圖，一起拿來訓練。</div>
+    <p class="src">Odena, <a href="https://arxiv.org/abs/1606.01583">arXiv:1606.01583</a> (2016)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>InfoGAN</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 590" style="--h:590px" role="img" aria-label="InfoGAN 的示意圖">
+      <defs><marker id="InfoGAN-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker><marker id="InfoGAN-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="InfoGAN-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker></defs>
+      <rect class="n" x="40" y="30" width="230" height="110" rx="20"/><text class="m" x="155" y="102" style="font-size:56px">X</text>
+      <rect class="a" x="40" y="190" width="230" height="150" rx="20"/><text class="t s" x="66" y="240" style="font-size:36px">Latent</text><text class="c s" x="66" y="280">離散</text><text class="c s" x="66" y="314">連續</text>
+      
+      <rect class="n" x="40" y="450" width="230" height="100" rx="20"/><text class="m" x="155" y="514" style="font-size:54px">z</text>
+      <path class="ln real" d="M274 85C700 85 1180 20 1180 178" marker-end="url(#InfoGAN-g)"/>
+      <path class="ln " d="M274 270C450 270 480 462 630 466" marker-end="url(#InfoGAN-n)"/>
+      <path class="ln " d="M274 500H630" marker-end="url(#InfoGAN-n)"/>
+      <path class="ln fake" d="M824 495C1000 495 1180 480 1180 362" marker-end="url(#InfoGAN-r)"/>
+      <path data-step="1" class="ln dash" d="M1054 270H280" marker-end="url(#InfoGAN-n)"/>
+      <rect class="g" x="640" y="420" width="180" height="150" rx="22"/><text class="t" x="730" y="520" style="font-size:78px;fill:#087d66">G</text>
+      <rect class="b" x="1060" y="190" width="240" height="160" rx="22"/><text class="t" x="1180" y="292" style="font-size:66px;fill:#1d5fae">D/C</text>
+      <path class="ln dash" d="M1306 250L1482 160" marker-end="url(#InfoGAN-n)"/><path class="ln dash" d="M1306 292L1482 380" marker-end="url(#InfoGAN-n)"/>
+      <circle class="g" cx="1552" cy="130" r="72"/><text class="t" x="1552" y="142" style="font-size:34px;fill:#087d66">真</text><circle class="r" cx="1552" cy="410" r="72"/><text class="t" x="1552" y="422" style="font-size:34px;fill:#b3364a">假</text>
+    </svg></figure>
+    <div class="callout blue">完全沒有 label。G 多拿到一個 code，而且要能從圖片<em class="blue">讀回</em>這個 code，所以 G 一定會用它來畫看得見的東西。</div>
+    <p class="src">Chen et al., <a href="https://arxiv.org/abs/1606.03657">arXiv:1606.03657</a> (2016)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>InfoGAN 自己找出分群</h2>
+  <div class="body fill">
+    <canvas data-demo="codes" width="1560" height="610" role="img" aria-label="兩次訓練。沒有 information term 的時候，四種 code 混在所有的群裡；加上之後，每個 code 佔一群"></canvas>
+    <p class="center">四個群，沒有 label。只要 code 必須讀得回來，每個 \(c\) 就會佔<em>一個</em>群。</p>
+    <p class="src center">兩次真的訓練，起點相同。哪個 code 拿到哪一群，全看運氣。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>ACGAN</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 590" style="--h:590px" role="img" aria-label="ACGAN 的示意圖">
+      <defs><marker id="ACGAN-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker><marker id="ACGAN-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="ACGAN-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker></defs>
+      <rect class="n" x="40" y="30" width="230" height="110" rx="20"/><text class="m" x="155" y="102" style="font-size:56px">X</text>
+      <rect class="a" x="40" y="215" width="230" height="110" rx="20"/><text class="t" x="155" y="283" style="font-size:42px">類別</text>
+      <path class="ln" d="M155 140V213"/>
+      <rect class="n" x="40" y="450" width="230" height="100" rx="20"/><text class="m" x="155" y="514" style="font-size:54px">z</text>
+      <path class="ln real" d="M274 85C700 85 1180 20 1180 178" marker-end="url(#ACGAN-g)"/>
+      <path class="ln " d="M274 270C450 270 480 462 630 466" marker-end="url(#ACGAN-n)"/>
+      <path class="ln " d="M274 500H630" marker-end="url(#ACGAN-n)"/>
+      <path class="ln fake" d="M824 495C1000 495 1180 480 1180 362" marker-end="url(#ACGAN-r)"/>
+      <path data-step="1" class="ln dash" d="M1054 270H280" marker-end="url(#ACGAN-n)"/>
+      <rect class="g" x="640" y="420" width="180" height="150" rx="22"/><text class="t" x="730" y="520" style="font-size:78px;fill:#087d66">G</text>
+      <rect class="b" x="1060" y="190" width="240" height="160" rx="22"/><text class="t" x="1180" y="292" style="font-size:66px;fill:#1d5fae">D/C</text>
+      <path class="ln dash" d="M1306 250L1482 160" marker-end="url(#ACGAN-n)"/><path class="ln dash" d="M1306 292L1482 380" marker-end="url(#ACGAN-n)"/>
+      <circle class="g" cx="1552" cy="130" r="72"/><text class="t" x="1552" y="142" style="font-size:34px;fill:#087d66">真</text><circle class="r" cx="1552" cy="410" r="72"/><text class="t" x="1552" y="422" style="font-size:34px;fill:#b3364a">假</text>
+    </svg></figure>
+    <div class="callout blue">類別只給 G。D 要回答兩件事：真或假，<b>還有</b><em class="blue">哪一類</em>。</div>
+    <p class="src">Odena, Olah, Shlens, <a href="https://arxiv.org/abs/1610.09585">arXiv:1610.09585</a> (2016)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>四種方法放在一起看</h2>
+  <div class="body">
+    <table style="font-size:34px" class="cmp">
+      <tr><th></th><th>真實資料有 label</th><th>G 拿到</th><th>D 拿到</th><th>D 回答</th></tr>
+      <tr><td><b>Conditional GAN</b></td><td>全部</td><td>\(\boldsymbol z\)、類別</td><td>圖片、類別</td><td>真或假</td></tr>
+      <tr><td><b>Semi-supervised GAN</b></td><td>一部分</td><td>\(\boldsymbol z\)</td><td>圖片</td><td>類別，或假</td></tr>
+      <tr><td><b>InfoGAN</b></td><td>沒有</td><td>\(\boldsymbol z\)、latent code</td><td>圖片</td><td>真或假、latent code</td></tr>
+      <tr><td><b>ACGAN</b></td><td>全部</td><td>\(\boldsymbol z\)、類別</td><td>圖片</td><td>真或假、類別</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>CGAN 和 ACGAN 的程式</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:30px">
+      <div class="stack"><h3>CGAN <span class="tag blue">label 餵進 D</span></h3>
+<pre class="s"><code class="language-python">_0 = Input((28, 28, 1))
+_1 = Input((10,))
+_ = Conv2D(64, (5, 5), strides=(2, 2), ...)(_0)
+# ... one more Conv2D
+_ = Flatten()(_)
+_ = concatenate([_, _1])
+_ = Dense(50)(_)
+_ = BatchNormalization()(_)
+_ = LeakyReLU()(_)
+_ = Dense(1)(_)
+discriminator = Model(inputs=[_0, _1], outputs=_)</code></pre></div>
+      <div class="stack"><h3>ACGAN <span class="tag amber">label 由 D 輸出</span></h3>
+<pre class="s"><code class="language-python">_i = Input((28, 28, 1))
+_ = Conv2D(64, (5, 5), strides=(2, 2), ...)(_i)
+# ... one more Conv2D
+_ = Flatten()(_)
+_0 = Dense(1)(_)
+_1 = Dense(10)(_)
+discriminator = Model(inputs=_i, outputs=[_0, _1])
+
+# generator_loss
+loss_d = BCE(tf.ones_like(out_d), out_d)
+loss_c = CCE(labels, out_c)
+return loss_d + loss_c</code></pre></div>
+    </div>
+    <p>兩邊的 G 都一樣：先 <code>concatenate([z, label])</code>，再接 DCGAN 的 generator。</p>
+    <p class="src"><a href="https://github.com/tjwei/GAN_Tutorial/blob/master/CGAN_intro_for_MNIST.ipynb">CGAN notebook</a> · <a href="https://github.com/tjwei/GAN_Tutorial/blob/master/ACGAN_intro_for_MNIST.ipynb">ACGAN notebook</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Condition 條件</p>
+  <h2>指定數字，就畫出那個數字</h2>
+  <div class="body fill">
+    <div class="btns"><button class="on" data-set="cgan">CGAN, MNIST</button><button data-set="acgan">ACGAN, MNIST</button><button data-set="accifar">ACGAN, CIFAR-10</button></div>
+    <canvas data-demo="epochs" data-set="cgan" width="1600" height="430" role="img" aria-label="兩列生成的圖，每列十張，一欄一個 label，每個 epoch 重畫一次"></canvas>
+    <p class="src center"><a href="https://github.com/tjwei/GAN_Tutorial">GAN_Tutorial</a> notebook 存下來的輸出。每一欄是一個 label，每一列用不同的 \(\boldsymbol z\)。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>Pix2Pix</h1>
+  <p class="sub">從一張圖到另一張圖</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <defs><clipPath id="art-left"><rect x="0" y="0" width="236" height="400"/></clipPath><clipPath id="art-right"><rect x="236" y="0" width="300" height="400"/></clipPath></defs>
+    <rect class="k" x="40" y="60" width="560" height="430" rx="16" fill="#fff"/><path d="M120 490L84 630M520 490L556 630" stroke="#c98a4b" stroke-width="16" stroke-linecap="round"/>
+    <g transform="translate(84 96) scale(1.02)">
+      <g clip-path="url(#art-left)"><g class=""><path class="k" fill="#fff" d="M118 210C60 200 40 120 6 110L30 92C84 92 96 150 126 158Z"/><path class="k f" d="M382 170C470 130 480 270 372 268" style="stroke-width:22px"/><path d="M382 170C470 130 480 270 372 268" fill="none" stroke="#fff" stroke-width="11"/><path class="k" fill="#fff" d="M110 200C110 110 170 84 250 84C330 84 392 112 392 200C392 280 336 316 250 316C164 316 110 282 110 200Z"/><path class="k" fill="#fff" d="M176 92C184 52 316 52 324 92C300 104 200 104 176 92Z"/><circle class="k" cx="250" cy="46" r="17" fill="#fff"/><path class="k f h" d="M250 262V214M250 236Q226 232 220 214M250 246Q276 242 282 226"/><g fill="#fff" class="k h"><circle cx="250" cy="150" r="17"/><circle cx="250" cy="196" r="17"/><circle cx="224" cy="166" r="17"/><circle cx="276" cy="166" r="17"/><circle cx="234" cy="192" r="15"/><circle cx="268" cy="192" r="15"/></g><circle class="k h" cx="250" cy="175" r="12" fill="#fff"/></g></g>
+      <g clip-path="url(#art-right)"><rect x="236" y="-20" width="260" height="380" fill="#edf4fc"/><g class=""><path class="k" fill="#7db8a6" d="M118 210C60 200 40 120 6 110L30 92C84 92 96 150 126 158Z"/><path class="k f" d="M382 170C470 130 480 270 372 268" style="stroke-width:22px"/><path d="M382 170C470 130 480 270 372 268" fill="none" stroke="#7db8a6" stroke-width="11"/><path class="k" fill="#7db8a6" d="M110 200C110 110 170 84 250 84C330 84 392 112 392 200C392 280 336 316 250 316C164 316 110 282 110 200Z"/><path class="k" fill="#ffd76a" d="M176 92C184 52 316 52 324 92C300 104 200 104 176 92Z"/><circle class="k" cx="250" cy="46" r="17" fill="#ffd76a"/><path class="k f h" d="M250 262V214M250 236Q226 232 220 214M250 246Q276 242 282 226"/><g fill="#f2a0ae" class="k h"><circle cx="250" cy="150" r="17"/><circle cx="250" cy="196" r="17"/><circle cx="224" cy="166" r="17"/><circle cx="276" cy="166" r="17"/><circle cx="234" cy="192" r="15"/><circle cx="268" cy="192" r="15"/></g><circle class="k h" cx="250" cy="175" r="12" fill="#ffd76a"/></g></g>
+    </g>
+    <g class="a-bob"><rect class="k" x="296" y="446" width="60" height="36" rx="12" fill="#1d5fae" transform="translate(0 -36)"/><path class="k f" d="M326 446V500" style="stroke-width:10px"/><rect class="k" x="312" y="496" width="28" height="78" rx="12" fill="#c98a4b"/></g>
+    <g transform="translate(230 540)"><path class="k f" d="M0 -30V-54"/><circle class="k" cx="0" cy="-60" r="11" fill="#ffd76a"/><rect class="k" x="-78" y="-30" width="156" height="126" rx="32" fill="#bfe0d3"/><circle cx="-24" cy="20" r="17" fill="#fff"/><circle cx="34" cy="20" r="17" fill="#fff"/><circle class="eye" cx="-18" cy="13" r="9"/><circle class="eye" cx="40" cy="13" r="9"/><path class="k f h" d="M-12 56Q6 72 24 56"/></g><path class="k" d="M306 590C300 566 316 556 334 560C352 558 358 578 350 594C340 606 312 606 306 590Z" fill="#bfe0d3"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>從線稿到鞋子</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:auto 1330px;gap:30px;justify-content:center">
+      <div class="rowlab" style="height:665px"><span>輸入</span><span>真實照片</span><span>G 的輸出</span></div>
+      <img src="img/edges2shoes.webp" alt="六隻鞋子：線稿、真實照片、生成的照片" style="width:1330px">
+    </div>
+    <p class="src center">Isola, Zhu, Zhou, Efros, <a href="https://arxiv.org/abs/1611.07004">Image-to-Image Translation with Conditional Adversarial Networks</a> (2016)。程式：<a href="https://github.com/phillipi/pix2pix">Pix2Pix</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>Image-to-image translation</h2>
+  <div class="body fill">
+    <figure><img src="img/pix2pix-examples.webp" alt="六種任務：標示圖到街景、空照圖到地圖、標示圖到建築立面、白天到夜晚、黑白到彩色、線稿到照片" style="width:1560px;max-height:none"></figure>
+    <p class="src center">Isola, Zhu, Zhou, Efros, <a href="https://arxiv.org/abs/1611.07004">Image-to-Image Translation with Conditional Adversarial Networks</a>。程式：<a href="https://github.com/phillipi/pix2pix">Pix2Pix</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>從標示圖到建築立面</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:auto 1230px;gap:30px;justify-content:center">
+      <div class="rowlab" style="height:615px"><span>輸入</span><span>真實照片</span><span>G 的輸出</span></div>
+      <img src="img/facades.webp" alt="六棟建築的立面：標示圖、真實照片、生成的圖" style="width:1230px;border-radius:8px">
+    </div>
+    <p class="center">G 會照著門窗的位置畫，<em>風格</em>則是它自己想的。</p>
+    <p class="src center">Isola et al., <a href="https://arxiv.org/abs/1611.07004">Pix2Pix</a>，facades 資料集</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>線稿上色</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:auto 1010px 1fr;gap:34px">
+      <div class="rowlab" style="height:755px"><span>輸入</span><span>真實照片</span><span>G 的輸出</span></div>
+      <img src="img/lineart-color.webp" alt="四張動漫角色的線稿、原本的顏色，以及 generator 塗的顏色" style="width:1010px;border-radius:8px">
+      <div class="stack">
+        <p>輸入裡的色點是<em>提示</em>：這裡用這個顏色。</p>
+        <p>提示很少，所以頭髮和衣服的顏色由 G 自己挑。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>設定是這樣</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 560" style="--h:560px" role="img" aria-label="線稿進到 G，輸出再和真實的圖比較">
+      <defs><marker id="su-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <image href="img/shoe-edges.webp" x="80" y="170" width="300" height="300"/><text class="c" x="230" y="500" style="font-size:30px">輸入</text>
+      <path class="ln" d="M436 320H610" marker-end="url(#su-tip)"/><rect class="g" x="620" y="220" width="210" height="200" rx="22"/><text class="t" x="725" y="352" style="font-size:96px;fill:#087d66">G</text><path class="ln" d="M834 320H990" marker-end="url(#su-tip)"/>
+      <image href="img/shoe-output.webp" x="1050" y="310" width="230" height="230"/><text class="c s" x="1310" y="436" style="font-size:30px">輸出</text>
+      <image href="img/shoe-target.webp" x="1050" y="10" width="230" height="230"/><text class="c s" x="1310" y="136" style="font-size:30px">目標</text>
+      <path d="M1190 246V296" stroke="#d98200" stroke-width="8" fill="none"/><path d="M1190 236l-16 22h32ZM1190 306l-16 -22h32Z" fill="#d98200"/><text class="t s" x="1222" y="284" style="fill:#a85a00;font-size:30px">要一致</text>
+    </svg></figure>
+    <div data-step="1"><p class="statement center" style="font-size:62px">這不就是 <span class="green">supervised learning</span> 嗎？</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>Pix2Pix = supervised + 一個評審</h2>
+  <div class="body fill">
+    <p class="center" style="font-size:44px">\(\displaystyle G^*=\arg\min_G\max_D\;\mathcal L_{cGAN}(G,D)+\lambda\,\mathcal L_{L1}(G)\)</p>
+    <figure><svg viewBox="0 0 1696 560" style="--h:560px" role="img" aria-label="D 同時看到輸入，以及目標或輸出其中一張，然後判斷真假">
+      <defs><marker id="pp-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <image href="img/shoe-edges.webp" x="30" y="240" width="260" height="260"/><path class="ln" d="M330 356H440" marker-end="url(#pp-tip)"/><rect class="g" x="450" y="270" width="180" height="170" rx="22"/><text class="t" x="540" y="384" style="font-size:84px;fill:#087d66">G</text><path class="ln" d="M634 356H738" marker-end="url(#pp-tip)"/>
+      <image href="img/shoe-output.webp" x="770" y="320" width="215" height="215"/><image href="img/shoe-target.webp" x="770" y="66" width="215" height="215"/>
+      <path d="M900 286V308" stroke="#d98200" stroke-width="8"/><text class="t s" x="920" y="308" style="fill:#a85a00;font-size:30px">L1</text>
+      <g data-step="1"><rect class="b" x="1210" y="250" width="180" height="180" rx="22"/><text class="t" x="1300" y="370" style="font-size:84px;fill:#1d5fae">D</text>
+      <path class="ln" d="M1034 190L1202 290" marker-end="url(#pp-tip)"/><path class="ln" d="M1034 420L1202 380" marker-end="url(#pp-tip)"/>
+      <path class="ln dash" d="M170 246C230 -40 1250 -50 1300 240" marker-end="url(#pp-tip)" style="stroke:#1d5fae"/>
+      <path class="ln dash" d="M1396 310L1500 236" marker-end="url(#pp-tip)"/><path class="ln dash" d="M1396 370L1500 440" marker-end="url(#pp-tip)"/><circle class="g" cx="1576" cy="200" r="70"/><text class="t" x="1576" y="212" style="font-size:34px;fill:#087d66">真</text><circle class="r" cx="1576" cy="470" r="70"/><text class="t" x="1576" y="482" style="font-size:34px;fill:#b3364a">假</text></g>
+    </svg></figure>
+    <p class="center" data-step="1">D <em class="blue">也看得到輸入</em>：這張圖和這張線稿配不配？</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗：圓形變正方形</p>
+  <h2>正確答案只有一個：L1 和 MSE 都行</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:44px">
+      <figure><h3>L1</h3><img src="img/exp-one-l1.webp" alt="圓形、目標的正方形、輸出的正方形" style="width:826px"></figure>
+      <figure><h3>MSE</h3><img src="img/exp-one-mse.webp" alt="圓形、目標的正方形、輸出的正方形" style="width:826px"></figure>
+    </div>
+    <p class="center">由上到下：輸入、目標、輸出。正方形的顏色、大小、位置都和圓形一樣，沒有什麼需要猜的。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗：圓形變正方形</p>
+  <h2>變化：有些正方形轉了 45°</h2>
+  <div class="body fill">
+    <figure><img src="img/exp-variation.webp" alt="四個圓形；兩個目標是正的正方形，兩個是斜的" style="width:950px"></figure>
+    <p class="big center">看圓形不會知道要畫哪一種正方形。<em>神經網路會畫出什麼？</em></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗：圓形變正方形</p>
+  <h2>正確答案有兩個：MSE 和 L1 都有麻煩</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:44px">
+      <figure><h3>MSE</h3><img src="img/exp-mse.webp" alt="用 MSE 訓練的輸出：模糊的八角星" style="width:826px"><figcaption data-step="1">兩個答案的<em>平均</em></figcaption></figure>
+      <figure><h3>L1</h3><img src="img/exp-l1.webp" alt="用 L1 訓練的輸出：圓形" style="width:826px"><figcaption data-step="1">邊緣很清楚，但是<em>又變回圓形</em></figcaption></figure>
+    </div>
+    <p class="center">由上到下：輸入、目標、輸出。兩種 loss 都畫不出正方形。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗：圓形變正方形</p>
+  <h2>Pix2Pix 會選一個，清楚地畫出來</h2>
+  <div class="body fill">
+    <div class="cols mid" style="--n:2;gap:44px">
+      <figure><h3>Pix2Pix，某一次訓練</h3><img src="img/exp-pix2pix-a.webp" alt="所有輸出都是正的正方形" style="width:826px"><figcaption>全部都是正的</figcaption></figure>
+      <figure><h3>Pix2Pix，另一次訓練</h3><img src="img/exp-pix2pix-b.webp" alt="所有輸出都是斜的正方形" style="width:826px"><figcaption>全部都是斜的</figcaption></figure>
+    </div>
+    <p class="center">D 只問這張圖<em>像不像</em>真正的目標。正方形可以，模糊的或圓的不行。</p>
+    <p class="src center">同一個實驗，一步一步的動畫版：<a href="../../talks/math-in-deep-learning/#48">基礎數學概念在深度學習的應用</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>PatchGAN：有很多小窗戶的評審</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1120px 1fr;gap:40px">
+      <canvas data-demo="patch" width="1120" height="580" role="img" aria-label="70 乘 70 的窗戶在 256 乘 256 的圖上移動，30 乘 30 格子裡對應的那一格會亮起來"></canvas>
+      <div class="stack">
+        <p>Pix2Pix 的 D 不是給一個答案，而是 <em>30 × 30</em> 個。</p>
+        <p>每個答案只判斷圖上一塊 <em class="amber">70 × 70</em> 的 patch。</p>
+        <p>Patch 負責檢查紋理；整體的位置靠 L1 loss 顧住。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pix2Pix</p>
+  <h2>Pix2Pix 的程式</h2>
+  <div class="body fill">
+    <div class="cols" style="grid-template-columns:1.15fr 1fr;gap:34px;align-items:start">
+<pre class="s"><code class="language-python">LAMBDA = 100
+
+def generator_loss(disc_generated_output,
+                   gen_output, target):
+  gan_loss = BCE(
+      tf.ones_like(disc_generated_output),
+      disc_generated_output)
+  # mean absolute error
+  l1_loss = tf.reduce_mean(
+      tf.abs(target - gen_output))
+  total_gen_loss = gan_loss + (LAMBDA * l1_loss)
+  return total_gen_loss</code></pre>
+      <div class="stack tightc">
+        <div class="card green"><h4>Generator</h4><p>改過的 U-Net，有 skip connection。前三個 decoder block 有 dropout。</p></div>
+        <div class="card blue"><h4>Discriminator</h4><p>PatchGAN。輸入和圖片會 concatenate 在一起。</p></div>
+        <div class="card amber"><h4>資料</h4><p>Facades。放大到 286，裁成 256，再隨機翻轉。</p></div>
+      </div>
+    </div>
+    <a class="video code" style="padding:20px 34px" href="https://github.com/tjwei/GAN_Tutorial/blob/master/pix2pix.ipynb"><span><b>Pix2Pix 實作</b>，請在 Colab 打開<br><span class="muted">github.com/tjwei/GAN_Tutorial · pix2pix.ipynb</span></span></a>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">5</p>
+  <h1>CycleGAN</h1>
+  <p class="sub">不用成對的資料也能轉換</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <defs><marker id="art-tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d98200"/></marker></defs>
+    <path d="M190 90C260 26 380 26 450 90" fill="none" stroke="#d98200" stroke-width="14" stroke-linecap="round" marker-end="url(#art-tip)"/>
+    <path d="M450 486C380 552 260 552 190 486" fill="none" stroke="#d98200" stroke-width="14" stroke-linecap="round" marker-end="url(#art-tip)"/>
+    <text x="320" y="116" font-size="64" font-weight="760" fill="#a85a00" text-anchor="middle">G</text><text x="320" y="504" font-size="64" font-weight="760" fill="#a85a00" text-anchor="middle">F</text>
+    <g transform="translate(150 300)"><path class="k" fill="#d29a63" d="M-58 -112L-78 -182L-24 -142ZM58 -112L78 -182L24 -142Z"/><path class="k" fill="#d29a63" d="M-72 -70C-72 -130 -40 -150 0 -150C40 -150 72 -130 72 -70C72 -10 58 30 50 70H-50C-58 30 -72 -10 -72 -70Z"/><path class="k" fill="#f3dcc0" d="M-62 92C-62 48 -34 34 0 34C34 34 62 48 62 92C62 128 34 146 0 146C-34 146 -62 128 -62 92Z"/><path class="k" fill="#7a4a26" d="M-34 -146C-30 -186 28 -188 34 -146C26 -112 12 -108 0 -84C-12 -108 -28 -112 -34 -146Z"/><circle class="eye" cx="-38" cy="-34" r="11"/><circle class="eye" cx="38" cy="-34" r="11"/><circle cx="-34" cy="-38" r="4" fill="#fff"/><circle cx="42" cy="-38" r="4" fill="#fff"/><ellipse cx="-24" cy="82" rx="8" ry="11" fill="#142b28"/><ellipse cx="24" cy="82" rx="8" ry="11" fill="#142b28"/><path d="M-22 118Q0 132 22 118" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+    <g class="a-pop" style="--d:.4s"><g transform="translate(490 300)"><path class="k" fill="#fff" d="M-58 -112L-78 -182L-24 -142ZM58 -112L78 -182L24 -142Z"/><path class="k" fill="#fff" d="M-72 -70C-72 -130 -40 -150 0 -150C40 -150 72 -130 72 -70C72 -10 58 30 50 70H-50C-58 30 -72 -10 -72 -70Z"/><g fill="#142b28"><path d="M-70 -84Q-46 -92 -26 -74Q-48 -78 -71 -68ZM70 -84Q46 -92 26 -74Q48 -78 71 -68ZM-70 -2Q-46 -8 -26 6Q-46 6 -67 14ZM70 -2Q46 -8 26 6Q46 6 67 14ZM-62 26Q-44 22 -28 34Q-44 34 -58 42ZM62 26Q44 22 28 34Q44 34 58 42ZM-10 -60Q0 -50 10 -60L0 20Z"/></g><path class="k" fill="#4a5f59" d="M-62 92C-62 48 -34 34 0 34C34 34 62 48 62 92C62 128 34 146 0 146C-34 146 -62 128 -62 92Z"/><path class="k" fill="#142b28" d="M-34 -146C-30 -186 28 -188 34 -146C26 -112 12 -108 0 -84C-12 -108 -28 -112 -34 -146Z"/><circle class="eye" cx="-38" cy="-34" r="12"/><circle class="eye" cx="38" cy="-34" r="12"/><circle cx="-34" cy="-38" r="4" fill="#fff"/><circle cx="42" cy="-38" r="4" fill="#fff"/><ellipse cx="-24" cy="82" rx="8" ry="11" fill="#dbe8e2"/><ellipse cx="24" cy="82" rx="8" ry="11" fill="#dbe8e2"/><path d="M-22 118Q0 132 22 118" fill="none" stroke="#dbe8e2" stroke-width="5" stroke-linecap="round"/></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>Unpaired image-to-image translation</h2>
+  <div class="body fill">
+    <figure><img src="img/cyclegan-horse2zebra.webp" alt="草地上的馬，和同一張圖、但馬身上有斑馬條紋" style="width:1600px;max-height:none"></figure>
+    <p class="big center">沒有人拍得到同一隻動物<em>既是</em>馬<em>又是</em>斑馬的照片。</p>
+    <p class="src center">Zhu*, Park*, Isola, Efros, <a href="https://junyanz.github.io/CycleGAN/">Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks</a>, Berkeley AI Research。程式：<a href="https://github.com/junyanz/CycleGAN">CycleGAN</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>成對和不成對的資料</h2>
+  <div class="body fill">
+    <figure><img src="img/cyclegan-paired.webp" alt="成對（paired）：每張線稿都有對應的鞋子。不成對（unpaired）：一堆照片和一堆畫" style="width:1130px;max-height:none"></figure>
+    <p class="src center">Zhu et al., <a href="https://arxiv.org/abs/1703.10593">CycleGAN</a> (2017), Figure 2</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>去了再回來</h2>
+  <div class="body fill">
+    <div class="cols center" style="gap:30px"><div class="card green" style="padding:18px 30px;font-size:46px">\(G(x)\approx Y,\quad F(y)\approx X\)</div><div class="card amber" data-step="1" style="padding:18px 30px;font-size:46px">\(F(G(x))=x,\quad G(F(y))=y\)</div></div>
+    <figure><svg viewBox="0 0 1696 600" style="--h:600px" role="img" aria-label="G 把 X 變成 Y，F 把 Y 變成 X，還有兩個 discriminator；繞一圈應該回到原點">
+      <defs><marker id="cy-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker></defs>
+      <g><rect class="n" x="20" y="270" width="140" height="130" rx="14"/><text class="m" x="90" y="354" style="font-size:60px">X</text><rect class="n" x="330" y="270" width="140" height="130" rx="14"/><text class="m" x="400" y="354" style="font-size:60px">Y</text>
+        <path class="ln ar" d="M168 300Q245 230 322 300" marker-end="url(#cy-tip)"/><text class="m" x="245" y="244">G</text><path class="ln ar" d="M322 372Q245 442 168 372" marker-end="url(#cy-tip)"/><text class="m" x="245" y="466">F</text>
+        <path class="ln dash ar" d="M90 264V182" marker-end="url(#cy-tip)"/><path class="ln dash ar" d="M400 264V182" marker-end="url(#cy-tip)"/><text class="m" x="90" y="160">D<tspan class="sub" dy="12">X</tspan></text><text class="m" x="400" y="160">D<tspan class="sub" dy="12">Y</tspan></text></g>
+      <path class="ln dash" d="M536 40V580"/><path data-step="1" class="ln dash" d="M1114 40V580"/>
+      <g data-step="1">
+        <rect class="n" x="590" y="120" width="90" height="90" rx="12"/><text class="m" x="635" y="180">x</text><rect class="n" x="778" y="120" width="90" height="90" rx="12"/><text class="m" x="823" y="180">Ŷ</text><rect class="n" x="966" y="120" width="90" height="90" rx="12"/><text class="m" x="1011" y="180">x̂</text>
+        <path class="ln ar" d="M684 140Q729 90 774 140" marker-end="url(#cy-tip)"/><text class="m" x="729" y="92">G</text><path class="ln ar" d="M872 190Q917 240 962 190" marker-end="url(#cy-tip)"/><text class="m" x="917" y="272">F</text><path class="ln dash ar" d="M823 114V70" marker-end="url(#cy-tip)"/><text class="m" x="823" y="52">D<tspan class="sub" dy="12">Y</tspan></text>
+        <rect class="n" x="610" y="380" width="200" height="180" rx="14"/><text class="m" x="646" y="426">X</text><rect class="n" x="830" y="380" width="200" height="180" rx="14"/><text class="m" x="994" y="426">Y</text>
+        <circle cx="720" cy="454" r="15" class="B"/><circle cx="742" cy="522" r="15" fill="#8fb3e6" stroke="#1d5fae" stroke-width="3"/><circle cx="930" cy="478" r="15" class="R"/><path class="ln ar" d="M738 444Q850 404 916 464" marker-end="url(#cy-tip)"/><path class="ln ar" d="M918 494Q850 560 764 528" marker-end="url(#cy-tip)"/><path d="M700 454Q680 488 720 522" fill="none" stroke="#d98200" stroke-width="6"/></g>
+      <g data-step="1">
+        <rect class="n" x="1168" y="120" width="90" height="90" rx="12"/><text class="m" x="1213" y="180">y</text><rect class="n" x="1356" y="120" width="90" height="90" rx="12"/><text class="m" x="1401" y="180">X̂</text><rect class="n" x="1544" y="120" width="90" height="90" rx="12"/><text class="m" x="1589" y="180">ŷ</text>
+        <path class="ln ar" d="M1262 190Q1307 240 1352 190" marker-end="url(#cy-tip)"/><text class="m" x="1307" y="272">F</text><path class="ln ar" d="M1450 140Q1495 90 1540 140" marker-end="url(#cy-tip)"/><text class="m" x="1495" y="92">G</text><path class="ln dash ar" d="M1401 114V70" marker-end="url(#cy-tip)"/><text class="m" x="1401" y="52">D<tspan class="sub" dy="12">X</tspan></text>
+        <rect class="n" x="1188" y="380" width="200" height="180" rx="14"/><text class="m" x="1224" y="426">X</text><rect class="n" x="1408" y="380" width="200" height="180" rx="14"/><text class="m" x="1572" y="426">Y</text>
+        <circle cx="1500" cy="454" r="15" class="R"/><circle cx="1478" cy="522" r="15" fill="#f2a0ae" stroke="#b3364a" stroke-width="3"/><circle cx="1290" cy="490" r="15" class="B"/><path class="ln ar" d="M1484 444Q1380 408 1304 474" marker-end="url(#cy-tip)"/><path class="ln ar" d="M1304 506Q1370 566 1458 530" marker-end="url(#cy-tip)"/><path d="M1520 454Q1540 488 1500 522" fill="none" stroke="#d98200" stroke-width="6"/></g>
+      <g data-step="1"><text class="t" x="862" y="594" style="fill:#a85a00;font-size:28px">cycle-consistency loss</text><text class="t" x="1400" y="594" style="fill:#a85a00;font-size:28px">cycle-consistency loss</text></g>
+    </svg></figure>
+    <p class="src center">依 Zhu et al., <a href="https://arxiv.org/abs/1703.10593">CycleGAN</a> (2017) 的 Figure 3 重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>Cycle loss 有什麼用</h2>
+  <div class="body fill">
+    <div class="btns"><button data-set="nocyc">只有兩個評審</button><button class="on" data-set="cyc">加上 cycle loss</button></div>
+    <canvas data-demo="cycle" width="1560" height="590" role="img" aria-label="X 裡的點由 G 送到 Y，再由 F 送回來。有 cycle loss，就會回到原來的地方"></canvas>
+    <p class="center">沒有 cycle loss，兩個評審都很滿意，可是回來的時候<em class="rose">走錯群</em>了。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>走一圈，從馬開始</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 660" style="--h:660px" role="img" aria-label="輸入 A 變成 B，再變回 A">
+      <defs><marker id="ca-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="ca-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker></defs>
+      <image href="img/horse.webp" x="475" y="70" width="170" height="141"/><rect x="475" y="70" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t" x="560" y="48" style="font-size:30px;font-style:italic">Input_A</text>
+      <text class="t" x="560" y="14" style="fill:#087d66;font-size:24px;letter-spacing:.08em"></text>
+      <path d="M468 140L350 140" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#ca-b)"/><rect class="a" x="95" y="85" width="250" height="110" rx="16"/><text class="t" x="220" y="151">Discriminator A</text><path d="M220 200L220 262" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#ca-b)"/><rect class="n" x="115" y="270" width="210" height="64" rx="32"/><text class="c" x="220" y="311" style="font-size:28px">判斷 0 到 1</text>
+      <path d="M652 140L790 140" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#ca-c)"/><rect class="b" x="800" y="85" width="220" height="110" rx="16"/><text class="t" x="910" y="133">Generator</text><text class="t" x="910" y="171">A2B</text><path d="M1024 170L1136 262" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#ca-c)"/>
+      <g data-step="1"><image href="img/horse-zebra.webp" x="1105" y="270" width="170" height="141"/><rect x="1105" y="270" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t e" x="1090" y="352" style="font-size:30px;font-style:italic">Generated_B</text><path d="M1282 340L1370 340" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#ca-b)"/><rect class="a" x="1375" y="285" width="250" height="110" rx="16"/><text class="t" x="1500" y="351">Discriminator B</text><path d="M1500 280L1500 216" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#ca-b)"/><rect class="n" x="1395" y="146" width="210" height="64" rx="32"/><text class="c" x="1500" y="187" style="font-size:28px">判斷 0 到 1</text></g>
+      <g data-step="2"><path d="M1140 420L1030 500" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#ca-c)"/><rect class="b" x="800" y="480" width="220" height="110" rx="16"/><text class="t" x="910" y="528">Generator</text><text class="t" x="910" y="566">B2A</text><path d="M794 535L656 535" fill="none" stroke="#087d66" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#ca-c)"/><image href="img/horse.webp" x="475" y="464" width="170" height="141"/><rect x="475" y="464" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t" x="560" y="642" style="font-size:30px;font-style:italic">Cyclic_A</text>
+      <path d="M560 226V452" stroke="#d98200" stroke-width="7" stroke-dasharray="4 14" stroke-linecap="round"/><text class="t s" x="588" y="352" style="fill:#a85a00">同一張圖嗎？</text></g>
+    </svg></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>走一圈，從斑馬開始</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 660" style="--h:660px" role="img" aria-label="輸入 B 變成 A，再變回 B">
+      <defs><marker id="cb-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker><marker id="cb-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker></defs>
+      <image href="img/zebra.webp" x="1051" y="70" width="170" height="141"/><rect x="1051" y="70" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t" x="1136" y="48" style="font-size:30px;font-style:italic">Input_B</text>
+      <text class="t" x="1136" y="14" style="fill:#b3364a;font-size:24px;letter-spacing:.08em"></text>
+      <path d="M1228 140L1346 140" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#cb-b)"/><rect class="a" x="1351" y="85" width="250" height="110" rx="16"/><text class="t" x="1476" y="151">Discriminator B</text><path d="M1476 200L1476 262" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#cb-b)"/><rect class="n" x="1371" y="270" width="210" height="64" rx="32"/><text class="c" x="1476" y="311" style="font-size:28px">判斷 0 到 1</text>
+      <path d="M1044 140L906 140" fill="none" stroke="#b3364a" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#cb-c)"/><rect class="b" x="676" y="85" width="220" height="110" rx="16"/><text class="t" x="786" y="133">Generator</text><text class="t" x="786" y="171">B2A</text><path d="M672 170L560 262" fill="none" stroke="#b3364a" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#cb-c)"/>
+      <g data-step="1"><image href="img/zebra-horse.webp" x="421" y="270" width="170" height="141"/><rect x="421" y="270" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t s" x="606" y="352" style="font-size:30px;font-style:italic">Generated_A</text><path d="M414 340L326 340" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#cb-b)"/><rect class="a" x="71" y="285" width="250" height="110" rx="16"/><text class="t" x="196" y="351">Discriminator A</text><path d="M196 280L196 216" fill="none" stroke="#1d5fae" stroke-width="5"  marker-end="url(#cb-b)"/><rect class="n" x="91" y="146" width="210" height="64" rx="32"/><text class="c" x="196" y="187" style="font-size:28px">判斷 0 到 1</text></g>
+      <g data-step="2"><path d="M556 420L666 500" fill="none" stroke="#b3364a" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#cb-c)"/><rect class="b" x="676" y="480" width="220" height="110" rx="16"/><text class="t" x="786" y="528">Generator</text><text class="t" x="786" y="566">A2B</text><path d="M902 535L1040 535" fill="none" stroke="#b3364a" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#cb-c)"/><image href="img/zebra.webp" x="1051" y="464" width="170" height="141"/><rect x="1051" y="464" width="170" height="141" fill="none" stroke="#142b28" stroke-width="4" rx="4"/><text class="t" x="1136" y="642" style="font-size:30px;font-style:italic">Cyclic_B</text>
+      <path d="M1136 226V452" stroke="#d98200" stroke-width="7" stroke-dasharray="4 14" stroke-linecap="round"/><text class="t e" x="1108" y="352" style="fill:#a85a00">同一張圖嗎？</text></g>
+    </svg></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>完整的目標函數</h2>
+  <div class="body">
+    <div class="card blue" style="padding:12px 38px;font-size:35px">\[\mathcal L_{\text{GAN}}(G,D_Y,X,Y)=\mathbb E_{y\sim p_{\text{data}}(y)}[\log D_Y(y)]+\mathbb E_{x\sim p_{\text{data}}(x)}[\log(1-D_Y(G(x)))]\]</div>
+    <div class="card amber" data-step="1" style="padding:12px 38px;font-size:35px">\[\mathcal L_{\text{cyc}}(G,F)=\mathbb E_{x\sim p_{\text{data}}(x)}\bigl[\lVert F(G(x))-x\rVert_1\bigr]+\mathbb E_{y\sim p_{\text{data}}(y)}\bigl[\lVert G(F(y))-y\rVert_1\bigr]\]</div>
+    <div class="card green" data-step="2" style="padding:12px 38px;font-size:40px">\[\mathcal L(G,F,D_X,D_Y)=\mathcal L_{\text{GAN}}(G,D_Y,X,Y)+\mathcal L_{\text{GAN}}(F,D_X,Y,X)+\lambda\,\mathcal L_{\text{cyc}}(G,F)\]</div>
+    <p class="src">Zhu et al., <a href="https://arxiv.org/abs/1703.10593">arXiv:1703.10593</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>Generator 和 discriminator 的內部</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 720" style="--h:720px" role="img" aria-label="Generator：用 convolution 做 encoding，用 ResNet block 做 transformation，用 deconvolution 做 decoding。Discriminator：四層 convolution，再加一層做判斷">
+      <defs><marker id="in-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <text class="t s" x="0" y="34" style="fill:#087d66;font-size:34px">Generator</text>
+      <image href="img/horse.webp" x="0" y="140" width="140" height="116"/><path class="ln" d="M150 198H206" marker-end="url(#in-tip)"/>
+      <rect class="g" x="216" y="70" width="270" height="296" rx="20"/><rect class="a" x="246" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(282 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 1</text><rect class="a" x="324" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(360 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 2</text><rect class="a" x="402" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(438 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 3</text><text class="t" x="351" y="340">Encoding</text>
+      <path class="ln" d="M490 198H536" marker-end="url(#in-tip)"/><rect class="n" x="546" y="176" width="70" height="70" rx="6"/><rect class="n" x="558" y="164" width="70" height="70" rx="6"/><rect class="n" x="570" y="152" width="70" height="70" rx="6"/><path class="ln" d="M650 198H696" marker-end="url(#in-tip)"/>
+      <rect class="v" x="706" y="70" width="330" height="296" rx="20"/><rect class="r" x="736" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(772 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">ResNet 1</text><rect class="r" x="814" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(850 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">ResNet 2</text><text class="t" x="908" y="200">…</text><rect class="r" x="946" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(982 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">ResNet n</text><text class="t" x="871" y="340">Transformation</text>
+      <path class="ln" d="M1040 198H1086" marker-end="url(#in-tip)"/><rect class="n" x="1096" y="176" width="70" height="70" rx="6"/><rect class="n" x="1108" y="164" width="70" height="70" rx="6"/><rect class="n" x="1120" y="152" width="70" height="70" rx="6"/><path class="ln" d="M1200 198H1236" marker-end="url(#in-tip)"/>
+      <rect class="g" x="1246" y="70" width="270" height="296" rx="20"/><rect class="b" x="1276" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(1312 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Deconv 1</text><rect class="b" x="1354" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(1390 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Deconv 2</text><rect class="a" x="1432" y="96" width="54" height="190" rx="8"/><text class="c" transform="translate(1468 191.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv</text><text class="t" x="1381" y="340">Decoding</text>
+      <path class="ln" d="M1520 198H1546" marker-end="url(#in-tip)"/><image href="img/horse-zebra.webp" x="1556" y="140" width="140" height="116"/>
+      <g data-step="1"><text class="t s" x="0" y="446" style="fill:#1d5fae;font-size:34px">Discriminator</text>
+      <image href="img/horse.webp" x="216" y="532" width="140" height="116"/><path class="ln" d="M366 590H436" marker-end="url(#in-tip)"/>
+      <rect class="b" x="446" y="470" width="350" height="240" rx="20"/><rect class="a" x="478" y="495" width="54" height="190" rx="8"/><text class="c" transform="translate(514 590.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 1</text><rect class="a" x="556" y="495" width="54" height="190" rx="8"/><text class="c" transform="translate(592 590.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 2</text><rect class="a" x="634" y="495" width="54" height="190" rx="8"/><text class="c" transform="translate(670 590.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 3</text><rect class="a" x="712" y="495" width="54" height="190" rx="8"/><text class="c" transform="translate(748 590.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv 4</text>
+      <path class="ln" d="M800 590H856" marker-end="url(#in-tip)"/><rect class="n" x="866" y="568" width="70" height="70" rx="6"/><rect class="n" x="878" y="556" width="70" height="70" rx="6"/><rect class="n" x="890" y="544" width="70" height="70" rx="6"/><path class="ln" d="M970 590H1026" marker-end="url(#in-tip)"/><rect class="b" x="1036" y="470" width="116" height="240" rx="20"/><rect class="a" x="1067" y="495" width="54" height="190" rx="8"/><text class="c" transform="translate(1103 590.0) rotate(-90)" style="font-size:25px;fill:#142b28">Conv</text>
+      <path class="ln" d="M1156 590H1226" marker-end="url(#in-tip)"/><rect class="n" x="1236" y="552" width="260" height="76" rx="38"/><text class="t" x="1366" y="600">判斷 0 到 1</text></g>
+    </svg></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>馬和斑馬，蘋果和橘子</h2>
+  <div class="body fill">
+    <figure><img src="img/cyclegan-objects.webp" alt="馬變斑馬、斑馬變馬、蘋果變橘子、橘子變蘋果" style="width:970px;max-height:none"></figure>
+    <p class="src center">Zhu et al., <a href="https://github.com/junyanz/CycleGAN">CycleGAN</a> (2017)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>把畫變成照片</h2>
+  <div class="body fill">
+    <figure><img src="img/cyclegan-painting2photo.webp" alt="六幅莫內的畫，和它們變成照片的樣子" style="width:1120px;max-height:none"></figure>
+    <p class="src center">Zhu et al., <a href="https://github.com/junyanz/CycleGAN">CycleGAN</a> (2017)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>把照片變成畫</h2>
+  <div class="body fill">
+    <figure><img src="img/cyclegan-photo2painting.webp" alt="四張照片，各自變成莫內、梵谷、塞尚和浮世繪的風格" style="width:1150px;max-height:none"></figure>
+    <p class="src center">Zhu et al., <a href="https://github.com/junyanz/CycleGAN">CycleGAN</a> (2017)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>Yosemite 的冬天和夏天</h2>
+  <div class="body fill">
+    <figure><img src="img/cyclegan-season.webp" alt="Yosemite 的冬天變成夏天，夏天變成冬天" style="width:1600px;max-height:none"></figure>
+    <p class="src center">Zhu et al., <a href="https://github.com/junyanz/CycleGAN">CycleGAN</a> (2017)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CycleGAN</p>
+  <h2>（選讀）CycleGAN 的程式</h2>
+  <div class="body fill">
+<pre class="s"><code class="language-python">def D_loss(netD, real, fake, rec):
+    output_real = netD([real])
+    output_fake = netD([fake])
+    loss_D_real = loss_fn(output_real, K.ones_like(output_real))
+    loss_D_fake = loss_fn(output_fake, K.zeros_like(output_fake))
+    loss_G = loss_fn(output_fake, K.ones_like(output_fake))
+    loss_D = loss_D_real + loss_D_fake
+    loss_cyc = K.mean(K.abs(rec - real))
+    return loss_D, loss_G, loss_cyc
+
+loss_cyc = loss_cycA + loss_cycB
+loss_G = loss_GA + loss_GB + λ*loss_cyc</code></pre>
+    <a class="video code" style="padding:20px 34px" href="https://github.com/tjwei/GAN_Tutorial/blob/master/gan/CycleGAN-keras.ipynb"><span><b>github.com/tjwei/GAN_Tutorial</b><br><span class="muted">gan/CycleGAN-keras.ipynb，用 least-squares loss，λ = 10</span></span></a>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">要記住的事</p>
+  <h2>一場對抗，很多用途</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>遊戲</h4><p>D 分辨真假，G 讓真假的差別消失。</p></div>
+      <div class="card amber"><h4>條件</h4><p>一個 label、一個 code，或是一整張圖，都可以告訴 G 要畫<b>什麼</b>。</p></div>
+      <div class="card blue"><h4>評審</h4><p>學出來的 loss 會選一個清楚的答案；L1 和 MSE 則會卡在兩個答案中間。</p></div>
+    </div>
+    <div class="card"><h4>接下來，以及相關的投影片</h4>
+      <p><a href="../wgan/zh.html">Wasserstein GAN</a>：\(p_g\) 和 \(p_{\text{data}}\) 沒有重疊的時候怎麼辦<br> <a href="../autoencoders/zh.html">Autoencoder 自編碼器</a> · <a href="../stable-diffusion-3/zh.html">Stable Diffusion 3</a> · <a href="../topics-moe-3d/zh.html">MoE、StoryDiffusion 和 3D</a> · <a href="../../talks/math-in-deep-learning/">基礎數學概念在深度學習的應用</a></p></div>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="runs.js"></script>
+<script src="mnist-g.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

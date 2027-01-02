@@ -1,0 +1,1281 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一堂課學會 JAX｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · 一堂課學會 JAX">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+  /* this deck only */
+  .body>pre,.stack>pre{flex:none}
+  pre.out{border-left-color:var(--blue);background:var(--blue-bg)}
+  h2 .tag{font-size:34px;padding:2px 24px;margin-right:14px;vertical-align:.14em}
+  .card pre{background:#fff}
+  td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>一堂課學會 JAX</h1>
+  <p class="sub">給用過 Numba 和 PyTorch 的人：<br>函數放進去，更好的函數出來</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M210 176h220l-46 70H256z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="a-bob" style="--d:0s"><g transform="rotate(0 320 108)"><rect x="262" y="60" width="116" height="96" rx="12" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="320" y="119.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">f(x)</text></g></g>
+    <rect x="150" y="246" width="340" height="230" rx="34" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="206" y="280" width="228" height="112" rx="26" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#142b28"><ellipse cx="292" cy="324" rx="8" ry="11"/><ellipse cx="348" cy="324" rx="8" ry="11"/></g>
+    <g fill="#f2c9cf"><circle cx="270" cy="344" r="9"/><circle cx="370" cy="344" r="9"/></g>
+    <path d="M300 346q20 20 40 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="222" cy="434" r="20" fill="#f3dba8"/><circle cx="320" cy="434" r="20" fill="#c6dcf3"/><circle cx="418" cy="434" r="20" fill="#dccff2"/><path d="M222 434l10-12M320 434v-15M418 434l-11 10" fill="none"/></g>
+    <path d="M190 476v40M320 476v40M450 476v40" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:0.3s"><g transform="rotate(0 190 563)"><rect x="116" y="520" width="148" height="86" rx="12" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="190" y="572.8" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">jit(f)</text></g></g>
+    <g class="a-pop" style="--d:0.5s"><g transform="rotate(0 351 563)"><rect x="276" y="520" width="150" height="86" rx="12" fill="#fdf0f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="351" y="572.8" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">grad(f)</text></g></g>
+    <g class="a-pop" style="--d:0.7s"><g transform="rotate(0 513 563)"><rect x="438" y="520" width="150" height="86" rx="12" fill="#f4effc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="513" y="572.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">vmap(f)</text></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">概要</p>
+  <h2>JAX = NumPy + 編譯器 + 函數變換</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card blue"><h4>NumPy API</h4><p><code>jax.numpy</code>：陣列、切片、<code>@</code>、<code>sin</code></p></div>
+      <div class="card green"><h4>編譯器</h4><p>XLA 編出一個完整的程式，給 CPU、GPU 或 TPU 跑</p></div>
+      <div class="card violet"><h4>函數變換</h4><p><code>jit</code>、<code>grad</code>、<code>vmap</code> 把一個函數變成新的函數</p></div>
+    </div>
+    <div class="callout">大部分的觀念你已經會了。<code>jax.jit</code> 很像 Numba 的 <code>@njit</code>；<code>jax.grad</code> 和 <code>jax.vmap</code> 則是被 PyTorch 學去，做成 <code>torch.func</code>。</div>
+    <p class="row"><span class="tag">Notebook</span> <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/08-jax/01-JAX-Quick-Tour.ipynb">08-jax/01-JAX-Quick-Tour</a> <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/08-jax/01-JAX-Quick-Tour.ipynb">在 Colab 開啟</a> <span class="muted">JAX 已經裝好。最好用 T4，CPU 也可以。</span></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>永遠不變的陣列</h1>
+  <p class="sub">幾乎就是 NumPy，但有一條嚴格的規則</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/08-jax/01-JAX-Quick-Tour.ipynb">08-jax/01-JAX-Quick-Tour.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="110" y="250" width="110" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><rect x="220" y="250" width="110" height="100" fill="#fff" stroke="#1d5fae" stroke-width="5"/><rect x="330" y="250" width="110" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><rect x="110" y="350" width="110" height="100" fill="#fff" stroke="#1d5fae" stroke-width="5"/><rect x="220" y="350" width="110" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><rect x="330" y="350" width="110" height="100" fill="#fff" stroke="#1d5fae" stroke-width="5"/><rect x="110" y="450" width="110" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><rect x="220" y="450" width="110" height="100" fill="#fff" stroke="#1d5fae" stroke-width="5"/><rect x="330" y="450" width="110" height="100" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/>
+    <rect x="110" y="250" width="330" height="300" rx="6" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M388 330v-54a72 72 0 0 1 144 0v54" fill="none" stroke="#142b28" stroke-width="22" stroke-linecap="round"/><path d="M388 330v-54a72 72 0 0 1 144 0v54" fill="none" stroke="#bfe0d3" stroke-width="10" stroke-linecap="round"/>
+    <rect x="352" y="322" width="216" height="182" rx="30" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#142b28"><ellipse cx="432" cy="386" rx="8" ry="11"/><ellipse cx="488" cy="386" rx="8" ry="11"/></g>
+    <g fill="#f2c9cf"><circle cx="410" cy="406" r="9"/><circle cx="510" cy="406" r="9"/></g>
+    <path d="M440 408q20 20 40 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:.5s"><path d="M96 88l64 64M160 88l-64 64" stroke="#b3364a" stroke-width="14" stroke-linecap="round"/><text x="190" y="134" font-size="36" fill="#b3364a" font-weight="700" style="font-family:var(--mono);white-space:pre">x[0, 0] = 100</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">陣列</p>
+  <h2><code>jax.numpy</code>（幾乎）就是 NumPy</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr">
+      <pre><code class="language-python">x = jnp.arange(12.0).reshape(3, 4)
+
+x.mean(axis=0)
+jnp.sin(x).sum()
+x @ x.T
+
+
+x.dtype
+x.device</code></pre>
+      <pre class="out"><code> 
+ 
+[4. 5. 6. 7.]
+0.4111979
+[[ 14.  38.  62.]
+ [ 38. 126. 214.]
+ [ 62. 214. 366.]]
+float32
+cpu:0</code></pre>
+    </div>
+    <div class="callout blue">預設的浮點數是 <b>float32</b>，和 PyTorch 一樣。NumPy 用的是 float64。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">陣列</p>
+  <h2>JAX 的陣列不能修改</h2>
+  <div class="body">
+    <div class="cols">
+      <pre class="s"><code class="language-python">x[0, 0] = 100
+# TypeError: JAX arrays are immutable and do
+# not support in-place item assignment.</code></pre>
+      <pre class="s"><code class="language-python">y = x.at[0, 0].set(100)
+x[0, 0], y[0, 0]
+# 0.0 100.0</code></pre>
+    </div>
+    <figure style="--h:340px">
+      <svg viewBox="-3 -3 1006 276" role="img" aria-label="x 不變，y 是新的陣列，第一格是 100">
+        <text x="184" y="34" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">x，沒有變</text>
+        <g class="" style="--d:0s">
+        <rect x="0" y="56" width="92" height="70" rx="4" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="46" y="100.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="92" y="56" width="92" height="70" rx="4" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="138" y="100.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="184" y="56" width="92" height="70" rx="4" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="230" y="100.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">2</text>
+        <rect x="276" y="56" width="92" height="70" rx="4" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="322" y="100.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">3</text>
+        <rect x="0" y="126" width="92" height="70" rx="4" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="46" y="170.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">4</text>
+        <rect x="92" y="126" width="92" height="70" rx="4" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="138" y="170.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">5</text>
+        <rect x="184" y="126" width="92" height="70" rx="4" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="230" y="170.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">6</text>
+        <rect x="276" y="126" width="92" height="70" rx="4" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="322" y="170.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">7</text>
+        </g>
+        <text x="184" y="236" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">陣列的前兩列</text>
+        <g class="a-fade" style="--d:0.3s"><path d="M400 126 L579.0 126.0" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="596.0,126.0 579.0,135.5 579.0,116.5" fill="#087d66"/></g>
+        <text x="498" y="96" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">.set(100)</text>
+        <text x="816" y="34" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">y，新的陣列</text>
+        <g class="a-pop" style="--d:0.6s">
+        <rect x="632" y="56" width="92" height="70" rx="4" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="678" y="100.8" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">100</text>
+        <rect x="724" y="56" width="92" height="70" rx="4" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="770" y="100.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="816" y="56" width="92" height="70" rx="4" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="862" y="100.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">2</text>
+        <rect x="908" y="56" width="92" height="70" rx="4" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="954" y="100.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">3</text>
+        <rect x="632" y="126" width="92" height="70" rx="4" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="678" y="170.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">4</text>
+        <rect x="724" y="126" width="92" height="70" rx="4" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="770" y="170.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">5</text>
+        <rect x="816" y="126" width="92" height="70" rx="4" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="862" y="170.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">6</text>
+        <rect x="908" y="126" width="92" height="70" rx="4" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="954" y="170.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">7</text>
+        </g>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">陣列</p>
+  <h2>為什麼這麼嚴格？為了純函數</h2>
+  <div class="body">
+    <p class="big"><em>純函數 (pure function)</em> 只看輸入，也不改變外面的任何東西。</p>
+    <div class="cols a-stagger" style="--n:4;gap:28px">
+      <div class="card green center"><svg viewBox="0 0 160 110" aria-hidden="true" style="width:170px;height:117px"><rect x="42" y="18" width="76" height="76" rx="12" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M86 32l-22 28h16l-6 22 24-30h-16z" fill="#fff" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg><h3>編譯</h3><p class="muted">jit</p></div>
+      <div class="card rose center"><svg viewBox="0 0 160 110" aria-hidden="true" style="width:170px;height:117px"><path d="M14 96C50 96 60 20 96 20s38 30 52 30" fill="none" stroke="#b3364a" stroke-width="7" stroke-linecap="round"/><path d="M34 84L92 8" stroke="#142b28" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="48" r="9" fill="#142b28"/></svg><h3>微分</h3><p class="muted">grad</p></div>
+      <div class="card blue center"><svg viewBox="0 0 160 110" aria-hidden="true" style="width:170px;height:117px"><rect x="40" y="14" width="66" height="44" rx="8" fill="#edf4fc" stroke="#142b28" stroke-width="5"/><rect x="54" y="28" width="66" height="44" rx="8" fill="#edf4fc" stroke="#142b28" stroke-width="5"/><rect x="68" y="42" width="66" height="44" rx="8" fill="#edf4fc" stroke="#142b28" stroke-width="5"/></svg><h3>向量化</h3><p class="muted">vmap</p></div>
+      <div class="card violet center"><svg viewBox="0 0 160 110" aria-hidden="true" style="width:170px;height:117px"><path d="M20 22h100" stroke="#6a45b0" stroke-width="8" stroke-linecap="round"/><path d="M140 22l-20 -11v22z" fill="#6a45b0"/><path d="M20 56h100" stroke="#6a45b0" stroke-width="8" stroke-linecap="round"/><path d="M140 56l-20 -11v22z" fill="#6a45b0"/><path d="M20 90h100" stroke="#6a45b0" stroke-width="8" stroke-linecap="round"/><path d="M140 90l-20 -11v22z" fill="#6a45b0"/></svg><h3>平行執行</h3><p class="muted">沒有共用的狀態</p></div>
+    </div>
+    <div class="callout">純函數很容易做變換。JAX 其他的設計，幾乎都能用這個想法解釋。</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1><code>jax.jit</code>：<br>靠 trace 來編譯</h1>
+  <p class="sub">看起來像 Numba，做法很不一樣</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/08-jax/01-JAX-Quick-Tour.ipynb">08-jax/01-JAX-Quick-Tour.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M330 120h230a26 26 0 0 1 26 26v0a26 26 0 0 1-26 26h-6v330a26 26 0 0 1-26 26H296a26 26 0 0 0 26-26V146a26 26 0 0 1 26-26" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="438" y="226" font-size="29" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;--d:0.3s" class="a-fade">mul a 2.0</text>
+    <text x="438" y="284" font-size="29" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;--d:0.7s" class="a-fade">add b 1.0</text>
+    <path class="a-draw" pathLength="1" style="--d:1s" d="M356 340h150" stroke="#087d66" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <ellipse cx="180" cy="560" rx="150" ry="16" fill="#eaf6f1"/>
+    <path d="M150 480v70M210 480v70" stroke="#142b28" stroke-width="12" stroke-linecap="round"/>
+    <path d="M70 390a110 120 0 0 1 220 0v60a44 44 0 0 1-44 44H114a44 44 0 0 1-44-44z" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#142b28"><ellipse cx="144" cy="366" rx="8" ry="11"/><ellipse cx="200" cy="366" rx="8" ry="11"/></g>
+    <g fill="#f2c9cf"><circle cx="122" cy="386" r="9"/><circle cx="222" cy="386" r="9"/></g>
+    <path d="M152 388q20 20 40 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <text x="180" y="462" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">float32[3]</text>
+    <path d="M284 420q36 0 54-44" fill="none" stroke="#142b28" stroke-width="12" stroke-linecap="round"/>
+    <g class="a-bob"><path d="M326 392l22-54 18 8-22 54-20 14z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">jit</p>
+  <h2>看起來像 Numba……</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr">
+      <pre class="s"><code class="language-python">def f(x):
+    return jnp.sum(jnp.sin(x) ** 2
+                   + jnp.cos(x) ** 2)
+
+f_jit = jax.jit(f)
+x = jnp.linspace(0, 10, 10_000_000)
+
+f_jit(x).block_until_ready()</code></pre>
+      <figure>
+        <svg viewBox="-3 -3 906 266" role="img" aria-label="第一次呼叫 25 ms，第二次 6.3 ms，不用 jit 是 209 ms">
+        <text x="0" y="44" font-size="28" fill="#142b28" text-anchor="start" font-weight="600">不用 jit</text>
+        <rect class="a-grow" style="--d:0s" x="210" y="10" width="560" height="50" rx="8" fill="#56716a"/>
+        <text x="784" y="45" font-size="28" fill="#56716a" text-anchor="start" font-weight="700">209 ms</text>
+        <text x="0" y="134" font-size="28" fill="#142b28" text-anchor="start" font-weight="600">第一次</text>
+        <rect class="a-grow" style="--d:0.3s" x="210" y="100" width="67" height="50" rx="8" fill="#a85a00"/>
+        <text x="291.018" y="135" font-size="28" fill="#a85a00" text-anchor="start" font-weight="700">25 ms</text>
+        <text x="0" y="224" font-size="28" fill="#142b28" text-anchor="start" font-weight="600">第二次</text>
+        <rect class="a-grow" style="--d:0.6s" x="210" y="190" width="17" height="50" rx="8" fill="#087d66"/>
+        <text x="240.888" y="225" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">6.3 ms</text>
+      </svg>
+        <figcaption>Notebook 跑一次的結果，JAX 0.12，CPU。第一次呼叫包含編譯的時間。</figcaption>
+      </figure>
+    </div>
+    <div class="callout amber">JAX 在結果算好<b>之前</b>就先傳回。要計時就呼叫 <code>block_until_ready()</code>，道理和 <code>torch.cuda.synchronize()</code> 一樣。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">jit</p>
+  <h2>……但是靠的是 trace</h2>
+  <div class="body fill">
+    <canvas data-demo="tracer" width="1696" height="560"></canvas>
+    <p class="center">JAX 用一個 <em>tracer</em> 呼叫你的函數一次，把陣列運算錄下來。錄下來的東西叫 <b>jaxpr</b>，編譯的就是它。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">jit</p>
+  <h2>兩種讀程式的方法</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>Numba 的 <code>@njit</code></th><th>JAX 的 <code>jax.jit</code></th></tr>
+      <tr><td><b>看的是什麼</b></td><td>你的 Python 程式（bytecode）</td><td>函數執行時做了哪些陣列運算</td></tr>
+      <tr><td><b>編譯什麼</b></td><td>每一行，包含迴圈</td><td>錄下來的 jaxpr</td></tr>
+      <tr><td><b>裡面的 <code>print</code></b></td><td>編譯後的程式也會印</td><td>只在 trace 的時候印</td></tr>
+      <tr><td><b>一個版本對應</b></td><td>引數型別：不管陣列多長都共用</td><td>shape 和 dtype</td></tr>
+    </table>
+    <p class="muted">和 <a href="../torch-compile/zh.html">torch.compile</a> 的 guard 是同一個問題：之前編譯好的，什麼時候還能用？</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">jit</p>
+  <h2>新的 shape，就要重新 trace</h2>
+  <div class="body fill">
+    <canvas data-demo="retrace" width="1696" height="590"></canvas>
+    <p class="center"><code>print</code> 是 Python 的副作用。沒有印出東西，就表示跑的是編譯好的版本。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">jit</p>
+  <h2>Trace 做不到的事</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <pre><code class="language-python">@jax.jit
+def relu_python_if(x):
+    if x &gt; 0:
+        return x
+    return 0.0
+
+relu_python_if(3.0)</code></pre>
+        <pre class="s out"><code>TracerBoolConversionError: Attempted boolean
+conversion of traced array with shape bool[].</code></pre>
+      </div>
+      <div class="stack">
+        <div class="card rose"><h4>對數值用 Python 的 <code>if</code></h4><p>Trace 時還不知道數值，只有 <code>float32[]</code>。</p></div>
+        <div class="card amber"><h4>Python 的 <code>for</code> 迴圈</h4><p>可以用，但是會<b>展開</b>：同樣的運算錄 N 次。</p></div>
+        <div class="card"><h4>副作用</h4><p><code>print</code>、加東西進 list，都只在 trace 時發生。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">jit</p>
+  <h2>把分支和迴圈告訴 JAX</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr">
+      <div class="stack">
+        <pre class="s"><code class="language-python">@jax.jit
+def relu(x):
+    return jnp.where(x &gt; 0, x, 0.0)
+
+relu(jnp.array([-2.0, 3.0]))
+# [0. 3.]</code></pre>
+        <p class="muted">兩邊都算，再選一個。</p>
+      </div>
+      <table>
+        <tr><th>本來寫</th><th>改成</th></tr>
+        <tr><td><code>if</code>，每個元素各自判斷</td><td><code>jnp.where</code></td></tr>
+        <tr><td><code>if</code>，只跑其中一邊</td><td><code>lax.cond</code></td></tr>
+        <tr><td>有計數的 <code>for</code></td><td><code>lax.fori_loop</code></td></tr>
+        <tr><td><code>while</code></td><td><code>lax.while_loop</code></td></tr>
+        <tr><td>收集結果的 <code>for</code></td><td><code>lax.scan</code></td></tr>
+      </table>
+    </div>
+    <div class="callout">這些都只錄成<em>一個</em>運算，不會展開。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">jit</p>
+  <h2>展開，還是不展開？</h2>
+  <div class="body fill">
+    <canvas data-demo="unroll" width="1696" height="500"></canvas>
+    <div class="cols">
+      <pre class="s"><code class="language-python">def unrolled(x):
+    for i in range(N):
+        x = jnp.sin(x)
+    return x</code></pre>
+      <pre class="s"><code class="language-python">def rolled(x):
+    return lax.fori_loop(
+        0, N, lambda i, x: jnp.sin(x), x)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mandelbrot</p>
+  <h2>同一個問題，改用整個陣列算</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">def step(i, state):
+    z, count = state
+    z = jnp.where(jnp.abs(z) &lt;= 2, z * z + c, z)   # escaped points stop changing
+    count = count + (jnp.abs(z) &lt;= 2)
+    return z, count
+
+_, count = lax.fori_loop(0, max_iter, step, (z0, count0))</code></pre>
+    <div class="cols">
+      <div class="card blue"><h4>Numba</h4><p><b>每個像素</b>一個迴圈，可以提早結束。</p></div>
+      <div class="card green"><h4>JAX</h4><p>所有像素都跑完<b>每一步</b>，由 XLA 編譯，分散到整個 GPU 上。</p></div>
+    </div>
+    <p class="small muted"><code>jax.jit(mandel_jax, static_argnums=(4, 5, 6))</code>：寬、高和 <code>max_iter</code> 決定 shape 和迴圈長度，所以 trace 的時候就要知道。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mandelbrot</p>
+  <h2>每個像素都一直算，逃走了也還在算</h2>
+  <div class="body fill">
+    <canvas data-demo="mandel" width="1696" height="600"></canvas>
+    <p class="src center">在這一頁即時計算：300 × 240 像素，60 步。Notebook 的圖是 1200 × 960 像素、500 步，只有 22% 的像素更新是有用的。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mandelbrot</p>
+  <h2>浪費很多，還是可能贏</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>會提早停嗎？</th><th>幾個 worker</th><th>誰寫平行程式</th></tr>
+      <tr><td><b>Numba，<code>prange</code></b></td><td class="green"><b class="green">會</b>，每個像素一個迴圈</td><td>幾個 CPU 核心</td><td>你把 <code>range</code> 改成 <code>prange</code></td></tr>
+      <tr><td><b>T4 上的 JAX</b></td><td><b class="rose">不會</b>，一定跑 <code>max_iter</code> 步</td><td>幾千個 GPU thread</td><td>不用寫，XLA 會處理</td></tr>
+      <tr><td><b>Numba CUDA kernel</b></td><td><b class="green">會</b></td><td>幾千個 GPU thread</td><td>你寫 kernel</td></tr>
+    </table>
+    <p class="muted">在 CPU 上，浪費就很傷：notebook 那張 1200 × 960 的圖，JAX 要 2.94 秒。</p>
+    <p class="muted">Numba 的做法：<a href="../numba-loops/zh.html">快速迴圈</a>、<a href="../numba-parallel-gpu/zh.html">平行迴圈和 GPU kernel</a>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber">Q</span> 用 JAX 畫 Julia 集合</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.45fr">
+      <div class="stack">
+        <p>一樣的迭代 \(z \leftarrow z^2 + c\)，但現在 \(c\) 固定，<b>像素是起點 \(z\)</b>。</p>
+        <ul>
+          <li>\(c = -0.8 + 0.156i\)</li>
+          <li>\([-1.6, 1.6] \times [-1, 1]\)</li>
+          <li>1600 × 1000 像素</li>
+        </ul>
+        <p class="src">參考解答：08-jax/q_jax_julia.py</p>
+      </div>
+      <figure style="--h:620px"><img src="img/julia.webp" alt="Julia 集合，深紫、橘、黃色，有螺旋狀的手臂"><figcaption>做對了就會看到這張圖</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1><code>grad</code> 和 <code>vmap</code></h1>
+  <p class="sub">從舊的函數做出新的函數</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/08-jax/01-JAX-Quick-Tour.ipynb">08-jax/01-JAX-Quick-Tour.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M30 465 L40 454 L50 442 L60 430 L70 418 L80 406 L90 395 L100 383 L110 373 L120 363 L130 354 L140 345 L150 338 L160 332 L170 327 L180 323 L190 320 L200 318 L210 318 L220 319 L230 321 L240 324 L250 328 L260 333 L270 340 L280 347 L290 355 L300 363 L310 372 L320 381 L330 391 L340 400 L350 410 L360 419 L370 428 L380 437 L390 445 L400 452 L410 458 L420 464 L430 469 L440 472 L450 474 L460 476 L470 476 L480 474 L490 472 L500 468 L510 463 L520 457 L530 450 L540 442 L550 433 L560 424 L570 413 L580 402 L590 391 L600 379 L610 367 L620 355 L620 600 L30 600Z" fill="#eaf6f1"/>
+    <path class="a-draw" pathLength="1" d="M30 465 L40 454 L50 442 L60 430 L70 418 L80 406 L90 395 L100 383 L110 373 L120 363 L130 354 L140 345 L150 338 L160 332 L170 327 L180 323 L190 320 L200 318 L210 318 L220 319 L230 321 L240 324 L250 328 L260 333 L270 340 L280 347 L290 355 L300 363 L310 372 L320 381 L330 391 L340 400 L350 410 L360 419 L370 428 L380 437 L390 445 L400 452 L410 458 L420 464 L430 469 L440 472 L450 474 L460 476 L470 476 L480 474 L490 472 L500 468 L510 463 L520 457 L530 450 L540 442 L550 433 L560 424 L570 413 L580 402 L590 391 L600 379 L610 367 L620 355" fill="none" stroke="#087d66" stroke-width="10" stroke-linecap="round"/>
+    <g class="a-fade" style="--d:.7s"><g transform="translate(250 328) rotate(25.6)"><path d="M-190 -38h380" stroke="#b3364a" stroke-width="12" stroke-linecap="round"/><circle cx="-60" cy="-18" r="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="-18" r="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-24 -44v-40M24 -44v-40" stroke="#142b28" stroke-width="12" stroke-linecap="round"/><rect x="-76" y="-226" width="152" height="146" rx="46" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M-74 -150q-50 -6 -66 -50M74 -150q46 10 74 -26" fill="none" stroke="#142b28" stroke-width="12" stroke-linecap="round"/><g fill="#142b28"><ellipse cx="-26.6" cy="-164" rx="7.6" ry="10.45"/><ellipse cx="26.6" cy="-164" rx="7.6" ry="10.45"/></g><g fill="#f2c9cf"><circle cx="-47.5" cy="-145" r="8.55"/><circle cx="47.5" cy="-145" r="8.55"/></g><path d="M-19.0 -143.1q19.0 19.0 38.0 0" fill="none" stroke="#142b28" stroke-width="5.7" stroke-linecap="round"/></g></g>
+    <text x="440" y="566" font-size="38" fill="#b3364a" text-anchor="middle" font-weight="700" style="--d:1s" class="a-pop">斜率 = f′(x)</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">grad</p>
+  <h2>PyTorch 標記 tensor，JAX 變換函數</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card blue stack"><h3>PyTorch</h3><p>梯度屬於一個 <b>tensor</b>。</p>
+      <pre class="s"><code class="language-python">x = torch.tensor(1.5, requires_grad=True)
+y = torch.sin(x) * x ** 2
+y.backward()
+x.grad</code></pre></div>
+      <div class="card green stack"><h3>JAX</h3><p>梯度是一個新的<b>函數</b>。</p>
+      <pre class="s"><code class="language-python">def f(x):
+    return jnp.sin(x) * x ** 2
+
+df = jax.grad(f)
+df(1.5)      # 3.1516438</code></pre></div>
+    </div>
+    <div class="callout"><code>jax.grad(jax.grad(f))(1.5)</code> 得到 <b>0.1750493</b>：變換可以<em>一層套一層</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">grad</p>
+  <h2><code>grad</code> 吃一個函數，傳回一個函數</h2>
+  <div class="body fill">
+    <canvas data-demo="tangent" width="1696" height="640"></canvas>
+    <p class="center">每個 \(x\) 的切線斜率，畫出來就是新的函數 \(f'(x) = x^2\cos x + 2x\sin x\)。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">grad</p>
+  <h2>多個變數：梯度和 Hessian</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr">
+      <pre class="s"><code class="language-python">def rosenbrock(p):
+    x, y = p
+    return (1 - x) ** 2 + 100 * (y - x ** 2) ** 2
+
+p = jnp.array([-1.0, 2.0])
+jax.grad(rosenbrock)(p)
+jax.hessian(rosenbrock)(p)</code></pre>
+      <div class="stack big">
+        <div>\[\nabla f(-1, 2) = \begin{pmatrix}396 \\ 200\end{pmatrix}\]</div>
+        <div>\[\nabla^2 f(-1, 2) = \begin{pmatrix}402 & 400 \\ 400 & 200\end{pmatrix}\]</div>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="card"><h4>對哪個引數微分？</h4><p><code>grad</code> 對第一個引數微分，也可以用 <code>argnums=</code> 指定。</p></div>
+      <div class="card"><h4>二階微分</h4><p><code>jax.hessian</code> 傳回整個矩陣。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber">Q</span> 用 <code>jax.grad</code> 做牛頓法</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr">
+      <div class="stack">
+        <div class="big">\[x \leftarrow x - \frac{f(x)}{f'(x)}\]</div>
+        <ul>
+          <li>用 <code>jax.grad</code> 算 \(f'\)。</li>
+          <li>從 \(x = 2\) 開始，找 \(x^3 - 2x - 5\) 的根。</li>
+          <li>每一步之後印出數值。</li>
+        </ul>
+        <p class="muted">這是牛頓自己的例子，1669 年。</p>
+        <p class="src">參考解答：08-jax/q_newton.py</p>
+      </div>
+      <figure>
+        <svg viewBox="-3 -3 866 496" role="img" aria-label="牛頓法的步驟：沿著切線走到橫軸，再重複">
+        <path d="M60.0 440.0 L72.7 436.1 L85.3 431.9 L98.0 427.7 L110.7 423.4 L123.3 418.9 L136.0 414.4 L148.7 409.7 L161.3 404.9 L174.0 400.0 L186.7 395.0 L199.3 389.9 L212.0 384.6 L224.7 379.2 L237.3 373.8 L250.0 368.2 L262.7 362.5 L275.3 356.6 L288.0 350.7 L300.7 344.6 L313.3 338.5 L326.0 332.2 L338.7 325.8 L351.3 319.3 L364.0 312.6 L376.7 305.9 L389.3 299.1 L402.0 292.1 L414.7 285.0 L427.3 277.8 L440.0 270.5 L452.7 263.0 L465.3 255.5 L478.0 247.8 L490.7 240.1 L503.3 232.2 L516.0 224.2 L528.7 216.1 L541.3 207.8 L554.0 199.5 L566.7 191.0 L579.3 182.4 L592.0 173.8 L604.7 164.9 L617.3 156.0 L630.0 147.0 L642.7 137.8 L655.3 128.6 L668.0 119.2 L680.7 109.7 L693.3 100.1 L706.0 90.4 L718.7 80.5 L731.3 70.6 L744.0 60.5 L756.7 50.3 L769.3 40.0 L782.0 29.6 L794.7 19.1 L807.3 8.5 L820.0 -2.3" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M50 367.0H840" stroke="#56716a" stroke-width="3"/>
+        <g>
+        <path d="M711.4 367.0V86.2" stroke="#1d5fae" stroke-width="3" stroke-dasharray="8 7"/>
+        <path d="M711.4 86.2L349.5 367.0" stroke="#b3364a" stroke-width="5"/>
+        <circle cx="711.4" cy="86.2" r="9" fill="#1d5fae"/>
+        <text x="711.429" y="407.021" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">x₀</text>
+        </g>
+        <g data-step="2">
+        <path d="M349.5 367.0V320.2" stroke="#1d5fae" stroke-width="3" stroke-dasharray="8 7"/>
+        <path d="M349.5 320.2L259.0 367.0" stroke="#b3364a" stroke-width="5"/>
+        <circle cx="349.5" cy="320.2" r="9" fill="#1d5fae"/>
+        <text x="349.524" y="407.021" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">x₁</text>
+        </g>
+        <g data-step="3">
+        <path d="M259.0 367.0V364.1" stroke="#1d5fae" stroke-width="3" stroke-dasharray="8 7"/>
+        <circle cx="259.0" cy="364.1" r="9" fill="#1d5fae"/>
+        <text x="255.048" y="407.021" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">x₂</text>
+        </g>
+      </svg>
+        <figcaption>同樣的方法，換一個函數：\(x^2 - 3\)</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">vmap</p>
+  <h2>只寫一筆的算法，跑一整個 batch</h2>
+  <div class="body fill">
+    <canvas data-demo="vmap" width="1696" height="600"></canvas>
+    <p class="center">不用 Python 迴圈，也不用為了 batch 維度改寫。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">vmap</p>
+  <h2><code>in_axes</code>：要對哪個引數做 map</h2>
+  <div class="body">
+    <pre><code class="language-python">def predict_one(w, x):            # one example: x has shape (3,)
+    return jnp.tanh(w @ x)
+
+batched = jax.vmap(predict_one, in_axes=(None, 0))
+batched(w, X)                     # X has shape (4, 3)
+# [0.2913126  0.635149   0.8336546  0.92885756]</code></pre>
+    <div class="cols">
+      <div class="card violet"><h4><code>w</code> 是 <code>None</code></h4><p>不做 map：每一筆都用同一個 <code>w</code>。</p></div>
+      <div class="card blue"><h4><code>x</code> 是 <code>0</code></h4><p>沿著 <code>X</code> 的第 0 軸做 map：一列是一筆。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">vmap</p>
+  <h2>每一筆資料都有自己的梯度</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr">
+      <div class="stack">
+        <pre><code class="language-python">def loss_one(w, x, y):
+    return (predict_one(w, x) - y) ** 2
+
+per_example = jax.vmap(
+    jax.grad(loss_one),
+    in_axes=(None, 0, 0))(w, X, Y)
+
+per_example.shape    # (4, 3)</code></pre>
+        <p>一般的 PyTorch，<code>.backward()</code> 只給整個 batch 的<b>總和</b>。</p>
+        <div class="callout">它們的平均，就是平常的 batch 梯度。</div>
+      </div>
+      <figure style="--h:640px">
+        <svg viewBox="-3 -3 646 566" role="img" aria-label="四列，每列三個梯度，以及它們的平均">
+        <text x="95" y="98" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">x₀</text>
+        <text x="95" y="176" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">x₁</text>
+        <text x="95" y="254" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">x₂</text>
+        <text x="95" y="332" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">x₃</text>
+        <text x="215" y="26" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">∂w₀</text>
+        <text x="365" y="26" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">∂w₁</text>
+        <text x="515" y="26" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">∂w₂</text>
+        <g class="a-fade" style="--d:0.00s"><rect x="140" y="44" width="150" height="74" fill="#087d66" fill-opacity="0.04" stroke="#fff" stroke-width="4"/><text x="215" y="91" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.0000</text></g>
+        <g class="a-fade" style="--d:0.00s"><rect x="290" y="44" width="150" height="74" fill="#087d66" fill-opacity="0.14" stroke="#fff" stroke-width="4"/><text x="365" y="91" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.0350</text></g>
+        <g class="a-fade" style="--d:0.00s"><rect x="440" y="44" width="150" height="74" fill="#087d66" fill-opacity="0.23" stroke="#fff" stroke-width="4"/><text x="515" y="91" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.0700</text></g>
+        <g class="a-fade" style="--d:0.15s"><rect x="140" y="122" width="150" height="74" fill="#087d66" fill-opacity="0.47" stroke="#fff" stroke-width="4"/><text x="215" y="169" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.1558</text></g>
+        <g class="a-fade" style="--d:0.15s"><rect x="290" y="122" width="150" height="74" fill="#087d66" fill-opacity="0.62" stroke="#fff" stroke-width="4"/><text x="365" y="169" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.2077</text></g>
+        <g class="a-fade" style="--d:0.15s"><rect x="440" y="122" width="150" height="74" fill="#087d66" fill-opacity="0.76" stroke="#fff" stroke-width="4"/><text x="515" y="169" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.2596</text></g>
+        <g class="a-fade" style="--d:0.30s"><rect x="140" y="200" width="150" height="74" fill="#087d66" fill-opacity="0.58" stroke="#fff" stroke-width="4"/><text x="215" y="247" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.1953</text></g>
+        <g class="a-fade" style="--d:0.30s"><rect x="290" y="200" width="150" height="74" fill="#087d66" fill-opacity="0.67" stroke="#fff" stroke-width="4"/><text x="365" y="247" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.2279</text></g>
+        <g class="a-fade" style="--d:0.30s"><rect x="440" y="200" width="150" height="74" fill="#087d66" fill-opacity="0.76" stroke="#fff" stroke-width="4"/><text x="515" y="247" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.2604</text></g>
+        <g class="a-fade" style="--d:0.45s"><rect x="140" y="278" width="150" height="74" fill="#087d66" fill-opacity="0.40" stroke="#fff" stroke-width="4"/><text x="215" y="325" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.1306</text></g>
+        <g class="a-fade" style="--d:0.45s"><rect x="290" y="278" width="150" height="74" fill="#087d66" fill-opacity="0.44" stroke="#fff" stroke-width="4"/><text x="365" y="325" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.1451</text></g>
+        <g class="a-fade" style="--d:0.45s"><rect x="440" y="278" width="150" height="74" fill="#087d66" fill-opacity="0.48" stroke="#fff" stroke-width="4"/><text x="515" y="325" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.1597</text></g>
+        <g class="a-fade" style="--d:0.8s"><path d="M365 364 L365.0 407.0" fill="none" stroke="#a85a00" stroke-width="5"/><polygon points="365.0,424.0 355.5,407.0 374.5,407.0" fill="#a85a00"/></g>
+        <text x="392" y="404" font-size="26" fill="#a85a00" text-anchor="start" font-weight="700">平均</text>
+        <g class="a-pop" style="--d:0.90s"><rect x="140" y="436" width="150" height="74" fill="#a85a00" fill-opacity="0.37" stroke="#fff" stroke-width="4"/><text x="215" y="483" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.1204</text></g>
+        <g class="a-pop" style="--d:0.90s"><rect x="290" y="436" width="150" height="74" fill="#a85a00" fill-opacity="0.47" stroke="#fff" stroke-width="4"/><text x="365" y="483" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.1539</text></g>
+        <g class="a-pop" style="--d:0.90s"><rect x="440" y="436" width="150" height="74" fill="#a85a00" fill-opacity="0.56" stroke="#fff" stroke-width="4"/><text x="515" y="483" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0.1874</text></g>
+        <text x="68" y="484" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">batch</text>
+      </svg>
+        <figcaption>Notebook 算出來的數值</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>Key、pytree<br>和訓練迴圈</h1>
+  <p class="sub">狀態看得到，也傳得出去</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/08-jax/01-JAX-Quick-Tour.ipynb">08-jax/01-JAX-Quick-Tour.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="320" cy="596" rx="190" ry="18" fill="#eaf6f1"/>
+    <path d="M286 594q22-90 14-190h40q-8 100 14 190z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M320 420C320 330 180 350 168 250M320 420C320 330 460 350 472 250M320 400V200" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round"/>
+    <g fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="168" cy="210" r="92"/><circle cx="472" cy="210" r="92"/><circle cx="320" cy="140" r="104"/></g>
+    <g fill="#142b28"><ellipse cx="292" cy="124" rx="8" ry="11"/><ellipse cx="348" cy="124" rx="8" ry="11"/></g>
+    <g fill="#f2c9cf"><circle cx="270" cy="144" r="9"/><circle cx="370" cy="144" r="9"/></g>
+    <path d="M300 146q20 20 40 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <g class="a-bob"><g transform="translate(150 190) rotate(14) scale(0.9)"><circle cx="0" cy="0" r="24" fill="#fff7e6" stroke="#a85a00" stroke-width="10"/><path d="M0 26v72M0 72h22M0 94h28" fill="none" stroke="#a85a00" stroke-width="10" stroke-linecap="round"/></g></g>
+    <g class="a-bob" style="--d:.6s"><g transform="translate(490 190) rotate(-14) scale(0.9)"><circle cx="0" cy="0" r="24" fill="#f4effc" stroke="#6a45b0" stroke-width="10"/><path d="M0 26v72M0 72h22M0 94h28" fill="none" stroke="#6a45b0" stroke-width="10" stroke-linecap="round"/></g></g>
+    <g class="a-bob" style="--d:1.1s"><g transform="translate(320 214) rotate(0) scale(0.72)"><circle cx="0" cy="0" r="24" fill="#fdf0f1" stroke="#b3364a" stroke-width="10"/><path d="M0 26v72M0 72h22M0 94h28" fill="none" stroke="#b3364a" stroke-width="10" stroke-linecap="round"/></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">亂數</p>
+  <h2>沒有藏起來的狀態：key 在你手上</h2>
+  <div class="body fill">
+    <div class="cols">
+      <div class="card rose"><h4>NumPy、PyTorch、Numba</h4><p>藏著一個全域狀態，每次呼叫都會變。這就是副作用。</p></div>
+      <div class="card green"><h4>JAX</h4><p>要傳一個 key。Key 相同，數字就相同。</p></div>
+    </div>
+    <figure>
+      <svg viewBox="-3 -3 1702 476" role="img" aria-label="key 42 分成新的 key 和 subkey，各自產生自己的亂數">
+        <rect x="698" y="0" width="300" height="84" rx="16" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="848" y="52.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">key(42)</text>
+        <text x="848" y="122" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">normal →</text>
+        <text x="848" y="158" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">-0.028  0.467  0.296</text>
+        <g data-step="1">
+        <path d="M760 172 L486.1 262.7" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="470.0,268.0 483.2,253.6 489.1,271.7" fill="#56716a"/>
+        <path d="M936 172 L1209.9 262.7" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1226.0,268.0 1206.9,271.7 1212.8,253.6" fill="#56716a"/>
+        <text x="848" y="236" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">split</text>
+        </g>
+        <g data-step="1">
+        <rect x="300" y="280" width="300" height="84" rx="16" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="450" y="332.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">key</text>
+        <text x="450" y="402" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">normal →</text>
+        <text x="450" y="438" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;"> 0.076 -0.486  1.290</text>
+        </g>
+        <g data-step="1">
+        <rect x="1096" y="280" width="300" height="84" rx="16" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="1246" y="332.5" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">subkey</text>
+        <text x="1246" y="402" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">normal →</text>
+        <text x="1246" y="438" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;"> 0.606  0.799 -0.909</text>
+        </g>
+      </svg>
+    </figure>
+    <p class="center small">天生就能重現，平行執行也安全：沒有共用任何東西。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">亂數</p>
+  <h2>用之前先 split</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr">
+      <pre><code class="language-python">key = jax.random.key(42)
+jax.random.normal(key, (3,))
+jax.random.normal(key, (3,))
+
+key, subkey = jax.random.split(key)
+jax.random.normal(subkey, (3,))</code></pre>
+      <pre class="out"><code> 
+[-0.02830462  0.46713176  0.29570293]
+[-0.02830462  0.46713176  0.29570293]
+
+
+[ 0.605764   0.7990441 -0.908927 ]</code></pre>
+    </div>
+    <div class="cols">
+      <div class="card green"><h4><code>subkey</code> 只用一次</h4><p>產生一組亂數</p></div>
+      <div class="card blue"><h4>新的 <code>key</code> 留著</h4><p>下次再 split</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Pytree</p>
+  <h2>模型是一棵陣列的樹</h2>
+  <div class="body">
+    <p>陣列組成的 dict、list、tuple，就是 <em>pytree</em>。<code>grad</code> 傳回的梯度有同樣的結構。</p>
+    <figure>
+      <svg viewBox="-3 -3 1702 356" role="img" aria-label="參數、梯度、更新後的參數，三棵樹的結構都一樣">
+        <text x="240" y="34" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="750">params</text>
+        <path d="M240 60V84M240 84H110V112M240 84H370V112" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="20" y="112" width="180" height="54" rx="12" fill="#f6f9f8" stroke="#142b28" stroke-width="2.5"/>
+        <text x="110" y="147.75" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">layer 0</text>
+        <path d="M110 166V184M52 204V184H168V204" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="a-pop" style="--d:0.10s"><rect x="-2" y="204" width="108" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="52" y="262.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">W</text>
+        <text x="52" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">64×128</text></g>
+        <g class="a-pop" style="--d:0.28s"><rect x="114" y="204" width="108" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="168" y="262.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">b</text>
+        <text x="168" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">128</text></g>
+        <rect x="280" y="112" width="180" height="54" rx="12" fill="#f6f9f8" stroke="#142b28" stroke-width="2.5"/>
+        <text x="370" y="147.75" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">layer 1</text>
+        <path d="M370 166V184M312 204V184H428V204" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="a-pop" style="--d:0.46s"><rect x="258" y="204" width="108" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="312" y="262.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">W</text>
+        <text x="312" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">128×10</text></g>
+        <g class="a-pop" style="--d:0.64s"><rect x="374" y="204" width="108" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="428" y="262.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">b</text>
+        <text x="428" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">10</text></g>
+        <text x="543" y="262" font-size="34" fill="#142b28" text-anchor="middle" font-weight="700">− lr ×</text>
+        <text x="840" y="34" font-size="34" fill="#b3364a" text-anchor="middle" font-weight="750">grads</text>
+        <path d="M840 60V84M840 84H710V112M840 84H970V112" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="620" y="112" width="180" height="54" rx="12" fill="#f6f9f8" stroke="#142b28" stroke-width="2.5"/>
+        <text x="710" y="147.75" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">layer 0</text>
+        <path d="M710 166V184M652 204V184H768V204" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="a-pop" style="--d:0.20s"><rect x="598" y="204" width="108" height="96" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="652" y="262.5" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">gW</text>
+        <text x="652" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">64×128</text></g>
+        <g class="a-pop" style="--d:0.38s"><rect x="714" y="204" width="108" height="96" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="768" y="262.5" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">gb</text>
+        <text x="768" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">128</text></g>
+        <rect x="880" y="112" width="180" height="54" rx="12" fill="#f6f9f8" stroke="#142b28" stroke-width="2.5"/>
+        <text x="970" y="147.75" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">layer 1</text>
+        <path d="M970 166V184M912 204V184H1028V204" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="a-pop" style="--d:0.56s"><rect x="858" y="204" width="108" height="96" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="912" y="262.5" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">gW</text>
+        <text x="912" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">128×10</text></g>
+        <g class="a-pop" style="--d:0.74s"><rect x="974" y="204" width="108" height="96" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="1028" y="262.5" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">gb</text>
+        <text x="1028" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">10</text></g>
+        <text x="1150" y="262" font-size="46" fill="#142b28" text-anchor="middle" font-weight="700">=</text>
+        <text x="1450" y="34" font-size="34" fill="#087d66" text-anchor="middle" font-weight="750">new params</text>
+        <path d="M1450 60V84M1450 84H1320V112M1450 84H1580V112" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="1230" y="112" width="180" height="54" rx="12" fill="#f6f9f8" stroke="#142b28" stroke-width="2.5"/>
+        <text x="1320" y="147.75" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">layer 0</text>
+        <path d="M1320 166V184M1262 204V184H1378V204" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="a-pop" style="--d:1.00s"><rect x="1208" y="204" width="108" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1262" y="262.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">W</text>
+        <text x="1262" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">64×128</text></g>
+        <g class="a-pop" style="--d:1.18s"><rect x="1324" y="204" width="108" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1378" y="262.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">b</text>
+        <text x="1378" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">128</text></g>
+        <rect x="1490" y="112" width="180" height="54" rx="12" fill="#f6f9f8" stroke="#142b28" stroke-width="2.5"/>
+        <text x="1580" y="147.75" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">layer 1</text>
+        <path d="M1580 166V184M1522 204V184H1638V204" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="a-pop" style="--d:1.36s"><rect x="1468" y="204" width="108" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1522" y="262.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">W</text>
+        <text x="1522" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">128×10</text></g>
+        <g class="a-pop" style="--d:1.54s"><rect x="1584" y="204" width="108" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1638" y="262.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">b</text>
+        <text x="1638" y="330" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">10</text></g>
+      </svg>
+    </figure>
+    <pre><code class="language-python">params = jax.tree.map(lambda p, g: p - lr * g, params, grads)   # SGD on every leaf</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練</p>
+  <h2>只用 JAX 寫 MLP</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <pre class="s"><code class="language-python">def model(params, x):
+    for layer in params[:-1]:
+        x = jax.nn.relu(x @ layer["W"] + layer["b"])
+    return x @ params[-1]["W"] + params[-1]["b"]
+
+def loss_fn(params, x, y):
+    logp = jax.nn.log_softmax(model(params, x))
+    return -jnp.mean(logp[jnp.arange(len(y)), y])</code></pre>
+      <div class="stack">
+        <div class="card blue"><h4>資料</h4><p>scikit-learn 的 8 × 8 手寫數字：1347 張訓練，450 張測試</p></div>
+        <div class="card green"><h4>模型</h4><p>64 → 128 → 10，用 <code>init_params(key, sizes)</code> 產生</p></div>
+      </div>
+    </div>
+    <div class="callout">模型不是物件，是 <code>params</code> 和 <code>x</code> 的函數。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練</p>
+  <h2>每一步是一個純函數</h2>
+  <div class="body">
+    <pre><code class="language-python">@jax.jit
+def train_step(params, x, y, lr=0.1):
+    loss, grads = jax.value_and_grad(loss_fn)(params, x, y)
+    params = jax.tree.map(lambda p, g: p - lr * g, params, grads)
+    return params, loss</code></pre>
+    <figure>
+      <svg viewBox="-3 -3 1702 196" role="img" aria-label="params 和 batch 進到訓練步驟，出來的是新的 params 和 loss">
+        <rect x="0" y="10" width="250" height="70" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="125" y="55.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">params</text>
+        <rect x="0" y="106" width="250" height="70" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="125" y="151.5" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">x, y</text>
+        <path d="M256 46 L543.1 80.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="560.0,82.0 542.0,89.4 544.2,70.6" fill="#56716a"/>
+        <path d="M256 140 L543.1 109.8" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="560.0,108.0 544.1,119.2 542.1,100.3" fill="#56716a"/>
+        <rect x="570" y="20" width="500" height="150" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="820" y="86.9" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">train_step</text>
+        <text x="820" y="124.1" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">純函數，整個一起編譯</text>
+        <path d="M1076 82 L1373.1 47.9" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1390.0,46.0 1374.2,57.4 1372.0,38.5" fill="#56716a"/>
+        <path d="M1076 108 L1373.1 138.3" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1390.0,140.0 1372.1,147.7 1374.1,128.8" fill="#56716a"/>
+        <rect x="1400" y="10" width="290" height="70" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1545" y="55.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">new params</text>
+        <rect x="1400" y="106" width="290" height="70" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="1545" y="151.5" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">loss</text>
+      </svg>
+    </figure>
+    <div class="callout">沒有 <code>nn.Module</code>，沒有 <code>optimizer.zero_grad()</code>，沒有 <code>.backward()</code>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練</p>
+  <h2>手寫數字訓練 30 個 epoch</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <figure>
+        <svg viewBox="-3 -3 986 526" role="img" aria-label="30 個 epoch 之內，測試準確率從 65% 升到 96.9%">
+        <path d="M90 430H940" stroke="#dbe8e2" stroke-width="2"/><text x="76" y="439" font-size="25" fill="#56716a" text-anchor="end" font-weight="500">60%</text>
+        <path d="M90 330H940" stroke="#dbe8e2" stroke-width="2"/><text x="76" y="339" font-size="25" fill="#56716a" text-anchor="end" font-weight="500">70%</text>
+        <path d="M90 230H940" stroke="#dbe8e2" stroke-width="2"/><text x="76" y="239" font-size="25" fill="#56716a" text-anchor="end" font-weight="500">80%</text>
+        <path d="M90 130H940" stroke="#dbe8e2" stroke-width="2"/><text x="76" y="139" font-size="25" fill="#56716a" text-anchor="end" font-weight="500">90%</text>
+        <path d="M90 30H940" stroke="#dbe8e2" stroke-width="2"/><text x="76" y="39" font-size="25" fill="#56716a" text-anchor="end" font-weight="500">100%</text>
+        <text x="90" y="472" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">1</text>
+        <text x="207.241" y="472" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">5</text>
+        <text x="353.793" y="472" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">10</text>
+        <text x="500.345" y="472" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">15</text>
+        <text x="646.897" y="472" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">20</text>
+        <text x="793.448" y="472" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">25</text>
+        <text x="940" y="472" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">30</text>
+        <text x="515" y="510" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">epoch</text>
+        <path d="M90.0 383.3 L119.3 178.9 L148.6 156.7 L177.9 130.0 L207.2 107.8 L236.6 103.3 L265.9 92.2 L295.2 94.4 L324.5 87.8 L353.8 87.8 L383.1 87.8 L412.4 83.3 L441.7 83.3 L471.0 78.9 L500.3 72.2 L529.7 72.2 L559.0 65.6 L588.3 72.2 L617.6 65.6 L646.9 65.6 L676.2 63.3 L705.5 65.6 L734.8 61.1 L764.1 65.6 L793.4 61.1 L822.8 58.9 L852.1 61.1 L881.4 61.1 L910.7 58.9 L940.0 61.1" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="a-draw" style="--t:1.6s" pathLength="1"/>
+        <circle cx="90" cy="383" r="9" fill="#087d66"/>
+        <text x="110" y="393.3" font-size="27" fill="#087d66" text-anchor="start" font-weight="700">64.7%</text>
+        <g class="a-pop" style="--d:1.5s"><circle cx="940" cy="61" r="9" fill="#087d66"/>
+        <text x="940" y="105.1" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">96.9%</text>
+        </g>
+      </svg>
+        <figcaption>每個 epoch 之後的測試準確率：SGD，learning rate 0.1，batch size 64</figcaption>
+      </figure>
+      <div class="stack">
+        <div class="card amber"><h4>丟掉最後 3 筆</h4><p>1347 = 21 × 64 + 3。只有 3 筆的 batch 雜訊很大，而且 shape 不同，<code>train_step</code> 要再編譯一次。</p></div>
+        <div class="card"><h4>實際上</h4><p>模型用 <a href="https://flax.readthedocs.io">Flax</a>，optimizer 用 <a href="https://optax.readthedocs.io">Optax</a>。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber">Q</span> 哪些數字拉得最用力？</h2>
+  <div class="body">
+    <div class="cols mid">
+      <ul>
+        <li>用 <code>jax.vmap(jax.grad(loss_fn))</code>，對前 200 張測試圖算<b>每一筆的梯度 norm</b>。</li>
+        <li>畫出 norm 最大的 8 張。</li>
+      </ul>
+      <div class="stack">
+        <div class="card amber"><h4>提示</h4><p>把一筆資料包成 size 1 的 batch。</p></div>
+        <p><b>想一想：</b>這些是模型猜錯的數字嗎？</p>
+      </div>
+    </div>
+    <figure>
+      <svg viewBox="-3 -3 1702 232" role="img" aria-label="八張低解析度的手寫數字，附上 label 和預測">
+        <g class="a-pop" style="--d:0.0s">
+        <rect x="52" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="74" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="52" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="74" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="96" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="118" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="52" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="74" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="96" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="118" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="140" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="52" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="74" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="96" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="118" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="74" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="96" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="118" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="140" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="96" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="118" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="140" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="52" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.31"/>
+        <rect x="74" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="96" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="118" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="140" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="52" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="74" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="96" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="118" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="8" y="4" width="176" height="176" fill="none" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="96" y="216" font-size="24" fill="#142b28" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">y=5  pred=9</text>
+        </g>
+        <g class="a-pop" style="--d:0.1s">
+        <rect x="264" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="286" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="308" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="264" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.38"/>
+        <rect x="286" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="308" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="330" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="242" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.38"/>
+        <rect x="264" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="286" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="308" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="330" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="242" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.31"/>
+        <rect x="264" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="286" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="308" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="330" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="242" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="264" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="286" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="308" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="264" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="286" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="308" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="330" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="352" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.19"/>
+        <rect x="264" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="286" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="330" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="352" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="374" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="264" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="286" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="308" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="330" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="220" y="4" width="176" height="176" fill="none" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="308" y="216" font-size="24" fill="#142b28" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">y=8  pred=1</text>
+        </g>
+        <g class="a-pop" style="--d:0.2s">
+        <rect x="520" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="542" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="498" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="520" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="542" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.19"/>
+        <rect x="498" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="520" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="542" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="476" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="498" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="520" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="542" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="564" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="476" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.31"/>
+        <rect x="498" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="520" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="542" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="564" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="476" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="498" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="520" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="564" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="476" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="498" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="520" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="542" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="564" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="520" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="542" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="564" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="432" y="4" width="176" height="176" fill="none" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="520" y="216" font-size="24" fill="#142b28" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">y=6  pred=1</text>
+        </g>
+        <g class="a-pop" style="--d:0.3s">
+        <rect x="688" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="710" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="732" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="666" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.31"/>
+        <rect x="688" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="710" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="732" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="666" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="688" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="710" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="732" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="666" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="688" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="710" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="732" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="754" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.38"/>
+        <rect x="688" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="710" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="732" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="754" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="776" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="754" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="776" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.38"/>
+        <rect x="688" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.31"/>
+        <rect x="710" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="732" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.31"/>
+        <rect x="754" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="776" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="688" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="710" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="732" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="754" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="776" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="644" y="4" width="176" height="176" fill="none" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="732" y="216" font-size="24" fill="#142b28" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">y=9  pred=5</text>
+        </g>
+        <g class="a-pop" style="--d:0.4s">
+        <rect x="900" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="922" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="944" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="966" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="988" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="1010" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="900" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="922" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="944" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="966" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="988" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="1010" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="878" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="900" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="922" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="944" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="966" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="878" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.38"/>
+        <rect x="900" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="922" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="944" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="966" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="988" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="878" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="900" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="922" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="944" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="966" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="988" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.38"/>
+        <rect x="944" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.31"/>
+        <rect x="966" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="988" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="900" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="922" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.38"/>
+        <rect x="944" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="966" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="900" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="922" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="944" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="966" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="856" y="4" width="176" height="176" fill="none" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="944" y="216" font-size="24" fill="#142b28" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">y=5  pred=5</text>
+        </g>
+        <g class="a-pop" style="--d:0.5s">
+        <rect x="1112" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="1134" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="1156" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="1178" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="1200" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="1112" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="1134" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="1156" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="1178" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="1200" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="1134" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="1156" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="1178" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="1200" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.19"/>
+        <rect x="1134" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="1156" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="1178" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="1200" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="1090" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="1112" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="1134" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1156" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1178" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="1090" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="1112" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="1134" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.31"/>
+        <rect x="1156" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="1112" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="1134" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="1156" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="1112" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.19"/>
+        <rect x="1134" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="1156" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="1068" y="4" width="176" height="176" fill="none" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="1156" y="216" font-size="24" fill="#142b28" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">y=8  pred=7</text>
+        </g>
+        <g class="a-pop" style="--d:0.6s">
+        <rect x="1346" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="1368" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="1390" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1412" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="1302" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="1324" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="1346" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="1368" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1390" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1412" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="1302" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="1324" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1346" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="1368" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="1390" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1412" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="1302" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="1324" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="1368" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="1390" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1412" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.25"/>
+        <rect x="1368" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="1390" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1368" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="1390" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1368" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="1390" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1412" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.19"/>
+        <rect x="1368" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="1390" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1412" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="1280" y="4" width="176" height="176" fill="none" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="1368" y="216" font-size="24" fill="#142b28" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">y=1  pred=1</text>
+        </g>
+        <g class="a-pop" style="--d:0.7s">
+        <rect x="1536" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="1558" y="4" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="1536" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="1558" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.94"/>
+        <rect x="1580" y="26" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="1536" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="1558" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.56"/>
+        <rect x="1580" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1602" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.50"/>
+        <rect x="1624" y="48" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.12"/>
+        <rect x="1536" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.31"/>
+        <rect x="1558" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.88"/>
+        <rect x="1580" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1602" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="1624" y="70" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="1536" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.19"/>
+        <rect x="1558" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1580" y="92" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.62"/>
+        <rect x="1536" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.75"/>
+        <rect x="1558" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="1580" y="114" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1514" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="1536" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1558" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.44"/>
+        <rect x="1580" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1602" y="136" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.31"/>
+        <rect x="1536" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.69"/>
+        <rect x="1558" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="1.00"/>
+        <rect x="1580" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.81"/>
+        <rect x="1602" y="158" width="22.5" height="22.5" fill="#142b28" fill-opacity="0.06"/>
+        <rect x="1492" y="4" width="176" height="176" fill="none" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="1580" y="216" font-size="24" fill="#142b28" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">y=8  pred=8</text>
+        </g>
+      </svg>
+      <figcaption>做對了就會看到這張圖</figcaption>
+    </figure>
+    <p class="src">參考解答：08-jax/q_per_example.py</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">5</p>
+  <h1>Numba、JAX<br>還是 PyTorch？</h1>
+  <p class="sub">有什麼一樣，什麼時候選哪一個</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/08-jax/01-JAX-Quick-Tour.ipynb">08-jax/01-JAX-Quick-Tour.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="320" cy="580" rx="290" ry="18" fill="#f1f6f4"/>
+    <g class="a-pop" style="--d:0.1s"><path d="M110 330V220" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><rect x="44" y="120" width="132" height="104" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="110" y="186" font-size="38" fill="#a85a00" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">for</text></g>
+    <path d="M76 500v70M144 500v70" stroke="#142b28" stroke-width="11" stroke-linecap="round"/>
+    <path d="M168 420Q200 380 112 326" fill="none" stroke="#142b28" stroke-width="11" stroke-linecap="round"/>
+    <rect x="40" y="340" width="140" height="166" rx="46" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#142b28"><ellipse cx="84.8" cy="410" rx="7.2" ry="9.9"/><ellipse cx="135.2" cy="410" rx="7.2" ry="9.9"/></g>
+    <g fill="#f2c9cf"><circle cx="65" cy="428" r="8.1"/><circle cx="155" cy="428" r="8.1"/></g>
+    <path d="M92.0 429.8q18.0 18.0 36.0 0" fill="none" stroke="#142b28" stroke-width="5.4" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:0.3s"><path d="M320 330V220" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><rect x="254" y="120" width="132" height="104" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="320" y="186" font-size="40" fill="#087d66" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">∇f</text></g>
+    <path d="M286 500v70M354 500v70" stroke="#142b28" stroke-width="11" stroke-linecap="round"/>
+    <path d="M378 420Q410 380 322 326" fill="none" stroke="#142b28" stroke-width="11" stroke-linecap="round"/>
+    <rect x="250" y="340" width="140" height="166" rx="46" fill="#eaf6f1" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#142b28"><ellipse cx="294.8" cy="410" rx="7.2" ry="9.9"/><ellipse cx="345.2" cy="410" rx="7.2" ry="9.9"/></g>
+    <g fill="#f2c9cf"><circle cx="275" cy="428" r="8.1"/><circle cx="365" cy="428" r="8.1"/></g>
+    <path d="M302.0 429.8q18.0 18.0 36.0 0" fill="none" stroke="#142b28" stroke-width="5.4" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:0.5s"><path d="M530 330V220" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><rect x="464" y="120" width="132" height="104" rx="14" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="530" y="186" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">nn</text></g>
+    <path d="M496 500v70M564 500v70" stroke="#142b28" stroke-width="11" stroke-linecap="round"/>
+    <path d="M588 420Q620 380 532 326" fill="none" stroke="#142b28" stroke-width="11" stroke-linecap="round"/>
+    <rect x="460" y="340" width="140" height="166" rx="46" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#142b28"><ellipse cx="504.8" cy="410" rx="7.2" ry="9.9"/><ellipse cx="555.2" cy="410" rx="7.2" ry="9.9"/></g>
+    <g fill="#f2c9cf"><circle cx="485" cy="428" r="8.1"/><circle cx="575" cy="428" r="8.1"/></g>
+    <path d="M512.0 429.8q18.0 18.0 36.0 0" fill="none" stroke="#142b28" stroke-width="5.4" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX 和 PyTorch</p>
+  <h2>PyTorch 向 JAX 借了什麼</h2>
+  <div class="body">
+    <table class="tight">
+      <tr><th>JAX</th><th>PyTorch</th></tr>
+      <tr><td><code>jax.grad</code>, <code>jax.value_and_grad</code></td><td><code>torch.func.grad</code>, <code>grad_and_value</code></td></tr>
+      <tr><td><code>jax.vmap</code></td><td><code>torch.vmap</code></td></tr>
+      <tr><td><code>jax.jacrev</code>, <code>jacfwd</code>, <code>hessian</code></td><td><code>torch.func.jacrev</code>, <code>jacfwd</code>, <code>hessian</code></td></tr>
+      <tr><td>模型是 params pytree 的純函數</td><td><code>torch.func.functional_call(model, params, x)</code></td></tr>
+      <tr><td>pytree</td><td><code>torch.utils._pytree</code>，內部使用</td></tr>
+      <tr><td><code>jax.jit</code>：trace，每種 shape 一個版本</td><td><code>torch.compile</code>：退回 Python 執行，不會報錯</td></tr>
+      <tr><td>XLA 編譯器</td><td><a href="../pytorch-tpu/zh.html">在 TPU 上跑 PyTorch</a>：編譯成 XLA 程式，shape 固定很重要</td></tr>
+      <tr><td><code>jax.export</code></td><td><code>torch.export</code></td></tr>
+    </table>
+    <p class="muted small"><code>torch.func</code> 前身是「functorch」，明白說是照著 JAX 設計的。更多內容見 <a href="../torch-compile/zh.html">torch.compile 和好朋友們</a>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX 和 PyTorch</p>
+  <h2>每筆資料的梯度，並排來看</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="stack"><h3 class="green">JAX</h3>
+      <pre class="s"><code class="language-python">def loss_one(w, x, y):
+    return (jnp.tanh(w @ x) - y) ** 2
+
+jax.vmap(jax.grad(loss_one),
+         in_axes=(None, 0, 0))(w, X, Y)</code></pre>
+      <pre class="s out"><code>[[0.         0.03501545 0.0700309 ]
+ [0.15576223 0.20768297 0.2596037 ]
+ [0.19533041 0.22788547 0.26044056]
+ [0.13062917 0.14514352 0.15965788]]</code></pre></div>
+      <div class="stack"><h3 class="blue">PyTorch</h3>
+      <pre class="s"><code class="language-python">def loss_one(w, x, y):
+    return (torch.tanh(w @ x) - y) ** 2
+
+torch.vmap(torch.func.grad(loss_one),
+           in_dims=(None, 0, 0))(w, X, Y)</code></pre>
+      <pre class="s out"><code>tensor([[0.0000, 0.0350, 0.0700],
+        [0.1558, 0.2077, 0.2596],
+        [0.1953, 0.2279, 0.2604],
+        [0.1306, 0.1451, 0.1597]])</code></pre></div>
+    </div>
+    <p class="center"><code>in_axes</code> 變成 <code>in_dims</code>，其他都一樣：同樣的想法，同樣的數字。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">選哪一個？</p>
+  <h2>它們怎麼處理你的程式</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>Numba</th><th>JAX</th><th>PyTorch</th></tr>
+      <tr><td><b>編譯</b></td><td>每一行 Python 程式</td><td>錄下來的陣列運算圖</td><td>預設是 eager；<code>torch.compile</code> 會擷取計算圖</td></tr>
+      <tr><td><b>迴圈</b></td><td>真的迴圈，能提早結束：快</td><td>展開，或用 <code>lax.fori_loop</code>、<code>while_loop</code>、<code>scan</code></td><td>Python 迴圈，每一步都是獨立的運算；編譯時會展開</td></tr>
+      <tr><td><b>對數值用 <code>if</code></b></td><td>沒問題</td><td><code>jnp.where</code>, <code>lax.cond</code></td><td>eager 沒問題；編譯時會 graph break</td></tr>
+      <tr><td><b><code>a[i] = x</code></b></td><td>沒問題</td><td><code>a.at[i].set(x)</code></td><td>沒問題，除非 autograd 還需要舊的值</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">選哪一個？</p>
+  <h2>你得到什麼</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>Numba</th><th>JAX</th><th>PyTorch</th></tr>
+      <tr><td><b>一個版本對應</b></td><td>引數型別</td><td>shape 和 dtype</td><td>檢查 shape 和 dtype 的 guard</td></tr>
+      <tr><td><b>微分</b></td><td>沒有</td><td><code>grad</code>, <code>hessian</code>, …</td><td><code>loss.backward()</code>, <code>torch.func.grad</code></td></tr>
+      <tr><td><b>硬體</b></td><td>CPU；CUDA kernel 要自己寫</td><td>CPU、GPU、TPU，自動</td><td>CPU、GPU（CUDA、ROCm、Apple MPS），TPU 要另外裝套件</td></tr>
+      <tr><td><b>最適合</b></td><td>模擬、動態規劃、純量演算法</td><td>陣列程式、最佳化、可微分的模擬</td><td>深度學習、data loader、最多的預訓練模型</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">選哪一個？</p>
+  <h2>大致的原則</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card amber stack"><h3 class="amber">Numba</h3><p>演算法<b>本身就是迴圈</b>。</p><p class="muted">賭徒破產、編輯距離、Ising</p></div>
+      <div class="card blue stack"><h3 class="blue">PyTorch</h3><p>神經網路和<b>預訓練模型</b>。</p><p class="muted">ResNet、GPT、Hub 上的所有模型</p></div>
+      <div class="card green stack"><h3 class="green">JAX</h3><p>對純陣列程式做<b>函數變換</b>，或是用 TPU。</p><p class="muted"><code>grad</code>, <code>vmap</code>, <code>jit</code></p></div>
+    </div>
+    <div class="callout">下一講：<a href="../rust-python/zh.html">Rust 和 Python 擴充套件</a>，程式執行之前就先編譯</div>
+    <p class="small muted">延伸閱讀：<a href="https://docs.jax.dev">docs.jax.dev</a>。Notebook：<a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/08-jax/01-JAX-Quick-Tour.ipynb">08-jax/01-JAX-Quick-Tour.ipynb</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

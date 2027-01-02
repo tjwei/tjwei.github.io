@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyTorch 最佳化｜Data Science 2025</title>
+<meta name="deck" content="Data Science 2025 · PyTorch 最佳化">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* illustrations: k = ink outline, n = line without fill, t = thinner line */
+.k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+.n{fill:none}
+.t{stroke-width:4}
+.eye{fill:#142b28}
+svg .m{font-family:var(--mono);font-weight:700}
+.spot{display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2025</p>
+  <h1>PyTorch 最佳化</h1>
+  <p class="sub">Modern PyTorch：加速與最佳化。<br>深入看高效能的深度學習。</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 540H624"/><g transform="translate(300 538) scale(1.12)"><path class="k" fill="#bfe0d3" d="M-150 -74L-196 -54L-150 -46Z"/><g class="k" fill="#bfe0d3"><path d="M-120 -60h54v52q0 8 -8 8h-40q-8 0 -8 -8Z"/><path d="M46 -60h54v52q0 8 -8 8h-40q-8 0 -8 -8Z"/></g><path class="k" fill="#bfe0d3" d="M110 -92C150 -92 150 -170 196 -178C244 -184 266 -150 258 -118C250 -88 214 -82 190 -86C176 -60 150 -52 116 -50Z"/><circle class="eye" cx="212" cy="-140" r="9"/><path class="k n t" d="M222 -112q14 6 24 -6"/><path class="k n t" d="M160 -152L196 -150"/><circle class="k" cx="212" cy="-140" r="21" fill="#c6dcf3" opacity=".85"/><circle class="eye" cx="215" cy="-140" r="8"/>
+    <path class="k" fill="#5fa58f" d="M-156 -54C-150 -170 -80 -218 0 -218S140 -170 146 -54Z"/><path class="k n t" d="M-104 -56L-74 -128L-10 -140L52 -128L88 -56M-74 -128L-96 -182M52 -128L78 -186M-10 -140V-216"/><path class="k" fill="#ffd76a" d="M-166 -62H156Q166 -62 164 -52Q160 -40 148 -40H-158Q-170 -40 -172 -52Q-172 -62 -166 -62Z"/></g><g transform="translate(300 266) scale(1.02)"><path class="k a-bob" fill="#ffb52e" d="M-118 -24L-206 0L-118 24L-150 0Z" style="stroke:#d98200"/><path class="k" fill="#b3364a" d="M-84 -34L-120 -62L-40 -34ZM-84 34L-120 62L-40 34Z"/><path class="k" fill="#fff" d="M-110 -34H60C100 -30 130 -12 140 0C130 12 100 30 60 34H-110Z"/><path class="k" fill="#b3364a" d="M70 -33C104 -28 130 -12 140 0C130 12 104 28 70 33Z"/><circle class="k t" cx="20" cy="0" r="16" fill="#c6dcf3"/></g><path class="k n t" d="M250 300v18M350 300v18"/><path class="n" stroke="#087d66" stroke-width="9" stroke-linecap="round" d="M20 420H90M40 460H84M16 500H70"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">簡介</p>
+  <h2>效能的挑戰</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card amber"><h4>模型大小</h4><p>最強的模型，尤其是 LLM，有幾十億甚至上兆個參數，要吃大量的記憶體和算力。</p></div>
+      <div class="card blue"><h4>資料量</h4><p>用好幾 TB 的資料訓練很常見。資料的載入和前處理很容易變成瓶頸。</p></div>
+      <div class="card rose"><h4>Python 的額外負擔</h4><p>Eager execution 彈性大，但是慢。GIL 和 operator dispatch 限制了單一 thread 的效能。</p></div>
+    </div>
+    <div class="callout"><b>目標：</b>用<em>專門的 backend</em>、<em>編譯</em>和<em>擴充規模</em>，把有彈性的 Python 接上高效能的硬體（GPU/TPU）。</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>硬體與 backend</h1>
+  <p class="sub">跟晶片打交道</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 604H624"/><g class="k n" style="stroke-width:12"><path d="M300 236v-34M300 512v34"/><path d="M348 236v-34M348 512v34"/><path d="M396 236v-34M396 512v34"/><path d="M444 236v-34M444 512v34"/><path d="M492 236v-34M492 512v34"/><path d="M540 236v-34M540 512v34"/><path d="M264 276h-34M576 276h34"/><path d="M264 327h-34M576 327h34"/><path d="M264 378h-34M576 378h34"/><path d="M264 429h-34M576 429h34"/><path d="M264 480h-34M576 480h34"/></g><rect class="k" x="264" y="236" width="312" height="276" rx="30" fill="#5fa58f"/><rect class="k" x="306" y="276" width="228" height="196" rx="18" fill="#142b28"/><g><circle cx="378" cy="352" r="20" fill="#fff"/><circle cx="462" cy="352" r="20" fill="#fff"/><circle class="eye" cx="372" cy="355" r="9"/><circle class="eye" cx="456" cy="355" r="9"/><path d="M390 406q30 26 60 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g><path class="k n" style="stroke-width:9" d="M360 546V600M480 546V600"/><path class="k n" style="stroke-width:14" d="M346 600h24M470 600h24"/>
+    <g transform="translate(120 602) scale(1)"><path class="k" fill="#ffd76a" d="M0 -220C56 -220 78 -176 78 -128V-22Q78 0 56 0H-56Q-78 0 -78 -22V-128C-78 -176 -56 -220 0 -220Z"/><g transform="translate(0 -138)"><circle class="eye" cx="-26" r="8.5"/><circle class="eye" cx="26" r="8.5"/><ellipse class="eye" cy="26" rx="7" ry="9"/></g></g><path class="k" fill="#b3364a" d="M172 470L226 430V526L172 494Z"/><g class="a-bob"><path class="k" fill="#fff" d="M60 90H300Q322 90 322 112V166Q322 188 300 188H170L132 236L128 188H60Q38 188 38 166V112Q38 90 60 90Z"/><text class="m" x="180" y="154" font-size="40" text-anchor="middle" fill="#1d5fae">.to(…)</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">硬體與 backend</p>
+  <h2>主要的硬體 backend</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green stack">
+        <h3>NVIDIA CUDA</h3>
+        <p>業界標準。<code>torch.cuda</code> API 可以完整控制 GPU。</p>
+        <p>A100/H100 的 Tensor Core 讓混合精度（FP16/BF16）運算快非常多。</p>
+      </div>
+      <div class="card rose stack">
+        <h3>AMD ROCm</h3>
+        <p>AMD 的開源方案，用來取代 CUDA。PyTorch 的支援很好，而且一直在進步。</p>
+        <p>MI 系列的 GPU 常常設定 <code style="font-size:.74em">HSA_OVERRIDE_GFX_VERSION</code> 就能直接替換上去。</p>
+      </div>
+      <div class="card blue stack">
+        <h3>Apple Metal (MPS)</h3>
+        <p>給 Apple M 系列晶片：<code>torch.device("mps")</code> 會用統一記憶體和 GPU。</p>
+        <p>在 MacBook 上開發，又快又有效率。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">硬體與 backend</p>
+  <h2>新興的 backend 和 CPU backend</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:24%">Backend</th><th style="width:30%">函式庫</th><th>做什麼</th></tr>
+      <tr><td><b>XLA</b><br><span class="muted">Accelerated Linear Algebra</span></td><td><code>torch_xla</code></td><td>主要給 Google TPU（Tensor Processing Unit）用。把 PyTorch graph 編譯成 XLA 運算。</td></tr>
+      <tr><td><b>Intel</b><br><span class="muted">IPEX &amp; oneDNN</span></td><td><code>intel_extension_for_pytorch</code></td><td>針對 Intel 硬體最佳化 PyTorch，包括 Xeon CPU 和 Intel Data Center GPU（例如 Arc、Max 系列）。</td></tr>
+      <tr><td><b>CPU</b><br><span class="muted">oneDNN，以前叫 MKL-DNN</span></td><td>內建</td><td>在 x86 CPU 上預設就會用，加速 convolution、矩陣乘法這類主要運算。</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">硬體與 backend</p>
+  <h2>程式：選擇 device</h2>
+  <div class="body">
+    <pre><code class="language-python"># --- 1. Device Selection Logic ---
+if torch.cuda.is_available():
+    device = torch.device("cuda")
+    print(f"Using CUDA: {torch.cuda.get_device_name(0)}")
+elif torch.backends.mps.is_available():
+    device = torch.device("mps")
+    print("Using Apple Metal (MPS)")
+else:
+    device = torch.device("cpu")
+    print("Using CPU")</code></pre>
+    <p data-step="1">後面的程式都只用 <code>device</code>，所以三種硬體都能跑。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">硬體與 backend</p>
+  <h2>程式：把模型和資料放到 device 上</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># --- 2. Define a Model ---
+class SimpleModel(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.linear = torch.nn.Linear(10, 5)
+
+    def forward(self, x):
+        return self.linear(x)
+
+# --- 3. Move Model and Tensors to Device ---
+model = SimpleModel().to(device)
+inputs = torch.randn(32, 10, device=device) # Create tensor directly on device
+labels = torch.randn(32, 5).to(device)      # Or move an existing tensor
+
+output = model(inputs)
+loss = torch.nn.functional.mse_loss(output, labels)
+print(f"Loss computed on: {loss.device}")</code></pre>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>記憶體管理</h1>
+  <p class="sub">塞進更大的模型</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 596H624"/><path class="k n" style="stroke-width:14" d="M260 594V604M480 594V604"/>
+    <g transform="rotate(-7 200 380)"><rect class="k" x="150" y="330" width="440" height="80" rx="26" fill="#c6dcf3"/><path class="k n" style="stroke-width:14" d="M320 330C320 292 420 292 420 330" opacity="0"/></g><rect class="k" x="150" y="400" width="440" height="190" rx="26" fill="#c6dcf3"/><path class="k n t" d="M230 402V588M510 402V588"/><rect class="k" x="336" y="392" width="68" height="44" rx="8" fill="#ffd76a"/>
+    <g><path class="k" fill="#f2c9cf" d="M120 380L160 366L182 404L134 424Z"/><path class="k" fill="#bfe0d3" d="M572 344l44 -4 4 46 -40 6Z"/><path class="k" fill="#dccff2" d="M590 396l36 10 -10 34 -26 -6Z"/></g>
+    <g transform="rotate(-7 380 330)"><g class="a-bob"><g transform="translate(372 338) scale(1)"><path class="k" fill="#ffd76a" d="M0 -220C56 -220 78 -176 78 -128V-22Q78 0 56 0H-56Q-78 0 -78 -22V-128C-78 -176 -56 -220 0 -220Z"/><g transform="translate(0 -138)"><circle class="eye" cx="-26" r="8.5"/><circle class="eye" cx="26" r="8.5"/><path class="k n t" d="M-11 25h22"/></g></g><path class="k n" d="M302 270Q260 290 252 330M442 270Q484 290 492 326"/><path class="k n t" d="M300 116l-20 -24M372 96v-32M444 116l20 -24" style="stroke:#b3364a"/></g></g>
+    <text x="370" y="534" font-size="54" font-weight="800" text-anchor="middle" fill="#1d5fae">VRAM</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記憶體管理</p>
+  <h2>自動混合精度 AMP</h2>
+  <div class="body">
+    <div class="callout">大部分運算自動改用比較快的半精度（<em>FP16 或 BF16</em>），關鍵的部分，像是更新權重，還是用完整的 <em>FP32</em>。</div>
+    <div class="cols">
+      <div class="card green a-pop"><div class="num">~50%</div><p class="big">activation 和梯度省下的記憶體</p></div>
+      <div class="card blue a-pop" style="--d:.3s"><div class="num blue">3x+</div><p class="big">在 Tensor Core 上的加速</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記憶體管理</p>
+  <h2>AMP 的兩個工具</h2>
+  <div class="body fill">
+    <canvas data-demo="amp" width="1696" height="450" role="img" aria-label="AMP 的 training step：autocast 包住 forward pass 和 loss，GradScaler 把 loss 放大，再把梯度縮回來。很小的梯度如果不放大，在 FP16 裡會變成零"></canvas>
+    <div class="cols">
+      <div class="card green"><h4><code>torch.autocast</code></h4><p>一個 context manager，在它的範圍裡替每個運算選適合的精度（FP16 或 FP32）。</p></div>
+      <div class="card violet"><h4><code>torch.cuda.amp.GradScaler</code></h4><p>避免 FP16 梯度 underflow（變成零）：先放大 loss，optimizer step 之前再縮回梯度。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記憶體管理</p>
+  <h2>程式：AMP，設定和 forward pass</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">import torch
+from torch.cuda.amp import autocast, GradScaler
+
+device = torch.device("cuda")
+model = SimpleModel().to(device)
+optimizer = torch.optim.Adam(model.parameters())
+scaler = GradScaler() # Initialize the gradient scaler
+
+for inputs, labels in data_loader:
+    inputs, labels = inputs.to(device), labels.to(device)
+    optimizer.zero_grad()
+
+    # --- 1. Forward pass with autocast ---
+    with autocast(device_type='cuda', dtype=torch.float16):
+        outputs = model(inputs)
+        loss = criterion(outputs, labels)
+    ...</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記憶體管理</p>
+  <h2>程式：AMP，backward pass 和更新</h2>
+  <div class="body">
+    <pre><code class="language-python">for inputs, labels in data_loader:
+    ...
+    # --- 2. Scale loss and backward pass ---
+    # Scales loss. Calls backward() on scaled loss to create scaled gradients.
+    scaler.scale(loss).backward()
+
+    # --- 3. Optimizer step (with unscaling) ---
+    # scaler.step() unscales gradients and calls optimizer.step()
+    scaler.step(optimizer)
+
+    # --- 4. Update the scale for next iteration ---
+    scaler.update()</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記憶體管理</p>
+  <h2>Gradient checkpointing：用計算換記憶體</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:64px">
+      <ul>
+        <li>為了 backward pass 把中間所有的 activation 都存下來，很吃 VRAM。Checkpointing 直接把它們<em>丟掉</em>。</li>
+        <li>到了 backward pass，需要時再<em>重算</em> activation。</li>
+        <li>訓練比較慢，但模型和 batch size 可以大很多。</li>
+        <li>用 <code>torch.utils.checkpoint.checkpoint</code> 開啟</li>
+      </ul>
+      <canvas data-demo="ckpt" width="760" height="600" role="img" aria-label="標準訓練保留所有 activation；checkpointing 只留幾個，其他的重算"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記憶體管理</p>
+  <h2>CPU offloading：沒在用的先搬出 VRAM</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:60px">
+      <ul>
+        <li><em>FSDP</em> 或 <em>DeepSpeed ZeRO</em> 這些技術，可以把模型參數、梯度和 optimizer state 放到系統的 RAM。</li>
+        <li>計算要用到時，資料才搬到 GPU。</li>
+        <li>會被 PCIe bus 拖慢，但原本怎樣都塞不進 VRAM 的超大模型，就可以訓練了。</li>
+      </ul>
+      <canvas data-demo="offload" width="840" height="480" role="img" aria-label="CPU offloading：參數、梯度和 optimizer state 放在系統 RAM，需要時才經過 PCIe 搬過去"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">記憶體管理</p>
+  <h2>程式：gradient checkpointing</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr;gap:32px">
+    <pre class="s"><code style="line-height:1.4" class="language-python">import torch
+import torch.nn as nn
+from torch.utils.checkpoint import checkpoint
+
+class MyModel(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.layer1 = nn.Linear(10, 20)
+        self.layer2 = nn.Linear(20, 30)
+        self.layer3 = nn.Linear(30, 10)
+
+    def forward(self, x):
+        # Checkpoint layer1
+        x = checkpoint(self.layer1, x)
+        # Checkpoint layer2
+        x = checkpoint(self.layer2, x)
+        # Layer3 is not checkpointed here
+        x = self.layer3(x)
+        return x</code></pre>
+    <div class="stack">
+    <pre class="s"><code class="language-python"># Example usage
+model = MyModel()
+input_data = torch.randn(1, 10,
+                requires_grad=True)
+output = model(input_data)
+output.sum().backward()</code></pre>
+    <p>用 <code>checkpoint(layer, x)</code> 取代 <code>layer(x)</code>。</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>編譯</h1>
+  <p class="sub">從 eager 的 Python 到融合的 kernel</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 600H624"/><g class="a-stagger"><g><rect class="k" x="70" y="24" width="96" height="56" rx="12" fill="#c6dcf3"/><text class="m" x="118" y="61" font-size="26" text-anchor="middle" fill="#142b28">mul</text></g><g><rect class="k" x="180" y="60" width="96" height="56" rx="12" fill="#f3dba8"/><text class="m" x="228" y="97" font-size="26" text-anchor="middle" fill="#142b28">add</text></g><g><rect class="k" x="300" y="18" width="96" height="56" rx="12" fill="#bfe0d3"/><text class="m" x="348" y="55" font-size="26" text-anchor="middle" fill="#142b28">relu</text></g><g><rect class="k" x="60" y="96" width="96" height="56" rx="12" fill="#dccff2"/><text class="m" x="108" y="133" font-size="26" text-anchor="middle" fill="#142b28">exp</text></g></g>
+    <path class="k" fill="#fff" d="M60 180H400L330 268H130Z"/><rect class="k" x="80" y="268" width="300" height="300" rx="34" fill="#5fa58f"/><g transform="translate(230 360)"><circle class="eye" cx="-45" r="12.75"/><circle class="eye" cx="45" r="12.75"/><path class="k t" fill="#fff" d="M-25.5 27.0h51.0q-4.5 28.5 -25.5 28.5t-25.5 -28.5Z"/></g><circle class="k" cx="132" cy="500" r="24" fill="#ffd76a"/><path class="k n t" d="M132 500V484"/><path class="k" fill="#b3364a" d="M178 486h56v28h-56Z"/><path class="k n" style="stroke-width:9" d="M120 568V598M340 568V598"/>
+    <path class="k" fill="#fff" d="M380 440H436V508H380Z"/><path class="k n" style="stroke-width:9" d="M420 552H616"/><circle class="k" cx="450" cy="574" r="18" fill="#fff"/><circle class="k" cx="586" cy="574" r="18" fill="#fff"/><g class="a-pop" style="--d:.7s"><rect class="k" x="450" y="452" width="158" height="96" rx="18" fill="#ffd76a"/><g transform="translate(529 492)"><circle class="eye" cx="-23.4" r="7.65"/><circle class="eye" cx="23.4" r="7.65"/><path class="k n t" d="M-12.6 19.8q12.6 11.700000000000001 25.2 0"/></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>「新」方法：<code>torch.compile</code></h2>
+  <div class="body fill">
+    <div class="cols">
+      <div class="card rose"><h4>問題</h4><p>Eager mode 會一個一個呼叫很多小的 GPU “kernel”（函數）。Operator dispatch，還有每個 op 之間的記憶體讀寫，都很慢。</p></div>
+      <div class="card green"><h4>解法：編譯</h4><p><code>torch.compile</code> 分析你的 Python 程式碼，抓成一個 graph，再把很多小的 op <em>融合</em>成一個高度最佳化的 kernel。</p></div>
+    </div>
+    <figure style="--h:420px">
+      <svg viewBox="-3 -3 1702 426" role="img" aria-label="Eager mode 一個一個 dispatch 很多小 kernel；torch.compile 把它們融合成一個">
+        <text x="0" y="34" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">Eager mode</text>
+        <rect x="0" y="56" width="110" height="84" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="55" y="105.7" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">dispatch</text>
+        <rect x="118" y="56" width="130" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="183" y="107.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">matmul</text>
+        <rect x="256" y="56" width="140" height="84" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="326" y="91.95" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">讀寫</text>
+        <text x="326" y="119.45" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">記憶體</text>
+        <rect x="424" y="56" width="110" height="84" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="479" y="105.7" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">dispatch</text>
+        <rect x="542" y="56" width="130" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="607" y="107.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">add</text>
+        <rect x="680" y="56" width="140" height="84" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="750" y="91.95" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">讀寫</text>
+        <text x="750" y="119.45" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">記憶體</text>
+        <rect x="848" y="56" width="110" height="84" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="903" y="105.7" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">dispatch</text>
+        <rect x="966" y="56" width="130" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1031" y="107.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">relu</text>
+        <rect x="1104" y="56" width="140" height="84" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1174" y="91.95" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">讀寫</text>
+        <text x="1174" y="119.45" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">記憶體</text>
+        <rect x="1272" y="56" width="110" height="84" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="1327" y="105.7" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">dispatch</text>
+        <rect x="1390" y="56" width="130" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1455" y="107.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">mul</text>
+        <rect x="1528" y="56" width="140" height="84" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1598" y="91.95" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">讀寫</text>
+        <text x="1598" y="119.45" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">記憶體</text>
+        <g data-step="1"><text x="0" y="226" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">torch.compile</text>
+        <rect x="0" y="248" width="110" height="84" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="55" y="297.7" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">dispatch</text>
+        <rect x="118" y="248" width="500" height="84" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="368" y="297.7" font-size="22" fill="#087d66" text-anchor="middle" font-weight="650">融合 kernel：matmul + add + relu + mul</text>
+        <rect x="626" y="248" width="140" height="84" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="696" y="283.95" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">讀寫</text>
+        <text x="696" y="311.45" font-size="22" fill="#a85a00" text-anchor="middle" font-weight="650">記憶體</text>
+        <path d="M0.0 372.0 L1681.0 372.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="1690.0,372.0 1676.5,365.5 1676.5,378.5" fill="#56716a"/>
+        <text x="1690" y="408" font-size="24" fill="#56716a" text-anchor="end">時間（示意圖）</text></g>
+</svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>它怎麼運作（簡化版）</h2>
+  <div class="body fill">
+    <figure style="--h:170px">
+      <svg viewBox="-3 -3 1752 166" role="img" aria-label="從 Python 到 Dynamo，到 AOT Autograd，到 Inductor，最後是融合的 kernel">
+        <rect x="4" y="10" width="290" height="96" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="149" y="69.2" font-size="32" fill="#142b28" text-anchor="middle" font-weight="700">你的 Python</text>
+        <g class="a-fade" style="--d:0.30s"><path d="M300.0 58.0 L351.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
+        <polygon points="360.0,58.0 346.5,51.5 346.5,64.5" fill="#56716a"/>
+        <rect x="366" y="10" width="290" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="511" y="69.2" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700">Dynamo</text></g>
+<g class="a-fade" style="--d:0.65s"><path d="M662.0 58.0 L713.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
+        <polygon points="722.0,58.0 708.5,51.5 708.5,64.5" fill="#56716a"/>
+        <rect x="728" y="10" width="290" height="96" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="873" y="69.2" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="700">AOT Autograd</text></g>
+<g class="a-fade" style="--d:1.00s"><path d="M1024.0 58.0 L1075.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
+        <polygon points="1084.0,58.0 1070.5,51.5 1070.5,64.5" fill="#56716a"/>
+        <rect x="1090" y="10" width="290" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1235" y="69.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">Inductor</text></g>
+<g class="a-fade" style="--d:1.35s"><path d="M1386.0 58.0 L1437.0 58.0" fill="none" stroke="#56716a" stroke-width="5"/>
+        <polygon points="1446.0,58.0 1432.5,51.5 1432.5,64.5" fill="#56716a"/>
+        <rect x="1452" y="10" width="290" height="96" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1597" y="69.2" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="700">融合的 kernel</text>
+        <text x="692" y="146" font-size="24" fill="#56716a" text-anchor="middle">FX Graph</text>
+        <text x="1054" y="146" font-size="24" fill="#56716a" text-anchor="middle">+ 梯度</text>
+        <text x="1416" y="146" font-size="24" fill="#56716a" text-anchor="middle">C++/Triton</text></g>
+</svg>
+    </figure>
+    <div class="cols a-stagger" style="--n:4;gap:24px;font-size:32px">
+      <div class="card blue"><h4>Dynamo</h4><p>安全地把 Python bytecode 抓成 FX Graph。遇到處理不了的複雜程式碼，就 “graph break”。</p></div>
+      <div class="card violet"><h4>AOT Autograd</h4><p>提前 trace 出 backward pass（梯度）。</p></div>
+      <div class="card green"><h4>Inductor</h4><p>預設的 backend，把 graph 轉成很快的 C++/Triton 程式碼。Triton 是用 Python 寫 GPU kernel 的語言。</p></div>
+      <div class="card amber"><h4>其他 backend</h4><p>也可以接其他 compiler，像是 TensorRT（NVIDIA）或 OpenVINO（Intel）。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>程式：直接 compile 模型</h2>
+  <div class="body fill">
+    <pre><code class="language-python">model = SimpleModel().to("cuda")
+inputs = torch.randn(32, 10).to("cuda")
+
+# --- Option 1: Apply to the model directly ---
+# This is the most common way.
+# "max-autotune" takes longer to compile on first run,
+# but gives the best runtime performance.
+optimized_model = torch.compile(model, mode="max-autotune")
+
+# First run will be slow (it's compiling!)
+print("Compiling...")
+output1 = optimized_model(inputs)
+# Second run will be fast
+print("Running optimized...")
+output2 = optimized_model(inputs)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>程式：compile 整個 training step</h2>
+  <div class="body">
+    <pre><code class="language-python"># --- Option 2: As a decorator on a function ---
+@torch.compile(mode="reduce-overhead") # Good for small models
+def train_step(model, inputs, labels):
+    optimizer.zero_grad()
+    outputs = model(inputs)
+    loss = criterion(outputs, labels)
+    loss.backward()
+    optimizer.step()
+    return loss
+
+# Call the compiled function
+loss = train_step(model, inputs, labels)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>TorchDynamo</h2>
+  <div class="body fill">
+    <figure style="--h:722px">
+      <svg viewBox="-3 -3 1702 722" role="img" aria-label="CPython 直接執行一個 frame；TorchDynamo 把 frame 換成改寫過的 bytecode，去呼叫編譯好的函數，結果放在 guard 後面的 cache">
+        <text x="250" y="34" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">Python 預設的做法</text>
+        <text x="1140" y="34" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">TorchDynamo 的做法</text>
+        <path d="M560 10 V720" stroke="#dbe8e2" stroke-width="4"/>
+        <rect x="60" y="80" width="180" height="64" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="150" y="120.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre">foo(...)</text>
+        <rect x="20" y="230" width="260" height="72" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="150" y="274.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">PyFrameObject</text>
+        <rect x="320" y="230" width="210" height="72" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="425" y="274.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">PyCodeObject</text>
+        <rect x="20" y="390" width="440" height="72" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="240" y="434.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre">_PyEval_EvalFrameDefault()</text>
+        <path d="M150.0 146.0 L150.0 217.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="150.0,226.0 156.5,212.5 143.5,212.5" fill="#56716a"/>
+        <path d="M240.0 130.0 L392.3 221.4" fill="none" stroke="#56716a" stroke-width="4" stroke-dasharray="10 8"/>
+        <polygon points="400.0,226.0 391.8,213.5 385.1,224.6" fill="#56716a"/>
+        <path d="M282.0 266.0 L307.0 266.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="316.0,266.0 302.5,259.5 302.5,272.5" fill="#56716a"/>
+        <path d="M150.0 304.0 L150.0 377.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="150.0,386.0 156.5,372.5 143.5,372.5" fill="#56716a"/>
+        <g data-step="1"><rect x="975" y="150" width="715" height="545" rx="20" fill="#fbfdfc" stroke="#56716a" stroke-width="3" stroke-dasharray="4 8"/>
+        <text x="1665" y="190" font-size="26" fill="#56716a" text-anchor="end" font-weight="700">Cached</text>
+        <rect x="660" y="80" width="180" height="64" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="750" y="120.4" font-size="24" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre">foo(...)</text>
+        <rect x="610" y="230" width="280" height="72" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="750" y="274.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">PyFrameObject</text>
+        <rect x="1010" y="230" width="250" height="72" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1135" y="274.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">PyCodeObject</text>
+        <rect x="670" y="370" width="160" height="62" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="750" y="410.1" font-size="26" fill="#b3364a" text-anchor="middle" font-weight="650">Guards</text>
+        <rect x="610" y="500" width="280" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3" stroke-dasharray="10 8"/>
+        <text x="750" y="535.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">Patched</text>
+        <text x="750" y="565.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650">PyFrameObject</text>
+        <rect x="1010" y="500" width="250" height="110" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1135" y="534.3" font-size="23" fill="#1d5fae" text-anchor="middle" font-weight="650">Transformed</text>
+        <text x="1135" y="563.05" font-size="23" fill="#1d5fae" text-anchor="middle" font-weight="650">PyCodeObject</text>
+        <text x="1135" y="591.8" font-size="23" fill="#1d5fae" text-anchor="middle" font-weight="650">（不是 torch.* 的部分）</text>
+        <rect x="1400" y="290" width="250" height="84" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1525" y="325.4" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">FX Graphs</text>
+        <text x="1525" y="355.4" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">（torch.* 的部分）</text>
+        <rect x="1400" y="440" width="250" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="1525" y="475.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650">使用者指定的</text>
+        <text x="1525" y="505.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650">Compiler</text>
+        <rect x="1400" y="596" width="250" height="72" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1525" y="640.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="650">Compiled Function</text>
+        <rect x="606" y="650" width="350" height="64" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="781" y="689.35" font-size="21" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre">_PyEval_EvalFrameDefault()</text>
+        <path d="M750.0 146.0 L750.0 217.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="750.0,226.0 756.5,212.5 743.5,212.5" fill="#56716a"/>
+        <path d="M840.0 122.0 L1071.7 222.4" fill="none" stroke="#56716a" stroke-width="4" stroke-dasharray="10 8"/>
+        <polygon points="1080.0,226.0 1070.2,214.6 1065.0,226.6" fill="#56716a"/>
+        <path d="M892.0 266.0 L997.0 266.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="1006.0,266.0 992.5,259.5 992.5,272.5" fill="#56716a"/>
+        <path d="M750.0 304.0 L750.0 357.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="750.0,366.0 756.5,352.5 743.5,352.5" fill="#56716a"/>
+        <path d="M832.0 401.0 L962.0 401.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="971.0,401.0 957.5,394.5 957.5,407.5" fill="#56716a"/>
+        <path d="M750.0 434.0 L750.0 487.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="750.0,496.0 756.5,482.5 743.5,482.5" fill="#56716a"/>
+        <path d="M892.0 542.0 L997.0 542.0" fill="none" stroke="#56716a" stroke-width="4" stroke-dasharray="10 8"/>
+        <polygon points="1006.0,542.0 992.5,535.5 992.5,548.5" fill="#56716a"/>
+        <path d="M750.0 586.0 L750.0 637.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="750.0,646.0 756.5,632.5 743.5,632.5" fill="#56716a"/>
+        <path d="M1100.0 304.0 L1100.0 487.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="1100.0,496.0 1106.5,482.5 1093.5,482.5" fill="#56716a"/>
+        <path d="M1100.0 332.0 L1387.0 332.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="1396.0,332.0 1382.5,325.5 1382.5,338.5" fill="#56716a"/>
+        <path d="M1525.0 376.0 L1525.0 427.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="1525.0,436.0 1531.5,422.5 1518.5,422.5" fill="#56716a"/>
+        <path d="M1525.0 526.0 L1525.0 583.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="1525.0,592.0 1531.5,578.5 1518.5,578.5" fill="#56716a"/>
+        <path d="M1262.0 560.0 L1330.0 632.0 L1387.0 632.0" fill="none" stroke="#56716a" stroke-width="4"/>
+        <polygon points="1396.0,632.0 1382.5,625.5 1382.5,638.5" fill="#56716a"/>
+        <text x="1285" y="640" font-size="24" fill="#56716a" text-anchor="middle">呼叫</text>
+        <text x="1118" y="384" font-size="22" fill="#142b28" text-anchor="start">動態分析</text>
+        <text x="1118" y="414" font-size="22" fill="#142b28" text-anchor="start">並改寫 bytecode</text></g>
+</svg>
+      <figcaption>重畫自 PyTorch 文件 <a href="https://github.com/pytorch/pytorch/blob/main/docs/source/user_guide/torch_compiler/torch.compiler_dynamo_overview.md">Dynamo Overview</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>Graph break：一個函數，編譯成三塊</h2>
+  <div class="body fill">
+    <figure style="--h:720px">
+      <svg viewBox="-3 -3 1702 706" role="img" aria-label="Graph break 把 toy_example 切成三個 subgraph 函數，由 backend 編譯，再由有 guard 的 bytecode 呼叫">
+        <text x="270" y="28" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">使用者的程式碼</text>
+        <rect x="0" y="46" width="560" height="242" rx="12" fill="#ffffff" stroke="#142b28" stroke-width="3"/>
+        <text x="20" y="86" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">@torch.compile(backend=my_compiler)</text>
+        <text x="20" y="122" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">def toy_example(a, b):</text>
+        <text x="20" y="158" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    x = a / (torch.abs(a) + 1)</text>
+        <text x="20" y="194" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    if b.sum() &lt; 0:</text>
+        <text x="20" y="230" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">        b = b * -1</text>
+        <text x="20" y="266" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    return x * b</text>
+        <rect x="70.2" y="134" width="368.8" height="32" rx="6" fill="none" stroke="#b3364a" stroke-width="3"/>
+        <rect x="111.60000000000001" y="170" width="157.8" height="32" rx="6" fill="none" stroke="#b3364a" stroke-width="3"/>
+        <rect x="125.4" y="206" width="148.0" height="32" rx="6" fill="none" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="166.8" y="242" width="79.0" height="32" rx="6" fill="none" stroke="#a85a00" stroke-width="3"/>
+        <g data-step="1"><text x="1040" y="28" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">Subgraph 函數</text>
+        <rect x="780" y="46" width="520" height="134" rx="12" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="800" y="86" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">def __compiled_fn_0(a, b):</text>
+        <text x="800" y="122" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    x = a / (torch.abs(a) + 1)</text>
+        <text x="800" y="158" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    return x, b.sum() &lt; 0</text>
+        <rect x="780" y="204" width="520" height="134" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="800" y="244" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">def __resume_at_30_1(b, x):</text>
+        <text x="800" y="280" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    b = b * -1</text>
+        <text x="800" y="316" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    return x * b</text>
+        <rect x="780" y="362" width="520" height="98" rx="12" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="800" y="402" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">def __resume_at_38_2(b, x):</text>
+        <text x="800" y="438" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    return x * b</text>
+        <path d="M442.0 150.0 L767.1 113.0" fill="none" stroke="#b3364a" stroke-width="4"/>
+        <polygon points="776.0,112.0 761.8,107.0 763.3,120.0" fill="#b3364a"/>
+        <path d="M276.4 222.0 L767.0 259.3" fill="none" stroke="#1d5fae" stroke-width="4"/>
+        <polygon points="776.0,260.0 763.0,252.5 762.0,265.5" fill="#1d5fae"/>
+        <path d="M248.8 258.0 L767.4 409.5" fill="none" stroke="#a85a00" stroke-width="4"/>
+        <polygon points="776.0,412.0 764.9,402.0 761.2,414.5" fill="#a85a00"/></g>
+<g data-step="2"><text x="270" y="418" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">最佳化後的程式碼</text>
+        <rect x="0" y="436" width="560" height="242" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="20" y="476" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">def toy_example(a, b):</text>
+        <text x="20" y="512" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    __temp_1 = __compiled_fn_0(a, b)</text>
+        <text x="20" y="548" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    x = __temp_1[0]</text>
+        <text x="20" y="584" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    if __temp_1[1]:</text>
+        <text x="20" y="620" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">        return __resume_at_30_1(b, x)</text>
+        <text x="20" y="656" font-size="23" fill="#142b28" text-anchor="start" style="font-family:var(--mono);white-space:pre">    return __resume_at_38_2(b, x)</text>
+        <circle cx="1040" cy="594" r="98" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="1040" y="588" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="700">Backend</text>
+        <text x="1040" y="620" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="700">compiler</text>
+        <path d="M1302.0 412.0 L1360.0 412.0 L1360.0 550.0 L1141.0 550.0" fill="none" stroke="#a85a00" stroke-width="4"/>
+        <polygon points="1132.0,550.0 1145.5,556.5 1145.5,543.5" fill="#a85a00"/>
+        <path d="M1302.0 266.0 L1430.0 266.0 L1430.0 600.0 L1151.0 600.0" fill="none" stroke="#1d5fae" stroke-width="4"/>
+        <polygon points="1142.0,600.0 1155.5,606.5 1155.5,593.5" fill="#1d5fae"/>
+        <path d="M1302.0 110.0 L1500.0 110.0 L1500.0 650.0 L1135.0 650.0" fill="none" stroke="#b3364a" stroke-width="4"/>
+        <polygon points="1126.0,650.0 1139.5,656.5 1139.5,643.5" fill="#b3364a"/>
+        <text x="1520" y="384" font-size="26" fill="#56716a" text-anchor="start">編譯</text>
+        <text x="1520" y="418" font-size="26" fill="#56716a" text-anchor="start">並最佳化</text>
+        <path d="M938.0 594.0 L575.0 594.0" fill="none" stroke="#56716a" stroke-width="5"/>
+        <polygon points="566.0,594.0 579.5,600.5 579.5,587.5" fill="#56716a"/>
+        <rect x="660" y="562" width="190" height="64" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="755" y="601.7" font-size="22" fill="#b3364a" text-anchor="middle" font-weight="650">guard 函數</text></g>
+</svg>
+      <figcaption>重畫自 PyTorch 文件 <a href="https://github.com/pytorch/pytorch/blob/main/docs/source/user_guide/torch_compiler/torch.compiler_dynamo_overview.md">Dynamo Overview</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>Dynamic shape 會多出 guard</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:56px">
+    <pre class="l"><code class="language-python">@torch.compile(dynamic=True)
+def fn(a):
+    if a.shape[0] * 2 &lt; 16:
+        return a
+    else:
+        return a + 1
+
+fn(torch.randn(8))</code></pre>
+    <div class="stack">
+      <p>用 <code>dynamic=True</code>，size 就變成符號 <code>s0</code>。對它做的 <code>if</code> 會變成編譯後程式碼的 <em>guard</em>。</p>
+    <pre data-step="1"><code class="language-text">eval 2*s0 &gt;= 16 [guard added]</code></pre>
+      <p class="src">範例和 log：<a href="https://github.com/pytorch/pytorch/blob/main/docs/source/user_guide/torch_compiler/torch.compiler_dynamo_deepdive.md">PyTorch docs, Dynamo Deep-Dive</a></p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>「舊」方法：<code>torch.jit</code>（script 和 trace）</h2>
+  <div class="body">
+    <div class="callout amber">最早的編譯方法，現在是<b>維護模式</b>。</div>
+    <div class="cols">
+      <div class="card blue"><h4><code>torch.jit.trace</code></h4><p>用一筆範例輸入，把做過的運算記下來。控制流程只要跟資料有關（例如 <code>if</code>）就不行。</p></div>
+      <div class="card violet"><h4><code>torch.jit.script</code></h4><p>直接把 Python 程式碼 parse 成 TorchScript，一種靜態 graph 語言。彈性比較大，但限制很多。</p></div>
+    </div>
+    <p>用來產生 <code>.pt</code> 檔，在 C++ 做 inference（TorchServe）。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>ONNX：Open Neural Network eXchange</h2>
+  <div class="body">
+    <p class="big">它是一種<em>匯出格式</em>，本身不會加速。</p>
+    <figure style="--h:370px">
+      <svg viewBox="-3 -3 1626 366" role="img" aria-label="PyTorch 模型匯出成 ONNX，就能在 ONNX Runtime、TensorRT 或 OpenVINO 上跑">
+        <rect x="4" y="130" width="300" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="154" y="190.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650">PyTorch 模型</text>
+        <g class="a-fade" style="--d:0.40s"><rect x="520" y="130" width="300" height="100" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="670" y="190.5" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre">model.onnx</text>
+        <path d="M310.0 180.0 L505.0 180.0" fill="none" stroke="#56716a" stroke-width="5"/>
+        <polygon points="514.0,180.0 500.5,173.5 500.5,186.5" fill="#56716a"/>
+        <text x="412" y="158" font-size="24" fill="#56716a" text-anchor="middle" style="font-family:var(--mono);white-space:pre">export()</text></g>
+<g class="a-fade" style="--d:0.75s"><rect x="1150" y="10" width="460" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1380" y="65.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">ONNX Runtime (ORT)</text>
+        <path d="M826.0 180.0 L1135.6 58.3" fill="none" stroke="#56716a" stroke-width="5"/>
+        <polygon points="1144.0,55.0 1129.0,53.9 1133.8,66.0" fill="#56716a"/></g>
+<g class="a-fade" style="--d:1.10s"><rect x="1150" y="135" width="460" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1380" y="190.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">TensorRT (NVIDIA)</text>
+        <path d="M826.0 180.0 L1135.0 180.0" fill="none" stroke="#56716a" stroke-width="5"/>
+        <polygon points="1144.0,180.0 1130.5,173.5 1130.5,186.5" fill="#56716a"/></g>
+<g class="a-fade" style="--d:1.45s"><rect x="1150" y="260" width="460" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1380" y="315.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">OpenVINO (Intel)</text>
+        <path d="M826.0 180.0 L1135.6 301.7" fill="none" stroke="#56716a" stroke-width="5"/>
+        <polygon points="1144.0,305.0 1133.8,294.0 1129.0,306.1" fill="#56716a"/></g>
+<text x="985" y="60" font-size="26" fill="#56716a" text-anchor="middle">inference 引擎</text>
+      </svg>
+    </figure>
+    <div class="cols">
+      <p><code>torch.onnx.export()</code> 把（trace 過的）PyTorch 模型轉成標準的 <code>.onnx</code> 檔。</p>
+      <p>把模型部署到 production 的標準做法，尤其是 inference。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>程式：<code>torch.jit</code> trace</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python"># --- 1. JIT Trace (for C++ deployment) ---
+try:
+    traced_model = torch.jit.trace(model, example_input)
+    torch.jit.save(traced_model, "model_traced.pt")
+    print("JIT trace saved!")
+except Exception as e:
+    print(f"JIT trace failed: {e}")</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>程式：匯出 ONNX</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># --- 2. ONNX Export (for production inference) ---
+torch.onnx.export(
+    model,
+    example_input,
+    "model.onnx",
+    # Provide names for inputs/outputs
+    input_names=["input"],
+    output_names=["output"],
+    # Allow batch size to change
+    dynamic_axes={
+        "input": {0: "batch_size"},
+        "output": {0: "batch_size"}
+    },
+    opset_version=14 # Specify ONNX version
+)
+print("ONNX model exported!")</code></pre>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>分散式訓練與擴充</h1>
+  <p class="sub">用很多 GPU、很多機器</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M10 604H630"/><g class="a-bob"><g><path class="k" fill="#ffd76a" d="M150 150h270v270h-270Z"/><path class="k" fill="#fff3c9" d="M150 150l97.2 -81h270l-97.2 81Z"/><path class="k" fill="#e8bd4a" d="M420 150l97.2 -81v270l-97.2 81Z"/><g transform="translate(285.0 263.4)"><circle class="eye" cx="-58.9091" r="20.8636"/><circle class="eye" cx="58.9091" r="20.8636"/><path class="k n t" d="M-34.36363636363637 54.0q34.36363636363637 31.90909090909091 68.72727272727273 0"/></g></g></g>
+    <g transform="translate(96 602) scale(0.716667)"><path class="k n" stroke-width="7" d="M-62 -146C-104 -152 -112 -190 -106 -222M62 -146C104 -152 112 -190 106 -222M-30 -54V-8M30 -54V-8"/><path class="k n" style="stroke-width:12" d="M-44 -5h26M18 -5h26"/><circle class="k" cx="-106" cy="-232" r="12" fill="#bfe0d3"/><circle class="k" cx="106" cy="-232" r="12" fill="#bfe0d3"/>
+    <rect class="k" x="-64" y="-176" width="128" height="124" rx="26" fill="#bfe0d3"/><rect class="k t" x="-45" y="-146" width="90" height="62" rx="10" fill="#fff"/><g transform="translate(0 -115)"></g>
+    <path class="k n" d="M0 -284v-22"/><circle class="k t" cx="0" cy="-312" r="10" fill="#ffd76a"/><rect class="k" x="-72" y="-284" width="144" height="100" rx="32" fill="#fff"/><g transform="translate(0 -242)"><circle class="eye" cx="-28.5" r="8.075"/><circle class="eye" cx="28.5" r="8.075"/><path class="k t" fill="#fff" d="M-16.15 17.099999999999998h32.3q-2.8499999999999996 18.05 -16.15 18.05t-16.15 -18.05Z"/></g></g><g transform="translate(250 602) scale(0.716667)"><path class="k n" stroke-width="7" d="M-62 -146C-104 -152 -112 -190 -106 -222M62 -146C104 -152 112 -190 106 -222M-30 -54V-8M30 -54V-8"/><path class="k n" style="stroke-width:12" d="M-44 -5h26M18 -5h26"/><circle class="k" cx="-106" cy="-232" r="12" fill="#c6dcf3"/><circle class="k" cx="106" cy="-232" r="12" fill="#c6dcf3"/>
+    <rect class="k" x="-64" y="-176" width="128" height="124" rx="26" fill="#c6dcf3"/><rect class="k t" x="-45" y="-146" width="90" height="62" rx="10" fill="#fff"/><g transform="translate(0 -115)"></g>
+    <path class="k n" d="M0 -284v-22"/><circle class="k t" cx="0" cy="-312" r="10" fill="#ffd76a"/><rect class="k" x="-72" y="-284" width="144" height="100" rx="32" fill="#fff"/><g transform="translate(0 -242)"><circle class="eye" cx="-28.5" r="8.075"/><circle class="eye" cx="28.5" r="8.075"/><path class="k n t" d="M-13.299999999999999 20.9q13.299999999999999 12.35 26.599999999999998 0"/></g></g><g transform="translate(404 602) scale(0.716667)"><path class="k n" stroke-width="7" d="M-62 -146C-104 -152 -112 -190 -106 -222M62 -146C104 -152 112 -190 106 -222M-30 -54V-8M30 -54V-8"/><path class="k n" style="stroke-width:12" d="M-44 -5h26M18 -5h26"/><circle class="k" cx="-106" cy="-232" r="12" fill="#dccff2"/><circle class="k" cx="106" cy="-232" r="12" fill="#dccff2"/>
+    <rect class="k" x="-64" y="-176" width="128" height="124" rx="26" fill="#dccff2"/><rect class="k t" x="-45" y="-146" width="90" height="62" rx="10" fill="#fff"/><g transform="translate(0 -115)"></g>
+    <path class="k n" d="M0 -284v-22"/><circle class="k t" cx="0" cy="-312" r="10" fill="#ffd76a"/><rect class="k" x="-72" y="-284" width="144" height="100" rx="32" fill="#fff"/><g transform="translate(0 -242)"><circle class="eye" cx="-28.5" r="8.075"/><circle class="eye" cx="28.5" r="8.075"/><path class="k n t" d="M-13.299999999999999 20.9q13.299999999999999 12.35 26.599999999999998 0"/></g></g><g transform="translate(552 602) scale(0.716667)"><path class="k n" stroke-width="7" d="M-62 -146C-104 -152 -112 -190 -106 -222M62 -146C104 -152 112 -190 106 -222M-30 -54V-8M30 -54V-8"/><path class="k n" style="stroke-width:12" d="M-44 -5h26M18 -5h26"/><circle class="k" cx="-106" cy="-232" r="12" fill="#f2c9cf"/><circle class="k" cx="106" cy="-232" r="12" fill="#f2c9cf"/>
+    <rect class="k" x="-64" y="-176" width="128" height="124" rx="26" fill="#f2c9cf"/><rect class="k t" x="-45" y="-146" width="90" height="62" rx="10" fill="#fff"/><g transform="translate(0 -115)"></g>
+    <path class="k n" d="M0 -284v-22"/><circle class="k t" cx="0" cy="-312" r="10" fill="#ffd76a"/><rect class="k" x="-72" y="-284" width="144" height="100" rx="32" fill="#fff"/><g transform="translate(0 -242)"><circle class="eye" cx="-28.5" r="8.075"/><circle class="eye" cx="28.5" r="8.075"/><path class="k t" fill="#fff" d="M-16.15 17.099999999999998h32.3q-2.8499999999999996 18.05 -16.15 18.05t-16.15 -18.05Z"/></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">分散式訓練與擴充</p>
+  <h2>分散式訓練的概念</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green stack">
+        <h3>DDP</h3>
+        <p class="mono small">DistributedDataParallel</p>
+        <p>Data parallelism 的標準做法。每張 GPU 一份模型，batch 分開算，再用高效率的 <code>all_reduce</code> 平均梯度。</p>
+      </div>
+      <div class="card blue stack">
+        <h3>FSDP</h3>
+        <p class="mono small">FullyShardedDataParallel</p>
+        <p>LLM 現在的標準做法。把參數、梯度和 optimizer state <em>切成 shard</em>，分散到所有 GPU，省下非常多記憶體。</p>
+      </div>
+      <div class="card amber stack">
+        <h3>torch.distributed</h3>
+        <p class="mono small">init_process_group、all_reduce</p>
+        <p>負責多 GPU、多 node 溝通的核心套件。所有擴充的方法都建立在它上面。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">分散式訓練與擴充</p>
+  <h2>平行化的 API</h2>
+  <div class="body">
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card green stack">
+        <h3>DDP</h3>
+        <p class="small" style="min-height:84px">Distributed Data-Parallel</p>
+        <canvas data-demo="ddp" width="350" height="240" role="img" aria-label="兩張 GPU，各有一份完整的模型"></canvas>
+        <p class="small">每張 GPU 都有一份完整的模型</p>
+      </div>
+      <div class="card blue stack">
+        <h3>FSDP</h3>
+        <p class="small" style="min-height:84px">Fully Sharded Data-Parallel Training</p>
+        <canvas data-demo="fsdp" width="350" height="240" role="img" aria-label="兩張 GPU，每層各存一半，要計算時再把另一半收集過來"></canvas>
+        <p class="small">每張 GPU 每樣都存一個 shard</p>
+      </div>
+      <div class="card violet stack">
+        <h3>TP</h3>
+        <p class="small" style="min-height:84px">Tensor Parallel</p>
+        <canvas data-demo="tp" width="350" height="240" role="img" aria-label="兩張 GPU，每層各算一半"></canvas>
+        <p class="small">每一層拆開來算</p>
+      </div>
+      <div class="card amber stack">
+        <h3>PP</h3>
+        <p class="small" style="min-height:84px">Pipeline Parallel</p>
+        <canvas data-demo="pp" width="350" height="240" role="img" aria-label="GPU 0 跑 layer 1 和 2，接著 GPU 1 跑 layer 3 和 4"></canvas>
+        <p class="small">每張 GPU 跑其中幾層</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">分散式訓練與擴充</p>
+  <h2>我該用哪一種？</h2>
+  <div class="body">
+    <table style="font-size:36px">
+      <tr><th style="width:56%">狀況</th><th>選擇</th></tr>
+      <tr><td>模型<b>放得進一張 GPU</b>，但想輕鬆地用多張 GPU 擴大訓練</td><td><em>DistributedDataParallel</em> (DDP)</td></tr>
+      <tr data-step="1"><td>模型<b>放不進一張 GPU</b></td><td><em>FullyShardedDataParallel</em> (FSDP)</td></tr>
+      <tr data-step="2"><td><b>FSDP 也擴充到極限了</b></td><td><em>Tensor Parallel</em> (TP)、<em>Pipeline Parallel</em> (PP)，或兩個都用</td></tr>
+    </table>
+    <p class="src">來源：<a href="https://docs.pytorch.org/tutorials/beginner/dist_overview.html">PyTorch Distributed Overview</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">分散式訓練與擴充</p>
+  <h2>程式：DDP 加 <code>torchrun</code>，設定</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># --- 1. Launch this script with torchrun ---
+# $ torchrun --nproc_per_node=4 your_ddp_script.py
+
+import torch
+import torch.distributed as dist
+from torch.nn.parallel import DistributedDataParallel as DDP
+import os
+
+# --- 2. Initialize process group ---
+# 'nccl' is the best backend for NVIDIA GPUs
+dist.init_process_group(backend="nccl")
+
+# --- 3. Get local rank and set device ---
+# 'LOCAL_RANK' is set automatically by torchrun
+local_rank = int(os.environ["LOCAL_RANK"])
+torch.cuda.set_device(local_rank)
+device = torch.device("cuda", local_rank)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">分散式訓練與擴充</p>
+  <h2>程式：DDP 加 <code>torchrun</code>，訓練</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># --- 4. Wrap model in DDP ---
+model = SimpleModel().to(device)
+ddp_model = DDP(model, device_ids=[local_rank])
+
+# --- 5. Use DistributedSampler for DataLoader ---
+# (Ensures each GPU gets a unique part of the batch)
+train_sampler = torch.utils.data.distributed.DistributedSampler(train_dataset)
+train_loader = torch.utils.data.DataLoader(train_dataset, batch_size=32,
+                                           sampler=train_sampler)
+
+# --- 6. Training loop (use ddp_model) ---
+for inputs, labels in train_loader:
+    inputs, labels = inputs.to(device), labels.to(device)
+    optimizer.zero_grad()
+    outputs = ddp_model(inputs) # Use the DDP-wrapped model
+    loss = criterion(outputs, labels)
+    loss.backward() # DDP handles gradient averaging
+    optimizer.step()</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">分散式訓練與擴充</p>
+  <h2>FSDP：一個 step 裡發生什麼事</h2>
+  <div class="body fill">
+    <figure style="--h:715px">
+      <svg viewBox="-3 -3 1702 718" role="img" aria-label="兩張 GPU 上的 FSDP 流程：載入 shard、all-gather、forward、釋放、all-gather、backward、reduce-scatter、釋放、更新">
+        <rect x="0" y="96" width="646" height="136" rx="16" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="14" y="216" font-size="21" fill="#56716a" text-anchor="start" font-weight="650">FSDP instance 1：N 層</text>
+        <rect x="14" y="110" width="138" height="72" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="83" y="139.95" font-size="22" fill="#087d66" text-anchor="middle" font-weight="650">載入模型</text>
+        <text x="83" y="167.45" font-size="22" fill="#087d66" text-anchor="middle" font-weight="650">shard</text>
+        <path d="M153.0 146.0 L164.0 146.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="173.0,146.0 159.5,139.5 159.5,152.5" fill="#56716a"/>
+        <rect x="174" y="110" width="138" height="72" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="243" y="139.95" font-size="22" fill="#6a45b0" text-anchor="middle" font-weight="650">All-</text>
+        <text x="243" y="167.45" font-size="22" fill="#6a45b0" text-anchor="middle" font-weight="650">gather</text>
+        <path d="M313.0 146.0 L324.0 146.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="333.0,146.0 319.5,139.5 319.5,152.5" fill="#56716a"/>
+        <rect x="334" y="110" width="138" height="72" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="403" y="139.95" font-size="22" fill="#1d5fae" text-anchor="middle" font-weight="650">Forward</text>
+        <text x="403" y="167.45" font-size="22" fill="#1d5fae" text-anchor="middle" font-weight="650">（各自算）</text>
+        <path d="M473.0 146.0 L484.0 146.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="493.0,146.0 479.5,139.5 479.5,152.5" fill="#56716a"/>
+        <rect x="494" y="110" width="138" height="72" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="563" y="139.95" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">釋放完整</text>
+        <text x="563" y="167.45" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">權重</text>
+        <rect x="670" y="96" width="646" height="136" rx="16" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="684" y="216" font-size="21" fill="#56716a" text-anchor="start" font-weight="650">FSDP instance 1：N 層</text>
+        <rect x="684" y="110" width="138" height="72" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="753" y="139.95" font-size="22" fill="#6a45b0" text-anchor="middle" font-weight="650">All-</text>
+        <text x="753" y="167.45" font-size="22" fill="#6a45b0" text-anchor="middle" font-weight="650">gather</text>
+        <path d="M823.0 146.0 L834.0 146.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="843.0,146.0 829.5,139.5 829.5,152.5" fill="#56716a"/>
+        <rect x="844" y="110" width="138" height="72" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="913" y="139.95" font-size="22" fill="#1d5fae" text-anchor="middle" font-weight="650">Backward</text>
+        <text x="913" y="167.45" font-size="22" fill="#1d5fae" text-anchor="middle" font-weight="650">（各自算）</text>
+        <path d="M983.0 146.0 L994.0 146.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="1003.0,146.0 989.5,139.5 989.5,152.5" fill="#56716a"/>
+        <rect x="1004" y="110" width="138" height="72" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="1073" y="139.95" font-size="22" fill="#b3364a" text-anchor="middle" font-weight="650">Reduce-</text>
+        <text x="1073" y="167.45" font-size="22" fill="#b3364a" text-anchor="middle" font-weight="650">scatter</text>
+        <path d="M1143.0 146.0 L1154.0 146.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="1163.0,146.0 1149.5,139.5 1149.5,152.5" fill="#56716a"/>
+        <rect x="1164" y="110" width="138" height="72" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="1233" y="139.95" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">釋放完整</text>
+        <text x="1233" y="167.45" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">權重</text>
+        <rect x="1340" y="96" width="172" height="136" rx="16" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <rect x="1354" y="122" width="46" height="46" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1452" y="122" width="46" height="46" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <path d="M1402.0 145.0 L1441.0 145.0" fill="none" stroke="#56716a" stroke-width="3" stroke-dasharray="10 8"/>
+        <polygon points="1450.0,145.0 1436.5,138.5 1436.5,151.5" fill="#56716a"/>
+        <text x="1426" y="198" font-size="20" fill="#56716a" text-anchor="middle" font-weight="650">instance N：</text>
+        <text x="1426" y="221" font-size="20" fill="#56716a" text-anchor="middle" font-weight="650">M 層</text>
+        <path d="M1316.0 146.0 L1331.0 146.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="1340.0,146.0 1326.5,139.5 1326.5,152.5" fill="#56716a"/>
+        <path d="M1512.0 146.0 L1531.0 146.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="1540.0,146.0 1526.5,139.5 1526.5,152.5" fill="#56716a"/>
+        <rect x="1540" y="106" width="154" height="92" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1617" y="133.1" font-size="21" fill="#a85a00" text-anchor="middle" font-weight="650">更新</text>
+        <text x="1617" y="159.35" font-size="21" fill="#a85a00" text-anchor="middle" font-weight="650">權重</text>
+        <text x="1617" y="185.6" font-size="21" fill="#a85a00" text-anchor="middle" font-weight="650">（各自算）</text>
+        <path d="M429 110 C429 34, 913 34, 913 100" fill="none" stroke="#1d5fae" stroke-width="4"/>
+        <polygon points="913.0,109.0 919.5,95.5 906.5,95.5" fill="#1d5fae"/>
+        <path d="M83.0 20.0 L83.0 99.0" fill="none" stroke="#56716a" stroke-width="3" stroke-dasharray="10 8"/>
+        <polygon points="83.0,108.0 89.5,94.5 76.5,94.5" fill="#56716a"/>
+        <text x="101" y="32" font-size="21" fill="#142b28" text-anchor="start">從 CPU 載入 shard</text>
+        <text x="101" y="58" font-size="21" fill="#142b28" text-anchor="start">如果有 CPU offload</text>
+        <path d="M1233.0 108.0 L1233.0 29.0" fill="none" stroke="#56716a" stroke-width="3" stroke-dasharray="10 8"/>
+        <polygon points="1233.0,20.0 1226.5,33.5 1239.5,33.5" fill="#56716a"/>
+        <text x="1251" y="32" font-size="21" fill="#142b28" text-anchor="start">梯度搬到 CPU</text>
+        <text x="1251" y="58" font-size="21" fill="#142b28" text-anchor="start">如果開了 CPU offload</text>
+        <rect x="0" y="486" width="646" height="136" rx="16" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="14" y="606" font-size="21" fill="#56716a" text-anchor="start" font-weight="650">FSDP instance 1：N 層</text>
+        <rect x="14" y="500" width="138" height="72" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="83" y="529.95" font-size="22" fill="#087d66" text-anchor="middle" font-weight="650">載入模型</text>
+        <text x="83" y="557.45" font-size="22" fill="#087d66" text-anchor="middle" font-weight="650">shard</text>
+        <path d="M153.0 536.0 L164.0 536.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="173.0,536.0 159.5,529.5 159.5,542.5" fill="#56716a"/>
+        <rect x="174" y="500" width="138" height="72" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="243" y="529.95" font-size="22" fill="#6a45b0" text-anchor="middle" font-weight="650">All-</text>
+        <text x="243" y="557.45" font-size="22" fill="#6a45b0" text-anchor="middle" font-weight="650">gather</text>
+        <path d="M313.0 536.0 L324.0 536.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="333.0,536.0 319.5,529.5 319.5,542.5" fill="#56716a"/>
+        <rect x="334" y="500" width="138" height="72" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="403" y="529.95" font-size="22" fill="#1d5fae" text-anchor="middle" font-weight="650">Forward</text>
+        <text x="403" y="557.45" font-size="22" fill="#1d5fae" text-anchor="middle" font-weight="650">（各自算）</text>
+        <path d="M473.0 536.0 L484.0 536.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="493.0,536.0 479.5,529.5 479.5,542.5" fill="#56716a"/>
+        <rect x="494" y="500" width="138" height="72" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="563" y="529.95" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">釋放完整</text>
+        <text x="563" y="557.45" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">權重</text>
+        <rect x="670" y="486" width="646" height="136" rx="16" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="684" y="606" font-size="21" fill="#56716a" text-anchor="start" font-weight="650">FSDP instance 1：N 層</text>
+        <rect x="684" y="500" width="138" height="72" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="753" y="529.95" font-size="22" fill="#6a45b0" text-anchor="middle" font-weight="650">All-</text>
+        <text x="753" y="557.45" font-size="22" fill="#6a45b0" text-anchor="middle" font-weight="650">gather</text>
+        <path d="M823.0 536.0 L834.0 536.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="843.0,536.0 829.5,529.5 829.5,542.5" fill="#56716a"/>
+        <rect x="844" y="500" width="138" height="72" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="913" y="529.95" font-size="22" fill="#1d5fae" text-anchor="middle" font-weight="650">Backward</text>
+        <text x="913" y="557.45" font-size="22" fill="#1d5fae" text-anchor="middle" font-weight="650">（各自算）</text>
+        <path d="M983.0 536.0 L994.0 536.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="1003.0,536.0 989.5,529.5 989.5,542.5" fill="#56716a"/>
+        <rect x="1004" y="500" width="138" height="72" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="1073" y="529.95" font-size="22" fill="#b3364a" text-anchor="middle" font-weight="650">Reduce-</text>
+        <text x="1073" y="557.45" font-size="22" fill="#b3364a" text-anchor="middle" font-weight="650">scatter</text>
+        <path d="M1143.0 536.0 L1154.0 536.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="1163.0,536.0 1149.5,529.5 1149.5,542.5" fill="#56716a"/>
+        <rect x="1164" y="500" width="138" height="72" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="1233" y="529.95" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">釋放完整</text>
+        <text x="1233" y="557.45" font-size="22" fill="#142b28" text-anchor="middle" font-weight="650">權重</text>
+        <rect x="1340" y="486" width="172" height="136" rx="16" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <rect x="1354" y="512" width="46" height="46" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1452" y="512" width="46" height="46" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <path d="M1402.0 535.0 L1441.0 535.0" fill="none" stroke="#56716a" stroke-width="3" stroke-dasharray="10 8"/>
+        <polygon points="1450.0,535.0 1436.5,528.5 1436.5,541.5" fill="#56716a"/>
+        <text x="1426" y="588" font-size="20" fill="#56716a" text-anchor="middle" font-weight="650">instance N：</text>
+        <text x="1426" y="611" font-size="20" fill="#56716a" text-anchor="middle" font-weight="650">M 層</text>
+        <path d="M1316.0 536.0 L1331.0 536.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="1340.0,536.0 1326.5,529.5 1326.5,542.5" fill="#56716a"/>
+        <path d="M1512.0 536.0 L1531.0 536.0" fill="none" stroke="#56716a" stroke-width="3"/>
+        <polygon points="1540.0,536.0 1526.5,529.5 1526.5,542.5" fill="#56716a"/>
+        <rect x="1540" y="496" width="154" height="92" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1617" y="523.1" font-size="21" fill="#a85a00" text-anchor="middle" font-weight="650">更新</text>
+        <text x="1617" y="549.35" font-size="21" fill="#a85a00" text-anchor="middle" font-weight="650">權重</text>
+        <text x="1617" y="575.6" font-size="21" fill="#a85a00" text-anchor="middle" font-weight="650">（各自算）</text>
+        <path d="M429 500 C429 424, 913 424, 913 490" fill="none" stroke="#1d5fae" stroke-width="4"/>
+        <polygon points="913.0,499.0 919.5,485.5 906.5,485.5" fill="#1d5fae"/>
+        <path d="M83.0 690.0 L83.0 635.0" fill="none" stroke="#56716a" stroke-width="3" stroke-dasharray="10 8"/>
+        <polygon points="83.0,626.0 76.5,639.5 89.5,639.5" fill="#56716a"/>
+        <text x="101" y="660" font-size="21" fill="#142b28" text-anchor="start">從 CPU 載入 shard</text>
+        <text x="101" y="686" font-size="21" fill="#142b28" text-anchor="start">如果有 CPU offload</text>
+        <path d="M1233.0 626.0 L1233.0 681.0" fill="none" stroke="#56716a" stroke-width="3" stroke-dasharray="10 8"/>
+        <polygon points="1233.0,690.0 1239.5,676.5 1226.5,676.5" fill="#56716a"/>
+        <text x="1251" y="660" font-size="21" fill="#142b28" text-anchor="start">梯度搬到 CPU</text>
+        <text x="1251" y="686" font-size="21" fill="#142b28" text-anchor="start">如果開了 CPU offload</text>
+        <path d="M243.0 245.0 L243.0 473.0" fill="none" stroke="#6a45b0" stroke-width="3" stroke-dasharray="10 8"/>
+        <polygon points="243.0,482.0 249.5,468.5 236.5,468.5" fill="#6a45b0"/>
+        <polygon points="243.0,236.0 236.5,249.5 249.5,249.5" fill="#6a45b0"/>
+        <rect x="155" y="328" width="176" height="62" rx="8" fill="#fff"/>
+        <text x="243" y="354" font-size="22" fill="#6a45b0" text-anchor="middle" font-weight="650">收集權重</text>
+        <text x="243" y="381" font-size="21" fill="#6a45b0" text-anchor="middle" style="font-family:var(--mono);white-space:pre">all_gather</text>
+        <path d="M753.0 245.0 L753.0 473.0" fill="none" stroke="#6a45b0" stroke-width="3" stroke-dasharray="10 8"/>
+        <polygon points="753.0,482.0 759.5,468.5 746.5,468.5" fill="#6a45b0"/>
+        <polygon points="753.0,236.0 746.5,249.5 759.5,249.5" fill="#6a45b0"/>
+        <rect x="665" y="328" width="176" height="62" rx="8" fill="#fff"/>
+        <text x="753" y="354" font-size="22" fill="#6a45b0" text-anchor="middle" font-weight="650">收集權重</text>
+        <text x="753" y="381" font-size="21" fill="#6a45b0" text-anchor="middle" style="font-family:var(--mono);white-space:pre">all_gather</text>
+        <path d="M1073.0 245.0 L1073.0 473.0" fill="none" stroke="#b3364a" stroke-width="3" stroke-dasharray="10 8"/>
+        <polygon points="1073.0,482.0 1079.5,468.5 1066.5,468.5" fill="#b3364a"/>
+        <polygon points="1073.0,236.0 1066.5,249.5 1079.5,249.5" fill="#b3364a"/>
+        <rect x="985" y="328" width="176" height="62" rx="8" fill="#fff"/>
+        <text x="1073" y="354" font-size="22" fill="#b3364a" text-anchor="middle" font-weight="650">同步梯度</text>
+        <text x="1073" y="381" font-size="21" fill="#b3364a" text-anchor="middle" style="font-family:var(--mono);white-space:pre">reduce_scatter</text>
+        <rect x="0" y="300" width="118" height="118" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="59" y="368.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">資料</text>
+        <path d="M120.0 316.0 L403.0 316.0 L403.0 195.0" fill="none" stroke="#1d5fae" stroke-width="4"/>
+        <polygon points="403.0,186.0 396.5,199.5 409.5,199.5" fill="#1d5fae"/>
+        <path d="M120.0 404.0 L403.0 404.0 L403.0 489.0" fill="none" stroke="#1d5fae" stroke-width="4"/>
+        <polygon points="403.0,498.0 409.5,484.5 396.5,484.5" fill="#1d5fae"/>
+        <text x="1696" y="270" font-size="24" fill="#56716a" text-anchor="end" font-weight="700">GPU 0  ↑</text>
+        <text x="1696" y="464" font-size="24" fill="#56716a" text-anchor="end" font-weight="700">GPU 1  ↓</text>
+      </svg>
+      <figcaption>重畫自 <a href="https://docs.pytorch.org/tutorials/intermediate/FSDP1_tutorial.html">PyTorch FSDP1 教學</a>的 FSDP workflow</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">分散式訓練與擴充</p>
+  <h2>FSDP：all-reduce = reduce-scatter + all-gather</h2>
+  <div class="body fill">
+    <canvas data-demo="allreduce" width="1696" height="640" role="img" aria-label="All-reduce 等於先 reduce-scatter，再 all-gather"></canvas>
+    <p class="src center">重畫自 <a href="https://docs.pytorch.org/tutorials/intermediate/FSDP1_tutorial.html">PyTorch FSDP1 教學</a>的 FSDP sharding</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">分散式訓練與擴充</p>
+  <h2>第三方套件：Hugging Face <code>accelerate</code></h2>
+  <div class="body">
+    <div class="cols mid a-stagger" style="grid-template-columns:1fr 1fr;gap:56px">
+      <div class="stack">
+        <h3>把樣板程式碼包起來</h3>
+        <p>一個高階函式庫，讓擴充變簡單。這些複雜的設定它都幫你處理：</p>
+        <ul>
+          <li>分散式訓練（DDP、FSDP）</li>
+          <li>混合精度（AMP）</li>
+          <li>整合 DeepSpeed</li>
+          <li>TPU 訓練</li>
+        </ul>
+      </div>
+      <div class="stack">
+        <div class="callout">標準的 PyTorch 訓練迴圈<em>只寫一次</em>，剩下的交給 <code>accelerate</code>。</div>
+    <pre class="s"><code class="language-bash">accelerate config    # run once
+accelerate launch your_accelerate_script.py</code></pre>
+        <p class="src"><a href="https://huggingface.co/docs/accelerate">huggingface.co/docs/accelerate</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">分散式訓練與擴充</p>
+  <h2>程式：<code>accelerate</code>，設定</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># --- 1. Launch with accelerate ---
+# $ accelerate launch your_accelerate_script.py
+
+from accelerate import Accelerator
+
+# --- 2. Initialize Accelerator ---
+# This handles device placement, DDP/FSDP, and AMP automatically
+accelerator = Accelerator()
+
+# --- 3. Define components (no .to(device)) ---
+model = SimpleModel()
+optimizer = torch.optim.Adam(model.parameters())
+data_loader = # ... your DataLoader ...
+
+# --- 4. Let Accelerator prepare everything ---
+model, optimizer, data_loader = accelerator.prepare(
+    model, optimizer, data_loader
+)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">分散式訓練與擴充</p>
+  <h2>程式：<code>accelerate</code>，訓練迴圈</h2>
+  <div class="body">
+    <pre><code class="language-python"># --- 5. Training loop (device placement is handled) ---
+for inputs, labels in data_loader:
+    # No need for inputs.to(device) or labels.to(device)
+    optimizer.zero_grad()
+    outputs = model(inputs)
+    loss = criterion(outputs, labels)
+
+    # --- 6. Use accelerator.backward() ---
+    accelerator.backward(loss)
+
+    optimizer.step()</code></pre>
+    <p data-step="1"><code>loss.backward()</code> 換成 <code>accelerator.backward(loss)</code>，<code>.to(device)</code> 都不用寫了。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總結</p>
+  <h2>總結：一層一層加速</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:23%">技術／層級</th><th style="width:41%">主要工具</th><th>主要用途</th></tr>
+      <tr><td><b>硬體 backend</b></td><td><code>.to("cuda")</code>, <code>.to("mps")</code>, <code>.to("xla")</code></td><td>用到加速硬體</td></tr>
+      <tr><td><b>省記憶體</b></td><td>AMP（<code>autocast</code>、<code>GradScaler</code>）、checkpointing</td><td>VRAM 塞得下更大的模型和 batch</td></tr>
+      <tr><td><b>編譯</b></td><td><code>torch.compile()</code>（Dynamo、Inductor、Triton）</td><td>把 op 融合起來，加快單一 GPU 的執行</td></tr>
+      <tr><td><b>Inference／匯出</b></td><td>ONNX 匯出、<code>torch.jit</code>（舊）</td><td>把模型部署到 production（C++、server）</td></tr>
+      <tr><td><b>擴充（多 GPU）</b></td><td>DDP、FSDP、<code>torchrun</code></td><td>用多張 GPU 或多個 node 訓練</td></tr>
+      <tr><td><b>高階函式庫</b></td><td>Hugging Face <code>accelerate</code>、PyTorch Lightning</td><td>把上面這一整套包起來，用起來更簡單</td></tr>
+    </table>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean 初體驗｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · Lean 初體驗">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+  /* this deck only */
+  .body>pre,.stack>pre{flex:none}
+  pre.out{border-left-color:var(--blue);background:var(--blue-bg)}
+  pre.err{border-left-color:var(--rose);background:var(--rose-bg)}
+  h2 .tag{font-size:34px;padding:2px 24px;margin-right:14px;vertical-align:.14em}
+  .tag.run{font-size:28px;padding:8px 28px;text-decoration:none}
+  table.goals td{vertical-align:middle;padding-top:12px;padding-bottom:12px}
+  table.goals td:first-child{white-space:nowrap;width:400px}
+  table.goals code{background:none;padding:0;color:var(--ink)}
+  table.goals .goal{display:inline-block;background:var(--amber-bg);border-radius:10px;padding:2px 18px;margin-right:14px}
+  .check{display:grid;grid-template-columns:70px 1fr;gap:30px;align-items:center}
+  .check svg{width:70px;height:70px}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>Lean 初體驗</h1>
+  <p class="sub">電腦能檢查的證明</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="296" y="96" width="290" height="400" rx="18" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M372 166h150" stroke="#142b28" stroke-width="9" stroke-linecap="round" opacity=".8"/><path class="a-draw" pathLength="1" style="--d:0.4s" d="M322 164l11.4 12.35 22.8 -26.6" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M372 228h176" stroke="#142b28" stroke-width="9" stroke-linecap="round" opacity=".8"/><path class="a-draw" pathLength="1" style="--d:0.75s" d="M322 226l11.4 12.35 22.8 -26.6" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M372 290h120" stroke="#142b28" stroke-width="9" stroke-linecap="round" opacity=".8"/><path class="a-draw" pathLength="1" style="--d:1.1s" d="M322 288l11.4 12.35 22.8 -26.6" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M372 352h164" stroke="#142b28" stroke-width="9" stroke-linecap="round" opacity=".8"/><path class="a-draw" pathLength="1" style="--d:1.45s" d="M322 350l11.4 12.35 22.8 -26.6" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-pop" style="--d:2s"><g transform="rotate(-12 480 438)"><rect x="396" y="406" width="172" height="62" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="7"/><text x="482" y="450" font-size="36" fill="#087d66" text-anchor="middle" font-weight="800">已證明</text></g></g>
+    <ellipse cx="180" cy="576" rx="150" ry="16" fill="#eaf6f1"/>
+    <path d="M134 510v58M218 510v58" stroke="#142b28" stroke-width="13" stroke-linecap="round"/>
+    <path d="M176 262v-44" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><circle cx="176" cy="206" r="15" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="76" y="262" width="200" height="150" rx="40" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="98" y="286" width="156" height="100" rx="28" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#142b28"><ellipse cx="149.4" cy="328" rx="7.6" ry="10.45"/><ellipse cx="202.6" cy="328" rx="7.6" ry="10.45"/></g>
+    <g fill="#f2c9cf"><circle cx="128.5" cy="347" r="8.55"/><circle cx="223.5" cy="347" r="8.55"/></g>
+    <path d="M157 348.9q19 19 38 0" fill="none" stroke="#142b28" stroke-width="5.7" stroke-linecap="round"/>
+    <rect x="96" y="412" width="160" height="104" rx="24" fill="#edf4fc" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="176" y="478" font-size="56" fill="#1d5fae" text-anchor="middle" font-weight="700">⊢</text>
+    <path d="M96 446q-46 14 -40 58" fill="none" stroke="#142b28" stroke-width="12" stroke-linecap="round"/>
+    <g class="a-bob"><path d="M256 450q50 8 66 -34" fill="none" stroke="#142b28" stroke-width="12" stroke-linecap="round"/><path d="M322 416l24 -40" stroke="#142b28" stroke-width="14" stroke-linecap="round"/><circle cx="366" cy="340" r="42" fill="#eaf6f1" fill-opacity=".55" stroke="#142b28" stroke-width="9"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">動機</p>
+  <h2>為什麼現在需要檢查證明的工具？</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr">
+      <ul>
+        <li>AI 寫得出又長、又有說服力，但是<b class="rose">錯的</b>數學論證。</li>
+        <li>SymPy、Z3 和模擬給的是<b>證據</b>，或只能證明特定種類的敘述。</li>
+        <li><a href="https://lean-lang.org">Lean</a> 照邏輯規則，檢查證明的<b class="green">每一步</b>。</li>
+      </ul>
+      <figure>
+        <svg viewBox="-3 -3 766 476" role="img" aria-label="一段很長的論證，有一步是錯的，被檢查工具標了出來">
+        <rect x="0" y="0" width="760" height="470" rx="18" fill="#ffffff" stroke="#dbe8e2" stroke-width="4"/>
+        <g class="a-fade" style="--d:0.20s"><text x="110" y="76" font-size="30" fill="#142b28" text-anchor="start" font-weight="550">設 n 是自然數。</text></g>
+        <g class="a-fade" style="--d:0.65s"><text x="110" y="164" font-size="30" fill="#142b28" text-anchor="start" font-weight="550">那麼 n² ≥ n。</text></g>
+        <g class="a-fade" style="--d:1.10s"><text x="110" y="252" font-size="30" fill="#142b28" text-anchor="start" font-weight="550">顯然，n² ≥ n + 1。</text></g>
+        <g class="a-fade" style="--d:1.55s"><text x="110" y="340" font-size="30" fill="#142b28" text-anchor="start" font-weight="550">所以對所有 n 都成立。</text></g>
+        <path class="a-draw" pathLength="1" style="--d:0.5s" d="M38 68l13.2 14.3 26.4 -30.8" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="a-draw" pathLength="1" style="--d:0.95s" d="M38 156l13.2 14.3 26.4 -30.8" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="a-pop" style="--d:1.6s"><rect x="96" y="210" width="380" height="64" rx="12" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="110" y="252" font-size="30" fill="#b3364a" text-anchor="start" font-weight="700">顯然，n² ≥ n + 1。</text><path d="M42 226l34 34M76 226l-34 34" stroke="#b3364a" stroke-width="9" stroke-linecap="round"/><text x="500" y="252" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">試試 n = 0</text></g>
+        <g class="a-fade" style="--d:2s"><text x="380" y="430" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">不接受：有一步沒有證明</text></g>
+      </svg>
+      </figure>
+    </div>
+    <div class="callout">接受 = 證明了：沒有偷藏的假設，也沒有「顯然」。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">動機</p>
+  <h2>人和 AI 都已經在用 Lean 寫證明</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr">
+      <div class="stack">
+        <div class="card blue"><h4>會證明的 AI</h4><p>會寫 Lean 證明的模型，已經有數奧題目的水準。</p></div>
+        <div class="card green"><h4>數學研究</h4><p>寫進 Lean 函式庫 <a href="https://leanprover-community.github.io/mathlib4_docs/">Mathlib</a>：<b>250,000+</b> 個定理。</p></div>
+      </div>
+      <figure>
+        <svg viewBox="-3 -3 706 506" role="img" aria-label="書架上放滿了定理">
+        <rect class="a-rise" style="--d:0.03s" x="30" y="33" width="30" height="103" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.06s" x="63" y="22" width="40" height="114" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.10s" x="106" y="48" width="26" height="88" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.12s" x="135" y="17" width="40" height="119" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.16s" x="178" y="38" width="26" height="98" rx="5" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.19s" x="207" y="35" width="34" height="101" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.23s" x="244" y="36" width="26" height="100" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.25s" x="273" y="36" width="26" height="100" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.28s" x="302" y="42" width="30" height="94" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.31s" x="335" y="29" width="34" height="107" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.34s" x="372" y="28" width="34" height="108" rx="5" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.38s" x="409" y="41" width="30" height="95" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.41s" x="442" y="35" width="40" height="101" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.45s" x="485" y="52" width="34" height="84" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.48s" x="522" y="20" width="34" height="116" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.52s" x="559" y="25" width="40" height="111" rx="5" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.56s" x="602" y="25" width="34" height="111" rx="5" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.28s" x="30" y="196" width="34" height="86" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.31s" x="67" y="169" width="26" height="113" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.34s" x="96" y="177" width="40" height="105" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.38s" x="139" y="194" width="30" height="88" rx="5" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.41s" x="172" y="170" width="30" height="112" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.44s" x="205" y="176" width="30" height="106" rx="5" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.47s" x="238" y="163" width="34" height="119" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.50s" x="275" y="192" width="34" height="90" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.54s" x="312" y="181" width="30" height="101" rx="5" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.57s" x="345" y="191" width="30" height="91" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.60s" x="378" y="180" width="30" height="102" rx="5" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.63s" x="411" y="196" width="26" height="86" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.66s" x="440" y="180" width="26" height="102" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.68s" x="469" y="178" width="26" height="104" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.71s" x="498" y="189" width="34" height="93" rx="5" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.74s" x="535" y="180" width="26" height="102" rx="5" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.77s" x="564" y="170" width="30" height="112" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.80s" x="597" y="182" width="30" height="100" rx="5" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.83s" x="630" y="177" width="30" height="105" rx="5" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.53s" x="30" y="321" width="26" height="107" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.55s" x="59" y="334" width="40" height="94" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.59s" x="102" y="326" width="34" height="102" rx="5" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.63s" x="139" y="316" width="26" height="112" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.66s" x="168" y="331" width="40" height="97" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.69s" x="211" y="341" width="26" height="87" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.72s" x="240" y="306" width="30" height="122" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.75s" x="273" y="310" width="26" height="118" rx="5" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.78s" x="302" y="324" width="30" height="104" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.81s" x="335" y="311" width="26" height="117" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.84s" x="364" y="332" width="40" height="96" rx="5" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.88s" x="407" y="329" width="30" height="99" rx="5" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.91s" x="440" y="313" width="40" height="115" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.95s" x="483" y="318" width="30" height="110" rx="5" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <rect class="a-rise" style="--d:0.98s" x="516" y="317" width="30" height="111" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect class="a-rise" style="--d:1.01s" x="549" y="332" width="40" height="96" rx="5" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <rect class="a-rise" style="--d:1.05s" x="592" y="328" width="26" height="100" rx="5" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect class="a-rise" style="--d:1.07s" x="621" y="311" width="30" height="117" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="10" y="138" width="680" height="14" rx="6" fill="#d9b98a"/>
+        <rect x="10" y="284" width="680" height="14" rx="6" fill="#d9b98a"/>
+        <rect x="10" y="430" width="680" height="14" rx="6" fill="#d9b98a"/>
+        <text x="350" y="490" font-size="32" fill="#087d66" text-anchor="middle" font-weight="750">Mathlib</text>
+      </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">工具</p>
+  <h2>不用安裝就能試</h2>
+  <div class="body">
+    <table>
+      <tr><td><b><a href="https://live.lean-lang.org">live.lean-lang.org</a></b></td><td>在瀏覽器裡用 Lean + Mathlib：這份投影片的 <span class="tag run">▶ 執行</span> 都會開到這裡</td></tr>
+      <tr><td><b><a href="https://adam.math.hhu.de/#/g/leanprover-community/nng4">The Natural Number Game</a></b></td><td>玩遊戲學 Lean：從零開始，證明 <code>+</code> 和 <code>×</code> 的性質</td></tr>
+      <tr><td><b><a href="https://leanprover-community.github.io/mathematics_in_lean/">Mathematics in Lean</a></b></td><td>標準教材，想多學一點時看這個</td></tr>
+    </table>
+    <p class="row"><span class="tag">Notebook</span> <a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/03-Lean-Taste.ipynb">10-math-tools/03-Lean-Taste</a> <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/03-Lean-Taste.ipynb">在 Colab 開啟</a></p>
+    <p class="muted small">這份投影片裡的輸出和錯誤訊息，來自 Lean v4.36.0。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>程式和證明</h1>
+  <p class="sub">用同一個語言寫</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/03-Lean-Taste.ipynb">10-math-tools/03-Lean-Taste.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M320 150V500" stroke="#142b28" stroke-width="10" stroke-linecap="round"/><path d="M230 560q90 -90 180 0z" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="320" cy="150" r="20" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M110 200H530" stroke="#142b28" stroke-width="12" stroke-linecap="round"/>
+    <path d="M150 200L80 360M150 200L220 360M490 200L420 360M490 200L560 360" stroke="#142b28" stroke-width="5"/>
+    <path d="M66 360h168q-14 64 -84 64t-84 -64z" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M406 360h168q-14 64 -84 64t-84 -64z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:.3s"><rect x="88" y="284" width="124" height="74" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="150" y="334" font-size="38" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">def</text></g>
+    <g class="a-pop" style="--d:.6s"><rect x="414" y="284" width="152" height="74" rx="12" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="490" y="332" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">theorem</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">程式</p>
+  <h2>Lean 是程式語言……</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr">
+      <div class="stack">
+        <pre><code><span class="hljs-keyword">def</span><span class="hljs-title"> </span><span class="hljs-title">fib</span> : <span class="hljs-type">Nat</span> → <span class="hljs-type">Nat</span>
+  | <span class="hljs-number">0</span> =&gt; <span class="hljs-number">0</span>
+  | <span class="hljs-number">1</span> =&gt; <span class="hljs-number">1</span>
+  | n + <span class="hljs-number">2</span> =&gt; fib n + fib (n + <span class="hljs-number">1</span>)
+
+<span class="hljs-meta">#eval</span> (List.range <span class="hljs-number">15</span>).map fib</code></pre>
+        <p><a class="tag run" href="https://live.lean-lang.org/#project=mathlib-stable&amp;code=def%20fib%20%3A%20Nat%20%E2%86%92%20Nat%0A%20%20%7C%200%20%3D%3E%200%0A%20%20%7C%201%20%3D%3E%201%0A%20%20%7C%20n%20%2B%202%20%3D%3E%20fib%20n%20%2B%20fib%20%28n%20%2B%201%29%0A%0A%23eval%20%28List.range%2015%29.map%20fib%0A">▶ 在瀏覽器執行</a></p>
+      </div>
+      <canvas data-demo="fib" width="860" height="540"></canvas>
+    </div>
+    <pre class="out"><code>[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377]</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">證明</p>
+  <h2>……也能檢查證明</h2>
+  <div class="body">
+    <pre><code><span class="hljs-keyword">theorem</span><span class="hljs-title"> </span><span class="hljs-title">two_add_two</span> : <span class="hljs-number">2</span> + <span class="hljs-number">2</span> = <span class="hljs-number">4</span> := <span class="hljs-built_in">rfl</span>
+
+<span class="hljs-keyword">example</span> (a b : <span class="hljs-type">Nat</span>) : a + b = b + a := Nat.add_comm a b
+
+<span class="hljs-keyword">example</span> (x y : <span class="hljs-type">Nat</span>) (h : x &lt; y) : x + <span class="hljs-number">1</span> ≤ y := <span class="hljs-keyword">by</span> <span class="hljs-built_in">omega</span>
+
+<span class="hljs-keyword">example</span> : <span class="hljs-number">2</span> ^ <span class="hljs-number">10</span> = <span class="hljs-number">1024</span> := <span class="hljs-keyword">by</span> <span class="hljs-built_in">decide</span></code></pre>
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr">
+      <p><a class="tag run" href="https://live.lean-lang.org/#project=mathlib-stable&amp;code=theorem%20two_add_two%20%3A%202%20%2B%202%20%3D%204%20%3A%3D%20rfl%0A%0Aexample%20%28a%20b%20%3A%20Nat%29%20%3A%20a%20%2B%20b%20%3D%20b%20%2B%20a%20%3A%3D%20Nat.add_comm%20a%20b%0A%0Aexample%20%28x%20y%20%3A%20Nat%29%20%28h%20%3A%20x%20%3C%20y%29%20%3A%20x%20%2B%201%20%E2%89%A4%20y%20%3A%3D%20by%20omega%0A%0Aexample%20%3A%202%20%5E%2010%20%3D%201024%20%3A%3D%20by%20decide%0A">▶ 在瀏覽器執行</a></p>
+      <p>沒有錯誤訊息：四個都<b class="green">接受</b>了。</p>
+    </div>
+    <div class="callout">定理的寫法就像函數定義。Lean 檢查定理，就像編譯器檢查型別。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">證明</p>
+  <h2>怎麼讀 Lean 的定理</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1702 406" role="img" aria-label="Lean 定理的名稱、假設、敘述和證明">
+        <text x="70" y="214" font-size="46" fill="#8a2fa8" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">example</text>
+        <g class="a-pop" style="--d:0.1s"><rect x="310" y="150" width="560" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/>
+        <text x="590" y="212.25" font-size="35" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">(x y : Nat) (h : x &lt; y)</text></g>
+        <g class="a-pop" style="--d:0.5s"><rect x="940" y="150" width="240" height="100" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/>
+        <text x="1060" y="212.25" font-size="35" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">x + 1 ≤ y</text></g>
+        <g class="a-pop" style="--d:0.9s"><rect x="1290" y="150" width="290" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <text x="1435" y="212.25" font-size="35" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">by omega</text></g>
+        <text x="905" y="214" font-size="50" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">:</text>
+        <text x="1234" y="214" font-size="46" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">:=</text>
+        <text x="590" y="60" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700">已知</text>
+        <text x="590" y="100" font-size="27" fill="#56716a" text-anchor="middle" font-weight="500">兩個數，和一個假設 h</text>
+        <path d="M590 112 L590.0 129.0" fill="none" stroke="#1d5fae" stroke-width="4"/><polygon points="590.0,144.0 581.4,129.0 598.6,129.0" fill="#1d5fae"/>
+        <text x="1060" y="344" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="700">敘述</text>
+        <text x="1060" y="384" font-size="27" fill="#56716a" text-anchor="middle" font-weight="500">你要主張什麼</text>
+        <path d="M1060 304 L1060.0 273.0" fill="none" stroke="#a85a00" stroke-width="4"/><polygon points="1060.0,258.0 1068.6,273.0 1051.4,273.0" fill="#a85a00"/>
+        <text x="1435" y="60" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">證明</text>
+        <text x="1435" y="100" font-size="27" fill="#56716a" text-anchor="middle" font-weight="500">Lean 檢查這裡</text>
+        <path d="M1435 112 L1435.0 129.0" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="1435.0,144.0 1426.4,129.0 1443.6,129.0" fill="#087d66"/>
+      </svg>
+    </figure>
+    <div class="cols">
+      <div class="card amber"><h4>在 <code>:</code> 和 <code>:=</code> 之間</h4><p>這是敘述。這部分<b>你</b>要自己讀。</p></div>
+      <div class="card green"><h4>在 <code>:=</code> 後面</h4><p>這是證明。這部分 <b>Lean</b> 會讀。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">證明</p>
+  <h2>四種證明的方法</h2>
+  <div class="body">
+    <table>
+      <tr><th>敘述</th><th>證明</th><th>意思</th></tr>
+      <tr><td><code>2 + 2 = 4</code></td><td><code>rfl</code></td><td>兩邊計算出來的值一樣</td></tr>
+      <tr><td><code>a + b = b + a</code></td><td><code>Nat.add_comm a b</code></td><td>用函式庫裡的定理</td></tr>
+      <tr><td><code>x + 1 ≤ y</code>，已知 <code>x &lt; y</code></td><td><code>by omega</code></td><td>一種 <em>tactic</em>：自動判斷整數的線性算術</td></tr>
+      <tr><td><code>2 ^ 10 = 1024</code></td><td><code>by decide</code></td><td>一種 tactic：用計算來檢查有限的事實</td></tr>
+    </table>
+    <div class="callout"><em>Tactic</em> 是一個小程式，幫你把證明組出來。組出來的東西，Lean 還是會檢查。</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>用歸納法證明</h1>
+  <p class="sub">兩個小證明，解決無限多種情況</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/03-Lean-Taste.ipynb">10-math-tools/03-Lean-Taste.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M30 524H620" stroke="#142b28" stroke-width="8" stroke-linecap="round"/>
+    <g transform="translate(130 520) rotate(33.0) translate(-70 -230)"><rect width="70" height="230" rx="14" fill="#f2c9cf" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 116h46" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><g fill="#142b28"><ellipse cx="20.44" cy="52" rx="4.16" ry="5.72"/><ellipse cx="49.56" cy="52" rx="4.16" ry="5.72"/></g>
+    <g fill="#f2c9cf"><circle cx="9" cy="62.4" r="4.68"/><circle cx="61" cy="62.4" r="4.68"/></g>
+    <path d="M24.6 63.44q10.4 10.4 20.8 0" fill="none" stroke="#142b28" stroke-width="3.12" stroke-linecap="round"/><text x="35" y="184" font-size="38" fill="#142b28" text-anchor="middle" font-weight="750">0</text></g>
+    <g transform="translate(248 520) rotate(23.4) translate(-70 -230)"><rect width="70" height="230" rx="14" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 116h46" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><g fill="#142b28"><ellipse cx="20.44" cy="52" rx="4.16" ry="5.72"/><ellipse cx="49.56" cy="52" rx="4.16" ry="5.72"/></g>
+    <g fill="#f2c9cf"><circle cx="9" cy="62.4" r="4.68"/><circle cx="61" cy="62.4" r="4.68"/></g>
+    <path d="M24.6 63.44q10.4 10.4 20.8 0" fill="none" stroke="#142b28" stroke-width="3.12" stroke-linecap="round"/><text x="35" y="184" font-size="38" fill="#142b28" text-anchor="middle" font-weight="750">1</text></g>
+    <g transform="translate(366 520) rotate(12.0) translate(-70 -230)"><rect width="70" height="230" rx="14" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 116h46" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><g fill="#142b28"><ellipse cx="20.44" cy="52" rx="4.16" ry="5.72"/><ellipse cx="49.56" cy="52" rx="4.16" ry="5.72"/></g>
+    <g fill="#f2c9cf"><circle cx="9" cy="62.4" r="4.68"/><circle cx="61" cy="62.4" r="4.68"/></g>
+    <path d="M24.6 63.44q10.4 10.4 20.8 0" fill="none" stroke="#142b28" stroke-width="3.12" stroke-linecap="round"/><text x="35" y="184" font-size="38" fill="#142b28" text-anchor="middle" font-weight="750">2</text></g>
+    <g transform="translate(484 520) rotate(0.0) translate(-70 -230)"><rect width="70" height="230" rx="14" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 116h46" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><g fill="#142b28"><ellipse cx="20.44" cy="52" rx="4.16" ry="5.72"/><ellipse cx="49.56" cy="52" rx="4.16" ry="5.72"/></g>
+    <g fill="#f2c9cf"><circle cx="9" cy="62.4" r="4.68"/><circle cx="61" cy="62.4" r="4.68"/></g>
+    <path d="M26.68 67.6h16.64" fill="none" stroke="#142b28" stroke-width="3.12" stroke-linecap="round"/><text x="35" y="184" font-size="38" fill="#142b28" text-anchor="middle" font-weight="750">k</text></g>
+    <g transform="translate(602 520) rotate(0.0) translate(-70 -230)"><rect width="70" height="230" rx="14" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 116h46" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><g fill="#142b28"><ellipse cx="20.44" cy="52" rx="4.16" ry="5.72"/><ellipse cx="49.56" cy="52" rx="4.16" ry="5.72"/></g>
+    <g fill="#f2c9cf"><circle cx="9" cy="62.4" r="4.68"/><circle cx="61" cy="62.4" r="4.68"/></g>
+    <path d="M26.68 67.6h16.64" fill="none" stroke="#142b28" stroke-width="3.12" stroke-linecap="round"/><text x="35" y="184" font-size="27" fill="#142b28" text-anchor="middle" font-weight="750">k+1</text></g>
+    <g class="a-bob"><path d="M70 318q10 -62 74 -64" fill="none" stroke="#b3364a" stroke-width="9" stroke-linecap="round"/><path d="M126 236l22 17 -20 20" fill="none" stroke="#b3364a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">歸納法</p>
+  <h2>一排骨牌</h2>
+  <div class="body fill">
+    <canvas data-demo="dominoes" width="1696" height="470"></canvas>
+    <div class="cols">
+      <div class="card rose"><h4><code>zero</code>：第一張倒下</h4><p>證明 \(n = 0\) 時成立。</p></div>
+      <div class="card blue"><h4><code>succ k ih</code>：每一張都推倒下一張</h4><p>假設 \(k\) 時成立，就是 <code>ih</code>，證明 \(k + 1\) 也成立。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">歸納法</p>
+  <h2>我們想證明什麼</h2>
+  <div class="body fill">
+    <canvas data-demo="stairs" width="1696" height="540"></canvas>
+    <div class="big center">\[2 \cdot (1 + 2 + \cdots + n) = n\,(n + 1)\]</div>
+    <p class="center muted">看圖就相信 \(n = 6\) 是對的。Lean 要的是每一個 \(n\)。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">歸納法</p>
+  <h2>同一個證明，用 Lean 寫</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr">
+      <pre class="s"><code><span class="hljs-comment">-- 2 * (1 + 2 + ... + n) = n * (n + 1)</span>
+<span class="hljs-keyword">def</span><span class="hljs-title"> </span><span class="hljs-title">sumTo</span> : <span class="hljs-type">Nat</span> → <span class="hljs-type">Nat</span>
+  | <span class="hljs-number">0</span> =&gt; <span class="hljs-number">0</span>
+  | n + <span class="hljs-number">1</span> =&gt; sumTo n + (n + <span class="hljs-number">1</span>)
+
+<span class="hljs-keyword">theorem</span><span class="hljs-title"> </span><span class="hljs-title">sumTo_formula</span> (n : <span class="hljs-type">Nat</span>) : <span class="hljs-number">2</span> * sumTo n = n * (n + <span class="hljs-number">1</span>) := <span class="hljs-keyword">by</span>
+  <span class="hljs-keyword">induction</span> n <span class="hljs-keyword">with</span>
+  | zero =&gt; <span class="hljs-built_in">rfl</span>
+  | succ k ih =&gt;
+    <span class="hljs-built_in">simp</span> <span class="hljs-built_in">only</span> [sumTo]
+    <span class="hljs-built_in">grind</span></code></pre>
+      <div class="stack">
+        <div class="card amber"><p><code>sumTo</code> 定義總和</p></div>
+        <div class="card rose"><p><code>zero</code>：起始的情況</p></div>
+        <div class="card blue"><p><code>succ k ih</code>：歸納步驟，<br><code>ih</code> 是歸納假設<br>\(2 \cdot \text{sumTo}(k) = k(k+1)\)</p></div>
+      </div>
+    </div>
+    <p><a class="tag run" href="https://live.lean-lang.org/#project=mathlib-stable&amp;code=--%202%20%2A%20%281%20%2B%202%20%2B%20...%20%2B%20n%29%20%3D%20n%20%2A%20%28n%20%2B%201%29%0Adef%20sumTo%20%3A%20Nat%20%E2%86%92%20Nat%0A%20%20%7C%200%20%3D%3E%200%0A%20%20%7C%20n%20%2B%201%20%3D%3E%20sumTo%20n%20%2B%20%28n%20%2B%201%29%0A%0Atheorem%20sumTo_formula%20%28n%20%3A%20Nat%29%20%3A%202%20%2A%20sumTo%20n%20%3D%20n%20%2A%20%28n%20%2B%201%29%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20rfl%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20simp%20only%20%5BsumTo%5D%0A%20%20%20%20grind%0A%0A%23print%20axioms%20sumTo_formula%0A">▶ 在瀏覽器執行</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">歸納法</p>
+  <h2>一行一行看，還剩什麼要證明</h2>
+  <div class="body fill">
+    <table class="goals">
+      <tr><th>你寫的</th><th>你知道的，和目標 <code>⊢</code></th></tr>
+      <tr><td><code>induction n with</code></td><td><div class="ctx"><code>n : Nat</code></div><div class="goal"><code>⊢ 2 * sumTo n = n * (n + 1)</code></div></td></tr>
+      <tr data-step="1"><td><code>| zero =&gt; rfl</code></td><td><div class="goal"><code>⊢ 2 * sumTo 0 = 0 * (0 + 1)</code></div> <span class="green"><b>兩邊都是 0。完成。</b></span></td></tr>
+      <tr data-step="2"><td><code>| succ k ih =&gt;</code></td><td><div class="ctx"><code>ih : 2 * sumTo k = k * (k + 1)</code></div><div class="goal"><code>⊢ 2 * sumTo (k + 1) = (k + 1) * (k + 1 + 1)</code></div></td></tr>
+      <tr data-step="3"><td><code>simp only [sumTo]</code></td><td><div class="goal"><code>⊢ 2 * (sumTo k + (k + 1)) = (k + 1) * (k + 1 + 1)</code></div></td></tr>
+      <tr data-step="4"><td><code>grind</code></td><td>用 <code>ih</code> 做代數：\(k(k+1) + 2(k+1) = (k+1)(k+2)\)。<b class="green">完成。</b></td></tr>
+    </table>
+    <p class="src">目標是照 sumTo 的定義手寫的。在網頁編輯器裡，把游標放在某一行，就能看到 Lean 顯示的版本。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">歸納法</p>
+  <h2>這個證明靠的是什麼？</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.5fr">
+      <pre><code><span class="hljs-meta">#print axioms</span> sumTo_formula</code></pre>
+      <pre class="out"><code>'sumTo_formula' depends on axioms:
+[propext, Classical.choice, Quot.sound]</code></pre>
+    </div>
+    <div class="cols" style="--n:3">
+      <div class="card"><h4><code>propext</code></h4><p>等價的命題就相等。</p></div>
+      <div class="card"><h4><code>Classical.choice</code></h4><p>從非空型別可以挑一個元素。</p></div>
+      <div class="card"><h4><code>Quot.sound</code></h4><p>相關的元素在商集裡相等。</p></div>
+    </div>
+    <div class="callout">這三個是 Lean 數學的標準公理。<code>grind</code> 組合了很多推理步驟，但不用多相信什麼。</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>這個證明<br>能相信嗎？</h1>
+  <p class="sub">什麼是 Lean 抓得到的，什麼只有你抓得到</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/03-Lean-Taste.ipynb">10-math-tools/03-Lean-Taste.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="320" cy="586" rx="230" ry="16" fill="#f1f6f4"/>
+    <rect x="300" y="120" width="250" height="330" rx="16" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M336 180h150" stroke="#142b28" stroke-width="8" stroke-linecap="round" opacity=".75"/><path d="M336 228h176" stroke="#142b28" stroke-width="8" stroke-linecap="round" opacity=".75"/><path d="M336 372h140" stroke="#142b28" stroke-width="8" stroke-linecap="round" opacity=".75"/>
+    <ellipse cx="424" cy="300" rx="64" ry="34" fill="#142b28"/><ellipse cx="424" cy="307" rx="54" ry="25" fill="#3c524e"/>
+    <text x="446" y="428" font-size="36" fill="#b3364a" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">sorry</text>
+    <path d="M150 512v64M224 512v64" stroke="#142b28" stroke-width="13" stroke-linecap="round"/>
+    <rect x="96" y="330" width="184" height="186" rx="56" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#142b28"><ellipse cx="160" cy="410" rx="8" ry="11"/><ellipse cx="216" cy="410" rx="8" ry="11"/></g>
+    <g fill="#f2c9cf"><circle cx="138" cy="430" r="9"/><circle cx="238" cy="430" r="9"/></g>
+    <path d="M170 444q18 -16 36 0" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <path d="M84 342q104 -34 208 0" fill="none" stroke="#142b28" stroke-width="16" stroke-linecap="round"/><path d="M120 326q6 -92 68 -92t68 92q-68 -20 -136 0z" fill="#c7a77a" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="a-bob"><path d="M276 452q40 6 60 -40" fill="none" stroke="#142b28" stroke-width="12" stroke-linecap="round"/><path d="M336 412l22 -34" stroke="#142b28" stroke-width="13" stroke-linecap="round"/><circle cx="394" cy="320" r="66" fill="#c6dcf3" fill-opacity=".35" stroke="#142b28" stroke-width="10"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">信任</p>
+  <h2>Lean 不接受什麼</h2>
+  <div class="body">
+    <pre class="l"><code><span class="hljs-keyword">example</span> : <span class="hljs-number">2</span> + <span class="hljs-number">2</span> = <span class="hljs-number">5</span> := <span class="hljs-keyword">by</span> <span class="hljs-built_in">decide</span></code></pre>
+    <pre class="err out"><code>Tactic `decide` proved that the proposition
+  2 + 2 = 5
+is false</code></pre>
+    <p><a class="tag run" href="https://live.lean-lang.org/#project=mathlib-stable&amp;code=example%20%3A%202%20%2B%202%20%3D%205%20%3A%3D%20by%20decide%0A">▶ 在瀏覽器執行</a></p>
+    <div class="callout rose">沒有證明，就沒有定理：這個檔案編譯不過。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">信任</p>
+  <h2><code>sorry</code>：證明裡的洞</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <div class="stack">
+        <pre><code><span class="hljs-keyword">theorem</span><span class="hljs-title"> </span><span class="hljs-title">cheat</span> (n : <span class="hljs-type">Nat</span>) : n * n ≥ n + <span class="hljs-number">1</span> := <span class="hljs-keyword">by</span>
+  <b class="rose">sorry</b>
+
+<span class="hljs-meta">#print axioms</span> cheat</code></pre>
+        <p><a class="tag run" href="https://live.lean-lang.org/#project=mathlib-stable&amp;code=theorem%20cheat%20%28n%20%3A%20Nat%29%20%3A%20n%20%2A%20n%20%E2%89%A5%20n%20%2B%201%20%3A%3D%20by%0A%20%20sorry%0A%0A%23print%20axioms%20cheat%0A">▶ 在瀏覽器執行</a></p>
+      </div>
+      <div class="stack">
+        <div class="card amber"><h4>Lean 只會警告</h4><p>“declaration uses <code>sorry</code>”</p></div>
+        <div class="card rose"><h4>這個敘述是錯的</h4><p>試試 \(n = 0\)：\(0 \ge 1\) 嗎？還是接受了！</p></div>
+      </div>
+    </div>
+    <pre class="out"><code>'cheat' depends on axioms: [sorryAx]</code></pre>
+    <p class="center">用 <code>#print axioms</code> 就會露餡。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">信任</p>
+  <h2>要讀敘述！</h2>
+  <div class="body fill">
+    <canvas data-demo="subtract" width="1696" height="420"></canvas>
+    <div class="cols">
+      <div class="card blue"><h4>在 <code>Nat</code> 裡，\(3 - 5 = 0\)</h4><p>自然數的減法，減到 0 就停。</p></div>
+      <div class="card rose"><h4>所以 \(n = 0\) 時，\(n - 1 + 1 = n\) 是錯的</h4><p>\(0 - 1\) 是 0，\(0 + 1\) 是 1。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">信任</p>
+  <h2>多一個小小的假設，定理就不一樣了</h2>
+  <div class="body">
+    <pre class="s"><code><span class="hljs-keyword">example</span> : (<span class="hljs-number">3</span> : <span class="hljs-type">Nat</span>) - <span class="hljs-number">5</span> = <span class="hljs-number">0</span> := <span class="hljs-built_in">rfl</span>
+
+<span class="hljs-keyword">example</span> (n : <span class="hljs-type">Nat</span>) : n - <span class="hljs-number">1</span> + <span class="hljs-number">1</span> = n := <span class="hljs-keyword">by</span> <span class="hljs-built_in">omega</span>
+
+<span class="hljs-keyword">example</span> (n : <span class="hljs-type">Nat</span>) (h : n ≥ <span class="hljs-number">1</span>) : n - <span class="hljs-number">1</span> + <span class="hljs-number">1</span> = n := <span class="hljs-keyword">by</span> <span class="hljs-built_in">omega</span></code></pre>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>第 1 個：接受</h4><p>是對的，但你的「−」可能不是這個意思。</p></div>
+      <div class="card rose"><h4>第 2 個：不接受</h4><p>“omega could not prove the goal”</p></div>
+      <div class="card green"><h4>第 3 個：接受</h4><p>有了 <code>h : n ≥ 1</code> 就對了。</p></div>
+    </div>
+    <div class="cols mid" style="grid-template-columns:1fr 3fr">
+      <p><a class="tag run" href="https://live.lean-lang.org/#project=mathlib-stable&amp;code=example%20%3A%20%283%20%3A%20Nat%29%20-%205%20%3D%200%20%3A%3D%20rfl%0A%0Aexample%20%28n%20%3A%20Nat%29%20%3A%20n%20-%201%20%2B%201%20%3D%20n%20%3A%3D%20by%20omega%0A%0Aexample%20%28n%20%3A%20Nat%29%20%28h%20%3A%20n%20%E2%89%A5%201%29%20%3A%20n%20-%201%20%2B%201%20%3D%20n%20%3A%3D%20by%20omega%0A">▶ 執行</a></p>
+      <div class="callout amber">AI 證不出你的定理時，可能會偷偷<b>加一個假設</b>，或<b>改掉敘述</b>。</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">信任</p>
+  <h2>AI 寫的 Lean 證明，檢查這三件事</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card green check"><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="8" y="8" width="64" height="64" rx="14" fill="#fff" stroke="#087d66" stroke-width="6"/><path class="a-draw" pathLength="1" style="--d:0.4s" d="M23 42l12.6 13.65 25.2 -29.4" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>1.</b> 檔案編譯成功，<b>沒有錯誤</b>。</p></div>
+      <div class="card green check" data-step="1"><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="8" y="8" width="64" height="64" rx="14" fill="#fff" stroke="#087d66" stroke-width="6"/><path class="a-draw" pathLength="1" style="--d:0.4s" d="M23 42l12.6 13.65 25.2 -29.4" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>2.</b> <code>#print axioms</code> 只有 <code>propext</code>、<code>Classical.choice</code>、<code>Quot.sound</code>：沒有 <code>sorryAx</code>，也沒有新的 <code>axiom</code>。</p></div>
+      <div class="card amber check" data-step="2"><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="8" y="8" width="64" height="64" rx="14" fill="#fff" stroke="#a85a00" stroke-width="6"/><path class="a-draw" pathLength="1" style="--d:0.4s" d="M23 42l12.6 13.65 25.2 -29.4" fill="none" stroke="#a85a00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>3. 定理的敘述，就是你要的意思。</b></p></div>
+    </div>
+    <p class="muted" data-step="3">網頁編輯器的「Can I Trust This Proof?」按鈕，可以自動做 1 和 2 這類檢查。第 3 項只有你能做。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">信任</p>
+  <div class="body">
+    <div class="cols mid">
+      <p class="statement">Lean 檢查的是證明，<br>不是你的<em>本意</em>。</p>
+      <figure>
+        <svg viewBox="-3 -3 786 566" role="img" aria-label="你的意思是所有的 n，檔案寫的是 n 至少是 1，Lean 接受檔案裡寫的">
+        <path d="M66 188v34M114 188v34" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><rect x="28" y="76" width="124" height="118" rx="40" fill="#fff7e6" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g fill="#142b28"><ellipse cx="66.2" cy="126" rx="6.8" ry="9.35"/><ellipse cx="113.8" cy="126" rx="6.8" ry="9.35"/></g>
+        <g fill="#f2c9cf"><circle cx="47.5" cy="143" r="7.65"/><circle cx="132.5" cy="143" r="7.65"/></g>
+        <path d="M74.7 154.9q15.3 -13.6 30.6 0" fill="none" stroke="#142b28" stroke-width="5.1" stroke-linecap="round"/>
+        <path d="M176 110L214 96V60a22 22 0 0 1 22-22H748a22 22 0 0 1 22 22V178a22 22 0 0 1-22 22H236a22 22 0 0 1-22-22V134Z" fill="#ffffff" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="492" y="94" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="750">你的意思</text>
+        <text x="492" y="154" font-size="32" fill="#142b28" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">n - 1 + 1 = n，對所有 n</text>
+        <g class="a-pop" style="--d:.7s"><path d="M66 458v34M114 458v34" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><rect x="28" y="346" width="124" height="118" rx="40" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g fill="#142b28"><ellipse cx="66.2" cy="396" rx="6.8" ry="9.35"/><ellipse cx="113.8" cy="396" rx="6.8" ry="9.35"/></g>
+        <g fill="#f2c9cf"><circle cx="47.5" cy="413" r="7.65"/><circle cx="132.5" cy="413" r="7.65"/></g>
+        <path d="M73 414.7q17 17 34 0" fill="none" stroke="#142b28" stroke-width="5.1" stroke-linecap="round"/><path d="M176 380L214 366V330a22 22 0 0 1 22-22H748a22 22 0 0 1 22 22V508a22 22 0 0 1-22 22H236a22 22 0 0 1-22-22V404Z" fill="#ffffff" stroke="#087d66" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="492" y="364" font-size="30" fill="#087d66" text-anchor="middle" font-weight="750">檔案寫的</text><text x="492" y="424" font-size="32" fill="#142b28" text-anchor="middle" font-weight="600" style="font-family:var(--mono);white-space:pre;">n - 1 + 1 = n，當 n ≥ 1</text><text x="510" y="492" font-size="32" fill="#087d66" text-anchor="middle" font-weight="750">接受</text><path class="a-draw" pathLength="1" style="--d:1.2s" d="M372 482l13.2 14.3 26.4 -30.8" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>加上 Mathlib</h1>
+  <p class="sub">一整個函式庫的定理，還有會用它們的 tactic</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/03-Lean-Taste.ipynb">10-math-tools/03-Lean-Taste.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="320" cy="560" rx="250" ry="18" fill="#eaf6f1"/>
+    <g class="a-bob"><g transform="translate(180 240) rotate(-18)"><rect x="-46" y="-34" width="92" height="190" rx="14" fill="#c6dcf3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="40" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">ring</text></g></g>
+    <g class="a-bob" style="--d:.5s"><g transform="translate(325 196) rotate(3)"><rect x="-78" y="-34" width="156" height="220" rx="14" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="36" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">linarith</text></g></g>
+    <g class="a-bob" style="--d:1s"><g transform="translate(474 240) rotate(16)"><rect x="-60" y="-34" width="120" height="190" rx="14" fill="#dccff2" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="40" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">exact?</text></g></g>
+    <path d="M236 366q0 -40 40 -40h88q40 0 40 40" fill="none" stroke="#142b28" stroke-width="0"/>
+    <rect x="84" y="362" width="472" height="192" rx="26" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M84 418h472" stroke="#142b28" stroke-width="6"/>
+    <rect x="288" y="398" width="64" height="42" rx="10" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#142b28"><ellipse cx="290.6" cy="484" rx="8.4" ry="11.55"/><ellipse cx="349.4" cy="484" rx="8.4" ry="11.55"/></g>
+    <g fill="#f2c9cf"><circle cx="267.5" cy="505" r="9.45"/><circle cx="372.5" cy="505" r="9.45"/></g>
+    <path d="M299 507.1q21 21 42 0" fill="none" stroke="#142b28" stroke-width="6.3" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mathlib</p>
+  <h2>實數、不等式、無理數</h2>
+  <div class="body">
+    <pre><code><span class="hljs-keyword">import</span> Mathlib
+
+<span class="hljs-keyword">example</span> (a b : <span class="hljs-type">ℝ</span>) : (a + b) ^ <span class="hljs-number">2</span> = a ^ <span class="hljs-number">2</span> + <span class="hljs-number">2</span> * a * b + b ^ <span class="hljs-number">2</span> := <span class="hljs-keyword">by</span> <span class="hljs-built_in">ring</span>
+
+<span class="hljs-keyword">example</span> (x : <span class="hljs-type">ℝ</span>) (h : <span class="hljs-number">0</span> &lt; x) : x / (<span class="hljs-number">1</span> + x) &lt; <span class="hljs-number">1</span> := <span class="hljs-keyword">by</span>
+  <span class="hljs-built_in">rw</span> [div_lt_one (<span class="hljs-keyword">by</span> <span class="hljs-built_in">linarith</span>)]
+  <span class="hljs-built_in">linarith</span>
+
+<span class="hljs-keyword">example</span> : Irrational (Real.sqrt <span class="hljs-number">2</span>) := <span class="hljs-keyword">by</span> <span class="hljs-built_in">exact?</span></code></pre>
+    <div class="cols mid" style="grid-template-columns:1fr 2.4fr">
+      <p><a class="tag run" href="https://live.lean-lang.org/#project=mathlib-stable&amp;code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%3A%20%28a%20%2B%20b%29%20%5E%202%20%3D%20a%20%5E%202%20%2B%202%20%2A%20a%20%2A%20b%20%2B%20b%20%5E%202%20%3A%3D%20by%20ring%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%28h%20%3A%200%20%3C%20x%29%20%3A%20x%20/%20%281%20%2B%20x%29%20%3C%201%20%3A%3D%20by%0A%20%20rw%20%5Bdiv_lt_one%20%28by%20linarith%29%5D%0A%20%20linarith%0A%0Aexample%20%3A%20Irrational%20%28Real.sqrt%202%29%20%3A%3D%20by%20exact%3F%0A">▶ 在瀏覽器執行</a></p>
+      <p><code>exact?</code> 的回答是 <code>Try this: exact irrational_sqrt_two</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mathlib</p>
+  <h2>值得認識的幾個 tactic</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><h3><code>ring</code></h3><p>代數：兩邊多項式相同。</p><p class="muted">\((a+b)^2 = a^2 + 2ab + b^2\)</p></div>
+      <div class="card blue"><h3><code>linarith</code></h3><p>由假設推出線性不等式。</p><p class="muted">\(0 &lt; x \Rightarrow 0 &lt; 1 + x\)</p></div>
+      <div class="card violet"><h3><code>exact?</code></h3><p>在函式庫<b>搜尋</b>合用的定理。</p><p class="muted">\(\sqrt 2\) 是無理數</p></div>
+    </div>
+    <p class="center">還有 <code>norm_num</code> 處理具體的數字，<code>positivity</code> 處理 \(0 &lt; x^2 + 1\) 這種目標。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber">Q</span> 奇數堆成正方形</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <div class="stack">
+        <p>證明前 \(n\) 個奇數的和是 \(n^2\)。把 <code>sorry</code> 換成證明。</p>
+        <pre class="s"><code><span class="hljs-keyword">def</span><span class="hljs-title"> </span><span class="hljs-title">sumOdd</span> : <span class="hljs-type">Nat</span> → <span class="hljs-type">Nat</span>
+  | <span class="hljs-number">0</span> =&gt; <span class="hljs-number">0</span>
+  | n + <span class="hljs-number">1</span> =&gt; sumOdd n + (<span class="hljs-number">2</span> * n + <span class="hljs-number">1</span>)
+
+<span class="hljs-keyword">theorem</span><span class="hljs-title"> </span><span class="hljs-title">sumOdd_eq</span> (n : <span class="hljs-type">Nat</span>) : sumOdd n = n * n := <span class="hljs-keyword">by</span>
+  <b class="rose">sorry</b>
+
+<span class="hljs-meta">#print axioms</span> sumOdd_eq</code></pre>
+        <p class="muted">提示：照著 <code>sumTo_formula</code> 的結構寫。可以請 AI 幫忙，寫完再照清單檢查一遍。</p>
+        <p><a class="tag run" href="https://live.lean-lang.org/#project=mathlib-stable&amp;code=def%20sumOdd%20%3A%20Nat%20%E2%86%92%20Nat%0A%20%20%7C%200%20%3D%3E%200%0A%20%20%7C%20n%20%2B%201%20%3D%3E%20sumOdd%20n%20%2B%20%282%20%2A%20n%20%2B%201%29%0A%0Atheorem%20sumOdd_eq%20%28n%20%3A%20Nat%29%20%3A%20sumOdd%20n%20%3D%20n%20%2A%20n%20%3A%3D%20by%0A%20%20sorry%0A%0A%23print%20axioms%20sumOdd_eq%0A">▶ 在瀏覽器打開練習</a></p>
+      </div>
+      <canvas data-demo="squares" width="700" height="700"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用哪個工具？</p>
+  <h2>SymPy、Z3 還是 Lean？</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>SymPy</th><th>Z3</th><th>Lean</th></tr>
+      <tr><td><b>擅長</b></td><td>計算：化簡、積分、解方程式</td><td>有限或可判定：bit、整數、謎題</td><td>任何數學，只要有人寫出證明</td></tr>
+      <tr><td><b>輸出</b></td><td>一個答案（要相信 SymPy 的演算法）</td><td><code>sat</code> + 例子，或 <code>unsat</code>（= 證明）</td><td>檢查過的證明</td></tr>
+      <tr><td><b>工作量</b></td><td>低</td><td>低到中</td><td>中到高</td></tr>
+    </table>
+    <p class="muted">SymPy 和 Z3 有自己的投影片：<a href="../math-tools/zh.html">用電腦檢查數學</a>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">用哪個工具？</p>
+  <h2>實際上，爬到需要的高度就好</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1702 500" role="img" aria-label="四級階梯，越高越確定：SymPy、數值檢查、Z3 或模擬、Lean">
+        <g class="a-rise" style="--d:0.0s"><rect x="0" y="320" width="412" height="170" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="206" y="382" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="750">SymPy</text>
+        <text x="206" y="432" font-size="30" fill="#142b28" text-anchor="middle" font-weight="550">計算</text></g>
+        <g class="a-rise" style="--d:0.3s"><rect x="428" y="258" width="412" height="232" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="634" y="320" font-size="36" fill="#a85a00" text-anchor="middle" font-weight="750">浮點數</text>
+        <text x="634" y="370" font-size="30" fill="#142b28" text-anchor="middle" font-weight="550">用數值檢查</text></g>
+        <g class="a-rise" style="--d:0.6s"><rect x="856" y="196" width="412" height="294" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="1062" y="258" font-size="36" fill="#6a45b0" text-anchor="middle" font-weight="750">Z3 或模擬</text>
+        <text x="1062" y="308" font-size="30" fill="#142b28" text-anchor="middle" font-weight="550">找找看有沒有</text>
+        <text x="1062" y="346" font-size="30" fill="#142b28" text-anchor="middle" font-weight="550">反例</text></g>
+        <g class="a-rise" style="--d:0.9s"><rect x="1284" y="134" width="412" height="356" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="1490" y="196" font-size="36" fill="#087d66" text-anchor="middle" font-weight="750">Lean</text>
+        <text x="1490" y="246" font-size="30" fill="#142b28" text-anchor="middle" font-weight="550">證明它</text></g>
+        <path d="M992 162v34M1040 162v34" stroke="#142b28" stroke-width="9" stroke-linecap="round"/><rect x="954" y="50" width="124" height="118" rx="40" fill="#f3dba8" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g fill="#142b28"><ellipse cx="992.2" cy="100" rx="6.8" ry="9.35"/><ellipse cx="1039.8" cy="100" rx="6.8" ry="9.35"/></g>
+        <g fill="#f2c9cf"><circle cx="973.5" cy="117" r="7.65"/><circle cx="1058.5" cy="117" r="7.65"/></g>
+        <path d="M999 118.7q17 17 34 0" fill="none" stroke="#142b28" stroke-width="5.1" stroke-linecap="round"/><path d="M1452 128V16" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><path d="M1456 18h92l-24 28 24 28h-92z" fill="#bfe0d3" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </figure>
+    <div class="callout">真的需要完全相信一個證明時，再用 Lean。</div>
+    <p class="small muted">下一步：玩幾關 <a href="https://adam.math.hhu.de/#/g/leanprover-community/nng4">The Natural Number Game</a>。Notebook：<a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/10-math-tools/03-Lean-Taste.ipynb">10-math-tools/03-Lean-Taste.ipynb</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

@@ -1,0 +1,1917 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資訊理論與 Wasserstein GAN｜Deep Generative Model</title>
+<meta name="deck" content="Deep Generative Model · WGAN">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css?v=2">
+<style>
+  /* shared look of the inline diagrams in this deck */
+  svg .t{font-size:30px;font-weight:650;fill:#142b28;text-anchor:middle}
+  svg .c{font-size:25px;fill:#56716a;text-anchor:middle}
+  svg .m{font-family:KaTeX_Math,KaTeX_Main,Georgia,serif;font-style:italic;font-size:42px;fill:#142b28;text-anchor:middle}
+  svg .d{font-family:KaTeX_Main,Georgia,serif;font-style:normal}
+  svg .s{text-anchor:start} svg .e{text-anchor:end}
+  svg .ln{stroke:#56716a;stroke-width:4;fill:none}
+  svg .dash{stroke-dasharray:12 10}
+  svg .g{fill:#eaf6f1;stroke:#087d66;stroke-width:3}
+  svg .b{fill:#edf4fc;stroke:#1d5fae;stroke-width:3}
+  svg .a{fill:#fff7e6;stroke:#a85a00;stroke-width:3}
+  svg .r{fill:#fdf0f1;stroke:#b3364a;stroke-width:3}
+  svg .v{fill:#f4effc;stroke:#6a45b0;stroke-width:3}
+  svg .n{fill:#fff;stroke:#a9beb6;stroke-width:3}
+  svg .B{fill:#1d5fae} svg .R{fill:#b3364a} svg .G{fill:#087d66}
+  /* illustrations */
+  .ill .k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+  .ill .f{fill:none} .ill .h{stroke-width:4} .ill .eye{fill:#142b28}
+  .ill .lb{font-size:56px;font-weight:760;text-anchor:middle;fill:#142b28}
+  .ill .lt{font-size:42px;font-weight:750;text-anchor:middle;fill:#fff}
+  .ill .lm{font-family:var(--mono);font-size:32px;font-weight:700;text-anchor:middle;fill:#142b28}
+  .ill .ls{font-size:26px;font-weight:650;text-anchor:middle;fill:#56716a}
+  /* transport plans */
+  .center th,.center td{text-align:center}
+  table.plan{border-collapse:separate;border-spacing:5px;table-layout:fixed;font-size:36px;text-align:center}
+  table.plan th{border:0;text-align:center;color:var(--muted);font-weight:600;padding:4px}
+  table.plan td{border:0;height:88px;padding:0;vertical-align:middle;border-radius:8px;background:#e9efed;font-weight:650;color:var(--ink)}
+  table.plan.sm{font-size:31px} table.plan.sm td{height:68px}
+  table.plan td.p,table.plan td.q{background:none;color:var(--blue);font-weight:700} table.plan td.q{color:var(--green)}
+  table.plan td.d0{background:#bfe6cc} table.plan td.d1{background:#f7d3a0} table.plan td.d2{background:#f3b3bb}
+  .btn{font:650 30px/1 var(--sans);color:var(--green);background:var(--green-bg);border:3px solid var(--green-line);border-radius:14px;padding:18px 30px;cursor:pointer}
+  .btn:hover{background:#d7eee5}
+  .lawrow .card{padding:14px 20px} .lawrow .katex-display{margin:.1em 0}
+  /* rows of sample pictures */
+  .rowlab{display:grid;grid-auto-rows:1fr;align-items:center;height:325px;font-size:26px;line-height:1.3}
+  .fourlab{display:grid;grid-template-columns:repeat(4,1fr);font-size:28px;line-height:1.3;text-align:center}
+  /* pictures that change in place: the size of one picture, normal and in the overview / print */
+  .smile{--s:436px} .slide.all .smile{--s:130px} .smile .pair{display:flex;gap:16px}
+  .sr4 img{width:486px;height:auto} .slide.all .sr4 img{width:225px}
+  @media print{.slide .smile{--s:130px} .slide .sr4 img{width:225px}}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Deep Generative Model</p>
+  <h1>資訊理論與 Wasserstein GAN</h1>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b><br>陽明交大 · 2024 年 4 月</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path fill="#eaf6f1" d="M0 560H640V600H0Z"/><path class="k f" d="M10 560H630"/>
+    <path class="k" fill="#f2b56b" d="M18 560C60 420 96 330 132 330C170 330 196 430 226 560Z"/><path class="k f h" d="M96 440q14 10 28 0M130 500q14 10 28 0M70 520q14 10 28 0"/>
+    <path class="k f" stroke-dasharray="16 14" d="M430 560C462 470 490 416 520 416C552 416 584 470 616 560"/><path class="k" fill="#f2b56b" d="M452 560C480 520 500 502 522 502C546 502 570 522 594 560Z"/>
+    <path d="M176 232C246 150 420 150 508 330" fill="none" stroke="#087d66" stroke-width="8" stroke-dasharray="4 20" stroke-linecap="round"/><path d="M488 312L510 338L522 304" fill="none" stroke="#087d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-bob"><path class="k" fill="#93b5d8" d="M352 436H470L446 500H382Z"/><path class="k" fill="#f2b56b" d="M362 436C376 398 396 388 412 388C432 388 448 402 460 436Z"/></g><circle class="k" cx="414" cy="530" r="28" fill="#fff"/><circle class="eye" cx="414" cy="530" r="6"/><path class="k f" stroke-width="9" d="M382 500L322 452"/>
+    <g transform="translate(282 372) scale(0.98) rotate(0)">
+      <path class="k f" d="M0 -74V-100"/><circle class="k" cx="0" cy="-108" r="10" fill="#ffd76a"/>
+      <path class="k f" d="M-26 150V190M26 150V190" stroke-width="9"/><path d="M-44 192H-14M14 192H44" stroke="#142b28" stroke-width="14" stroke-linecap="round"/>
+      <path class="k f" stroke-width="10" d="M44 84L54 76"/>
+      <rect class="k" x="-52" y="54" width="104" height="100" rx="26" fill="#bfe0d3"/><rect class="k h" x="-26" y="80" width="52" height="34" rx="8" fill="#fff"/>
+      <rect class="k" x="-74" y="-74" width="148" height="120" rx="38" fill="#bfe0d3"/><rect class="k h" x="-54" y="-48" width="108" height="72" rx="24" fill="#fff"/>
+      <circle class="eye" cx="-16" cy="-18" r="9"/><circle class="eye" cx="32" cy="-18" r="9"/><path class="k f h" d="M-16 14Q0 26 16 14" transform="translate(8 -12)"/>
+    </g>
+    <text x="128" y="306" class="lb" fill="#1d5fae">P</text><text x="522" y="392" class="lb" fill="#087d66">Q</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>兩個分佈差多遠？</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>測量</h4><p>Entropy、KL、JS、Wasserstein distance、f-divergence</p></div>
+      <div class="card blue"><h4>訓練</h4><p>LSGAN、WGAN、gradient penalty、DRAGAN、spectral normalization</p></div>
+      <div class="card violet"><h4>評估與應用</h4><p>IS、FID、precision 和 recall；StyleGAN、few-shot GAN、各種應用</p></div>
+    </div>
+    <div class="cols">
+      <div class="callout">沒學過 GAN 的話，先看這份投影片：<a href="../gan/zh.html">GAN</a></div>
+      <div class="callout blue">比較短的版本：<a href="../../talks/math-in-deep-learning/">基礎數學概念在深度學習的應用</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>資訊理論</h1>
+  <p class="sub">資訊量要怎麼測量？</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path fill="#eaf6f1" d="M20 590H620V620H20Z"/><path class="k f" d="M20 590H620"/>
+    <path class="k f" style="stroke-width:13" d="M360 590V440M360 440L220 330M360 440L490 330M220 330L150 220M220 330L286 220M490 330L426 220M490 330L560 220"/>
+    <g font-size="30" font-weight="700" fill="#56716a" text-anchor="middle"><text x="276" y="410">0</text><text x="446" y="410">1</text></g>
+    <g class="a-bob"><circle class="k" cx="150" cy="196" r="46" fill="#2f9d80"/><circle class="k" cx="286" cy="196" r="46" fill="#93b5d8"/></g><g class="a-bob" style="--d:.8s"><circle class="k" cx="426" cy="196" r="46" fill="#ffd76a"/><circle class="k" cx="560" cy="196" r="46" fill="#e8808f"/></g>
+    <text x="150" y="211" class="lt">a</text><text x="286" y="211" class="lt">b</text><text x="426" y="211" class="lt">c</text><text x="560" y="211" class="lt">d</text>
+    <g transform="translate(150 478) scale(0.72) rotate(0)"><path class="k" fill="#f0a878" d="M-62 -20L-60 -88L-18 -52ZM62 -20L60 -88L18 -52Z"/>
+      <ellipse class="k" cx="0" cy="84" rx="58" ry="62" fill="#f0a878"/><ellipse cx="0" cy="96" rx="32" ry="42" fill="#fff7e6"/>
+      <ellipse class="k" cx="0" cy="-4" rx="70" ry="58" fill="#f0a878"/><circle class="eye" cx="-27" cy="-10" r="9"/><circle class="eye" cx="27" cy="-10" r="9"/><path class="k f h" d="M-18 16Q0 34 18 16"/></g><path class="k f" stroke-width="9" d="M186 516Q224 470 206 414"/><circle class="k" cx="206" cy="402" r="22" fill="#2f9d80"/>
+    <g class="a-pop" style="--d:.5s"><rect class="k" x="236" y="84" width="238" height="58" rx="16" fill="#fff"/><text x="355" y="124" class="lm">00 01 10 11</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資訊理論</p>
+  <h2>一個事件需要幾個 bit？</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4>4 種結果，各 ¼</h4><p class="num blue">2 bits</p><p>00, 01, 10, 11</p></div>
+      <div class="card green"><h4>8 種結果，各 ⅛</h4><p class="num">3 bits</p><p>000, 001, …, 111</p></div>
+      <div class="card amber" data-step="1"><h4>a、b 各 ¼；c、d、e、f 各 ⅛</h4><p class="num amber">2.5 bits</p><p>平均 ½ · 2 + ½ · 3</p></div>
+    </div>
+    <div class="callout" data-step="2">機率 \(p\) 的事件，帶有 \(I=-\log p\) 的資訊量。越少見的事件，資訊量越大。</div>
+    <a class="video" href="https://www.youtube.com/watch?v=YtebGVx-Fxw"><span><b>Entropy (for data science) Clearly Explained!!!</b><br><span class="small muted">StatQuest, YouTube</span></span></a>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資訊理論</p>
+  <h2>每個字母都是從樹根往下走的一條路</h2>
+  <div class="body fill">
+    <figure>
+      <canvas data-demo="tree" width="1120" height="680"></canvas>
+      <figcaption>常出現的字母，編碼比較短。平均長度會趨近 entropy，也就是 2.5 bits；固定長度的編碼要 3 bits。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資訊理論</p>
+  <h2>Entropy 熵</h2>
+  <div class="body">
+    <div class="card green big">\[ H(X)=\sum_i P(x_i)\,I(x_i)=-\sum_i P(x_i)\log_b P(x_i) \]</div>
+    <div class="cols" style="--n:2">
+      <div class="card"><h4>平均的資訊量</h4><p>\[ H(X)=\mathbb{E}[I(X)]=\mathbb{E}[-\log P(X)] \]</p></div>
+      <div class="card amber"><h4>底數 \(b\) 決定單位</h4>
+        <table class="tight"><tr><th>\(b\)</th><th>單位</th><th>一枚公平的硬幣</th></tr><tr><td>2</td><td>bit</td><td>1</td></tr><tr><td>\(e\)</td><td>nat</td><td>\(\ln 2 \approx 0.693\)</td></tr></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資訊理論</p>
+  <h2>Cross entropy</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:700px 1fr">
+      <div class="stack">
+        <div class="card blue">\[ H(p,q)=-\sum_x p(x)\log q(x) \]</div>
+        <ul>
+          <li>預測的機率：\(q\)</li>
+          <li>實際的機率：\(p\)</li>
+        </ul>
+        <table class="tight center"><tr><th></th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th></tr>
+          <tr><td>\(p\)</td><td>¼</td><td>¼</td><td>⅛</td><td>⅛</td><td>⅛</td><td>⅛</td></tr>
+          <tr><td>\(q\)</td><td>⅛</td><td>⅛</td><td>¼</td><td>¼</td><td>⅛</td><td>⅛</td></tr></table>
+        <p>為 \(q\) 設計的編碼，在字母 \(x\) 上要花 \(-\log_2 q(x)\) 個 bit。</p>
+      </div>
+      <figure><canvas data-demo="cross" width="900" height="640"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資訊理論</p>
+  <h2>Kullback–Leibler divergence</h2>
+  <div class="body">
+    <div class="card green big">\[ D_{\mathrm{KL}}(P\,\|\,Q)=-\sum_i P(i)\log\frac{Q(i)}{P(i)}=H(P,Q)-H(P) \]</div>
+    <p>你以為分佈是 \(Q\)，其實是 \(P\)。這樣會浪費幾個 bit？</p>
+    <svg viewBox="0 0 1696 226" style="width:100%;height:226px;flex:none" role="img" aria-label="P 的 entropy 是 2.5 bits，cross entropy 是 2.75 bits，所以浪費 0.25 bits">
+      <g class="a-grow"><rect x="240" y="16" width="1250" height="86" rx="10" class="g"/></g><text x="0" y="72" class="t s">H(P)</text><text x="865" y="72" class="t" style="fill:#087d66">2.50 bits</text>
+      <g class="a-grow" style="--d:.3s"><rect x="240" y="130" width="1250" height="86" rx="10" class="b"/></g><text x="0" y="186" class="t s">H(P, Q)</text><text x="865" y="186" class="t" style="fill:#1d5fae">2.75 bits</text>
+      <g class="a-pop" style="--d:1s"><rect x="1490" y="130" width="125" height="86" rx="10" class="R"/><text x="1552" y="184" class="t" style="fill:#fff">0.25</text><text x="1552" y="112" class="t" style="fill:#b3364a">浪費</text></g>
+    </svg>
+    <div class="callout">\(D_{\mathrm{KL}}(P\,\|\,Q)\ge 0\)，只有 \(P=Q\) 的時候才是 0。而且它不對稱。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資訊理論</p>
+  <h2>Conditional entropy 和 joint entropy</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card blue"><h4>Conditional entropy</h4><p>\[ H(X\,|\,Y)=-\sum_{i,j}p(x_i,y_j)\log\frac{p(x_i,y_j)}{p(y_j)} \]</p><p>已經知道 \(Y\)，\(X\) 還剩多少資訊不知道？</p></div>
+      <div class="card violet"><h4>Joint entropy</h4><p>\[ H(X,Y)=-\sum_x\sum_y P(x,y)\log_2 P(x,y) \]</p><p>\(X\) 和 \(Y\) 合起來有多少資訊？</p></div>
+    </div>
+    <div class="cols mid" style="grid-template-columns:760px 1fr" data-step="1">
+      <table class="center"><tr><th></th><th>晴天</th><th>下雨</th><th>\(p(x)\)</th></tr><tr><td><b>沒帶傘</b></td><td>½</td><td>¼</td><td>¾</td></tr><tr><td><b>帶傘</b></td><td>0</td><td>¼</td><td>¼</td></tr><tr><td>\(p(y)\)</td><td>½</td><td>½</td><td></td></tr></table>
+      <p class="big">\(H(X,Y)=1.5\) bits，\(H(Y)=1\) bit<br>\(H(X\,|\,Y)=0.5\) bit</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資訊理論</p>
+  <h2>所以這幾塊加得起來</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:700px 1fr">
+      <div class="stack">
+        <ul>
+          <li>\(H(X,Y)\le H(X)+H(Y)\)</li>
+          <li>\(H(X,Y)=H(Y)+H(X\,|\,Y)\)</li>
+          <li>\(H(X,Y)=H(X)+H(Y\,|\,X)\)</li>
+          <li>\(H(X\,|\,Y)=H(X,Y)-H(Y)\)</li>
+        </ul>
+        <div class="card violet"><h4>Mutual information</h4><p>\(I(X;Y)=H(X)+H(Y)-H(X,Y)\)</p></div>
+      </div>
+      <figure><canvas data-demo="lens" width="900" height="690"></canvas><figcaption>兩個公平的 bit，越來越常一樣</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">KL 和 reverse KL</p>
+  <h2>哪一個 Q 比較接近 P？</h2>
+  <div class="body fill">
+    <svg viewBox="0 0 1696 470" role="img" aria-label="P 在 2、3、4 各三分之一。一個候選把機率全放在 3，另一個在 1 到 5 均勻分佈">
+      <!-- bars: height 300 = probability 1 -->
+      <g transform="translate(0 0)"><text x="250" y="46" class="t" style="font-size:40px;fill:#1d5fae">P</text><path class="ln" d="M20 360H480"/><g class="B"><rect x="122" y="260" width="72" height="100"/><rect x="212" y="260" width="72" height="100"/><rect x="302" y="260" width="72" height="100"/></g><g class="c"><text x="68" y="404" class="c">0</text><text x="158" y="404" class="c">1/3</text><text x="248" y="404" class="c">1/3</text><text x="338" y="404" class="c">1/3</text><text x="428" y="404" class="c">0</text></g></g>
+      <g transform="translate(600 0)"><text x="250" y="46" class="t" style="font-size:40px;fill:#b3364a">Q₁：全部放在 3</text><path class="ln" d="M20 360H480"/><rect x="212" y="66" width="72" height="294" class="R"/><text x="248" y="404" class="c">1</text><text x="68" y="404" class="c">0</text><text x="158" y="404" class="c">0</text><text x="338" y="404" class="c">0</text><text x="428" y="404" class="c">0</text></g>
+      <g transform="translate(1200 0)"><text x="250" y="46" class="t" style="font-size:40px;fill:#087d66">Q₂：均勻</text><path class="ln" d="M20 360H480"/><g class="G"><rect x="32" y="300" width="72" height="60"/><rect x="122" y="300" width="72" height="60"/><rect x="212" y="300" width="72" height="60"/><rect x="302" y="300" width="72" height="60"/><rect x="392" y="300" width="72" height="60"/></g><text x="68" y="404" class="c">1/5</text><text x="158" y="404" class="c">1/5</text><text x="248" y="404" class="c">1/5</text><text x="338" y="404" class="c">1/5</text><text x="428" y="404" class="c">1/5</text></g>
+    </svg>
+    <table data-step="1"><tr><th>單位 nat</th><th>\(Q_1\)</th><th>\(Q_2\)</th><th>偏好</th></tr>
+      <tr><td><b>KL</b> \(D_{\mathrm{KL}}(P\,\|\,Q)\)</td><td>\(\infty\)</td><td>\(\log\tfrac53\approx 0.511\)</td><td class="green"><b>\(Q_2\)：蓋住整個 \(P\)</b></td></tr>
+      <tr><td><b>reverse KL</b> \(D_{\mathrm{KL}}(Q\,\|\,P)\)</td><td>\(\log 3\approx 1.099\)</td><td>\(\infty\)</td><td class="rose"><b>\(Q_1\)：待在 \(P\) 裡面</b></td></tr></table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">KL 和 reverse KL</p>
+  <h2>Mode covering, mode seeking</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="modes" width="1500" height="600"></canvas><figcaption>用一個高斯 \(Q\) 去配有兩個 mode 的 \(P\)（灰色），梯度下降，起點相同</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>Least Squares GAN 和 f-divergence</h1>
+  <p class="sub">Least Squares Generative Adversarial Networks, <a href="https://arxiv.org/abs/1611.04076">arXiv 1611.04076</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k f" d="M70 90V560H590"/><path d="M90 500L570 170" stroke="#087d66" stroke-width="10" stroke-linecap="round"/>
+    <g fill="#fdf0f1" stroke="#b3364a" stroke-width="5"><rect class="a-pop" x="170" y="330" width="116" height="116" transform="translate(0 -1)"/><rect class="a-pop" style="--d:.3s" x="330" y="334" width="80" height="80" transform="translate(0 -53)"/><rect class="a-pop" style="--d:.6s" x="400" y="140" width="112" height="112" transform="translate(-2 36)"/></g>
+    <g fill="#1d5fae" stroke="#142b28" stroke-width="5"><circle cx="170" cy="329" r="15"/><circle cx="330" cy="361" r="15"/><circle cx="510" cy="288" r="15"/></g>
+    <g transform="translate(478 470) scale(0.78) rotate(0)"><circle class="k" cx="-46" cy="-52" r="22" fill="#8fb7e6"/><circle class="k" cx="46" cy="-52" r="22" fill="#8fb7e6"/>
+      <ellipse class="k" cx="0" cy="84" rx="58" ry="62" fill="#8fb7e6"/><ellipse cx="0" cy="96" rx="32" ry="42" fill="#edf4fc"/>
+      <ellipse class="k" cx="0" cy="-4" rx="70" ry="58" fill="#8fb7e6"/><circle class="eye" cx="-27" cy="-10" r="9"/><circle class="eye" cx="27" cy="-10" r="9"/><path class="k f h" d="M-20 18Q0 42 20 18"/></g><path class="k f" stroke-width="9" d="M440 500Q400 500 380 470"/><path class="k" fill="#ffd76a" d="M296 452H384V486H296Z" transform="rotate(-12 340 470)"/><path class="k f h" d="M314 466V480M334 462V476M354 458V472" transform="rotate(-2 340 470)"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LSGAN</p>
+  <h2>不做分類，直接迴歸到 label</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 660px">
+      <div class="stack">
+        <div class="card violet"><h4>Discriminator 要最小化</h4><p>\[ \tfrac12\mathbb{E}_{x\sim p_{\text{data}}}\!\big[(D(x)-b)^2\big]+\tfrac12\mathbb{E}_{z\sim p_z}\!\big[(D(G(z))-a)^2\big] \]</p></div>
+        <div class="card amber"><h4>Generator 要最小化</h4><p>\[ \tfrac12\mathbb{E}_{z\sim p_z}\!\big[(D(G(z))-c)^2\big] \]</p></div>
+        <div class="callout" data-step="1">取 \(a,b,c=-1,1,0\)，就是在最小化一種 Pearson \(\chi^2\) divergence：<span class="small">\[ \int\frac{\big(2p_g-(p_d+p_g)\big)^2}{p_d+p_g}\,dx \]</span></div>
+      </div>
+      <figure><canvas data-demo="lsgan" width="900" height="700"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">f-divergence</p>
+  <h2>一個公式，很多種 divergence</h2>
+  <div class="body fill">
+    <div class="card green" style="padding:10px 38px">\[ D_f(P\,\|\,Q)=\int_\Omega f\!\left(\frac{p(x)}{q(x)}\right)q(x)\,d\mu(x) \]</div>
+    <figure><canvas data-demo="fdiv" width="1300" height="560" style="width:1190px"></canvas><figcaption>\(f\) 是凸函數，而且 \(f(1)=0\)。KL：\(t\log t\)，reverse KL：\(-\log t\)，total variation：\(\tfrac12|t-1|\)，Pearson：\((t-1)^2\)</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Wasserstein GAN</h1>
+  <p class="sub">Arjovsky, Chintala, Bottou, <a href="https://arxiv.org/abs/1701.07875">arXiv 1701.07875</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path fill="#eaf6f1" d="M0 570H640V604H0Z"/><path class="k f" d="M10 570H630"/>
+    <path class="k" fill="#f2b56b" d="M420 570C450 470 484 420 520 420C560 420 596 480 624 570Z"/><path class="k f h" d="M486 500q14 10 28 0M530 536q14 10 28 0"/>
+    <rect class="k" x="76" y="520" width="250" height="50" rx="25" fill="#56716a"/><g fill="#fff"><circle cx="110" cy="545" r="11"/><circle cx="164" cy="545" r="11"/><circle cx="236" cy="545" r="11"/><circle cx="292" cy="545" r="11"/></g>
+    <path class="k" fill="#ffd76a" d="M96 520V390Q96 330 156 330H236Q266 330 266 360V440H310V520Z"/><rect class="k" x="124" y="356" width="112" height="82" rx="12" fill="#fff"/>
+    <circle class="k" cx="180" cy="404" r="32" fill="#8fd0ba"/><circle class="eye" cx="170" cy="398" r="6"/><circle class="eye" cx="192" cy="398" r="6"/><path class="k f h" d="M168 412Q182 424 196 412"/>
+    <g class="a-bob"><path class="k f" style="stroke-width:24" d="M286 450L370 230L500 270"/><path d="M286 450L370 230L500 270" fill="none" stroke="#ffd76a" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><circle class="k" cx="370" cy="230" r="18" fill="#fff"/>
+    <path class="k" fill="#93b5d8" d="M476 262L548 280L538 372L470 366Q452 316 476 262Z"/><path class="k" fill="#f2b56b" d="M486 268Q510 236 542 280Z"/></g>
+    <g class="a-pop" style="--d:.6s"><rect class="k" x="24" y="110" width="262" height="104" rx="22" fill="#fff"/><text x="155" y="152" class="ls">質量 × 距離</text><text x="155" y="194" class="lm" fill="#087d66">8/15</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein GAN</p>
+  <h2>怎麼測量兩個分佈的差別</h2>
+  <div class="body">
+    <div class="cols a-stagger">
+      <div class="card green"><h4>KL</h4><p>\[ KL(\mathbb{P}_r\|\mathbb{P}_g)=\int \log\frac{P_r(x)}{P_g(x)}\,P_r(x)\,d\mu(x) \]</p></div>
+      <div class="card violet"><h4>JS</h4><p>\[ JS=\tfrac12KL(\mathbb{P}_r\|\mathbb{P}_m)+\tfrac12KL(\mathbb{P}_g\|\mathbb{P}_m) \]<span class="muted">其中 \(\mathbb{P}_m=\tfrac12(\mathbb{P}_r+\mathbb{P}_g)\)</span></p></div>
+      <div class="card amber"><h4>Earth Mover，也叫 Wasserstein-1</h4><p>\[ W(\mathbb{P}_r,\mathbb{P}_g)=\inf_{\gamma}\ \mathbb{E}_{(x,y)\sim\gamma}\big[\|x-y\|\big] \]</p></div>
+      <div class="card blue"><h4>Total Variation（TV）</h4><p>\[ \delta(\mathbb{P}_r,\mathbb{P}_g)=\sup_{A\in\Sigma}\,|\mathbb{P}_r(A)-\mathbb{P}_g(A)| \]</p></div>
+    </div>
+    <div class="callout violet" style="border-color:#6a45b0;background:#f4effc">Discriminator 做到最好的時候，原本的 GAN loss 等於 \(2\,JS(\mathbb{P}_r,\mathbb{P}_g)-2\log 2\)。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein GAN</p>
+  <h2>Total variation：所有事件裡最大的差</h2>
+  <div class="body fill">
+    <div class="row" style="justify-content:space-between"><p>\( \displaystyle\delta(\mathbb{P}_r,\mathbb{P}_g)=\sup_{A\in\Sigma}|\mathbb{P}_r(A)-\mathbb{P}_g(A)| \)</p><p><span class="tag amber" style="font-size:30px">5 個點，所以有 2⁵ = 32 種事件 A 可以試</span></p></div>
+    <figure><canvas data-demo="tv" width="1300" height="600"></canvas></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein GAN</p>
+  <h2>Wasserstein distance</h2>
+  <div class="body">
+    <div class="card amber big">\[ W(\mathbb{P}_r,\mathbb{P}_g)=\inf_{\gamma\in\Pi(\mathbb{P}_r,\mathbb{P}_g)}\mathbb{E}_{(x,y)\sim\gamma}\big[\,\|x-y\|\,\big] \]</div>
+    <div class="cols mid" style="grid-template-columns:1fr 760px">
+      <div class="stack">
+        <p>\(\Pi(\mathbb{P}_r,\mathbb{P}_g)\) 是所有邊際分佈為 \(\mathbb{P}_r\) 和 \(\mathbb{P}_g\) 的聯合分佈 \(\gamma(x,y)\)。</p>
+        <p>\(\gamma(x,y)\) 是要從 \(x\) 搬多少土到 \(y\)。</p>
+        <p class="big"><b>成本 = 質量 × 距離</b></p>
+      </div>
+      <svg viewBox="0 0 760 330" role="img" aria-label="x 的一堆土搬到 y">
+        <path class="ln" d="M10 280H750"/><path d="M40 280C80 150 110 90 150 90C190 90 220 150 260 280Z" fill="#f2b56b" stroke="#a85a00" stroke-width="4"/><path d="M500 280C540 190 570 150 610 150C650 150 680 190 720 280Z" fill="#fff7e6" stroke="#a85a00" stroke-width="4" stroke-dasharray="12 10"/>
+        <path class="a-draw" pathLength="1" d="M190 80C290 0 470 10 570 118" fill="none" stroke="#087d66" stroke-width="6"/><path class="a-fade" style="--d:.7s" d="M578 128L570 96L550 116Z" fill="#087d66"/>
+        <text x="370" y="92" class="t" style="fill:#087d66">γ(x, y)</text><text x="150" y="318" class="m">x</text><text x="610" y="318" class="m">y</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein distance</p>
+  <h2>搬運方案就是一張表</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:760px 1fr">
+      <table class="plan"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th class="blue">\(\mathbb{P}_r\)</th></tr>
+        <tr><th>1</th><td></td><td></td><td></td><td></td><td></td><td class="p">0</td></tr>
+        <tr><th>2</th><td></td><td></td><td></td><td></td><td></td><td class="p">⅓</td></tr>
+        <tr><th>3</th><td></td><td></td><td></td><td></td><td></td><td class="p">⅓</td></tr>
+        <tr><th>4</th><td></td><td></td><td></td><td></td><td></td><td class="p">⅓</td></tr>
+        <tr><th>5</th><td></td><td></td><td></td><td></td><td></td><td class="p">0</td></tr>
+        <tr><th>\(\mathbb{P}_g\)</th><td class="q">⅕</td><td class="q">⅕</td><td class="q">⅕</td><td class="q">⅕</td><td class="q">⅕</td><td class="p"></td></tr></table>
+      <div class="stack">
+        <div class="card blue"><h4>列</h4><p>每一列加起來是 \(\mathbb{P}_r\)：<b>0, ⅓, ⅓, ⅓, 0</b></p></div>
+        <div class="card green"><h4>欄</h4><p>每一欄加起來是 \(\mathbb{P}_g\)：<b>都是 ⅕</b></p></div>
+        <div class="card amber"><h4>第 \(i\) 列、第 \(j\) 欄</h4><p>從 \(i\) 搬到 \(j\) 的質量。成本是質量 × \(|i-j|\)。</p></div>
+        <p data-step="1">把灰色的格子填滿。最便宜可以到多少？</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein distance</p>
+  <h2>填這張表的兩種方法</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:70px">
+      <div class="stack"><h3>方案 1</h3>
+        <table class="plan sm"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th></th></tr>
+        <tr><th>1</th><td class="d0"></td><td></td><td></td><td></td><td></td><td class="p">0</td></tr>
+        <tr><th>2</th><td class="d1">2/15</td><td class="d0">⅕</td><td></td><td></td><td></td><td class="p">⅓</td></tr>
+        <tr><th>3</th><td class="d2">1/15</td><td></td><td class="d0">⅕</td><td></td><td class="d2">1/15</td><td class="p">⅓</td></tr>
+        <tr><th>4</th><td></td><td></td><td></td><td class="d0">⅕</td><td class="d1">2/15</td><td class="p">⅓</td></tr>
+        <tr><th>5</th><td></td><td></td><td></td><td></td><td class="d0"></td><td class="p">0</td></tr>
+        <tr><th></th><td class="q">⅕</td><td class="q">⅕</td><td class="q">⅕</td><td class="q">⅕</td><td class="q">⅕</td><td class="p"></td></tr></table>
+        <p data-step="1">\(\tfrac{2}{15}\cdot1+\tfrac{2}{15}\cdot1+\tfrac1{15}\cdot2+\tfrac1{15}\cdot2=\) <b class="big">8/15</b></p></div>
+      <div class="stack"><h3>方案 2</h3>
+        <table class="plan sm"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th></th></tr>
+        <tr><th>1</th><td class="d0"></td><td></td><td></td><td></td><td></td><td class="p">0</td></tr>
+        <tr><th>2</th><td class="d1">⅕</td><td class="d0">2/15</td><td></td><td></td><td></td><td class="p">⅓</td></tr>
+        <tr><th>3</th><td></td><td class="d1">1/15</td><td class="d0">⅕</td><td class="d1">1/15</td><td></td><td class="p">⅓</td></tr>
+        <tr><th>4</th><td></td><td></td><td></td><td class="d0">2/15</td><td class="d1">⅕</td><td class="p">⅓</td></tr>
+        <tr><th>5</th><td></td><td></td><td></td><td></td><td class="d0"></td><td class="p">0</td></tr>
+        <tr><th></th><td class="q">⅕</td><td class="q">⅕</td><td class="q">⅕</td><td class="q">⅕</td><td class="q">⅕</td><td class="p"></td></tr></table>
+        <p data-step="1">\(\tfrac15\cdot1+\tfrac15\cdot1+\tfrac1{15}\cdot1+\tfrac1{15}\cdot1=\) <b class="big">8/15</b></p></div>
+    </div>
+    <p class="center" data-step="2">方案不同，成本一樣，而且沒有更便宜的：\(W=8/15\approx0.533\)。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein distance</p>
+  <h2>把土堆搬過去</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="piles" width="1160" height="640"></canvas><figcaption>一塊是 1/15 的質量。方案 1 跑一趟遠的，等於方案 2 跑兩趟近的。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein distance</p>
+  <h2>試試看：重新安排方案</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="plan" width="1180" height="630"></canvas></figure>
+    <div class="row" style="justify-content:center"><button type="button" class="btn" data-plan="shuffle">打亂</button><button type="button" class="btn" data-plan="one">換一對</button><button type="button" class="btn" data-plan="best">一直換到最好</button></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein distance</p>
+  <h2>搬動點來比較形狀</h2>
+  <div class="body fill">
+    <figure><img src="img/emd-contours.webp" alt="用點畫出站立的人的輪廓：兩個相似的輪廓，點只要搬一點點；兩個不同的輪廓，要搬很遠" style="width:900px"><figcaption>Grauman and Darrell, Fast Contour Matching Using Approximate Earth Mover’s Distance, CVPR 2004, <a href="http://www.cs.utexas.edu/~grauman/research/projects/contours/emd.htm">專案網頁</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein distance</p>
+  <h2>一樣的配對，換成魚和杯子</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="match" width="1260" height="620"></canvas><figcaption>54 個輪廓點，一對一最便宜的配對；數字是平均搬動的距離。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein GAN</p>
+  <h2>兩條平行線</h2>
+  <div class="body fill">
+    <div class="cols small lawrow" style="--n:4;gap:20px">
+      <div class="card green"><p>\[ W(\mathbb{P}_0,\mathbb{P}_\theta)=|\theta| \]</p></div>
+      <div class="card violet"><p>\[ JS=\begin{cases}\log 2&\theta\ne0\\0&\theta=0\end{cases} \]</p></div>
+      <div class="card blue"><p>\[ \delta=\begin{cases}1&\theta\ne0\\0&\theta=0\end{cases} \]</p></div>
+      <div class="card rose"><p>\[ KL=\begin{cases}+\infty&\theta\ne0\\0&\theta=0\end{cases} \]</p></div>
+    </div>
+    <figure><canvas data-demo="lines" width="1500" height="620" style="width:1310px"></canvas><figcaption>\(\mathbb{P}_0\)：點 \((0,z)\)；\(\mathbb{P}_\theta\)：點 \(g_\theta(z)=(\theta,z)\)，\(z\) 在 \([0,1]\) 上均勻。這裡 KL 兩個方向都一樣。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein GAN</p>
+  <h2>梯度下降需要斜率</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="race" width="1200" height="660"></canvas><figcaption>一樣的 optimizer、step size 和起點。兩邊沒碰到之前，JS 一直停在 log 2；\(W\) 則會指出方向。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein GAN</p>
+  <h2>哪一種收斂可以推出哪一種？</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1500 640" style="--h:640px" role="img" aria-label="KL 或 reverse KL 趨近零，可以推出 JS 趨近零；JS 趨近零等價於 total variation 趨近零，並且推出 W 趨近零；W 趨近零等價於依分佈收斂">
+        <defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <g class="k2"><rect class="r" x="560" y="20" width="370" height="104" rx="16"/><rect class="r" x="1090" y="20" width="370" height="104" rx="16"/></g>
+        <text class="m" x="745" y="88">KL(Pₙ ‖ P) → <tspan class="d">0</tspan></text><text class="m" x="1275" y="88">KL(P ‖ Pₙ) → <tspan class="d">0</tspan></text>
+        <g data-step="1"><rect class="v" x="825" y="270" width="370" height="104" rx="16"/><text class="m" x="1010" y="338">JS(Pₙ, P) → <tspan class="d">0</tspan></text><path class="ln" d="M760 126L920 264" style="stroke-width:7" marker-end="url(#tip)"/><path class="ln" d="M1260 126L1100 264" style="stroke-width:7" marker-end="url(#tip)"/>
+          <rect class="b" x="40" y="270" width="370" height="104" rx="16"/><text class="m" x="225" y="338">δ(Pₙ, P) → <tspan class="d">0</tspan></text><path class="ln" d="M424 322H812" style="stroke-width:7" marker-start="url(#tip)" marker-end="url(#tip)"/></g>
+        <g data-step="2"><rect class="g" x="825" y="516" width="370" height="104" rx="16"/><text class="m" x="1010" y="584">W(Pₙ, P) → <tspan class="d">0</tspan></text><path class="ln" d="M1010 378V506" style="stroke-width:7" marker-end="url(#tip)"/>
+          <rect class="a" x="40" y="516" width="370" height="104" rx="16"/><text class="m" x="225" y="584">Pₙ → P</text><text class="c" x="225" y="506">依分佈收斂</text><path class="ln" d="M424 568H812" style="stroke-width:7" marker-start="url(#tip)" marker-end="url(#tip)"/></g>
+      </svg>
+      <figcaption>在 compact space 上。\(W\) 是裡面最弱的：其他幾個看不出進步的時候，它還看得出來。（WGAN 論文，Theorem 2）</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein GAN</p>
+  <h2>怎麼計算？</h2>
+  <div class="body">
+    <div class="card amber big">\[ W(\mathbb{P}_r,\mathbb{P}_g)=\inf_{\gamma\in\Pi(\mathbb{P}_r,\mathbb{P}_g)}\mathbb{E}_{(x,y)\sim\gamma}\big[\,\|x-y\|\,\big] \]</div>
+    <p>要考慮所有邊際分佈正確的 \(\gamma(x,y)\)：圖片根本算不完。</p>
+    <div class="card green big" data-step="1"><h4>Kantorovich–Rubinstein duality 對偶</h4>\[ W(\mathbb{P}_r,\mathbb{P}_\theta)=\sup_{\|f\|_L\le1}\ \mathbb{E}_{x\sim\mathbb{P}_r}[f(x)]-\mathbb{E}_{x\sim\mathbb{P}_\theta}[f(x)] \]</div>
+    <div class="callout" data-step="2">\(K\)-Lipschitz：\(|f(x_1)-f(x_2)|\le K\,|x_1-x_2|\)。這裡 \(K=1\)。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Kantorovich–Rubinstein duality 對偶</p>
+  <h2>從兩邊往中間靠</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="dual" width="1400" height="650"></canvas><figcaption>\(P\) 和 \(Q\) 跟前面的表一樣。每個方案的成本都至少 8/15，每個 critic 的分數都最多 8/15。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein GAN</p>
+  <h2>讓神經網路來當 critic</h2>
+  <div class="body fill">
+    <div class="card green" style="padding:14px 38px">\[ \max_{w\in\mathcal{W}}\ \mathbb{E}_{x\sim\mathbb{P}_r}[f_w(x)]-\mathbb{E}_{z\sim p(z)}[f_w(g_\theta(z))] \]</div>
+    <div class="cols mid" style="grid-template-columns:1fr 560px">
+      <div class="stack">
+        <p>\(\mathcal{W}\) 是 <em>compact space</em>，例如一個方盒。這樣所有的 \(f_w\) 都是 <span style="white-space:nowrap">\(K\)-Lipschitz</span>，\(K\) 是某個常數。</p>
+        <div class="card blue"><h4>Weight clipping</h4><p>每次更新之後，把每個權重都截到 \([-0.01,\,0.01]\) 之間</p></div>
+        <div class="callout rose" data-step="1">“Weight clipping is a clearly terrible way to enforce a Lipschitz constraint.”<br><span class="small muted">「用 weight clipping 限制 Lipschitz，顯然很糟糕。」WGAN 論文</span></div>
+      </div>
+      <svg viewBox="0 0 560 460" style="max-height:440px" role="img" aria-label="權重的方盒；跑到外面的點，會被移回表面">
+        <path d="M120 170L300 120L470 180L290 236Z" fill="#edf4fc"/><path d="M120 170L290 236V416L120 344Z" fill="#dbe9f8"/><path d="M290 236L470 180V354L290 416Z" fill="#c6dcf3"/><path d="M120 170L300 120L470 180L290 236ZM120 170V344L290 416L470 354V180M290 236V416" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M120 344L300 292L470 354M300 120V292" fill="none" stroke="#1d5fae" stroke-width="3" stroke-dasharray="9 9"/>
+        <circle cx="500" cy="66" r="12" fill="#b3364a"/><path class="a-draw" pathLength="1" style="--d:.5s" d="M490 78L402 164" fill="none" stroke="#b3364a" stroke-width="5"/><circle class="a-pop" style="--d:1.2s" cx="396" cy="170" r="12" fill="#087d66"/><text x="484" y="44" class="t e">更新之後</text><text x="60" y="270" class="m" style="font-size:52px">𝒲</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Wasserstein GAN</p>
+  <h2>Discriminator 太有把握，就教不了什麼</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="critic" width="1240" height="680"></canvas><figcaption>\(N(-5,1)\) 和 \(N(5,1)\) 的最佳 discriminator，與最佳 1-Lipschitz critic。依 <a href="https://arxiv.org/abs/1701.07875">WGAN 論文</a>的 Figure 2 繪製。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>WGAN 加上 gradient penalty</h1>
+  <p class="sub">Improved Training of Wasserstein GANs, <a href="https://arxiv.org/abs/1704.00028">arXiv 1704.00028</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#eaf6f1" d="M10 590V250H90L560 590Z"/><path class="k f" d="M10 590H630"/>
+    <g class="a-bob"><g transform="translate(262 306) rotate(36)"><path class="k" fill="#b3364a" d="M-86 40H84Q104 40 104 20" stroke-width="8"/><path class="k f" d="M-60 40V22M50 40V22"/><rect class="k" x="-82" y="6" width="150" height="16" rx="8" fill="#ffd76a"/></g><g transform="translate(296 216) scale(0.74) rotate(36)"><ellipse class="k" cx="-28" cy="-80" rx="14" ry="42" fill="#c3a6ea"/><ellipse class="k" cx="28" cy="-80" rx="14" ry="42" fill="#c3a6ea"/>
+      <ellipse class="k" cx="0" cy="84" rx="58" ry="62" fill="#c3a6ea"/><ellipse cx="0" cy="96" rx="32" ry="42" fill="#f4effc"/>
+      <ellipse class="k" cx="0" cy="-4" rx="70" ry="58" fill="#c3a6ea"/><circle class="eye" cx="-27" cy="-10" r="9"/><circle class="eye" cx="27" cy="-10" r="9"/><path class="k f h" d="M-20 14Q0 44 20 14"/></g></g>
+    <path d="M150 210L104 176M136 254L92 226" stroke="#93b5d8" stroke-width="8" stroke-linecap="round"/>
+    <path class="k f" stroke-width="10" d="M526 300V566"/><circle class="k" cx="526" cy="226" r="80" fill="#fff" stroke-width="6"/><circle cx="526" cy="226" r="64" fill="none" stroke="#b3364a" stroke-width="16"/><text x="526" y="252" class="lb" style="font-size:78px">1</text><rect class="k" x="452" y="322" width="150" height="50" rx="12" fill="#fff"/><text x="527" y="357" class="ls">最大斜率</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gradient penalty</p>
+  <h2>為什麼不直接限制梯度？</h2>
+  <div class="body fill">
+    <div class="card green big">\[ \underbrace{\mathbb{E}_{\tilde x\sim\mathbb{P}_g}[D(\tilde x)]-\mathbb{E}_{x\sim\mathbb{P}_r}[D(x)]}_{\text{critic loss}}\;+\;\underbrace{\lambda\,\mathbb{E}_{\hat x\sim\mathbb{P}_{\hat x}}\big[(\|\nabla_{\hat x}D(\hat x)\|_2-1)^2\big]}_{\text{gradient penalty}} \]</div>
+    <div class="cols mid" style="grid-template-columns:1fr 700px">
+      <div class="stack">
+        <p class="big">\(\hat x\) 在一個真樣本和一個假樣本的連線上。</p>
+        <p>\(\hat x=\epsilon x+(1-\epsilon)\tilde x\)，\(\epsilon\) 在 \([0,1]\) 上均勻</p>
+        <p class="muted">Penalty 把 \(\hat x\) 的斜率拉向 1；論文用 \(\lambda=10\)。</p>
+      </div>
+      <figure><canvas data-demo="xhat" width="860" height="620" style="width:660px"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gradient penalty</p>
+  <h2>一樣的 critic，兩種限制方法</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="clipgp" width="1500" height="640"></canvas><figcaption>直接在這裡訓練的小網路，資料是真樣本（藍）和假樣本（橘）。虛線：精確的最佳 1-Lipschitz critic。Clipping 把權重推到 ±c，critic 幾乎是平的。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gradient penalty</p>
+  <h2>Clipping 讓梯度爆炸或消失</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 480px">
+      <figure>
+        <svg viewBox="0 0 1120 652" role="img" aria-label="從最後一層到第一層的 gradient norm（對數座標）：用 clipping 會爆炸或消失，用 gradient penalty 則保持平穩">
+        <path d="M100 168H844" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="84" y="177">10</text><path d="M100 300H844" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="84" y="309">0</text><path d="M100 432H844" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="84" y="441">−10</text><path d="M100 564H844" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="84" y="573">−20</text>
+        <text class="c" x="100" y="606">13</text><text class="c" x="286" y="606">10</text><text class="c" x="472" y="606">7</text><text class="c" x="658" y="606">4</text><text class="c" x="844" y="606">1</text><text class="c" x="472" y="638">discriminator 的 layer（13 是輸出端）</text>
+        <path class="a-draw" pathLength="1" d="M100 340L162 337L224 324L286 304L348 284L410 264L472 246L534 226L596 206L658 186L720 167L782 146L844 126" fill="none" stroke="#b3364a" stroke-width="6" stroke-linejoin="round"/><text class="t s" x="864" y="136" style="fill:#b3364a">c = 0.1</text>
+        <path class="a-draw" pathLength="1" d="M100 340L162 345L224 349L286 350L348 349L410 350L472 346L534 342L596 338L658 337L720 334L782 334L844 340" fill="none" stroke="#1d5fae" stroke-width="9" stroke-linejoin="round"/><text class="t s" x="864" y="350" style="fill:#1d5fae">gradient penalty</text>
+        <path class="a-draw" pathLength="1" d="M100 340L162 348L224 359L286 373L348 386L410 398L472 410L534 419L596 429L658 439L720 449L782 458L844 469" fill="none" stroke="#6a45b0" stroke-width="6" stroke-linejoin="round"/><text class="t s" x="864" y="479" style="fill:#6a45b0">c = 0.01</text>
+        <path class="a-draw" pathLength="1" d="M100 340L162 362L224 387L286 411L348 435L410 458L472 482L534 506L596 531L658 555L720 577" fill="none" stroke="#087d66" stroke-width="6" stroke-linejoin="round"/><text class="t s" x="740" y="552" style="fill:#087d66">c = 0.001</text>
+        </svg>
+        <figcaption>Gradient norm（對數座標），重畫自 <a href="https://arxiv.org/abs/1704.00028">WGAN-GP 論文</a>的 Figure 1</figcaption>
+      </figure>
+      <div class="stack">
+        <div class="card rose"><h4>Weight clipping</h4>
+          <svg viewBox="0 0 400 180"><path class="ln" d="M10 140H390"/><rect class="a-rise" x="96" y="56" width="10" height="84" fill="#b3364a"/><rect class="a-rise" x="294" y="20" width="10" height="120" fill="#b3364a"/><text class="c" x="101" y="172">−0.01</text><text class="c" x="299" y="172">0.01</text></svg></div>
+        <div class="card blue"><h4>Gradient penalty</h4>
+          <svg viewBox="0 0 400 180"><path class="a-rise" d="M130 140C150 140 146 30 172 24C190 18 210 18 228 24C254 30 250 140 270 140Z" fill="#1d5fae"/><path class="ln" d="M10 140H390"/><text class="c" x="105" y="172">−0.25</text><text class="c" x="200" y="172">0</text><text class="c" x="295" y="172">0.25</text></svg></div>
+        <p class="small muted">訓練之後的權重</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gradient penalty</p>
+  <h2>幾乎什麼架構都能訓練</h2>
+  <div class="body fill">
+    <figure><img src="img/gp-bedrooms.webp" alt="DCGAN、LSGAN、用 clipping 的 WGAN 和 WGAN-GP，各用四種架構生成的臥室；只有 WGAN-GP 在四種架構上都成功" style="width:1040px"><figcaption>LSUN 臥室，128 × 128。Gulrajani et al., Improved Training of Wasserstein GANs, 2017, <a href="https://arxiv.org/abs/1704.00028">arXiv 1704.00028</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Gradient penalty</p>
+  <h2>DRAGAN：只檢查真實資料附近</h2>
+  <div class="body fill">
+    <div class="card green big">\[ \mathbb{E}_{x\sim P_{real},\,\delta\sim N_d(0,cI)}\big[\|\nabla_{\mathbf{x}}D_\theta(x+\delta)\|-1\big]^2 \]</div>
+    <div class="cols mid" style="grid-template-columns:1fr 700px">
+      <div class="stack">
+        <p class="big"><b class="green">D</b>eep <b class="green">R</b>egret <b class="green">A</b>nalytic <b class="green">G</b>enerative <b class="green">A</b>dversarial <b class="green">N</b>etworks</p>
+        <p>On Convergence and Stability of GANs<br><a href="https://arxiv.org/abs/1705.07215">arXiv 1705.07215</a></p>
+      </div>
+      <figure><canvas data-demo="dragan" width="860" height="620" style="width:690px"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">動手做</p>
+  <h2>WGAN 和 WGAN-GP 動手做（選讀）</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 520px">
+      <div class="stack">
+        <p class="statement" style="font-size:52px"><a href="https://github.com/tjwei/GAN_Tutorial">github.com/tjwei/GAN_Tutorial</a></p>
+        <div class="card green"><h4>在 gan/ 資料夾裡</h4><p><code>wgan-keras.ipynb</code>, <code>dragan-keras.ipynb</code></p></div>
+        <div class="card blue"><h4>要注意看什麼</h4><p>Critic 的 loss 是對距離的估計：圖越來越好，它就應該越來越小。</p></div>
+      </div>
+      <svg class="ill" viewBox="0 0 520 430" aria-hidden="true"><rect class="k" x="40" y="40" width="440" height="290" rx="22" fill="#fff"/><rect x="66" y="66" width="388" height="238" rx="10" fill="#f6f9f8"/><path class="k f" d="M210 334L196 392H324L310 334M160 394H360"/><path class="a-draw" pathLength="1" style="--t:2s" d="M90 96C130 170 150 214 200 236C260 262 330 272 430 278" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round"/><g class="a-bob"><circle class="k" cx="372" cy="176" r="46" fill="#ffd76a"/><circle class="eye" cx="358" cy="168" r="6"/><circle class="eye" cx="386" cy="168" r="6"/><path class="k f h" d="M354 188Q372 204 390 188"/></g></svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">5</p>
+  <h1>Spectral normalization</h1>
+  <p class="sub">Miyato et al., <a href="https://arxiv.org/abs/1802.05957">arXiv 1802.05957</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse class="k a-bob" cx="330" cy="330" rx="200" ry="104" fill="#c3a6ea" transform="rotate(-24 330 330)"/><circle class="eye" cx="292" cy="316" r="12"/><circle class="eye" cx="360" cy="288" r="12"/><path class="k f" d="M312 350Q342 366 366 336"/>
+    <circle cx="330" cy="330" r="118" fill="none" stroke="#087d66" stroke-width="7" stroke-dasharray="16 14"/>
+    <g transform="rotate(-24 330 330)"><path class="k" fill="#ffd76a" d="M88 196H572V236H88Z"/><path class="k" fill="#ffd76a" d="M88 196H128V350H112Q88 300 88 236ZM572 196H532V350H548Q572 300 572 236Z"/><path class="k f h" d="M160 236V220M200 236V214M240 236V220M280 236V214M320 236V220M360 236V214M400 236V220M440 236V214M480 236V220"/></g>
+    <g class="a-pop" style="--d:.5s"><rect class="k" x="376" y="500" width="220" height="84" rx="20" fill="#fff"/><text x="486" y="556" class="lm" style="font-size:44px">σ → 1</text></g>
+    <g transform="translate(110 520) scale(0.62) rotate(0)"><circle class="k" cx="-46" cy="-52" r="22" fill="#8fd0ba"/><circle class="k" cx="46" cy="-52" r="22" fill="#8fd0ba"/>
+      <ellipse class="k" cx="0" cy="84" rx="58" ry="62" fill="#8fd0ba"/><ellipse cx="0" cy="96" rx="32" ry="42" fill="#eaf6f1"/>
+      <ellipse class="k" cx="0" cy="-4" rx="70" ry="58" fill="#8fd0ba"/><circle class="eye" cx="-27" cy="-10" r="9"/><circle class="eye" cx="27" cy="-10" r="9"/><path class="k f h" d="M-20 18Q0 42 20 18"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Spectral normalization</p>
+  <h2>有了它，可以做到什麼</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:420px 1fr">
+      <figure><img src="img/sngan-dog.webp" alt="生成的白色小狗" style="width:310px;border-radius:16px"><figcaption>一個模型，很多 ImageNet 類別</figcaption></figure>
+      <figure style="--h:660px"><img src="img/sngan-interpolation.webp" alt="5 乘 5 的格子，在黑狗、哈士奇、獅子和貓之間混合" style="width:660px;border-radius:16px"><figcaption>在四個類別之間移動。Miyato, Koyama, <a href="https://github.com/pfnet-research/sngan_projection">sngan_projection</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Spectral normalization</p>
+  <h2>Spectral norm：最大的拉長倍率</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:700px 1fr">
+      <div class="stack">
+        <div class="card amber" style="font-size:33px;padding:20px 24px">\[ \sigma(A):=\max_{\boldsymbol h\ne0}\frac{\|A\boldsymbol h\|_2}{\|\boldsymbol h\|_2}=\max_{\|\boldsymbol h\|_2\le1}\|A\boldsymbol h\|_2 \]</div>
+        <p>它就是 \(A\) 最大的奇異值，也是 \(\boldsymbol h\mapsto A\boldsymbol h\) 的 Lipschitz 常數。</p>
+        <div class="card green"><h4>目標</h4>\[ \arg\max_{\|f\|_{\mathrm{Lip}}\le K}V(G,D) \]</div>
+      </div>
+      <figure><canvas data-demo="stretch" width="1040" height="640"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Spectral normalization</p>
+  <h2>一層一層限制整個網路</h2>
+  <div class="body">
+    <div class="card blue">\[ f(\boldsymbol x,\theta)=W^{L+1}a_L\big(W^L(a_{L-1}(W^{L-1}(\dots a_1(W^1\boldsymbol x)\dots)))\big) \]</div>
+    <div data-step="1">\[ \begin{aligned}\|f\|_{\mathrm{Lip}}\le\ &\|(\boldsymbol h_L\mapsto W^{L+1}\boldsymbol h_L)\|_{\mathrm{Lip}}\cdot\|a_L\|_{\mathrm{Lip}}\cdot\|(\boldsymbol h_{L-1}\mapsto W^L\boldsymbol h_{L-1})\|_{\mathrm{Lip}}\\&\cdots\|a_1\|_{\mathrm{Lip}}\cdot\|(\boldsymbol h_0\mapsto W^1\boldsymbol h_0)\|_{\mathrm{Lip}}\end{aligned} \]</div>
+    <div data-step="2">\[ =\prod_{l=1}^{L+1}\|(\boldsymbol h_{l-1}\mapsto W^l\boldsymbol h_{l-1})\|_{\mathrm{Lip}}=\prod_{l=1}^{L+1}\sigma(W^l) \]<p class="center muted">ReLU 和 leaky ReLU 的 \(\|a_l\|_{\mathrm{Lip}}=1\)</p></div>
+    <div class="callout big" data-step="3" style="text-align:center">\(\bar W_{\mathrm{SN}}(W):=W/\sigma(W)\) &nbsp; 所以每個因子都變成 1，\(\|f\|_{\mathrm{Lip}}\le1\)</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Spectral normalization</p>
+  <h2>加上 spectral normalization 的 SGD</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 760px">
+      <div class="stack">
+        <p>一開始：每一層給一個隨機向量 \(\tilde{\boldsymbol u}_l\in\mathbb{R}^{d_l}\)。<br>每次更新，對每一層 \(l\)：</p>
+        <div class="card rose"><h4>1. 做一步 power iteration</h4><p>\(\tilde{\boldsymbol v}_l\leftarrow (W^l)^{\mathsf T}\tilde{\boldsymbol u}_l/\|(W^l)^{\mathsf T}\tilde{\boldsymbol u}_l\|_2\)<br>\(\tilde{\boldsymbol u}_l\leftarrow W^l\tilde{\boldsymbol v}_l/\|W^l\tilde{\boldsymbol v}_l\|_2\)</p></div>
+        <div class="card green"><h4>2. Normalize</h4><p>\(\bar W^l_{\mathrm{SN}}=W^l/\sigma(W^l)\)，其中 \(\sigma(W^l)=\tilde{\boldsymbol u}_l^{\mathsf T}W^l\tilde{\boldsymbol v}_l\)</p></div>
+        <div class="card blue"><h4>3. 在 mini-batch 上做 SGD</h4><p>\(W^l\leftarrow W^l-\alpha\nabla_{W^l}\,\ell\big(\bar W^l_{\mathrm{SN}}(W^l),\mathcal{D}_M\big)\)</p></div>
+      </div>
+      <figure><canvas data-demo="power" width="980" height="540"></canvas><figcaption>幾步就夠了。每次更新 \(W\) 只變一點點，所以 \(\tilde{\boldsymbol u}\) 一直都差不多是對的。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Spectral normalization</p>
+  <h2>和其他限制權重的方法比較</h2>
+  <div class="body fill">
+    <div class="cols">
+      <div class="card amber"><h4>Weight normalization</h4><p>\(\sigma_1(\bar W_{\mathrm{WN}})^2+\cdots+\sigma_T(\bar W_{\mathrm{WN}})^2=d_o\), \(T=\min(d_i,d_o)\)</p></div>
+      <div class="card violet"><h4>Orthonormal regularization</h4><p>在 loss 加上 \(\|W^{\mathsf T}W-I\|_F^2\)</p></div>
+    </div>
+    <figure><canvas data-demo="svals" width="1400" height="560" style="width:1140px"></canvas><figcaption>一個隨機的 8 × 12 矩陣的奇異值。Weight normalization 固定的是平方和（\(d_o=8\)），不是最大的那一個。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">6</p>
+  <h1>評估指標</h1>
+  <p class="sub">Inception Score、FID、precision 和 recall</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <rect class="k" x="330" y="60" width="270" height="330" rx="24" fill="#fff"/><g font-size="34" font-weight="700"><text x="366" y="140" fill="#1d5fae">IS</text><text x="366" y="236" fill="#087d66">FID</text><text x="366" y="332" fill="#6a45b0">P / R</text></g>
+    <g class="a-grow"><rect x="466" y="112" width="100" height="32" rx="8" fill="#93b5d8"/></g><g class="a-grow" style="--d:.3s"><rect x="466" y="208" width="44" height="32" rx="8" fill="#2f9d80"/></g><g class="a-grow" style="--d:.6s"><rect x="466" y="304" width="78" height="32" rx="8" fill="#c3a6ea"/></g>
+    <path class="k f" stroke-width="9" d="M466 390V470"/><path class="k f" d="M40 600H610"/><rect class="k" x="300" y="466" width="300" height="134" rx="18" fill="#fff7e6"/>
+    <g transform="translate(170 400) scale(1.0) rotate(0)">
+      <path class="k f" d="M0 -74V-100"/><circle class="k" cx="0" cy="-108" r="10" fill="#ffd76a"/>
+      <path class="k f" d="M-26 150V190M26 150V190" stroke-width="9"/><path d="M-44 192H-14M14 192H44" stroke="#142b28" stroke-width="14" stroke-linecap="round"/>
+      <path class="k f" stroke-width="10" d="M52 84Q100 60 126 6M-52 84Q-90 110 -92 140"/><rect class="k" x="100" y="-50" width="62" height="62" rx="14" fill="#ffd76a"/><text x="131" y="-8" class="lt" style="fill:#142b28">9</text>
+      <rect class="k" x="-52" y="54" width="104" height="100" rx="26" fill="#93b5d8"/><rect class="k h" x="-26" y="80" width="52" height="34" rx="8" fill="#fff"/>
+      <rect class="k" x="-74" y="-74" width="148" height="120" rx="38" fill="#93b5d8"/><rect class="k h" x="-54" y="-48" width="108" height="72" rx="24" fill="#fff"/>
+      <circle class="eye" cx="-14" cy="-18" r="9"/><circle class="eye" cx="34" cy="-18" r="9"/><path class="k f h" d="M-16 14Q0 26 16 14" transform="translate(10 -12)"/>
+    </g>
+    <g transform="translate(400 520) scale(0.5) rotate(0)"><path class="k" fill="#f0a878" d="M-62 -20L-60 -88L-18 -52ZM62 -20L60 -88L18 -52Z"/>
+      <ellipse class="k" cx="0" cy="84" rx="58" ry="62" fill="#f0a878"/><ellipse cx="0" cy="96" rx="32" ry="42" fill="#fff7e6"/>
+      <ellipse class="k" cx="0" cy="-4" rx="70" ry="58" fill="#f0a878"/><circle class="eye" cx="-27" cy="-10" r="9"/><circle class="eye" cx="27" cy="-10" r="9"/><path class="k f h" d="M-20 18Q0 42 20 18"/></g><g transform="translate(500 520) scale(0.5) rotate(0)"><circle class="k" cx="-46" cy="-52" r="22" fill="#8fd0ba"/><circle class="k" cx="46" cy="-52" r="22" fill="#8fd0ba"/>
+      <ellipse class="k" cx="0" cy="84" rx="58" ry="62" fill="#8fd0ba"/><ellipse cx="0" cy="96" rx="32" ry="42" fill="#eaf6f1"/>
+      <ellipse class="k" cx="0" cy="-4" rx="70" ry="58" fill="#8fd0ba"/><circle class="eye" cx="-27" cy="-10" r="9"/><circle class="eye" cx="27" cy="-10" r="9"/><path class="k f h" d="M-20 18Q0 42 20 18"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inception Score</p>
+  <h2>問 classifier：圖裡是什麼？</h2>
+  <div class="body fill">
+    <svg viewBox="0 0 1696 700" role="img" aria-label="清楚的狗，label 分佈有一個尖峰；暗暗的一疊雜誌，label 分佈很平">
+      <g class="ill"><rect x="20" y="20" width="300" height="290" rx="20" fill="#cfe8c6"/><path fill="#a9d39b" d="M20 220H320V290Q320 310 300 310H40Q20 310 20 290Z"/>
+        <path class="k f" d="M232 214Q272 190 262 160"/><path class="k" fill="#fff" d="M120 180H232V280H206V240H146V280H120Z"/><path class="k" fill="#56716a" d="M168 180H232V228H190Z"/><ellipse class="k" cx="118" cy="146" rx="58" ry="50" fill="#fff"/><path class="k" fill="#56716a" d="M74 114Q44 120 50 176Q72 182 82 150ZM162 114Q192 120 186 176Q164 182 154 150Z"/><circle class="eye" cx="102" cy="140" r="7"/><circle class="eye" cx="134" cy="140" r="7"/><ellipse class="eye" cx="118" cy="162" rx="11" ry="8"/></g>
+      <g class="ill"><rect x="20" y="380" width="300" height="290" rx="20" fill="#3a4d49"/><g fill="#6b827b" stroke="#142b28" stroke-width="4"><rect x="92" y="590" width="150" height="20"/><rect x="82" y="570" width="150" height="20"/><rect x="100" y="550" width="144" height="20"/><rect x="88" y="530" width="150" height="20"/><rect x="104" y="510" width="140" height="20"/><rect x="90" y="490" width="150" height="20"/><rect x="98" y="470" width="146" height="20"/></g><path fill="#27403b" d="M20 610H320V650Q320 670 300 670H40Q20 670 20 650Z"/><rect x="262" y="400" width="30" height="210" fill="#56716a"/></g>
+      <path class="ln" d="M370 165H520M370 525H520" style="stroke-width:7"/><path d="M516 148L544 165L516 182ZM516 508L544 525L516 542Z" fill="#56716a"/><text class="m" x="450" y="130">P(y|x)</text><text class="m" x="450" y="490">P(y|x)</text>
+      <!-- heights: probability x 300 -->
+      <g><path class="ln" d="M620 270H1280"/><g class="a-rise"><rect x="650" y="251" width="80" height="19" fill="#e8808f"/><rect x="778" y="251" width="80" height="19" fill="#f2b56b"/><rect x="906" y="251" width="80" height="19" fill="#ffd76a"/><rect x="1034" y="226" width="80" height="44" fill="#8fd3a8"/><rect x="1162" y="70" width="80" height="200" fill="#93b5d8"/></g></g>
+      <g><path class="ln" d="M620 600H1280"/><g class="a-rise" style="--d:.4s"><rect x="650" y="534" width="80" height="66" fill="#e8808f"/><rect x="778" y="534" width="80" height="66" fill="#f2b56b"/><rect x="906" y="542" width="80" height="58" fill="#ffd76a"/><rect x="1034" y="546" width="80" height="54" fill="#8fd3a8"/><rect x="1162" y="544" width="80" height="56" fill="#93b5d8"/></g></g>
+      <g><text class="c" x="690" y="306">椅子</text><text class="c" x="818" y="306">螞蟻</text><text class="c" x="946" y="306">大象</text><text class="c" x="1074" y="306">貓</text><text class="c" x="1202" y="306">狗</text><text class="c" x="690" y="636">椅子</text><text class="c" x="818" y="636">螞蟻</text><text class="c" x="946" y="636">大象</text><text class="c" x="1074" y="636">貓</text><text class="c" x="1202" y="636">狗</text></g>
+      <text class="t s" x="1350" y="170" style="font-size:38px;fill:#087d66">清楚的圖：</text><text class="t s" x="1350" y="218" style="font-size:38px;fill:#087d66">一個 label 獨大</text><text class="t s" x="1350" y="520" style="font-size:38px;fill:#b3364a">不清楚的圖：</text><text class="t s" x="1350" y="568" style="font-size:38px;fill:#b3364a">幾乎是平的</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inception Score</p>
+  <h2>那全部的圖合起來呢？</h2>
+  <div class="body">
+    <div class="card violet big">\[ p(y)=\int_z p(y\,|\,x=G(z))\,dz \]</div>
+    <div class="cols">
+      <div class="card amber"><h4>Label 都差不多：分佈很集中</h4>
+        <svg viewBox="0 0 760 250"><g fill="#93b5d8"><rect x="96" y="20" width="26" height="50"/><rect x="96" y="100" width="26" height="50"/><rect x="96" y="180" width="26" height="50"/></g><g fill="#ffd76a"><rect x="40" y="60" width="26" height="10"/><rect x="40" y="140" width="26" height="10"/><rect x="40" y="220" width="26" height="10"/></g><g fill="#8fd3a8"><rect x="68" y="56" width="26" height="14"/><rect x="68" y="136" width="26" height="14"/><rect x="68" y="216" width="26" height="14"/></g><text class="c s" x="150" y="62">狗</text><text class="c s" x="150" y="142">狗</text><text class="c s" x="150" y="222">狗</text><path class="ln" d="M280 130H420"/><path d="M416 116L440 130L416 144Z" fill="#56716a"/><text class="c" x="350" y="112">平均</text><g class="a-rise"><rect x="500" y="198" width="64" height="32" fill="#ffd76a"/><rect x="566" y="184" width="64" height="46" fill="#8fd3a8"/><rect x="632" y="60" width="64" height="170" fill="#93b5d8"/></g><path class="ln" d="M486 232H710"/></svg></div>
+      <div class="card green"><h4>Label 各不相同：分佈很均勻</h4>
+        <svg viewBox="0 0 760 250"><g fill="#ffd76a"><rect x="40" y="20" width="26" height="50"/><rect x="40" y="142" width="26" height="8"/><rect x="40" y="220" width="26" height="10"/></g><g fill="#8fd3a8"><rect x="68" y="58" width="26" height="12"/><rect x="68" y="100" width="26" height="50"/><rect x="68" y="216" width="26" height="14"/></g><g fill="#93b5d8"><rect x="96" y="58" width="26" height="12"/><rect x="96" y="134" width="26" height="16"/><rect x="96" y="180" width="26" height="50"/></g><text class="c s" x="150" y="62">大象</text><text class="c s" x="150" y="142">貓</text><text class="c s" x="150" y="222">狗</text><path class="ln" d="M280 130H420"/><path d="M416 116L440 130L416 144Z" fill="#56716a"/><text class="c" x="350" y="112">平均</text><g class="a-rise"><rect x="500" y="157" width="64" height="73" fill="#ffd76a"/><rect x="566" y="148" width="64" height="82" fill="#8fd3a8"/><rect x="632" y="146" width="64" height="84" fill="#93b5d8"/></g><path class="ln" d="M486 232H710"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inception Score</p>
+  <h2>圖要清楚，label 要多樣</h2>
+  <div class="body fill">
+    <p class="center big">\(\displaystyle \mathrm{IS}(G)=\exp\big(\mathbb{E}_{\mathbf{x}\sim p_g}D_{KL}(\,p(y|\mathbf{x})\,\|\,p(y)\,)\big)\)</p>
+    <figure><canvas data-demo="is" width="1400" height="640" style="width:1330px"></canvas></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Fréchet Inception Distance</p>
+  <h2>FID 比較兩團 feature</h2>
+  <div class="body fill">
+    <div class="card green big">\[ \mathrm{FID}(x,g)=\|\mu_x-\mu_g\|_2^2+\mathrm{Tr}\big(\Sigma_x+\Sigma_g-2(\Sigma_x\Sigma_g)^{\frac12}\big) \]</div>
+    <div class="cols mid" style="grid-template-columns:1fr 780px">
+      <div class="stack">
+        <p>取出真實圖片和生成圖片的 Inception feature，兩團各用一個高斯分佈去配，再測量距離。</p>
+        <p>越低越好；平均值和 covariance 都一樣時是 0。</p>
+      </div>
+      <figure><canvas data-demo="fid" width="1000" height="640" style="width:780px"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Fréchet Inception Distance</p>
+  <h2>這個公式哪裡來的</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card blue stack"><h4>Fréchet distance</h4><p>\[ d^2(F,G)=\min_{X,Y}\ E\,|X-Y|^2 \]</p><p>在所有配對 \(X,Y\) 中取最小，兩者的分佈分別是 \(F\) 和 \(G\)。</p></div>
+      <div class="card green stack"><h4>一維的時候</h4><p>\[ d^2(F,G)=(\mu_X-\mu_Y)^2+(\sigma_X-\sigma_Y)^2 \]</p><p>條件是 \(F\) 和 \(G\) 只差在位置和尺度。</p></div>
+    </div>
+    <p>一維最好的配對是 \(H(x,y)=\min[F(x),G(y)]\)：最小的配最小的。</p>
+    <div class="callout" data-step="1">又是搬運方案！這就是 Wasserstein distance，只是成本改成平方。</div>
+    <p class="src">D. C. Dowson, B. V. Landau, The Fréchet Distance between Multivariate Normal Distributions, J. Multivariate Analysis 12, 450–455 (1982)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Precision 和 recall</p>
+  <h2>用兩個數字，不只一個</h2>
+  <div class="body fill">
+    <svg viewBox="0 0 1696 500" role="img" aria-label="Precision：生成的圖片有多少落在真實的分佈裡。Recall：真實圖片有多少落在生成的分佈裡">
+      <g transform="translate(0 0)"><ellipse cx="330" cy="190" rx="180" ry="128" fill="#1d5fae" opacity=".28" transform="rotate(24 330 190)"/><ellipse cx="190" cy="240" rx="160" ry="106" fill="#b3364a" opacity=".28" transform="rotate(30 190 240)"/><text class="m" x="430" y="90" style="fill:#1d5fae">Pᵣ</text><text class="m" x="70" y="120" style="fill:#b3364a">P<tspan font-size="30" dy="8">g</tspan></text><text class="t" x="260" y="440">兩個分佈</text></g>
+      <g transform="translate(590 0)"><ellipse cx="330" cy="190" rx="180" ry="128" fill="#c6dcf3" stroke="#1d5fae" stroke-width="4" transform="rotate(24 330 190)"/><ellipse cx="190" cy="240" rx="160" ry="106" fill="none" stroke="#b3364a" stroke-width="4" stroke-dasharray="10 9" transform="rotate(30 190 240)"/><g fill="#b3364a"><circle cx="210" cy="180" r="10"/><circle cx="240" cy="230" r="10"/><circle cx="280" cy="260" r="10"/><circle cx="200" cy="226" r="10"/><circle cx="262" cy="196" r="10"/><circle cx="300" cy="300" r="10"/><circle cx="236" cy="272" r="10"/></g><g fill="#fff" stroke="#b3364a" stroke-width="4"><circle cx="110" cy="180" r="9"/><circle cx="96" cy="222" r="9"/><circle cx="146" cy="262" r="9"/><circle cx="190" cy="312" r="9"/></g><text class="t" x="260" y="440" style="fill:#1d5fae">Precision</text><text class="c" x="260" y="480">落在 Pᵣ 裡的生成圖片</text></g>
+      <g transform="translate(1180 0)"><ellipse cx="190" cy="240" rx="160" ry="106" fill="#f2c9cf" stroke="#b3364a" stroke-width="4" transform="rotate(30 190 240)"/><ellipse cx="330" cy="190" rx="180" ry="128" fill="none" stroke="#1d5fae" stroke-width="4" stroke-dasharray="10 9" transform="rotate(24 330 190)"/><g fill="#1d5fae"><circle cx="210" cy="180" r="10"/><circle cx="240" cy="230" r="10"/><circle cx="276" cy="256" r="10"/><circle cx="256" cy="192" r="10"/></g><g fill="#fff" stroke="#1d5fae" stroke-width="4"><circle cx="330" cy="110" r="9"/><circle cx="380" cy="150" r="9"/><circle cx="420" cy="210" r="9"/><circle cx="350" cy="200" r="9"/><circle cx="400" cy="270" r="9"/><circle cx="440" cy="250" r="9"/><circle cx="290" cy="90" r="9"/></g><text class="t" x="260" y="440" style="fill:#b3364a">Recall</text><text class="c" x="260" y="480">落在 P<tspan font-size="20" dy="5">g</tspan> 裡的真實圖片</text></g>
+    </svg>
+    <div class="cols"><div class="card blue"><p><b>Precision</b>：生成的圖片夠不夠真？</p></div><div class="card rose"><p><b>Recall</b>：真實圖片是不是都涵蓋到了？</p></div></div>
+    <p class="src">依 Kynkäänniemi et al., Improved Precision and Recall Metric for Assessing Generative Models 繪製，<a href="https://arxiv.org/abs/1904.06991">arXiv 1904.06991</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Precision 和 recall</p>
+  <h2>用最近的鄰居估計 manifold</h2>
+  <div class="body fill">
+    <p class="center">\(\displaystyle f(\phi,\Phi)=\begin{cases}1,&\text{if }\|\phi-\phi'\|_2\le\|\phi'-\mathrm{NN}_k(\phi',\Phi)\|_2\text{ for at least one }\phi'\in\Phi\\0,&\text{otherwise}\end{cases}\)</p>
+    <figure><canvas data-demo="pr" width="1500" height="640" style="width:1290px"></canvas><figcaption>每個球的半徑到第 3 近的鄰居（\(k=3\)）。一個點只要落在至少一個球裡就算數。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">評估指標</p>
+  <h2>一個模型，一整條分數曲線</h2>
+  <div class="body fill">
+    <div class="cols vq" style="gap:60px"><svg viewBox="0 0 800 640" style="width:100%;height:560px" role="img" aria-label="Precision 對 recall：VQ-VAE-2 的 recall 比 BigGAN-deep 高">
+        <path d="M90 565H710" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="76" y="574">60</text><path d="M90 390H710" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="76" y="399">70</text><path d="M90 215H710" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="76" y="224">80</text><path d="M90 40H710" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="76" y="49">90</text><text class="c" x="90" y="600">0</text><text class="c" x="245" y="600">5</text><text class="c" x="400" y="600">10</text><text class="c" x="555" y="600">15</text><text class="c" x="710" y="600">20</text><text class="t" x="400" y="636">Recall</text><text class="t s" x="104" y="84">Precision</text>
+        <path class="a-draw" pathLength="1" d="M93 285L96 259L171 217L326 243L397 271L465 299L502 320L549 346" fill="none" stroke="#b3364a" stroke-width="7" stroke-linejoin="round"/><path class="a-draw" pathLength="1" d="M332 283L357 278L403 283L462 302L502 320L552 346" fill="none" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><path class="a-draw" pathLength="1" d="M505 248L540 273L561 297L586 325L595 351L614 383L620 416" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linejoin="round"/>
+      </svg><svg viewBox="0 0 800 640" style="width:100%;height:560px" role="img" aria-label="FID 對 Inception Score，FID 的軸朝下">
+        <path d="M90 30H710" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="76" y="39">1</text><path d="M90 125H710" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="76" y="134">2</text><path d="M90 250H710" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="76" y="259">5</text><path d="M90 345H710" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="76" y="354">10</text><path d="M90 439H710" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="76" y="448">20</text><path d="M90 534H710" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="76" y="543">40</text><text class="c" x="171" y="596">100</text><text class="c" x="306" y="596">200</text><text class="c" x="441" y="596">300</text><text class="c" x="576" y="596">400</text><text class="c" x="711" y="596">500</text><text class="t" x="400" y="634">Inception Score</text><text class="t e" x="710" y="72">FID，越低越好</text>
+        <path d="M279 286L320 290L387 330L441 386L473 439L475 464" fill="none" stroke="#b3364a" stroke-width="6" stroke-linejoin="round"/><path d="M279 286L336 284L428 296L508 314L583 329L619 332" fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/><path d="M101 499L171 439L241 386L306 362L360 349L441 343L479 345" fill="none" stroke="#1d5fae" stroke-width="6" stroke-linejoin="round"/><path d="M104 400L171 305L238 281L306 288L374 311L441 335L479 346" fill="none" stroke="#1d5fae" stroke-width="6" stroke-dasharray="10 9" stroke-linejoin="round"/><path d="M97 534L130 488L171 451L225 413L279 387L333 368L400 358L457 354" fill="none" stroke="#d98200" stroke-width="6" stroke-linejoin="round"/><path d="M95 429L130 358L171 302L225 258L279 247L333 260L387 284L457 311" fill="none" stroke="#d98200" stroke-width="6" stroke-dasharray="10 9" stroke-linejoin="round"/><circle cx="252" cy="338" r="13" fill="#b18be0"/><circle cx="349" cy="144" r="13" fill="#5cc3d6"/>
+      </svg></div>
+    <div class="row small" style="justify-content:center;gap:16px 34px"><span><b class="rose">━</b> BigGAN-deep，truncation</span><span><b>━</b> BigGAN-deep，critic</span><span><b class="blue">━</b> VQ-VAE（左：全部，右：temperature）</span><span><b class="amber">━</b> VQ-VAE</span><span><b class="amber">┅</b> 用 FID*</span><span><b class="violet">●</b> validation set，重建</span><span><b style="color:#5cc3d6">●</b> validation set，原圖</span></div>
+    <p class="src center">重畫自 Razavi, van den Oord, Vinyals, Generating Diverse High-Fidelity Images with VQ-VAE-2 的 Figure 5，<a href="https://arxiv.org/abs/1906.00446">arXiv 1906.00446</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">7</p>
+  <h1>更好的 generator</h1>
+  <p class="sub">Progressive growing、StyleGAN、self-attention</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k f" d="M30 606H610"/><path class="k f" stroke-width="10" d="M330 606L380 440M580 606L530 440M455 606V470"/><rect class="k" x="310" y="96" width="290" height="350" rx="14" fill="#fff"/>
+    <g class="a-pop" style="--d:.4s"><g transform="translate(456 250) scale(1.02) rotate(0)"><path class="k" fill="#f0a878" d="M-62 -20L-60 -88L-18 -52ZM62 -20L60 -88L18 -52Z"/>
+      <ellipse class="k" cx="0" cy="84" rx="58" ry="62" fill="#f0a878"/><ellipse cx="0" cy="96" rx="32" ry="42" fill="#fff7e6"/>
+      <ellipse class="k" cx="0" cy="-4" rx="70" ry="58" fill="#f0a878"/><circle class="eye" cx="-27" cy="-10" r="9"/><circle class="eye" cx="27" cy="-10" r="9"/><path class="k f h" d="M-20 18Q0 42 20 18"/></g></g>
+    <g class="a-bob"><path class="k" fill="#e6c79a" d="M40 470C20 400 92 372 150 396C196 414 188 452 158 456C132 460 140 494 112 500C76 506 50 500 40 470Z"/><circle cx="76" cy="432" r="13" fill="#b3364a"/><circle cx="112" cy="420" r="13" fill="#1d5fae"/><circle cx="74" cy="468" r="13" fill="#087d66"/><circle cx="148" cy="426" r="12" fill="#ffd76a"/></g>
+    <g transform="translate(190 398) scale(1.0) rotate(0)">
+      <path class="k f" d="M0 -74V-100"/><circle class="k" cx="0" cy="-108" r="10" fill="#ffd76a"/>
+      <path class="k f" d="M-26 150V190M26 150V190" stroke-width="9"/><path d="M-44 192H-14M14 192H44" stroke="#142b28" stroke-width="14" stroke-linecap="round"/>
+      <path class="k f" stroke-width="10" d="M52 84Q90 40 116 -6M-52 84Q-86 84 -96 70"/><path d="M108 8L150 -70" stroke="#a85a00" stroke-width="11" stroke-linecap="round"/><path class="k h" fill="#f0a878" d="M142 -66L166 -106L164 -58Z"/>
+      <rect class="k" x="-52" y="54" width="104" height="100" rx="26" fill="#bfe0d3"/><rect class="k h" x="-26" y="80" width="52" height="34" rx="8" fill="#fff"/>
+      <rect class="k" x="-74" y="-74" width="148" height="120" rx="38" fill="#bfe0d3"/><rect class="k h" x="-54" y="-48" width="108" height="72" rx="24" fill="#fff"/>
+      <circle class="eye" cx="-15" cy="-18" r="9"/><circle class="eye" cx="33" cy="-18" r="9"/><path class="k f h" d="M-16 14Q0 26 16 14" transform="translate(9 -12)"/>
+    </g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Progressive growing</p>
+  <h2>Progressive Growing of GANs, 2017</h2>
+  <div class="body fill">
+    <figure><img src="img/progan-faces.webp" alt="兩張生成的人像，看起來像照片" style="width:1340px"><figcaption>“Two imaginary celebrities that were dreamed up by a random number generator.”（亂數產生器夢到的兩位名人，其實不存在。）Karras, Aila, Laine, Lehtinen, <a href="https://arxiv.org/abs/1710.10196">arXiv 1710.10196</a>, <a href="https://github.com/tkarras/progressive_growing_of_gans">github.com/tkarras/progressive_growing_of_gans</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Progressive growing</p>
+  <h2>一次一種解析度</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="grow" width="1140" height="660"></canvas><figcaption>兩個網路都從 4 × 4 開始。每加一層，解析度就加倍，一直到 1024 × 1024。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Progressive growing</p>
+  <h2>從 4 × 4 開始長大</h2>
+  <div class="body fill">
+    <figure><img src="img/progan-training.webp" alt="Generator 和 discriminator 從 4 乘 4 像素開始；一直加 layer 到 1024 乘 1024，生成的臉越來越清楚" style="width:1190px"><figcaption>Karras et al., Progressive Growing of GANs for Improved Quality, Stability, and Variation, Figure 1, <a href="https://arxiv.org/abs/1710.10196">arXiv 1710.10196</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Progressive growing</p>
+  <h2>新的 layer 慢慢混進來</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 744" style="--h:744px" role="img" aria-label="加入新的解析度：新的 layer 和舊的路徑用權重 alpha 混合">
+        <defs><marker id="tfade" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <path class="ln dash" d="M60 372H1640"/><text class="t s" x="20" y="190" style="font-size:46px;fill:#087d66">G</text><text class="t s" x="20" y="560" style="font-size:46px;fill:#1d5fae">D</text>
+        <path class="ln" d="M260 20V56" marker-end="url(#tfade)"/>
+        <rect class="g" x="170" y="60" width="180" height="48" rx="10"/><text class="t" x="260" y="94" style="font-size:28px">16×16</text>
+        <path class="ln" d="M260 108V226" marker-end="url(#tfade)"/>
+        <rect class="a" x="170" y="230" width="180" height="48" rx="10"/><text class="t" x="260" y="264" style="font-size:28px">toRGB</text>
+        <path class="ln" d="M260 278V350" marker-end="url(#tfade)"/>
+        <path class="ln" d="M260 392V426" marker-end="url(#tfade)"/>
+        <rect class="a" x="170" y="430" width="180" height="48" rx="10"/><text class="t" x="260" y="464" style="font-size:28px">fromRGB</text>
+        <path class="ln" d="M260 478V636" marker-end="url(#tfade)"/>
+        <rect class="b" x="170" y="640" width="180" height="48" rx="10"/><text class="t" x="260" y="674" style="font-size:28px">16×16</text>
+        <g data-step="1">
+        <path class="ln" d="M920 20V56" marker-end="url(#tfade)"/>
+        <rect class="g" x="830" y="60" width="180" height="48" rx="10"/><text class="t" x="920" y="94" style="font-size:28px">16×16</text>
+        <rect class="n" x="875" y="112" width="90" height="34" rx="10"/><text class="t" x="920" y="137" style="font-size:24px">2×</text>
+        <rect class="g" x="800" y="150" width="240" height="48" rx="10"/><text class="t" x="920" y="184" style="font-size:28px">32×32</text>
+        <path class="ln" d="M875 129H650V204"/>
+        <path class="ln" d="M650 190V226" marker-end="url(#tfade)"/>
+        <rect class="a" x="560" y="230" width="180" height="48" rx="10"/><text class="t" x="650" y="264" style="font-size:28px">toRGB</text>
+        <path class="ln" d="M920 198V226" marker-end="url(#tfade)"/>
+        <rect class="a" x="830" y="230" width="180" height="48" rx="10"/><text class="t" x="920" y="264" style="font-size:28px">toRGB</text>
+        <path class="ln" d="M650 278V322H896M920 278V300"/><circle cx="920" cy="322" r="22" class="n"/><path class="ln" d="M909 322H931M920 311V333"/>
+        <text class="m" x="790" y="314" style="font-size:36px"><tspan class="d">1</tspan> − α</text><text class="m" x="954" y="306" style="font-size:36px">α</text>
+        <path class="ln" d="M920 344V366" marker-end="url(#tfade)"/>
+        <path class="ln" d="M920 392V426" marker-end="url(#tfade)"/>
+        <rect class="a" x="830" y="430" width="180" height="48" rx="10"/><text class="t" x="920" y="464" style="font-size:28px">fromRGB</text>
+        <rect class="b" x="800" y="482" width="240" height="48" rx="10"/><text class="t" x="920" y="516" style="font-size:28px">32×32</text>
+        <rect class="n" x="865" y="534" width="110" height="34" rx="10"/><text class="t" x="920" y="559" style="font-size:24px">0.5×</text>
+        <path class="ln" d="M920 406H650V426"/>
+        <rect class="n" x="595" y="430" width="110" height="34" rx="10"/><text class="t" x="650" y="455" style="font-size:24px">0.5×</text>
+        <rect class="a" x="560" y="470" width="180" height="48" rx="10"/><text class="t" x="650" y="504" style="font-size:28px">fromRGB</text>
+        <path class="ln" d="M650 518V598H896M920 568V576"/><circle cx="920" cy="598" r="22" class="n"/><path class="ln" d="M909 598H931M920 587V609"/>
+        <text class="m" x="790" y="588" style="font-size:36px"><tspan class="d">1</tspan> − α</text><text class="m" x="960" y="582" style="font-size:36px">α</text>
+        <path class="ln" d="M920 620V636" marker-end="url(#tfade)"/>
+        <rect class="b" x="830" y="640" width="180" height="48" rx="10"/><text class="t" x="920" y="674" style="font-size:28px">16×16</text>
+        </g>
+        <g data-step="2">
+        <path class="ln" d="M1440 20V56" marker-end="url(#tfade)"/>
+        <rect class="g" x="1350" y="60" width="180" height="48" rx="10"/><text class="t" x="1440" y="94" style="font-size:28px">16×16</text>
+        <rect class="n" x="1395" y="112" width="90" height="34" rx="10"/><text class="t" x="1440" y="137" style="font-size:24px">2×</text>
+        <rect class="g" x="1320" y="150" width="240" height="48" rx="10"/><text class="t" x="1440" y="184" style="font-size:28px">32×32</text>
+        <path class="ln" d="M1440 198V226" marker-end="url(#tfade)"/>
+        <rect class="a" x="1350" y="230" width="180" height="48" rx="10"/><text class="t" x="1440" y="264" style="font-size:28px">toRGB</text>
+        <path class="ln" d="M1440 278V350" marker-end="url(#tfade)"/>
+        <path class="ln" d="M1440 392V426" marker-end="url(#tfade)"/>
+        <rect class="a" x="1350" y="430" width="180" height="48" rx="10"/><text class="t" x="1440" y="464" style="font-size:28px">fromRGB</text>
+        <rect class="b" x="1320" y="482" width="240" height="48" rx="10"/><text class="t" x="1440" y="516" style="font-size:28px">32×32</text>
+        <rect class="n" x="1385" y="534" width="110" height="34" rx="10"/><text class="t" x="1440" y="559" style="font-size:24px">0.5×</text>
+        <path class="ln" d="M1440 568V636" marker-end="url(#tfade)"/>
+        <rect class="b" x="1350" y="640" width="180" height="48" rx="10"/><text class="t" x="1440" y="674" style="font-size:28px">16×16</text>
+        </g>
+        <text class="c" x="260" y="730" style="font-size:30px">(a) 16×16 已經穩定</text><text class="c" x="830" y="730" style="font-size:30px" data-step="1">(b) 混入 32×32：α 從 0 變到 1</text><text class="c" x="1440" y="730" style="font-size:30px" data-step="2">(c) 32×32 已經穩定</text>
+      </svg></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>這些人都不是真的</h2>
+  <div class="body fill">
+    <figure><img src="img/stylegan-faces.webp" alt="十五張生成的人像，大人和小孩，排成三列" style="width:1170px"><figcaption>Karras, Laine, Aila, A Style-Based Generator Architecture for GANs, 2018, <a href="https://arxiv.org/abs/1812.04948">arXiv 1812.04948</a>, <a href="https://github.com/NVlabs/stylegan">github.com/NVlabs/stylegan</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>以 style 為基礎的 generator</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 752" style="--h:752px" role="img" aria-label="傳統的 generator，旁邊是以 style 為基礎的 generator：有 mapping network、AdaIN style 和雜訊輸入">
+        <defs><marker id="tsg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <text class="t" x="190" y="34">Latent z ∈ 𝒵</text>
+        <path class="ln" d="M190 44V66" marker-end="url(#tsg)"/>
+        <rect class="n" x="95" y="70" width="190" height="42" rx="10"/><text class="t" x="190" y="100" style="font-size:25px">Normalize</text>
+        <rect x="70" y="126" width="240" height="238" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <rect class="g" x="85" y="138" width="210" height="40" rx="10"/><text class="t" x="190" y="166" style="font-size:24px">Fully connected</text>
+        <rect class="n" x="85" y="184" width="210" height="40" rx="10"/><text class="t" x="190" y="212" style="font-size:24px">PixelNorm</text>
+        <rect class="g" x="85" y="230" width="210" height="40" rx="10"/><text class="t" x="190" y="258" style="font-size:24px">Conv 3×3</text>
+        <rect class="n" x="85" y="276" width="210" height="40" rx="10"/><text class="t" x="190" y="304" style="font-size:24px">PixelNorm</text>
+        <text class="c e" x="300" y="352">4×4</text>
+        <rect x="70" y="380" width="240" height="290" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <rect class="n" x="85" y="392" width="210" height="40" rx="10"/><text class="t" x="190" y="420" style="font-size:24px">Upsample</text>
+        <rect class="g" x="85" y="438" width="210" height="40" rx="10"/><text class="t" x="190" y="466" style="font-size:24px">Conv 3×3</text>
+        <rect class="n" x="85" y="484" width="210" height="40" rx="10"/><text class="t" x="190" y="512" style="font-size:24px">PixelNorm</text>
+        <rect class="g" x="85" y="530" width="210" height="40" rx="10"/><text class="t" x="190" y="558" style="font-size:24px">Conv 3×3</text>
+        <rect class="n" x="85" y="576" width="210" height="40" rx="10"/><text class="t" x="190" y="604" style="font-size:24px">PixelNorm</text>
+        <text class="c e" x="300" y="656">8×8</text>
+        <path class="ln" d="M190 670V700" marker-end="url(#tsg)"/>
+        <text class="c" x="190" y="738" style="font-size:30px">(a) 傳統的</text><path class="ln dash" d="M390 20V700"/>
+        <g data-step="1"><text class="t" x="590" y="34">Latent z ∈ 𝒵</text>
+        <path class="ln" d="M590 44V66" marker-end="url(#tsg)"/>
+        <rect class="n" x="495" y="70" width="190" height="42" rx="10"/><text class="t" x="590" y="100" style="font-size:25px">Normalize</text>
+        <rect x="480" y="126" width="220" height="380" rx="10" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="3"/><text class="t" x="590" y="158" style="font-size:26px">mapping f</text>
+        <rect class="g" x="510" y="172" width="160" height="34" rx="10"/><text class="t" x="590" y="197" style="font-size:23px">FC</text>
+        <rect class="g" x="510" y="213" width="160" height="34" rx="10"/><text class="t" x="590" y="238" style="font-size:23px">FC</text>
+        <rect class="g" x="510" y="254" width="160" height="34" rx="10"/><text class="t" x="590" y="279" style="font-size:23px">FC</text>
+        <rect class="g" x="510" y="295" width="160" height="34" rx="10"/><text class="t" x="590" y="320" style="font-size:23px">FC</text>
+        <rect class="g" x="510" y="336" width="160" height="34" rx="10"/><text class="t" x="590" y="361" style="font-size:23px">FC</text>
+        <rect class="g" x="510" y="377" width="160" height="34" rx="10"/><text class="t" x="590" y="402" style="font-size:23px">FC</text>
+        <rect class="g" x="510" y="418" width="160" height="34" rx="10"/><text class="t" x="590" y="443" style="font-size:23px">FC</text>
+        <rect class="g" x="510" y="459" width="160" height="34" rx="10"/><text class="t" x="590" y="484" style="font-size:23px">FC</text>
+        <path class="ln" d="M590 506V540" marker-end="url(#tsg)"/>
+        <ellipse class="v" cx="590" cy="590" rx="100" ry="46"/><text class="m" x="590" y="602">w ∈ 𝒲</text></g>
+        <g data-step="2">
+        <text class="t" x="1230" y="34">synthesis network g</text><text class="t" x="1560" y="34">Noise</text>
+        <rect x="1090" y="50" width="280" height="266" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <rect class="a" x="1110" y="64" width="240" height="40" rx="10"/><text class="t" x="1230" y="92" style="font-size:24px">Const 4×4×512</text>
+        <circle class="n" cx="1230" cy="122" r="13"/><path class="ln" style="stroke-width:3" d="M1223 122H1237M1230 115V129"/>
+        <rect class="b" x="1110" y="140" width="240" height="40" rx="10"/><text class="t" x="1230" y="168" style="font-size:24px">AdaIN</text>
+        <rect class="g" x="960" y="140" width="50" height="40" rx="10"/><text class="t" x="985" y="168" style="font-size:24px">A</text>
+        <text class="c" x="1060" y="152" style="font-size:22px">style</text>
+        <path class="ln" d="M1010 160H1104" marker-end="url(#tsg)"/>
+        <rect class="g" x="1450" y="102" width="50" height="40" rx="10"/><text class="t" x="1475" y="130" style="font-size:24px">B</text>
+        <path class="ln" d="M1450 122H1250" marker-end="url(#tsg)"/>
+        <path class="ln" d="M690 590C830 590 850 160 950 160"/>
+        <path class="ln" d="M940 160H954" marker-end="url(#tsg)"/>
+        <path class="ln" d="M1560 122V46"/>
+        <path class="ln" d="M1560 122H1506" marker-end="url(#tsg)"/>
+        <rect class="g" x="1110" y="186" width="240" height="40" rx="10"/><text class="t" x="1230" y="214" style="font-size:24px">Conv 3×3</text>
+        <circle class="n" cx="1230" cy="244" r="13"/><path class="ln" style="stroke-width:3" d="M1223 244H1237M1230 237V251"/>
+        <rect class="b" x="1110" y="262" width="240" height="40" rx="10"/><text class="t" x="1230" y="290" style="font-size:24px">AdaIN</text>
+        <rect class="g" x="960" y="262" width="50" height="40" rx="10"/><text class="t" x="985" y="290" style="font-size:24px">A</text>
+        <text class="c" x="1060" y="274" style="font-size:22px">style</text>
+        <path class="ln" d="M1010 282H1104" marker-end="url(#tsg)"/>
+        <rect class="g" x="1450" y="224" width="50" height="40" rx="10"/><text class="t" x="1475" y="252" style="font-size:24px">B</text>
+        <path class="ln" d="M1450 244H1250" marker-end="url(#tsg)"/>
+        <path class="ln" d="M690 590C830 590 850 282 950 282"/>
+        <path class="ln" d="M940 282H954" marker-end="url(#tsg)"/>
+        <path class="ln" d="M1560 244V46"/>
+        <path class="ln" d="M1560 244H1506" marker-end="url(#tsg)"/>
+        <text class="c s" x="1378" y="310">4×4</text>
+        <rect x="1090" y="332" width="280" height="312" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <rect class="n" x="1110" y="346" width="240" height="40" rx="10"/><text class="t" x="1230" y="374" style="font-size:24px">Upsample</text>
+        <rect class="g" x="1110" y="392" width="240" height="40" rx="10"/><text class="t" x="1230" y="420" style="font-size:24px">Conv 3×3</text>
+        <circle class="n" cx="1230" cy="450" r="13"/><path class="ln" style="stroke-width:3" d="M1223 450H1237M1230 443V457"/>
+        <rect class="b" x="1110" y="468" width="240" height="40" rx="10"/><text class="t" x="1230" y="496" style="font-size:24px">AdaIN</text>
+        <rect class="g" x="960" y="468" width="50" height="40" rx="10"/><text class="t" x="985" y="496" style="font-size:24px">A</text>
+        <text class="c" x="1060" y="480" style="font-size:22px">style</text>
+        <path class="ln" d="M1010 488H1104" marker-end="url(#tsg)"/>
+        <rect class="g" x="1450" y="430" width="50" height="40" rx="10"/><text class="t" x="1475" y="458" style="font-size:24px">B</text>
+        <path class="ln" d="M1450 450H1250" marker-end="url(#tsg)"/>
+        <path class="ln" d="M690 590C830 590 850 488 950 488"/>
+        <path class="ln" d="M940 488H954" marker-end="url(#tsg)"/>
+        <path class="ln" d="M1560 450V46"/>
+        <path class="ln" d="M1560 450H1506" marker-end="url(#tsg)"/>
+        <rect class="g" x="1110" y="514" width="240" height="40" rx="10"/><text class="t" x="1230" y="542" style="font-size:24px">Conv 3×3</text>
+        <circle class="n" cx="1230" cy="572" r="13"/><path class="ln" style="stroke-width:3" d="M1223 572H1237M1230 565V579"/>
+        <rect class="b" x="1110" y="590" width="240" height="40" rx="10"/><text class="t" x="1230" y="618" style="font-size:24px">AdaIN</text>
+        <rect class="g" x="960" y="590" width="50" height="40" rx="10"/><text class="t" x="985" y="618" style="font-size:24px">A</text>
+        <text class="c" x="1060" y="602" style="font-size:22px">style</text>
+        <path class="ln" d="M1010 610H1104" marker-end="url(#tsg)"/>
+        <rect class="g" x="1450" y="552" width="50" height="40" rx="10"/><text class="t" x="1475" y="580" style="font-size:24px">B</text>
+        <path class="ln" d="M1450 572H1250" marker-end="url(#tsg)"/>
+        <path class="ln" d="M690 590C830 590 850 610 950 610"/>
+        <path class="ln" d="M940 610H954" marker-end="url(#tsg)"/>
+        <path class="ln" d="M1560 572V46"/>
+        <path class="ln" d="M1560 572H1506" marker-end="url(#tsg)"/>
+        <text class="c s" x="1378" y="638">8×8</text>
+        </g><text class="c" x="860" y="738" style="font-size:30px" data-step="1">(b) 以 style 為基礎</text>
+      </svg></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>為什麼要先把 Z 對應到 W？</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="zw" width="1300" height="500" style="width:1500px"></canvas><figcaption>有些組合在資料裡不存在（缺掉的那一角）。\(\mathcal{Z}\) 必須彎曲才能避開；\(\mathcal{W}\) 不用。圖中的 \(\mathcal{Z}\) 是用 optimal transport 對應到特徵的。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>AdaIN：style 就是 scale 和 bias</h2>
+  <div class="body fill">
+    <div class="card blue big">\[ \mathrm{AdaIN}(\mathbf{x}_i,\mathbf{y})=\mathbf{y}_{s,i}\,\frac{\mathbf{x}_i-\mu(\mathbf{x}_i)}{\sigma(\mathbf{x}_i)}+\mathbf{y}_{b,i} \]</div>
+    <div class="cols mid" style="grid-template-columns:1fr 980px">
+      <div class="stack"><p>對每個 channel \(i\)：</p><ol><li>拿掉它自己的平均值和標準差</li><li>換成 style \(\mathbf{y}\) 指定的</li></ol></div>
+      <figure><canvas data-demo="adain" width="1000" height="520"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>Style mixing：哪些 layer 聽 B 的？</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="mixing" width="1260" height="724"></canvas></figure>
+    <p class="src center">依 Karras, Laine, Aila, A Style-Based Generator Architecture for GANs 的 Figure 3 繪製，<a href="https://arxiv.org/abs/1812.04948">arXiv 1812.04948</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">StyleGAN</p>
+  <h2>Style mixing</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:670px 1fr;gap:60px">
+      <figure style="--h:760px"><img src="img/stylegan-mixing.webp" alt="Style mixing 的結果：source A 的臉，換上 source B 的粗、中、細 style" style="width:660px"></figure>
+      <div class="stack">
+        <div class="card green"><h4>B 的粗 style · 4² 到 8²</h4><p>姿勢、大致的髮型、臉型、眼鏡。顏色還是 A 的。</p></div>
+        <div class="card blue"><h4>B 的中間 style · 16² 到 32²</h4><p>比較小的五官特徵、髮型、眼睛睜開或閉上</p></div>
+        <div class="card amber"><h4>B 的細 style · 64² 到 1024²</h4><p>配色和細部紋理</p></div>
+        <p class="src">Karras, Laine, Aila, A Style-Based Generator Architecture for GANs, Figure 3, <a href="https://arxiv.org/abs/1812.04948">arXiv 1812.04948</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-attention</p>
+  <h2>讓每個位置都能看到其他位置</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 560" style="--h:560px" role="img" aria-label="Self-attention：f 的轉置乘以 g 得到 attention map，再拿來加權 h">
+        <defs><marker id="tsa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <text class="t" x="140" y="160">convolution</text><text class="t" x="140" y="196">feature maps x</text>
+        <g transform="translate(76 220)"><rect width="92" height="92" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#1d5fae" stroke-width="2"/></g><g transform="translate(96 240)"><rect width="92" height="92" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#1d5fae" stroke-width="2"/></g><g transform="translate(116 260)"><rect width="92" height="92" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#1d5fae" stroke-width="2"/></g>
+        <path class="ln" d="M212 286L404 86" marker-end="url(#tsa)"/>
+        <rect class="n" x="410" y="40" width="34" height="92" rx="4"/><text class="c" x="427" y="162">1×1 conv</text>
+        <text class="m" x="530" y="68">f(x)</text>
+        <path class="ln" d="M444 86H608" marker-end="url(#tsa)"/>
+        <g transform="translate(616 20)"><rect width="92" height="92" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#a85a00" stroke-width="2"/></g><g transform="translate(636 40)"><rect width="92" height="92" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#a85a00" stroke-width="2"/></g><g transform="translate(656 60)"><rect width="92" height="92" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#a85a00" stroke-width="2"/></g>
+        <path class="ln" d="M212 286L404 276" marker-end="url(#tsa)"/>
+        <rect class="n" x="410" y="230" width="34" height="92" rx="4"/><text class="c" x="427" y="352">1×1 conv</text>
+        <text class="m" x="530" y="258">g(x)</text>
+        <path class="ln" d="M444 276H608" marker-end="url(#tsa)"/>
+        <g transform="translate(616 210)"><rect width="92" height="92" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#087d66" stroke-width="2"/></g><g transform="translate(636 230)"><rect width="92" height="92" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#087d66" stroke-width="2"/></g><g transform="translate(656 250)"><rect width="92" height="92" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#087d66" stroke-width="2"/></g>
+        <path class="ln" d="M212 286L404 466" marker-end="url(#tsa)"/>
+        <rect class="n" x="410" y="420" width="34" height="92" rx="4"/><text class="c" x="427" y="542">1×1 conv</text>
+        <text class="m" x="530" y="448">h(x)</text>
+        <path class="ln" d="M444 466H608" marker-end="url(#tsa)"/>
+        <g transform="translate(616 400)"><rect width="92" height="92" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#6a45b0" stroke-width="2"/></g><g transform="translate(636 420)"><rect width="92" height="92" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#6a45b0" stroke-width="2"/></g><g transform="translate(656 440)"><rect width="92" height="92" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#6a45b0" stroke-width="2"/></g>
+        <path class="ln" d="M748 66H930V160"/><text class="c" x="852" y="50">transpose</text>
+        <path class="ln" d="M930 130V168" marker-end="url(#tsa)"/>
+        <path class="ln" d="M748 276H930"/>
+        <path class="ln" d="M930 276V220" marker-end="url(#tsa)"/>
+        <circle class="n" cx="930" cy="194" r="24"/><path class="ln" d="M914 178L946 210M946 178L914 210"/>
+        <text class="c" x="1040" y="178">softmax</text>
+        <path class="ln" d="M954 194H1118" marker-end="url(#tsa)"/>
+        <g transform="translate(1126 140)"><rect x="0" y="0" width="36" height="36" fill="#fff" stroke="#142b28" stroke-width="3"/><rect x="36" y="0" width="36" height="36" fill="#c9d8d2" stroke="#142b28" stroke-width="3"/><rect x="72" y="0" width="36" height="36" fill="#142b28" stroke="#142b28" stroke-width="3"/><rect x="0" y="36" width="36" height="36" fill="#56716a" stroke="#142b28" stroke-width="3"/><rect x="36" y="36" width="36" height="36" fill="#c9d8d2" stroke="#142b28" stroke-width="3"/><rect x="72" y="36" width="36" height="36" fill="#8ba39b" stroke="#142b28" stroke-width="3"/><rect x="0" y="72" width="36" height="36" fill="#dbe8e2" stroke="#142b28" stroke-width="3"/><rect x="36" y="72" width="36" height="36" fill="#fff" stroke="#142b28" stroke-width="3"/><rect x="72" y="72" width="36" height="36" fill="#56716a" stroke="#142b28" stroke-width="3"/></g><text class="t" x="1180" y="118">attention map</text>
+        <path class="ln" d="M1180 250V330" marker-end="url(#tsa)"/>
+        <circle class="n" cx="1180" cy="358" r="24"/><path class="ln" d="M1164 342L1196 374M1196 342L1164 374"/><path class="ln" d="M748 466H1180"/>
+        <path class="ln" d="M1180 466V388" marker-end="url(#tsa)"/>
+        <path class="ln" d="M1204 358H1350" marker-end="url(#tsa)"/>
+        <g transform="translate(1358 292)"><rect width="92" height="92" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#b3364a" stroke-width="2"/></g><g transform="translate(1378 312)"><rect width="92" height="92" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#b3364a" stroke-width="2"/></g><g transform="translate(1398 332)"><rect width="92" height="92" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><path d="M0 31H92M0 62H92M31 0V92M62 0V92" stroke="#b3364a" stroke-width="2"/></g>
+        <text class="t" x="1430" y="230">self-attention</text><text class="t" x="1430" y="266">feature maps o</text>
+      </svg><figcaption>重畫自 Zhang et al., Self-Attention GAN, <a href="https://arxiv.org/abs/1805.08318">arXiv 1805.08318</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-attention</p>
+  <h2>用 PyTorch 寫</h2>
+  <div class="body">
+    <pre class="s"><code class="language-python">proj_query = self.query_conv(x).view(m_batchsize, -1, width*height).permute(0,2,1)  # B x N x C'
+proj_key   = self.key_conv(x).view(m_batchsize, -1, width*height)                   # B x C' x N
+energy     = torch.bmm(proj_query, proj_key)                                        # B x N x N
+attention  = self.softmax(energy)                                                   # B x N x N
+proj_value = self.value_conv(x).view(m_batchsize, -1, width*height)                 # B x C x N</code></pre>
+    <div class="cols" style="--n:3">
+      <div class="card amber"><h4>\(N\) = 寬 × 高</h4><p>32 × 32 的 feature map，就有 \(N=1024\) 個位置。</p></div>
+      <div class="card green"><h4>energy</h4><p>每一對位置有一個分數：共 \(N^2\) 個數字。</p></div>
+      <div class="card violet"><h4>attention</h4><p>對最後一個軸做 softmax：每一列加起來是 1。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-attention</p>
+  <h2>每個點在看哪裡？</h2>
+  <div class="body fill">
+    <figure style="--h:620px"><img src="img/sagan-attention.webp" alt="一隻狗和一隻鳥。標了五個點，亮的地方就是 attention 看的位置"><figcaption>左：生成的圖，標了五個點。右：每個點的 attention map。Zhang et al., Self-Attention GAN, 2018</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">8</p>
+  <h1>資料很少與 few-shot</h1>
+  <p class="sub">如果只有幾張圖怎麼辦？</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k f" d="M30 606H610"/>
+    <g class="a-pop"><g transform="translate(130 150) rotate(-10)"><rect class="k" x="-80" y="-84" width="160" height="180" rx="10" fill="#fff"/><rect x="-64" y="-68" width="128" height="128" fill="#edf4fc"/><g transform="translate(0 -4) scale(0.62) rotate(0)"><path class="k" fill="#f0a878" d="M-62 -20L-60 -88L-18 -52ZM62 -20L60 -88L18 -52Z"/>
+      <ellipse class="k" cx="0" cy="84" rx="58" ry="62" fill="#f0a878"/><ellipse cx="0" cy="96" rx="32" ry="42" fill="#fff7e6"/>
+      <ellipse class="k" cx="0" cy="-4" rx="70" ry="58" fill="#f0a878"/><circle class="eye" cx="-27" cy="-10" r="9"/><circle class="eye" cx="27" cy="-10" r="9"/><path class="k f h" d="M-20 18Q0 42 20 18"/></g></g></g>
+    <g class="a-pop" style="--d:.3s"><g transform="translate(330 130) rotate(6)"><rect class="k" x="-80" y="-84" width="160" height="180" rx="10" fill="#fff"/><rect x="-64" y="-68" width="128" height="128" fill="#fff7e6"/><g transform="translate(0 -4) scale(0.62) rotate(180)"><path class="k" fill="#c3a6ea" d="M-62 -20L-60 -88L-18 -52ZM62 -20L60 -88L18 -52Z"/>
+      <ellipse class="k" cx="0" cy="84" rx="58" ry="62" fill="#c3a6ea"/><ellipse cx="0" cy="96" rx="32" ry="42" fill="#f4effc"/>
+      <ellipse class="k" cx="0" cy="-4" rx="70" ry="58" fill="#c3a6ea"/><circle class="eye" cx="-27" cy="-10" r="9"/><circle class="eye" cx="27" cy="-10" r="9"/><path class="k f h" d="M-20 18Q0 42 20 18"/></g></g></g>
+    <g class="a-pop" style="--d:.6s"><g transform="translate(524 170) rotate(14)"><rect class="k" x="-80" y="-84" width="160" height="180" rx="10" fill="#fff"/><rect x="-64" y="-68" width="128" height="128" fill="#eaf6f1"/><g transform="translate(20 6) scale(0.8) rotate(-26)"><path class="k" fill="#8fd0ba" d="M-62 -20L-60 -88L-18 -52ZM62 -20L60 -88L18 -52Z"/>
+      <ellipse class="k" cx="0" cy="84" rx="58" ry="62" fill="#8fd0ba"/><ellipse cx="0" cy="96" rx="32" ry="42" fill="#eaf6f1"/>
+      <ellipse class="k" cx="0" cy="-4" rx="70" ry="58" fill="#8fd0ba"/><circle class="eye" cx="-27" cy="-10" r="9"/><circle class="eye" cx="27" cy="-10" r="9"/><path class="k f h" d="M-20 18Q0 42 20 18"/></g></g></g>
+    <g transform="translate(320 410) scale(1.0) rotate(0)">
+      <path class="k f" d="M0 -74V-100"/><circle class="k" cx="0" cy="-108" r="10" fill="#ffd76a"/>
+      <path class="k f" d="M-26 150V190M26 150V190" stroke-width="9"/><path d="M-44 192H-14M14 192H44" stroke="#142b28" stroke-width="14" stroke-linecap="round"/>
+      <path class="k f" stroke-width="10" d="M52 84Q110 60 140 -40M-52 84Q-110 60 -140 -40"/>
+      <rect class="k" x="-52" y="54" width="104" height="100" rx="26" fill="#ffd76a"/><rect class="k h" x="-26" y="80" width="52" height="34" rx="8" fill="#fff"/>
+      <rect class="k" x="-74" y="-74" width="148" height="120" rx="38" fill="#ffd76a"/><rect class="k h" x="-54" y="-48" width="108" height="72" rx="24" fill="#fff"/>
+      <circle class="eye" cx="-24" cy="-18" r="9"/><circle class="eye" cx="24" cy="-18" r="9"/><path class="k f h" d="M-14 18Q0 8 14 18" transform="translate(0 -12)"/>
+    </g>
+    <rect class="k" x="452" y="520" width="140" height="86" rx="12" fill="#fff"/><text x="522" y="576" class="lm" style="font-size:38px">n = 1</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Few-shot translation</p>
+  <h2>Few-Shot Unsupervised Image-to-Image Translation</h2>
+  <div class="body fill">
+    <figure style="--h:560px"><img src="img/funit-problem.webp" alt="用很多來源類別訓練；實際使用時，沒看過的類別只要幾張圖就夠" style="width:1600px"></figure>
+    <div class="callout">用很多類別來訓練。之後遇到從沒看過的類別，只要幾張圖就夠。</div>
+    <p class="src">Liu, Huang, Mallya, Karras, Aila, Lehtinen, Kautz (FUNIT), <a href="https://arxiv.org/abs/1905.01723">arXiv 1905.01723</a>, <a href="https://github.com/NVlabs/FUNIT">github.com/NVlabs/FUNIT</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Few-shot translation</p>
+  <h2>FUNIT 對 StarGAN</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:700px 1fr;gap:60px">
+      <figure style="--h:740px"><img src="img/funit-compare.webp" alt="六個輸入，各配兩張類別圖片，比較兩個 StarGAN baseline 和 FUNIT" style="width:680px"></figure>
+      <div class="stack">
+        <div class="card blue"><p><b>輸入</b> \(x\) 決定姿勢。<b>類別圖片</b> \(y_1,y_2\) 決定物種。</p></div>
+        <div class="card amber"><p><b>StarGAN-Unfair-5</b> 訓練時看過目標類別，<b>StarGAN-Fair-5</b> 沒看過。兩個都拿到 5 張類別圖片。</p></div>
+        <div class="card green"><p><b>FUNIT-5</b> 也沒看過，還是能換掉物種。</p></div>
+        <p class="src">Liu et al., Few-Shot Unsupervised Image-to-Image Translation, 2019, <a href="https://arxiv.org/abs/1905.01723">arXiv 1905.01723</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Few-shot translation</p>
+  <h2>姿勢來自 x，物種來自 y₁ 和 y₂</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:50px 1fr;gap:20px"><div class="rowlab" style="height:500px"><span>\(y_1\)</span><span>\(y_2\)</span><span>\(x\)</span><span>\(\bar x\)</span></div><figure><img src="img/funit-animals.webp" alt="四列動物的臉：兩張類別圖片、內容圖片和轉換結果" style="width:1630px"></figure></div>
+    <p class="center">最下面一列 \(\bar x\) 保留了 \(x\) 的姿勢。</p>
+    <p class="src center">Liu et al., 2019, <a href="https://arxiv.org/abs/1905.01723">arXiv 1905.01723</a>, <a href="https://github.com/NVlabs/FUNIT">github.com/NVlabs/FUNIT</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Few-shot translation</p>
+  <h2>FUNIT 的 generator</h2>
+  <div class="body fill"><figure><svg viewBox="0 0 1696 720" style="--h:720px" role="img" aria-label="FUNIT：content encoder 保留姿勢，class encoder 把 K 張類別圖片平均，decoder 再用 AdaIN 把兩者混合">
+        <defs><marker id="funit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="180" y="10" width="420" height="232" rx="14" fill="none" stroke="#6a45b0" stroke-width="3" stroke-dasharray="10 8"/><text class="t" x="390" y="44" style="fill:#6a45b0">content encoder</text>
+        <text class="t" x="80" y="60">內容</text><text class="t" x="80" y="92">圖片 x</text>
+        <g transform="translate(80 160) scale(0.55)"><g fill="#f0a878" stroke="#142b28" stroke-width="6" stroke-linejoin="round"><path d="M-62 -20L-60 -88L-18 -52ZM62 -20L60 -88L18 -52Z"/><ellipse cx="0" cy="-4" rx="70" ry="58"/></g><circle cx="-27" cy="-10" r="9" fill="#142b28"/><circle cx="27" cy="-10" r="9" fill="#142b28"/><path d="M-20 18Q0 40 20 18" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+        <path class="ln" d="M130 148H188" marker-end="url(#funit)"/>
+        <rect class="v" x="200" y="64" width="46" height="156" rx="6"/><text class="t" transform="translate(231.0 142.0) rotate(-90)" style="font-size:22px">Conv-64</text><rect class="v" x="264" y="64" width="46" height="156" rx="6"/><text class="t" transform="translate(295.0 142.0) rotate(-90)" style="font-size:22px">Conv-128 ↓</text><rect class="v" x="328" y="64" width="46" height="156" rx="6"/><text class="t" transform="translate(359.0 142.0) rotate(-90)" style="font-size:22px">Conv-256 ↓</text><rect class="v" x="392" y="64" width="46" height="156" rx="6"/><text class="t" transform="translate(423.0 142.0) rotate(-90)" style="font-size:22px">Conv-512 ↓</text><rect class="v" x="456" y="64" width="46" height="156" rx="6"/><text class="t" transform="translate(487.0 142.0) rotate(-90)" style="font-size:22px">ResBlk-512</text><rect class="v" x="520" y="64" width="46" height="156" rx="6"/><text class="t" transform="translate(551.0 142.0) rotate(-90)" style="font-size:22px">ResBlk-512</text>
+        <path class="ln" d="M572 142H640" marker-end="url(#funit)"/>
+        <path d="M650 90L700 60V190L650 220Z" fill="#c3a6ea" stroke="#6a45b0" stroke-width="3"/><text class="m" x="676" y="46" style="font-size:34px">z<tspan font-size="24" dy="8">x</tspan></text>
+        <path class="ln" d="M706 142H782" marker-end="url(#funit)"/>
+        <rect x="770" y="10" width="700" height="232" rx="14" fill="none" stroke="#1d5fae" stroke-width="3" stroke-dasharray="10 8"/><text class="t" x="1120" y="44" style="fill:#1d5fae">decoder</text>
+        <rect class="b" x="800" y="64" width="86" height="156" rx="6"/><text class="t" transform="translate(851.0 142.0) rotate(-90)" style="font-size:22px">AdaIN ResBlk</text><rect class="b" x="910" y="64" width="86" height="156" rx="6"/><text class="t" transform="translate(961.0 142.0) rotate(-90)" style="font-size:22px">AdaIN ResBlk</text>
+        <rect class="b" x="1040" y="64" width="56" height="156" rx="6"/><text class="t" transform="translate(1076.0 142.0) rotate(-90)" style="font-size:22px">Conv-256 ↑</text><rect class="b" x="1124" y="64" width="56" height="156" rx="6"/><text class="t" transform="translate(1160.0 142.0) rotate(-90)" style="font-size:22px">Conv-128 ↑</text><rect class="b" x="1208" y="64" width="56" height="156" rx="6"/><text class="t" transform="translate(1244.0 142.0) rotate(-90)" style="font-size:22px">Conv-64 ↑</text><rect class="b" x="1292" y="64" width="56" height="156" rx="6"/><text class="t" transform="translate(1328.0 142.0) rotate(-90)" style="font-size:22px">Conv-3</text>
+        <path class="ln" d="M886 142H910M996 142H1040M1096 142H1124M1180 142H1208M1264 142H1292"/>
+        <path class="ln" d="M1348 142H1520" marker-end="url(#funit)"/>
+        <g transform="translate(1600 150) scale(0.62)"><g fill="#8fd0ba" stroke="#142b28" stroke-width="6" stroke-linejoin="round"><circle cx="-46" cy="-52" r="22"/><circle cx="46" cy="-52" r="22"/><ellipse cx="0" cy="-4" rx="70" ry="58"/></g><circle cx="-27" cy="-10" r="9" fill="#142b28"/><circle cx="27" cy="-10" r="9" fill="#142b28"/><path d="M-20 18Q0 40 20 18" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+        <text class="t" x="1600" y="60">輸出 x̄</text>
+        <g data-step="1"><rect x="180" y="290" width="470" height="420" rx="14" fill="none" stroke="#087d66" stroke-width="3" stroke-dasharray="10 8"/><text class="t" x="410" y="326" style="fill:#087d66">class encoder</text><text class="t" x="80" y="330">類別</text><text class="t" x="80" y="362">圖片 y₁</text>
+        <g transform="translate(80 430) scale(0.52)"><g fill="#8fd0ba" stroke="#142b28" stroke-width="6" stroke-linejoin="round"><circle cx="-46" cy="-52" r="22"/><circle cx="46" cy="-52" r="22"/><ellipse cx="0" cy="-4" rx="70" ry="58"/></g><circle cx="-27" cy="-10" r="9" fill="#142b28"/><circle cx="27" cy="-10" r="9" fill="#142b28"/><path d="M-20 18Q0 40 20 18" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+        <path class="ln" d="M126 420H188" marker-end="url(#funit)"/>
+        <rect class="g" x="200" y="344" width="46" height="160" rx="6"/><text class="t" transform="translate(231.0 424.0) rotate(-90)" style="font-size:22px">Conv-64</text><rect class="g" x="262" y="344" width="46" height="160" rx="6"/><text class="t" transform="translate(293.0 424.0) rotate(-90)" style="font-size:22px">Conv-128 ↓</text><rect class="g" x="324" y="344" width="46" height="160" rx="6"/><text class="t" transform="translate(355.0 424.0) rotate(-90)" style="font-size:22px">Conv-256 ↓</text><rect class="g" x="386" y="344" width="46" height="160" rx="6"/><text class="t" transform="translate(417.0 424.0) rotate(-90)" style="font-size:22px">Conv-512 ↓</text><rect class="g" x="448" y="344" width="46" height="160" rx="6"/><text class="t" transform="translate(479.0 424.0) rotate(-90)" style="font-size:22px">Conv-1024 ↓</text><rect class="g" x="510" y="344" width="46" height="160" rx="6"/><text class="t" transform="translate(541.0 424.0) rotate(-90)" style="font-size:22px">Avg pooling</text>
+        <text class="t" x="80" y="536" style="font-size:40px">⋮</text><text class="t" x="410" y="530" style="font-size:36px">⋮</text>
+        <g transform="translate(80 626) scale(0.52)"><g fill="#7cc4ac" stroke="#142b28" stroke-width="6" stroke-linejoin="round"><circle cx="-46" cy="-52" r="22"/><circle cx="46" cy="-52" r="22"/><ellipse cx="0" cy="-4" rx="70" ry="58"/></g><circle cx="-27" cy="-10" r="9" fill="#142b28"/><circle cx="27" cy="-10" r="9" fill="#142b28"/><path d="M-20 18Q0 40 20 18" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g>
+        <text class="t" x="80" y="572">圖片 y<tspan font-size="22" dy="6">K</tspan></text>
+        <path class="ln" d="M126 620H188" marker-end="url(#funit)"/>
+        <rect class="g" x="200" y="540" width="46" height="156" rx="6"/><text class="t" transform="translate(231.0 618.0) rotate(-90)" style="font-size:22px">Conv-64</text><rect class="g" x="262" y="540" width="46" height="156" rx="6"/><text class="t" transform="translate(293.0 618.0) rotate(-90)" style="font-size:22px">Conv-128 ↓</text><rect class="g" x="324" y="540" width="46" height="156" rx="6"/><text class="t" transform="translate(355.0 618.0) rotate(-90)" style="font-size:22px">Conv-256 ↓</text><rect class="g" x="386" y="540" width="46" height="156" rx="6"/><text class="t" transform="translate(417.0 618.0) rotate(-90)" style="font-size:22px">Conv-512 ↓</text><rect class="g" x="448" y="540" width="46" height="156" rx="6"/><text class="t" transform="translate(479.0 618.0) rotate(-90)" style="font-size:22px">Conv-1024 ↓</text><rect class="g" x="510" y="540" width="46" height="156" rx="6"/><text class="t" transform="translate(541.0 618.0) rotate(-90)" style="font-size:22px">Avg pooling</text>
+        <path class="ln" d="M556 424H680V500M556 618H680V540"/>
+        <rect class="g" x="660" y="496" width="90" height="48" rx="10"/><text class="t" x="705" y="529" style="font-size:26px">平均</text>
+        <path class="ln" d="M752 520H812" marker-end="url(#funit)"/>
+        <rect class="g" x="818" y="488" width="80" height="64" rx="10"/><text class="t" x="858" y="532" style="font-size:34px">z</text>
+        <text class="t" x="880" y="546" style="font-size:22px">y</text>
+        <path class="ln" d="M900 520H962" marker-end="url(#funit)"/>
+        <rect class="b" x="970" y="440" width="50" height="160" rx="6"/><text class="t" transform="translate(1003.0 520.0) rotate(-90)" style="font-size:22px">FC-256</text><rect class="b" x="1050" y="440" width="50" height="160" rx="6"/><text class="t" transform="translate(1083.0 520.0) rotate(-90)" style="font-size:22px">FC-256</text><rect class="b" x="1130" y="440" width="50" height="160" rx="6"/><text class="t" transform="translate(1163.0 520.0) rotate(-90)" style="font-size:22px">FC-256</text>
+        <path class="ln" d="M1180 520H1230V320H843V232"/><path d="M830 240L843 214L856 240Z" fill="#56716a"/><path class="ln" d="M953 320V232"/><path d="M940 240L953 214L966 240Z" fill="#56716a"/><text class="t s" x="1000" y="300">給 AdaIN 的平均值和變異數</text></g>
+      </svg></figure></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Few-shot translation</p>
+  <h2>FUNIT 的 loss</h2>
+  <div class="body">
+    <div class="card green big">\[ \min_G\max_D\ \mathcal{L}_{\mathrm{GAN}}(D,G)+\lambda_R\mathcal{L}_R(G)+\lambda_F\mathcal{L}_F(G) \]</div>
+    <div class="stack">
+      <div class="card blue"><h4>GAN loss，每個類別各問一次是真是假</h4><p>\[ \mathcal{L}_{\mathrm{GAN}}(G,D)=E_{\mathbf x}\big[\log D^{c_x}(\mathbf x)\big]+E_{\mathbf x,\{\mathbf y_1,\dots,\mathbf y_K\}}\big[\log\big(1-D^{c_y}(\bar{\mathbf x})\big)\big] \]</p></div>
+      <div class="cols" style="grid-template-columns:1fr 1.25fr">
+        <div class="card violet"><h4>重建</h4><p>\[ \mathcal{L}_R(G)=E_{\mathbf x}\big[\|\mathbf x-G(\mathbf x,\{\mathbf x\})\|_1^1\big] \]</p></div>
+        <div class="card amber"><h4>Feature matching</h4><p>\[ \mathcal{L}_F(G)=E_{\mathbf x,\{\mathbf y_k\}}\Big[\big\|D_f(\bar{\mathbf x})-\sum_k\tfrac{D_f(\mathbf y_k)}{K}\big\|_1^1\Big] \]</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Few-shot talking heads</p>
+  <h2>幾張畫面就能做出會說話的頭</h2>
+  <div class="body fill">
+    <figure><img src="img/talking-heads.webp" alt="四張來源圖片，其中兩張是畫，換上其他影片畫面的 landmark" style="width:1690px"></figure>
+    <div class="cols">
+      <div class="card green"><h4>左：同一個人</h4><p>Landmark 來自同一個人的另一段影片。</p></div>
+      <div class="card blue"><h4>右：別人</h4><p>Landmark 來自另一個人。連畫都可以用。</p></div>
+    </div>
+    <p class="src center">Zakharov, Shysheya, Burkov, Lempitsky, Few-Shot Adversarial Learning of Realistic Neural Talking Head Models, 2019, Figure 1, <a href="https://arxiv.org/abs/1905.08233">arXiv 1905.08233</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Few-shot talking heads</p>
+  <h2>Embedder、generator、discriminator</h2>
+  <div class="body fill">
+    <figure><img src="img/talking-heads-model.webp" alt="Embedder 把畫面和 landmark 變成一個向量，generator 把 landmark 變成合成的畫面，discriminator 給出真實程度的分數" style="width:1600px"><figcaption>Zakharov et al., Figure 2, <a href="https://arxiv.org/abs/1905.08233">arXiv 1905.08233</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Few-shot talking heads</p>
+  <h2>Talking head 模型的 loss</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.18fr 1fr;font-size:28px;gap:24px">
+      <div class="card green stack"><h4>Generator 和 embedder</h4>
+        <p>\[ \begin{aligned}\mathcal L(\phi,\psi,\mathbf P,\theta,\mathbf W,\mathbf w_0,b)&=\mathcal L_{\mathrm{CNT}}(\phi,\psi,\mathbf P)\\&+\mathcal L_{\mathrm{ADV}}(\phi,\psi,\mathbf P,\theta,\mathbf W,\mathbf w_0,b)\\&+\mathcal L_{\mathrm{MCH}}(\phi,\mathbf W)\end{aligned} \]</p>
+        <p>\[ \mathcal L_{\mathrm{ADV}}=-D(\hat{\mathbf x}_i(t),\mathbf y_i(t),i;\theta,\mathbf W,\mathbf w_0,b)+\mathcal L_{\mathrm{FM}} \]</p>
+        <p>\[ \mathcal L_{\mathrm{FM}}(G,D_k)=\mathbb E_{(\mathbf s,\mathbf x)}\sum_{i=1}^{T}\tfrac1{N_i}\big\|D_k^{(i)}(\mathbf s,\mathbf x)-D_k^{(i)}(\mathbf s,G(\mathbf s))\big\|_1 \]</p>
+      </div>
+      <div class="stack">
+        <div class="card blue"><h4>Discriminator 的分數</h4><p>\[ \begin{aligned}D(\hat{\mathbf x}_i(t),\mathbf y_i(t),i;\theta,\mathbf W,\mathbf w_0,b)=\\V(\hat{\mathbf x}_i(t),\mathbf y_i(t);\theta)^{T}(\mathbf W_i+\mathbf w_0)+b\end{aligned} \]</p></div>
+        <div class="card rose"><h4>Discriminator：hinge loss</h4><p>\[ \begin{aligned}\mathcal L_{\mathrm{DSC}}=\ &\max(0,\,1+D(\hat{\mathbf x}_i(t),\mathbf y_i(t),i))\\+&\max(0,\,1-D(\mathbf x_i(t),\mathbf y_i(t),i))\end{aligned} \]</p></div>
+      </div>
+    </div>
+    <p class="muted">\(\mathbf W_i\) 是影片 \(i\) 的向量；match loss 讓它靠近 embedding，遇到新的人就能用 embedding 代替。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Consistency regularization</p>
+  <h2>做過 augmentation，分數應該一樣</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 710" style="--h:700px" role="img" aria-label="在 augmentation T 之下要求一致性的三種方法">
+        <defs><marker id="crgan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <path class="b" d="M80 230H280L330 310H30Z"/><text class="t" x="180" y="284" style="font-size:36px">D</text>
+        <path class="g" d="M210 400H370L330 330H250Z" transform="translate(0 40)"/><text class="t" x="290" y="420" style="font-size:36px">G</text>
+        <text class="m" x="60" y="620" style="font-size:36px">T(x)</text>
+        <text class="m" x="160" y="620" style="font-size:36px">x</text>
+        <text class="m" x="290" y="620" style="font-size:36px">z</text>
+        <path class="ln" d="M160 580V318" marker-end="url(#crgan)"/>
+        <path class="ln" d="M60 580L130 318" marker-end="url(#crgan)"/>
+        <path class="ln" d="M290 580V446" marker-end="url(#crgan)"/>
+        <path class="ln" d="M290 366V318" marker-end="url(#crgan)"/>
+        <text class="t" x="190" y="110" style="fill:#1d5fae">D(T(x)) ≈ D(x)</text>
+        <path class="ln" d="M180 220V130" marker-end="url(#crgan)"/>
+        <text class="t" x="200" y="690">CR-GAN</text>
+        <g data-step="1">
+        <path class="b" d="M620 230H820L870 310H570Z"/><text class="t" x="720" y="284" style="font-size:36px">D</text>
+        <path class="g" d="M750 400H910L870 330H790Z" transform="translate(0 40)"/><text class="t" x="830" y="420" style="font-size:36px">G</text>
+        <text class="m" x="600" y="620" style="font-size:36px">T(x)</text>
+        <text class="m" x="700" y="620" style="font-size:36px">x</text>
+        <text class="m" x="830" y="620" style="font-size:36px">z</text>
+        <path class="ln" d="M700 580V318" marker-end="url(#crgan)"/>
+        <path class="ln" d="M600 580L670 318" marker-end="url(#crgan)"/>
+        <path class="ln" d="M830 580V446" marker-end="url(#crgan)"/>
+        <path class="ln" d="M830 366V318" marker-end="url(#crgan)"/>
+        <text class="m" x="960" y="346" style="font-size:34px;fill:#b3364a">T(G(z))</text>
+        <path class="ln" d="M886 336L850 316" marker-end="url(#crgan)"/>
+        <text class="t" x="740" y="70" style="fill:#1d5fae">D(T(x)) ≈ D(x)</text><text class="t" x="740" y="116" style="fill:#1d5fae">D(T(G(z))) ≈ D(G(z))</text>
+        <path class="ln" d="M720 220V136" marker-end="url(#crgan)"/>
+        <text class="t" x="740" y="690">bCR：balanced</text></g><g data-step="2">
+        <path class="b" d="M1200 230H1400L1450 310H1150Z"/><text class="t" x="1300" y="284" style="font-size:36px">D</text>
+        <path class="g" d="M1330 400H1490L1450 330H1370Z" transform="translate(0 40)"/><text class="t" x="1410" y="420" style="font-size:36px">G</text>
+        <text class="m" x="1280" y="620" style="font-size:36px">x</text>
+        <text class="m" x="1410" y="620" style="font-size:36px">z</text>
+        <path class="ln" d="M1280 580V318" marker-end="url(#crgan)"/>
+        <path class="ln" d="M1410 580V446" marker-end="url(#crgan)"/>
+        <path class="ln" d="M1410 366V318" marker-end="url(#crgan)"/>
+        <text class="m" x="1530" y="620" style="font-size:36px;fill:#b3364a">T(z)</text>
+        <path class="ln" d="M1520 580L1440 446" marker-end="url(#crgan)"/>
+        <text class="t" x="1330" y="70" style="fill:#1d5fae">D(G(T(z))) ≈ D(G(z))</text><text class="t" x="1330" y="116" style="fill:#b3364a">G(T(z)) 遠離 G(z)</text>
+        <path class="ln" d="M1300 220V136" marker-end="url(#crgan)"/>
+        <text class="t" x="1330" y="690">zCR：latent</text></g>
+      </svg><figcaption>重畫自 Zhao et al., Improved Consistency Regularization for GANs, <a href="https://arxiv.org/abs/2002.04724">arXiv 2002.04724</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ADA</p>
+  <h2>用很少的資料訓練 GAN</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 690" style="--h:680px" role="img" aria-label="Balanced consistency regularization 和 ADA 並排">
+        <defs><marker id="ada" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <text class="t" x="100" y="40">latent</text><text class="t" x="330" y="40">真實圖</text><text class="t" x="660" y="40">latent</text>
+        <path class="ln" d="M100 54V84" marker-end="url(#ada)"/><path class="ln" d="M100 142V350" marker-end="url(#ada)"/><path class="ln" d="M100 408V456" marker-end="url(#ada)"/><path class="ln" d="M100 516V554" marker-end="url(#ada)"/>
+        <rect class="g" x="35.0" y="88" width="130" height="54" rx="10"/><text class="t" x="100" y="125" style="font-size:28px">G</text>
+        <rect class="n" x="35.0" y="354" width="130" height="54" rx="10"/><text class="t" x="100" y="391" style="font-size:28px">D</text>
+        <rect class="n" x="20" y="462" width="160" height="54" rx="27"/><text class="m" x="100" y="498" style="font-size:30px">−f(x)</text>
+        <rect x="20.0" y="560" width="160" height="56" rx="28" fill="#ffd76a" stroke="#a85a00" stroke-width="3"/><text class="t" x="100" y="598">G loss</text>
+        <rect class="n" x="595.0" y="88" width="130" height="54" rx="10"/><text class="t" x="660" y="125" style="font-size:28px">G</text>
+        <path class="ln" d="M280 54V350" marker-end="url(#ada)"/><path class="ln" d="M280 408V456" marker-end="url(#ada)"/><path class="ln" d="M280 516V554" marker-end="url(#ada)"/>
+        <path class="ln" d="M280 200H440V222"/>
+        <rect class="b" x="375.0" y="226" width="130" height="54" rx="10"/><text class="t" x="440" y="263" style="font-size:28px">Aug</text>
+        <path class="ln" d="M440 280V350" marker-end="url(#ada)"/><path class="ln" d="M440 408V456" marker-end="url(#ada)"/><path class="ln" d="M440 516V554" marker-end="url(#ada)"/>
+        <path class="ln" d="M610 142V350" marker-end="url(#ada)"/><path class="ln" d="M610 408V456" marker-end="url(#ada)"/><path class="ln" d="M610 516V554" marker-end="url(#ada)"/>
+        <path class="ln" d="M610 200H770V222"/>
+        <rect class="b" x="705.0" y="226" width="130" height="54" rx="10"/><text class="t" x="770" y="263" style="font-size:28px">Aug</text>
+        <path class="ln" d="M770 280V350" marker-end="url(#ada)"/><path class="ln" d="M770 408V456" marker-end="url(#ada)"/><path class="ln" d="M770 516V554" marker-end="url(#ada)"/>
+        <rect class="g" x="210" y="354" width="640" height="54" rx="10"/><text class="t" x="530" y="391">D</text>
+        <rect class="n" x="200" y="462" width="160" height="54" rx="27"/><text class="m" x="280" y="498" style="font-size:30px">−f(x)</text>
+        <rect class="b" x="362" y="462" width="160" height="54" rx="27"/><text class="m" x="442" y="498" style="font-size:30px">(x − y)²</text>
+        <rect class="n" x="530" y="462" width="160" height="54" rx="27"/><text class="m" x="610" y="498" style="font-size:30px">−f(−x)</text>
+        <rect class="b" x="692" y="462" width="160" height="54" rx="27"/><text class="m" x="772" y="498" style="font-size:30px">(x − y)²</text>
+        <rect x="206.0" y="560" width="640" height="56" rx="28" fill="#ffd76a" stroke="#a85a00" stroke-width="3"/><text class="t" x="526" y="598">D loss</text>
+        <text class="t" x="440" y="668">(a) bCR：多了 consistency 項，只有 D 看到 Aug</text>
+        <path class="ln" d="M920 20V620" stroke-dasharray="12 10"/>
+        <g data-step="1"><text class="t" x="1040" y="40">latent</text><text class="t" x="1300" y="40">真實圖</text><text class="t" x="1560" y="40">latent</text>
+        <path class="ln" d="M1040 54V84" marker-end="url(#ada)"/><path class="ln" d="M1040 142V222" marker-end="url(#ada)"/><path class="ln" d="M1040 280V350" marker-end="url(#ada)"/><path class="ln" d="M1040 408V456" marker-end="url(#ada)"/><path class="ln" d="M1040 516V554" marker-end="url(#ada)"/>
+        <rect class="g" x="975.0" y="88" width="130" height="54" rx="10"/><text class="t" x="1040" y="125" style="font-size:28px">G</text>
+        <rect class="b" x="975.0" y="226" width="130" height="54" rx="10"/><text class="t" x="1040" y="263" style="font-size:28px">Aug</text>
+        <rect class="n" x="975.0" y="354" width="130" height="54" rx="10"/><text class="t" x="1040" y="391" style="font-size:28px">D</text>
+        <rect class="n" x="960" y="462" width="160" height="54" rx="27"/><text class="m" x="1040" y="498" style="font-size:30px">−f(x)</text>
+        <rect x="960.0" y="560" width="160" height="56" rx="28" fill="#ffd76a" stroke="#a85a00" stroke-width="3"/><text class="t" x="1040" y="598">G loss</text>
+        <path class="ln" d="M1300 54V222" marker-end="url(#ada)"/><path class="ln" d="M1300 280V350" marker-end="url(#ada)"/><path class="ln" d="M1300 408V456" marker-end="url(#ada)"/><path class="ln" d="M1300 516V554" marker-end="url(#ada)"/>
+        <rect class="b" x="1235.0" y="226" width="130" height="54" rx="10"/><text class="t" x="1300" y="263" style="font-size:28px">Aug</text>
+        <path class="ln" d="M1560 54V84" marker-end="url(#ada)"/><path class="ln" d="M1560 142V222" marker-end="url(#ada)"/><path class="ln" d="M1560 280V350" marker-end="url(#ada)"/><path class="ln" d="M1560 408V456" marker-end="url(#ada)"/><path class="ln" d="M1560 516V554" marker-end="url(#ada)"/>
+        <rect class="n" x="1495.0" y="88" width="130" height="54" rx="10"/><text class="t" x="1560" y="125" style="font-size:28px">G</text>
+        <rect class="b" x="1495.0" y="226" width="130" height="54" rx="10"/><text class="t" x="1560" y="263" style="font-size:28px">Aug</text>
+        <rect class="g" x="1220" y="354" width="420" height="54" rx="10"/><text class="t" x="1430" y="391">D</text>
+        <rect class="n" x="1220" y="462" width="160" height="54" rx="27"/><text class="m" x="1300" y="498" style="font-size:30px">−f(x)</text>
+        <rect class="n" x="1480" y="462" width="160" height="54" rx="27"/><text class="m" x="1560" y="498" style="font-size:30px">−f(−x)</text>
+        <rect x="1220.0" y="560" width="420" height="56" rx="28" fill="#ffd76a" stroke="#a85a00" stroke-width="3"/><text class="t" x="1430" y="598">D loss</text>
+        <path d="M1170 60V180M1170 180H1090V216M1170 180H1350V216M1350 180H1610V216" fill="none" stroke="#b3364a" stroke-width="4" stroke-dasharray="9 7"/><text class="m" x="1170" y="50" style="fill:#b3364a">p</text><text class="t" x="1340" y="668">(b) ADA：到處都有 Aug，機率 p</text></g>
+      </svg><figcaption>重畫自 Karras et al., Training Generative Adversarial Networks with Limited Data, <a href="https://arxiv.org/abs/2006.06676">arXiv 2006.06676</a>。\(f(x)=\log(\mathrm{sigmoid}(x))\)</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ADA</p>
+  <h2>用哪種 augmentation？用多少？</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1090px 1fr">
+      <figure><svg viewBox="0 0 1030 630" style="--h:630px" role="img" aria-label="一萬張臉，FID 對 augmentation 的強度：像素搬移和幾何變換最有幫助，但是 p = 1 會外洩">
+        <defs><marker id="psweep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <path d="M110 540H810" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="96" y="549">5</text>
+        <path d="M110 424H810" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="96" y="433">10</text>
+        <path d="M110 309H810" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="96" y="318">20</text>
+        <path d="M110 156H810" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="96" y="165">50</text>
+        <path d="M110 40H810" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="96" y="49">100</text>
+        <text class="c" x="110" y="578">0</text>
+        <text class="c" x="250" y="578">0.2</text>
+        <text class="c" x="390" y="578">0.4</text>
+        <text class="c" x="530" y="578">0.6</text>
+        <text class="c" x="670" y="578">0.8</text>
+        <text class="c" x="810" y="578">1</text>
+        <text class="t" x="460" y="616">做 augmentation 的機率 p</text><text class="t s" x="122" y="30">FID</text>
+        <path class="a-draw" pathLength="1" d="M110 241L250 394L390 433L530 455L670 457L810 77" fill="none" stroke="#1d5fae" stroke-width="6" stroke-linejoin="round"/>
+        <path class="a-draw" pathLength="1" d="M110 241L250 357L390 411L530 424L670 448L810 100" fill="none" stroke="#d98200" stroke-width="6" stroke-linejoin="round"/>
+        <path class="a-draw" pathLength="1" d="M110 241L250 275L390 275L530 252L670 215L810 109" fill="none" stroke="#087d66" stroke-width="6" stroke-linejoin="round"/>
+        <path class="a-draw" pathLength="1" d="M110 241L250 230L390 206L530 193L670 173L810 189" fill="none" stroke="#6a45b0" stroke-width="6" stroke-linejoin="round"/>
+        <path class="a-draw" pathLength="1" d="M110 241L250 230L390 235L530 225L670 252L810 259" fill="none" stroke="#b3364a" stroke-width="6" stroke-linejoin="round"/>
+        <path class="a-draw" pathLength="1" d="M110 241L250 247L390 250L530 244L670 265L810 293" fill="none" stroke="#8a5a3c" stroke-width="6" stroke-linejoin="round"/>
+        <rect x="850" y="70" width="34" height="34" rx="7" fill="#1d5fae"/><text class="t s" x="900" y="98">Blit</text>
+        <rect x="850" y="128" width="34" height="34" rx="7" fill="#d98200"/><text class="t s" x="900" y="156">Geom</text>
+        <rect x="850" y="186" width="34" height="34" rx="7" fill="#087d66"/><text class="t s" x="900" y="214">Color</text>
+        <rect x="850" y="244" width="34" height="34" rx="7" fill="#6a45b0"/><text class="t s" x="900" y="272">Noise</text>
+        <rect x="850" y="302" width="34" height="34" rx="7" fill="#b3364a"/><text class="t s" x="900" y="330">Filter</text>
+        <rect x="850" y="360" width="34" height="34" rx="7" fill="#8a5a3c"/><text class="t s" x="900" y="388">Cutout</text>
+      </svg><figcaption>FFHQ，10k 張圖。重畫自 ADA 論文的 Figure 4b</figcaption></figure>
+      <div class="stack">
+        <div class="card green"><h4>最有幫助的</h4><p>Pixel blitting 和幾何變換</p></div>
+        <div class="card rose"><h4>\(p\to1\)</h4><p>生成的圖也帶有 augmentation 的痕跡（leak）</p></div>
+        <div class="card blue"><h4>140k 張圖</h4><p>哪種 augmentation 都沒幫助</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ADA</p>
+  <h2>判斷 overfitting 的經驗法則</h2>
+  <div class="body fill">
+    <div class="cols"><div class="card violet"><p>\[ r_v=\frac{\mathbb E[D_{\text{train}}]-\mathbb E[D_{\text{validation}}]}{\mathbb E[D_{\text{train}}]-\mathbb E[D_{\text{generated}}]} \]</p></div><div class="card green stack" style="gap:8px"><p>\[ r_t=\mathbb E[\mathrm{sign}(D_{\text{train}})] \]</p><p class="center small">0：沒有 overfitting，1：完全 overfitting</p></div></div>
+    <figure><canvas data-demo="ada" width="1500" height="500" style="width:1400px"></canvas><figcaption>仿照 ADA 的玩具版控制器：高於目標就提高 \(p\)，低於目標就降低 \(p\)。虛線：沒有 augmentation。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ADA</p>
+  <h2>圖片越來越少，FID 會怎樣</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:820px 1fr">
+      <figure><svg viewBox="0 0 840 630" style="--h:620px" role="img" aria-label="FID 對訓練圖片的張數，數字來自右邊的表">
+        <defs><marker id="adafid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <path d="M110 469H810" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="96" y="478">5</text>
+        <path d="M110 373H810" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="96" y="382">10</text>
+        <path d="M110 277H810" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="96" y="286">20</text>
+        <path d="M110 149H810" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="96" y="158">50</text>
+        <path d="M110 53H810" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="96" y="62">100</text>
+        <text class="c" x="110" y="578">1k</text>
+        <text class="c" x="338" y="578">5k</text>
+        <text class="c" x="436" y="578">10k</text>
+        <text class="c" x="592" y="578">30k</text>
+        <text class="c" x="712" y="578">70k</text>
+        <text class="c" x="810" y="578">140k</text>
+        <text class="t" x="460" y="616">訓練圖片張數</text><text class="t s" x="122" y="30">FID</text>
+        <path class="a-draw" pathLength="1" d="M110 53L338 150L436 217L592 344L712 462L810 511" fill="none" stroke="#1d5fae" stroke-width="6"/><circle cx="110" cy="53" r="8" fill="#1d5fae"/><circle cx="338" cy="150" r="8" fill="#1d5fae"/><circle cx="436" cy="217" r="8" fill="#1d5fae"/><circle cx="592" cy="344" r="8" fill="#1d5fae"/><circle cx="712" cy="462" r="8" fill="#1d5fae"/><circle cx="810" cy="511" r="8" fill="#1d5fae"/><text class="t s" x="560" y="112" style="fill:#1d5fae">baseline</text>
+        <path class="a-draw" pathLength="1" d="M110 268L338 360L436 402L592 457L712 490L810 507" fill="none" stroke="#087d66" stroke-width="6"/><circle cx="110" cy="268" r="8" fill="#087d66"/><circle cx="338" cy="360" r="8" fill="#087d66"/><circle cx="436" cy="402" r="8" fill="#087d66"/><circle cx="592" cy="457" r="8" fill="#087d66"/><circle cx="712" cy="490" r="8" fill="#087d66"/><circle cx="810" cy="507" r="8" fill="#087d66"/><text class="t s" x="560" y="154" style="fill:#087d66">ADA</text>
+        <path class="a-draw" pathLength="1" d="M110 260L338 365L436 412L592 482L712 503L810 514" fill="none" stroke="#d98200" stroke-width="6"/><circle cx="110" cy="260" r="8" fill="#d98200"/><circle cx="338" cy="365" r="8" fill="#d98200"/><circle cx="436" cy="412" r="8" fill="#d98200"/><circle cx="592" cy="482" r="8" fill="#d98200"/><circle cx="712" cy="503" r="8" fill="#d98200"/><circle cx="810" cy="514" r="8" fill="#d98200"/><text class="t s" x="560" y="196" style="fill:#d98200">ADA + bCR</text>
+      </svg><figcaption>FFHQ, 256 × 256</figcaption></figure>
+      <table class="tight">
+        <tr><th></th><th></th><th class="r">Baseline</th><th class="r">ADA</th><th class="r">+ bCR</th></tr>
+        <tr><td><b>FFHQ</b></td><td>1k</td><td class="r">100.16</td><td class="r"><b>21.29</b></td><td class="r">22.61</td></tr>
+        <tr><td></td><td>5k</td><td class="r">49.68</td><td class="r">10.96</td><td class="r"><b>10.58</b></td></tr>
+        <tr><td></td><td>10k</td><td class="r">30.74</td><td class="r">8.13</td><td class="r"><b>7.53</b></td></tr>
+        <tr><td></td><td>30k</td><td class="r">12.31</td><td class="r">5.46</td><td class="r"><b>4.57</b></td></tr>
+        <tr><td></td><td>70k</td><td class="r">5.28</td><td class="r">4.30</td><td class="r"><b>3.91</b></td></tr>
+        <tr><td></td><td>140k</td><td class="r">3.71</td><td class="r">3.81</td><td class="r"><b>3.62</b></td></tr>
+        <tr><td><b>LSUN Cat</b></td><td>1k</td><td class="r">186.91</td><td class="r">43.25</td><td class="r"><b>38.82</b></td></tr>
+        <tr><td></td><td>5k</td><td class="r">96.44</td><td class="r">16.95</td><td class="r"><b>16.80</b></td></tr>
+        <tr><td></td><td>10k</td><td class="r">50.66</td><td class="r">13.13</td><td class="r"><b>12.90</b></td></tr>
+        <tr><td></td><td>30k</td><td class="r">15.90</td><td class="r">10.50</td><td class="r"><b>9.68</b></td></tr>
+        <tr><td></td><td>100k</td><td class="r"><b>8.56</b></td><td class="r">9.26</td><td class="r">8.73</td></tr>
+        <tr><td></td><td>200k</td><td class="r"><b>7.98</b></td><td class="r">9.22</td><td class="r">9.03</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ADA</p>
+  <h2>和其他 regularizer 比較</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1160px 1fr">
+      <table class="tight" style="white-space:nowrap">
+        <tr><th>FID 中位數，FFHQ 256²</th><th class="r">2k</th><th class="r">10k</th><th class="r">140k</th></tr>
+        <tr><td>Baseline</td><td class="r">78.80 ± 2.31</td><td class="r">30.73 ± 0.48</td><td class="r">3.66 ± 0.10</td></tr>
+        <tr><td>PA-GAN</td><td class="r">56.49 ± 7.28</td><td class="r">27.71 ± 2.77</td><td class="r">3.78 ± 0.06</td></tr>
+        <tr><td>WGAN-GP</td><td class="r">79.19 ± 6.30</td><td class="r">35.68 ± 1.27</td><td class="r">6.54 ± 0.37</td></tr>
+        <tr><td>zCR</td><td class="r">71.61 ± 9.64</td><td class="r">23.02 ± 2.09</td><td class="r"><b>3.45 ± 0.19</b></td></tr>
+        <tr><td>Auxiliary rotation</td><td class="r">66.64 ± 3.64</td><td class="r">25.37 ± 1.45</td><td class="r">4.16 ± 0.05</td></tr>
+        <tr><td>Spectral norm</td><td class="r">88.71 ± 3.18</td><td class="r">38.58 ± 3.14</td><td class="r">4.60 ± 0.19</td></tr>
+        <tr><td>Shallow mapping</td><td class="r">71.35 ± 7.20</td><td class="r">27.71 ± 1.96</td><td class="r">3.59 ± 0.22</td></tr>
+        <tr><td>Adaptive dropout</td><td class="r">67.23 ± 4.76</td><td class="r">23.33 ± 0.98</td><td class="r">4.16 ± 0.05</td></tr>
+        <tr class="hl"><td><b>ADA</b></td><td class="r"><b>16.49 ± 0.65</b></td><td class="r"><b>8.29 ± 0.31</b></td><td class="r">3.88 ± 0.13</td></tr>
+      </table>
+      <div class="stack"><div class="card green"><h4>用 2k 張圖</h4><p class="num">4.8×</p><p>FID 降低的倍數，和 baseline 比</p></div><p class="src">Karras et al., 2020</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ADA</p>
+  <h2>沒有挑選過的結果：貓，512 × 512</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1090px 1fr;gap:50px">
+      <figure><div class="row" style="width:1080px;justify-content:space-around;font-size:30px"><b>ADA</b><b>原本的 StyleGAN2</b></div><img src="img/ada-cats.webp" alt="生成的貓，左邊有 ADA，右邊沒有" style="width:1080px"></figure>
+      <div class="stack">
+      <p><b>AFHQ Cat</b><br><span class="small muted">5153 張訓練圖片</span></p>
+      <table>
+        <tr><th></th><th class="r">ADA</th><th class="r">沒有 ADA</th></tr>
+        <tr><td>FID</td><td class="r"><b>3.55</b></td><td class="r">5.13</td></tr>
+        <tr><td>KID × 10³</td><td class="r"><b>0.66</b></td><td class="r">1.54</td></tr>
+        <tr><td>Recall</td><td class="r"><b>0.430</b></td><td class="r">0.215</td></tr>
+      </table>
+      <p class="src">Karras et al., Training Generative Adversarial Networks with Limited Data, 2020, Figure 14, <a href="https://arxiv.org/abs/2006.06676">arXiv 2006.06676</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ADA</p>
+  <h2>沒有挑選過的結果：組織切片，512 × 512</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1090px 1fr;gap:50px">
+      <figure><div class="row" style="width:1080px;justify-content:space-around;font-size:30px"><b>ADA</b><b>原本的 StyleGAN2</b></div><img src="img/ada-brecahad.webp" alt="生成的組織切片，左邊有 ADA，右邊沒有" style="width:1080px"></figure>
+      <div class="stack">
+      <p><b>BreCaHAD</b><br><span class="small muted">1944 張乳癌組織切片</span></p>
+      <table>
+        <tr><th></th><th class="r">ADA</th><th class="r">沒有 ADA</th></tr>
+        <tr><td>FID</td><td class="r"><b>15.71</b></td><td class="r">97.72</td></tr>
+        <tr><td>KID × 10³</td><td class="r"><b>2.88</b></td><td class="r">89.76</td></tr>
+        <tr><td>Recall</td><td class="r"><b>0.340</b></td><td class="r">0.027</td></tr>
+      </table>
+      <p class="src">Karras et al., Training Generative Adversarial Networks with Limited Data, 2020, Figure 13, <a href="https://arxiv.org/abs/2006.06676">arXiv 2006.06676</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">9</p>
+  <h1>更多應用</h1>
+  <p class="sub">編輯、text to image、資料增強、異常偵測</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k f" d="M30 600H610"/><path class="k f" stroke-width="14" d="M230 404Q230 336 320 336Q410 336 410 404"/><rect class="k" x="96" y="404" width="448" height="196" rx="26" fill="#b3364a"/><rect class="k" x="96" y="404" width="448" height="60" rx="26" fill="#e8808f"/><rect class="k" x="284" y="440" width="72" height="52" rx="12" fill="#ffd76a"/>
+    <circle class="eye" cx="236" cy="528" r="12"/><circle class="eye" cx="404" cy="528" r="12"/><path class="k f" d="M286 540Q320 572 354 540"/>
+    <g class="a-bob"><g transform="translate(130 210) rotate(-12)"><rect class="k" x="-74" y="-62" width="148" height="124" rx="14" fill="#edf4fc"/><path fill="#2f9d80" d="M-68 56L-24 -4L10 30L34 4L68 40V56Z"/><circle cx="34" cy="-30" r="14" fill="#ffd76a"/><rect x="-20" y="-24" width="40" height="40" fill="#fff" stroke="#142b28" stroke-width="4" stroke-dasharray="8 6"/></g></g>
+    <g class="a-bob" style="--d:.7s"><g transform="translate(324 170)"><circle class="k" cx="0" cy="-10" r="62" fill="#fff"/><path class="k f" style="stroke-width:16" d="M44 38L82 82"/><g class="k h"><rect x="-34" y="-44" width="34" height="34" fill="#c3a6ea"/><rect x="0" y="-44" width="34" height="34" fill="#f4effc"/><rect x="-34" y="-10" width="34" height="34" fill="#f4effc"/><rect x="0" y="-10" width="34" height="34" fill="#c3a6ea"/></g></g></g>
+    <g class="a-bob" style="--d:1.3s"><g transform="translate(520 214) rotate(8)"><path class="k" fill="#fff" d="M-70 -70H70V50H10L-20 84V50H-70Z"/><path class="k f h" d="M-44 -34H44M-44 -4H26M-44 24H10"/></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編輯</p>
+  <h2>\(\mathcal{W}\) 裡代表「微笑」的方向</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="smile" width="1300" height="450" style="width:1540px"></canvas></figure>
+    <div class="callout">先找到能還原這張圖的 latent \(w\)，再加上學到的方向乘以某個倍數。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編輯</p>
+  <h2>StyleGAN encoder：找到 w，再推它一把</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:900px 1fr;gap:70px">
+      <div class="cmp smile"><div class="swap">
+        <figure><div class="pair"><img src="img/encoder-a-m1.webp" alt="第一張人像，嘴角往下"><img src="img/encoder-b-m1.webp" alt="第二張人像，嘴角往下"></div><figcaption><b>係數 −1</b></figcaption></figure>
+        <figure data-step="1"><div class="pair"><img src="img/encoder-a-0.webp" alt="第一張人像，搜尋找到的結果"><img src="img/encoder-b-0.webp" alt="第二張人像，搜尋找到的結果"></div><figcaption><b>係數 0</b></figcaption></figure>
+        <figure data-step="2"><div class="pair"><img src="img/encoder-a-2.webp" alt="第一張人像，笑得很開"><img src="img/encoder-b-2.webp" alt="第二張人像，笑得很開"></div><figcaption><b>係數 2</b></figcaption></figure>
+      </div></div>
+      <div class="stack">
+        <div class="card blue"><h4>找</h4><p>搜尋 latent \(w\)，讓生成的圖看起來像這張照片。</p></div>
+        <div class="card green"><h4>推</h4><p>加上「微笑方向」的倍數：係數 −1、0、2。</p></div>
+        <p class="src"><a href="https://github.com/Puzer/stylegan-encoder">github.com/Puzer/stylegan-encoder</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編輯</p>
+  <h2>StyleGAN2 蒸餾：forward 一次就好</h2>
+  <div class="body fill">
+    <figure><img src="img/stylegan2-distillation.webp" alt="(a) 來源人像，(b) 同一張人像換性別，(c) 四種 style mixing" style="width:1690px"><figcaption>(a) 來源，(b) 換性別，(c) style mixing</figcaption></figure>
+    <p class="center">用 StyleGAN2 做出成對的訓練資料，再讓 feed-forward 網路學會這種編輯。</p>
+    <p class="src center">Viazovetskyi, Ivashkin, Kashin, StyleGAN2 Distillation for Feed-forward Image Manipulation, 2020, <a href="https://arxiv.org/abs/2003.03581">arXiv 2003.03581</a>, <a href="https://github.com/EvgenyKashin/stylegan2-distillation">github.com/EvgenyKashin/stylegan2-distillation</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編輯</p>
+  <h2>StarGAN：一個 generator，很多 domain</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:980px 1fr;gap:50px">
+      <figure style="--h:750px"><img src="img/stargan-rafd.webp" alt="七張輸入的臉，每張有八種生成的表情" style="width:965px"></figure>
+      <div class="stack">
+        <div class="card blue"><p><b>輸入</b>：一張臉，沒有表情</p></div>
+        <div class="card green"><p><b>輸出</b>：八種表情，同一個 generator。輸入也要給目標 domain。</p></div>
+        <p class="src">表情是從 RaFD 學來的。Choi et al., StarGAN, 2018, <a href="https://arxiv.org/abs/1711.09020">arXiv 1711.09020</a>, <a href="https://github.com/yunjey/stargan">github.com/yunjey/stargan</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編輯</p>
+  <h2>StarGAN 怎麼訓練</h2>
+  <div class="body fill">
+    <figure><svg viewBox="0 0 1696 630" style="--h:630px" role="img" aria-label="StarGAN：所有 domain 共用一個 generator，用 cycle 和 domain classifier 訓練">
+        <defs><marker id="stargan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <text class="t" x="230" y="36">(a) 訓練 discriminator</text>
+        <rect class="b" x="25.0" y="150" width="190" height="64" rx="12"/><text class="t" x="120" y="191" style="font-size:27px">真實圖片</text>
+        <rect class="a" x="245.0" y="150" width="190" height="64" rx="12"/><text class="t" x="340" y="191" style="font-size:27px">假圖</text>
+        <path class="ln" d="M150 214L200 290" marker-end="url(#stargan)"/>
+        <path class="ln" d="M310 214L260 290" marker-end="url(#stargan)"/>
+        <rect class="r" x="140" y="296" width="180" height="130" rx="20" style="stroke-width:5"/><text class="t" x="230" y="380" style="font-size:54px">D</text>
+        <path class="ln" d="M200 426L150 494" marker-end="url(#stargan)"/>
+        <path class="ln" d="M260 426L310 494" marker-end="url(#stargan)"/>
+        <rect class="n" x="25.0" y="500" width="190" height="64" rx="12"/><text class="t" x="120" y="541" style="font-size:27px">真 / 假</text>
+        <rect class="n" x="245" y="500" width="210" height="64" rx="12"/><text class="t" x="350" y="541" style="font-size:27px">哪個 domain？</text>
+        <path class="ln dash" d="M500 20V620"/>
+        <g data-step="1"><text class="t" x="700" y="36">(b) 原本到目標</text>
+        <rect class="b" x="560" y="500" width="280" height="64" rx="12"/><text class="t" x="700" y="541" style="font-size:24px">圖片 + 目標 domain</text>
+        <path class="ln" d="M700 496V432" marker-end="url(#stargan)"/>
+        <rect class="g" x="610" y="296" width="180" height="130" rx="20" style="stroke-width:5"/><text class="t" x="700" y="380" style="font-size:54px">G</text>
+        <path class="ln" d="M700 292V222" marker-end="url(#stargan)"/>
+        <rect class="a" x="605.0" y="150" width="190" height="64" rx="12"/><text class="t" x="700" y="191" style="font-size:27px">假圖</text>
+        </g><g data-step="2"><text class="t" x="1070" y="36">(c) 變回原本</text>
+        <path class="ln" d="M800 182H916" marker-end="url(#stargan)"/>
+        <rect class="a" x="924" y="150" width="292" height="64" rx="12"/><text class="t" x="1070" y="191" style="font-size:24px">假圖 + 原本 domain</text>
+        <path class="ln" d="M1070 216V290" marker-end="url(#stargan)"/>
+        <rect class="g" x="980" y="296" width="180" height="130" rx="20" style="stroke-width:5"/><text class="t" x="1070" y="380" style="font-size:54px">G</text>
+        <path class="ln" d="M1070 428V494" marker-end="url(#stargan)"/>
+        <rect class="b" x="960.0" y="500" width="220" height="64" rx="12"/><text class="t" x="1070" y="541" style="font-size:27px">重建的圖</text>
+        <path d="M846 532H954" fill="none" stroke="#087d66" stroke-width="6"/><path d="M856 518L838 532L856 546ZM944 518L962 532L944 546Z" fill="#087d66"/><text class="t" x="900" y="600" style="fill:#087d66">應該是同一張圖</text></g>
+        <g data-step="1"><text class="t" x="1490" y="36">(d) 騙過 discriminator</text><path class="ln" d="M700 146V84H1490V140"/><path d="M1478 134L1490 154L1502 134Z" fill="#56716a"/>
+        <rect class="a" x="1395.0" y="158" width="190" height="64" rx="12"/><text class="t" x="1490" y="199" style="font-size:27px">假圖</text>
+        <path class="ln" d="M1490 224V290" marker-end="url(#stargan)"/>
+        <rect class="r" x="1400" y="296" width="180" height="130" rx="20" style="stroke-width:5"/><text class="t" x="1490" y="380" style="font-size:54px">D</text>
+        <path class="ln" d="M1460 426L1410 494" marker-end="url(#stargan)"/>
+        <path class="ln" d="M1520 426L1580 494" marker-end="url(#stargan)"/>
+        <rect class="n" x="1285.0" y="500" width="190" height="64" rx="12"/><text class="t" x="1380" y="541" style="font-size:27px">真 / 假</text>
+        <rect class="n" x="1488" y="500" width="206" height="64" rx="12"/><text class="t" x="1591" y="541" style="font-size:27px">哪個 domain？</text>
+        </g>
+      </svg></figure>
+    <p class="src center">重畫自 Choi et al., <a href="https://arxiv.org/abs/1711.09020">arXiv 1711.09020</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Super resolution</p>
+  <h2>SRGAN：解析度變四倍</h2>
+  <div class="body fill">
+    <figure><div class="fourlab" style="width:1700px"><span><b>原圖</b><br>&nbsp;</span><span><b>bicubic</b><br>21.59 dB / 0.6423</span><span><b>SRResNet</b><br>23.44 dB / 0.7777</span><span><b>SRGAN</b><br>20.34 dB / 0.6562</span></div><img src="img/srgan-four.webp" alt="同一張圖的四個版本：原圖、bicubic、SRResNet、SRGAN" style="width:1700px"><figcaption>PSNR / SSIM，放大 4×。Ledig et al., Photo-Realistic Single Image Super-Resolution Using a GAN, 2017, Figure 2, <a href="https://arxiv.org/abs/1609.04802">arXiv 1609.04802</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Super resolution</p>
+  <h2>SRGAN 看起來比較好，分數卻比較差</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1070px 1fr;gap:60px">
+      <div class="cmp sr4" style="gap:40px">
+        <figure><img src="img/srgan-original.webp" alt="原圖"><figcaption><b>原圖</b></figcaption></figure>
+        <div class="swap">
+          <figure><img src="img/srgan-srresnet.webp" alt="SRResNet 的結果，很平滑"><figcaption><b>SRResNet</b></figcaption></figure>
+          <figure data-step="1"><img src="img/srgan-srgan.webp" alt="SRGAN 的結果，很清晰"><figcaption><b>SRGAN</b></figcaption></figure>
+        </div>
+      </div>
+      <div class="stack">
+        <table class="tight"><tr><th></th><th class="r">PSNR</th><th class="r">SSIM</th></tr><tr class="hl"><td>SRResNet</td><td class="r"><b>23.44 dB</b></td><td class="r"><b>0.7777</b></td></tr><tr><td>SRGAN</td><td class="r">20.34 dB</td><td class="r">0.6562</td></tr></table>
+        <div class="card amber"><p><b>SRResNet</b>（平方誤差）：數字最好，紋理平滑</p></div>
+        <div class="card green"><p><b>SRGAN</b>：織線和首飾很清晰，但是和原圖不完全一樣</p></div>
+        <p class="src">Ledig et al., 2017, <a href="https://arxiv.org/abs/1609.04802">arXiv 1609.04802</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Super resolution</p>
+  <h2>為什麼模糊的答案分數比較高</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="sr" width="1300" height="410" style="width:1300px"></canvas><figcaption>假設每個候選的機率都一樣，算出來的 PSNR 期望值。Ledig et al., <a href="https://arxiv.org/abs/1609.04802">arXiv 1609.04802</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Text to image</p>
+  <h2>StackGAN 畫鳥（CUB test set）</h2>
+  <div class="body fill">
+    <figure><img src="img/stackgan-birds.webp" alt="七段鳥的描述，以及 GAN-INT-CLS、GAWWN 和 StackGAN 的結果" style="width:1440px"><figcaption>Zhang et al., StackGAN, 2016, <a href="https://arxiv.org/abs/1612.03242">arXiv 1612.03242</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Text to image</p>
+  <h2>StackGAN 畫花，以及 COCO</h2>
+  <div class="body fill">
+    <figure><img src="img/stackgan-flowers-coco.webp" alt="四段花的描述和四個 COCO caption，以及 GAN-INT-CLS 和 StackGAN 的結果" style="width:1690px"><figcaption>Oxford-102 test set（左邊四個），COCO validation set（右邊四個）。Zhang et al., StackGAN, 2016, <a href="https://arxiv.org/abs/1612.03242">arXiv 1612.03242</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Text to image</p>
+  <h2>Stage I 打草稿，Stage II 修細節</h2>
+  <div class="body fill">
+    <figure><img src="img/stackgan-stages.webp" alt="八朵花，上面是草稿，下面是修過的" style="width:1700px"><figcaption>“This flower has overlapping pink pointed petals surrounding a ring of short yellow filaments.” 上：Stage I，下：Stage II。<a href="https://github.com/hanzhanggit/StackGAN">github.com/hanzhanggit/StackGAN</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Text to image</p>
+  <h2>TAC-GAN：文字加上類別 label</h2>
+  <div class="body fill">
+    <figure><img src="img/tacgan.webp" alt="六段花的描述，每段有一張真實圖片和八張生成的圖" style="width:1200px"><figcaption>每段文字：右上是真實圖片，另外八張是生成的。Dash et al., <a href="https://arxiv.org/abs/1703.06412">arXiv 1703.06412</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inpainting</p>
+  <h2>把洞補起來</h2>
+  <div class="body fill">
+    <figure><img src="img/inpainting.webp" alt="二十張圖，中間都有一塊白色方形，旁邊是補好的結果" style="width:1110px"><figcaption>Pathak et al., Context Encoders: Feature Learning by Inpainting, CVPR 2016, <a href="https://github.com/pathak22/context-encoder">github.com/pathak22/context-encoder</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Inpainting</p>
+  <h2>用生成模型把臉補完整</h2>
+  <div class="body fill">
+    <figure><img src="img/face-completion.webp" alt="十二張臉，各有原圖、遮住一部分的圖，和補完的圖" style="width:1590px"><figcaption>每一組：原本的臉、遮住的輸入、補完的結果。Li, Liu, Yang, Yang, CVPR 2017, <a href="https://arxiv.org/abs/1704.05838">arXiv 1704.05838</a>, <a href="https://github.com/Yijunmaverick/GenerativeFaceCompletion">github.com/Yijunmaverick/GenerativeFaceCompletion</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資料增強</p>
+  <h2>用生成的表格訓練 classifier</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:50px">
+      <div><h4 style="margin-bottom:10px">Cancer 資料庫</h4><table class="tight" style="font-size:28px"><tr><th>訓練資料</th><th class="r">Accuracy</th><th class="r">Precision</th><th class="r">Recall</th></tr>
+        <tr><td>原始資料</td><td class="r">0.888</td><td class="r">0.679</td><td class="r">0.974</td></tr><tr><td>256/512/1024</td><td class="r">0.910</td><td class="r">0.786</td><td class="r">0.888</td></tr><tr class="hl"><td><b>256/512</b></td><td class="r"><b>0.935</b></td><td class="r"><b>0.853</b></td><td class="r"><b>0.896</b></td></tr><tr><td>256</td><td class="r">0.907</td><td class="r">0.772</td><td class="r">0.904</td></tr><tr><td>128/256/512</td><td class="r">0.869</td><td class="r">0.702</td><td class="r">0.821</td></tr><tr><td>128/256</td><td class="r">0.896</td><td class="r">0.740</td><td class="r">0.908</td></tr><tr><td>128</td><td class="r">0.906</td><td class="r">0.775</td><td class="r">0.894</td></tr></table></div>
+      <div><h4 style="margin-bottom:10px">Diabetes 資料庫</h4><table class="tight" style="font-size:28px"><tr><th>訓練資料</th><th class="r">Accuracy</th><th class="r">Precision</th><th class="r">Recall</th></tr>
+        <tr><td>原始資料</td><td class="r"><b>0.748</b></td><td class="r"><b>0.784</b></td><td class="r">0.367</td></tr><tr><td>256/512/1024</td><td class="r">0.682</td><td class="r">0.545</td><td class="r">0.534</td></tr><tr class="hl"><td><b>256/512</b></td><td class="r"><b>0.706</b></td><td class="r"><b>0.582</b></td><td class="r"><b>0.584</b></td></tr><tr><td>256</td><td class="r">0.601</td><td class="r">0.438</td><td class="r">0.438</td></tr><tr><td>128/256/512</td><td class="r">0.685</td><td class="r">0.568</td><td class="r">0.544</td></tr><tr><td>128/256</td><td class="r">0.639</td><td class="r">0.507</td><td class="r">0.579</td></tr><tr><td>128</td><td class="r">0.653</td><td class="r">0.510</td><td class="r">0.462</td></tr></table></div>
+    </div>
+    <p>每列的名稱是 GAN 的 hidden layer 大小。除了第一列，decision tree 都只用合成資料訓練。20 次平均。</p>
+    <p class="src">Tanaka, Aranha, Data Augmentation Using GANs, <a href="https://arxiv.org/abs/1904.09135">arXiv 1904.09135</a>, Tables 5 和 6</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資料增強</p>
+  <h2>SMOTE：處理稀有類別的經典方法</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1080px">
+      <div class="stack"><p>選一個少數類別的樣本，再選一個離它最近的少數類別鄰居，在兩點的連線上隨便放一個新樣本。</p><div class="card amber"><h4>風險</h4><p>連線可能會穿過多數類別。</p></div></div>
+      <figure><canvas data-demo="smote" width="1100" height="640"></canvas><figcaption>圖的構想來自 Hu and Li (2013)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資料增強</p>
+  <h2>GAN 對 SMOTE 和 ADASYN</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:50px">
+      <div><h4 style="margin-bottom:10px">不平衡的 test set</h4><table class="tight" style="font-size:28px"><tr><th>訓練資料</th><th class="r">Accuracy</th><th class="r">Precision</th><th class="r">Recall</th></tr>
+        <tr><td>原始資料</td><td class="r"><b>0.999</b></td><td class="r"><b>0.896</b></td><td class="r">0.556</td></tr><tr><td>SMOTE</td><td class="r">0.958</td><td class="r">0.026</td><td class="r"><b>0.861</b></td></tr><tr><td>ADASYN</td><td class="r">0.958</td><td class="r">0.026</td><td class="r"><b>0.861</b></td></tr><tr><td>GAN 128</td><td class="r">0.798</td><td class="r">0.051</td><td class="r">0.806</td></tr><tr class="hl"><td>GAN 256</td><td class="r"><b>0.986</b></td><td class="r"><b>0.077</b></td><td class="r">0.789</td></tr><tr><td>GAN 128/256</td><td class="r">0.974</td><td class="r">0.045</td><td class="r">0.820</td></tr><tr><td>GAN 256/512</td><td class="r">0.964</td><td class="r">0.033</td><td class="r">0.808</td></tr></table></div>
+      <div><h4 style="margin-bottom:10px">平衡的 test set</h4><table class="tight" style="font-size:28px"><tr><th>訓練資料</th><th class="r">Accuracy</th><th class="r">Precision</th><th class="r">Recall</th></tr>
+        <tr><td>原始資料</td><td class="r">0.782</td><td class="r"><b>1.000</b></td><td class="r">0.565</td></tr><tr><td>SMOTE</td><td class="r">0.912</td><td class="r">0.959</td><td class="r"><b>0.861</b></td></tr><tr><td>ADASYN</td><td class="r"><b>0.921</b></td><td class="r">0.979</td><td class="r"><b>0.861</b></td></tr><tr><td>GAN 128</td><td class="r">0.807</td><td class="r">0.890</td><td class="r">0.806</td></tr><tr class="hl"><td>GAN 256</td><td class="r">0.894</td><td class="r"><b>0.998</b></td><td class="r">0.789</td></tr><tr><td>GAN 128/256</td><td class="r">0.902</td><td class="r">0.981</td><td class="r">0.820</td></tr><tr><td>GAN 256/512</td><td class="r">0.888</td><td class="r">0.962</td><td class="r">0.808</td></tr></table></div>
+    </div>
+    <div class="callout">信用卡盜刷：284,807 筆交易裡有 492 筆。Accuracy 有 0.999，recall 卻只有 0.556。</div>
+    <p class="src">Tanaka, Aranha, 2019, Tables 9 和 10</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">醫學的資料增強</p>
+  <h2>用 CycleGAN 去掉顯影劑</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:900px 1fr">
+      <figure><img src="img/ct-cyclegan.webp" alt="有顯影劑的 CT、合成的無顯影劑版本，以及真正的無顯影劑 CT" style="width:900px"><figcaption>有顯影劑的 CT、合成的無顯影劑 CT；最右：真正的無顯影劑 CT</figcaption></figure>
+      <figure><svg viewBox="0 0 840 510" style="--h:480px" role="img" aria-label="四種 augmentation 在無顯影劑 CT 上的 Dice score 中位數">
+        <defs><marker id="ctdice" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <path d="M80 400H820" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="68" y="409">0</text>
+        <path d="M80 315H820" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="68" y="324">0.25</text>
+        <path d="M80 230H820" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="68" y="239">0.5</text>
+        <path d="M80 145H820" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="68" y="154">0.75</text>
+        <path d="M80 60H820" stroke="#dbe8e2" stroke-width="3"/><text class="c e" x="68" y="69">1</text>
+        <rect class="a-rise" x="110" y="397" width="44" height="3" fill="#b3364a"/>
+        <rect class="a-rise" x="160" y="397" width="44" height="3" fill="#f2b56b"/>
+        <rect class="a-rise" x="210" y="397" width="44" height="3" fill="#8fd3a8"/>
+        <rect class="a-rise" x="260" y="147" width="44" height="253" fill="#1d5fae"/>
+        <text class="t" x="208" y="442">腎臟</text>
+        <rect class="a-rise" x="350" y="358" width="44" height="42" fill="#b3364a"/>
+        <rect class="a-rise" x="400" y="109" width="44" height="291" fill="#f2b56b"/>
+        <rect class="a-rise" x="450" y="101" width="44" height="299" fill="#8fd3a8"/>
+        <rect class="a-rise" x="500" y="97" width="44" height="303" fill="#1d5fae"/>
+        <text class="t" x="448" y="442">肝臟</text>
+        <rect class="a-rise" x="590" y="397" width="44" height="3" fill="#b3364a"/>
+        <rect class="a-rise" x="640" y="140" width="44" height="260" fill="#f2b56b"/>
+        <rect class="a-rise" x="690" y="128" width="44" height="272" fill="#8fd3a8"/>
+        <rect class="a-rise" x="740" y="120" width="44" height="280" fill="#1d5fae"/>
+        <text class="t" x="688" y="442">脾臟</text>
+        <rect x="84" y="470" width="28" height="28" rx="6" fill="#b3364a"/><text class="c s" x="120" y="493">無</text>
+        <rect x="204" y="470" width="28" height="28" rx="6" fill="#f2b56b"/><text class="c s" x="240" y="493">標準</text>
+        <rect x="374" y="470" width="28" height="28" rx="6" fill="#8fd3a8"/><text class="c s" x="410" y="493">histogram eq.</text>
+        <rect x="594" y="470" width="28" height="28" rx="6" fill="#1d5fae"/><text class="c s" x="630" y="493">CycleGAN</text>
+      </svg><figcaption>無顯影劑 CT 的 Dice 中位數，從 box plot 讀出</figcaption></figure>
+    </div>
+    <p>只用有顯影劑的 CT 訓練，segmentation 網路在無顯影劑的 CT 上就失敗了。加上 CycleGAN augmentation 就救回來，腎臟最明顯。</p>
+    <p class="src">Sandfort, Yan, Pickhardt, Summers, Scientific Reports 9, 16884 (2019), <a href="https://link.springer.com/article/10.1038/s41598-019-52737-x">open access</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">醫學的資料增強</p>
+  <h2>肝臟病灶：傳統的加上 GAN 的資料增強</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th class="r" colspan="2">CNN，加上 GAN 的圖</th><th class="r" colspan="2">CNN，只用傳統方法</th><th class="r" colspan="2">BoVW-MI</th></tr>
+      <tr><td></td><td class="r muted">靈敏度</td><td class="r muted">特異度</td><td class="r muted">靈敏度</td><td class="r muted">特異度</td><td class="r muted">靈敏度</td><td class="r muted">特異度</td></tr>
+      <tr><td>囊腫</td><td class="r">100%</td><td class="r">97.7%</td><td class="r">98.1%</td><td class="r">98.4%</td><td class="r">96.3%</td><td class="r">96.9%</td></tr>
+      <tr><td>轉移性腫瘤</td><td class="r">81.2%</td><td class="r">89.0%</td><td class="r">68.7%</td><td class="r">83.9%</td><td class="r">75.0%</td><td class="r">82.2%</td></tr>
+      <tr><td>血管瘤</td><td class="r">78.5%</td><td class="r">91.4%</td><td class="r">72.3%</td><td class="r">84.6%</td><td class="r">66.1%</td><td class="r">87.2%</td></tr>
+      <tr class="hl"><td><b>加權平均</b></td><td class="r"><b>85.7%</b></td><td class="r"><b>92.4%</b></td><td class="r">78.6%</td><td class="r">88.4%</td><td class="r">78.0%</td><td class="r">88.3%</td></tr>
+    </table>
+    <p class="src">Frid-Adar et al., GAN-based Synthetic Medical Image Augmentation for increased CNN Performance in Liver Lesion Classification, <a href="https://arxiv.org/abs/1803.01229">arXiv 1803.01229</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Low-shot learning</p>
+  <h2>從想像的資料裡學習</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1160px">
+      <div class="stack"><p>Generator 替新的類別想像更多例子，而且訓練的目標就是要幫上 classifier 的忙。</p><p class="muted">只有 1 或 2 個例子的時候，進步最多。</p></div>
+      <figure><svg viewBox="0 0 1200 470" style="--h:470px" role="img" aria-label="新類別的 top-5 accuracy：prototype matching network 加上 generator 領先">
+        <defs><marker id="lowshot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <text class="t e" x="380" y="82">LogReg</text><g class="a-grow" style="--d:0.00s"><rect x="400" y="40" width="346" height="32" rx="5" fill="#56716a"/><rect x="400" y="76" width="460" height="32" rx="5" fill="#56716a" opacity=".55"/></g><text class="c s" x="758" y="65">38.4</text><text class="c s" x="872" y="102">51.1</text>
+        <text class="t e" x="380" y="166">PN</text><g class="a-grow" style="--d:0.12s"><rect x="400" y="124" width="354" height="32" rx="5" fill="#d98200"/><rect x="400" y="160" width="490" height="32" rx="5" fill="#d98200" opacity=".55"/></g><text class="c s" x="766" y="149">39.3</text><text class="c s" x="902" y="186">54.4</text>
+        <text class="t e" x="380" y="250">LogReg + analogies</text><g class="a-grow" style="--d:0.24s"><rect x="400" y="208" width="366" height="32" rx="5" fill="#b3364a"/><rect x="400" y="244" width="457" height="32" rx="5" fill="#b3364a" opacity=".55"/></g><text class="c s" x="778" y="233">40.7</text><text class="c s" x="869" y="270">50.8</text>
+        <text class="t e" x="380" y="334">MN</text><g class="a-grow" style="--d:0.36s"><rect x="400" y="292" width="392" height="32" rx="5" fill="#087d66"/><rect x="400" y="328" width="486" height="32" rx="5" fill="#087d66" opacity=".55"/></g><text class="c s" x="804" y="317">43.6</text><text class="c s" x="898" y="354">54.0</text>
+        <text class="t e" x="380" y="418">PMN + G</text><g class="a-grow" style="--d:0.48s"><rect x="400" y="376" width="412" height="32" rx="5" fill="#1d5fae"/><rect x="400" y="412" width="520" height="32" rx="5" fill="#1d5fae" opacity=".55"/></g><text class="c s" x="824" y="401">45.8</text><text class="c s" x="932" y="438">57.8</text>
+        <text class="c s" x="400" y="26">上面的長條：每類 1 個例子；下面：2 個（top-5 accuracy, %）</text>
+      </svg></figure>
+    </div>
+    <p class="src">Wang, Girshick, Hebert, Hariharan, Low-Shot Learning from Imaginary Data, <a href="https://arxiv.org/abs/1801.05401">arXiv 1801.05401</a>, Table 1（ResNet-10，新類別）。PN：prototypical networks，MN：matching networks，PMN：prototype matching networks</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">異常偵測</p>
+  <h2>AnoGAN：只用健康的資料訓練</h2>
+  <div class="body fill">
+    <figure><img src="img/anogan.webp" alt="AnoGAN：用健康的視網膜掃描訓練 GAN；遇到沒看過的掃描，把它重現不出來的區域標成紅色" style="width:1690px"></figure>
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4>1. 訓練</h4><p>只用健康的資料訓練 GAN</p></div>
+      <div class="card violet"><h4>2. 搜尋</h4><p>給一張測試圖 \(x\)，移動 \(z\)，讓 \(G(z)\) 盡量接近 \(x\)</p></div>
+      <div class="card rose"><h4>3. 比較</h4><p>\(x\) 和 \(G(z_\Gamma)\) 之間剩下的差別，就是異常的地方</p></div>
+    </div>
+    <p class="src center">Schlegl et al., AnoGAN (2017)，引自 Di Mattia, Galeone, De Simoni, Ghelfi, A Survey on GANs for Anomaly Detection, Figure 2, <a href="https://arxiv.org/abs/1906.11632">arXiv 1906.11632</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">異常偵測</p>
+  <h2>Generator 畫不出來的東西</h2>
+  <div class="body fill">
+    <figure><canvas data-demo="anogan" width="1000" height="640" style="width:1000px"></canvas><figcaption>玩具版：曲線就是 \(G\) 畫得出來的全部。健康的點在曲線附近，異常的點 residual 一直很大。</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">回顧</p>
+  <h2>測量、訓練、評估</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>測量</h4><p>KL 和 JS 只比高度；\(W\) 還知道兩邊離多遠。</p></div>
+      <div class="card blue"><h4>訓練</h4><p>\(W\) 需要 Lipschitz 的 critic：clipping、gradient penalty、spectral normalization。</p></div>
+      <div class="card violet"><h4>評估</h4><p>FID 也是一種搬運距離。Precision 和 recall 把它拆成品質和涵蓋範圍。</p></div>
+    </div>
+    <div class="callout">相關的投影片：<a href="../gan/zh.html">GAN</a>、<a href="../autoencoders/zh.html">Autoencoder 自編碼器</a>、<a href="../diffusion-distillation/zh.html">Diffusion Model 的蒸餾</a></div>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

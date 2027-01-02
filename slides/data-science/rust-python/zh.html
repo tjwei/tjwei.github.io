@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust 和 Python 擴充套件｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · Rust 和 Python 擴充套件">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* this deck only */
+.body>pre,.stack>pre{flex:none}
+pre.out{border-left-color:var(--blue);background:#fff}
+pre.err{border-left-color:var(--rose);background:#fff}
+h2 .tag{font-size:34px;padding:2px 24px;margin-right:14px;vertical-align:.14em}
+@media screen and (prefers-reduced-motion:no-preference){.slide.on:not(.all) .spin{animation:turn 9s linear infinite}.slide.on:not(.all) .back{animation-direction:reverse}}
+.slide .body p.note{color:var(--body)}.note{border-left:9px solid var(--green);padding-left:24px}.note.blue{border-color:var(--blue)}.note.amber{border-color:var(--amber)}.note.violet{border-color:var(--violet)}
+@keyframes turn{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>Rust 和 Python<br>擴充套件</h1>
+  <p class="sub">先試試這個語言，再做一個<br>裡面裝著 Rust 引擎的 Python 模組</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- the machine: Python outside, Rust inside -->
+    <rect x="90" y="250" width="460" height="300" rx="34" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <rect x="140" y="300" width="250" height="200" rx="22" fill="#fff" stroke="#142b28" stroke-width="5"/>
+    <g transform="translate(222 414)"><g class="spin"><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(0)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(45)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(90)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(135)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(180)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(225)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(270)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><rect x="-7.1" y="-51.2" width="14.3" height="16.8" rx="4" transform="rotate(315)" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><circle r="42" fill="#f3dba8" stroke="#a85a00" stroke-width="5"/><circle r="15.1" fill="#fff" stroke="#a85a00" stroke-width="5"/></g></g>
+    <g transform="translate(318 436)"><g class="spin back"><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(0)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(45)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(90)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(135)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(180)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(225)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(270)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><rect x="-5.4" y="-39.0" width="10.9" height="12.8" rx="4" transform="rotate(315)" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><circle r="32" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><circle r="11.5" fill="#fff" stroke="#a85a00" stroke-width="5"/></g></g>
+    <text x="265" y="336" font-size="24" font-weight="700" fill="#a85a00" text-anchor="middle">Rust inside</text>
+    <circle cx="442" cy="330" r="16" fill="#087d66"/><circle cx="490" cy="330" r="16" fill="#f3c64e"/>
+    <path d="M424 388h88M424 422h88M424 456h60" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <path d="M150 550v34M490 550v34" stroke="#142b28" stroke-width="16" stroke-linecap="round"/>
+    <path d="M60 592h520" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <!-- the snake on top holds the handle -->
+    <g class="a-bob" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M150 224q90-44 180 0t170-10q50-28 34-78" fill="none" stroke="#142b28" stroke-width="58"/>
+      <path d="M150 224q90-44 180 0t170-10q50-28 34-78" fill="none" stroke="#7fc7a9" stroke-width="46"/>
+      <path d="M210 206l14 22M300 200l12 24M400 216l10 22" stroke="#087d66" stroke-width="7"/>
+      <ellipse cx="520" cy="104" rx="66" ry="50" fill="#7fc7a9" stroke="#142b28" stroke-width="6"/>
+      <circle cx="500" cy="92" r="13" fill="#fff" stroke="#142b28" stroke-width="4"/><circle cx="546" cy="92" r="13" fill="#fff" stroke="#142b28" stroke-width="4"/>
+      <circle cx="503" cy="94" r="5.5" fill="#142b28"/><circle cx="549" cy="94" r="5.5" fill="#142b28"/>
+      <path d="M502 122q20 16 42 0" fill="none" stroke="#142b28" stroke-width="5"/>
+      <path d="M474 62h94l-10-34h-74z" fill="#a85a00" stroke="#142b28" stroke-width="6"/><path d="M456 64h130" stroke="#142b28" stroke-width="10"/>
+    </g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">大綱</p>
+  <h2>一個 notebook，停三站</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><div class="num" style="font-size:76px">1</div><h3>語言本身</h3><p class="muted">編譯、執行，讀一點 Rust</p></div>
+      <div class="card blue"><div class="num blue" style="font-size:76px">2</div><h3>所有權</h3><p class="muted">Rust 最特別的觀念</p></div>
+      <div class="card amber"><div class="num amber" style="font-size:76px">3</div><h3>Python 模組</h3><p class="muted">可以 <code>import</code> 的 Rust 函數</p></div>
+    </div>
+    <div class="callout">這是示範，不是 Rust 課程。語法<em>不用</em>記。</div>
+    <p><span class="tag">Notebook</span>&ensp;<a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/01-Rust-and-Python-Extensions.ipynb">01-Rust-and-Python-Extensions</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/01-Rust-and-Python-Extensions.ipynb">在 Colab 開啟</a>&ensp;<span class="muted">用 CPU 執行就夠了</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">為什麼用 Rust？</p>
+  <h2>快、安全，又好編譯</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green stack"><svg viewBox="0 0 160 130" style="height:130px" aria-hidden="true"><path d="M20 110a62 62 0 0 1 120 0" fill="#fff" stroke="#142b28" stroke-width="6" stroke-linecap="round"/><path d="M80 104l34-44" stroke="#b3364a" stroke-width="8" stroke-linecap="round"/><circle cx="80" cy="104" r="10" fill="#142b28"/><path d="M34 74l10 7M80 50v12M126 74l-10 7" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></svg>
+        <h3>和 C、C++ 一樣快</h3><p>執行前就編譯好。沒有直譯器，也沒有 garbage collector。</p></div>
+      <div class="card blue stack"><svg viewBox="0 0 160 130" style="height:130px" aria-hidden="true"><path d="M80 12l54 18v36q0 36-54 56q-54-20-54-56V30z" fill="#fff" stroke="#1d5fae" stroke-width="6" stroke-linejoin="round"/><path d="M56 66l18 20 32-38" fill="none" stroke="#1d5fae" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>記憶體安全</h3><p>編譯器會檢查每份資料是誰的。Use after free 和 data race 都編譯不過。</p></div>
+      <div class="card amber stack"><svg viewBox="0 0 160 130" style="height:130px" aria-hidden="true"><rect x="22" y="50" width="116" height="66" rx="10" fill="#fff" stroke="#a85a00" stroke-width="6"/><path d="M56 50V32q0-10 10-10h28q10 0 10 10v18M22 80h116" fill="none" stroke="#a85a00" stroke-width="6"/><rect x="70" y="70" width="20" height="20" rx="4" fill="#a85a00"/></svg>
+        <h3>工具很好用</h3><p>編譯、測試、下載函式庫（叫做 crate），<code>cargo</code> 一個指令搞定。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">為什麼用 Rust？</p>
+  <h2>你早就在用很多 Rust</h2>
+  <div class="body fill">
+    <figure style="--h:560px">
+      <svg viewBox="-3 -3 1646 546" role="img" aria-label="六個工具，外面是 Python，核心是 Rust">
+        <rect x="0" y="0" width="1640" height="540" rx="40" fill="#eaf6f1" stroke="#bfe0d3" stroke-width="4"/>
+        <text x="50" y="62" font-size="34" fill="#087d66" text-anchor="start" font-weight="750">外面是 Python</text>
+        <g class="a-pop" style="--d:.2s"><rect x="560" y="150" width="520" height="240" rx="36" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><text x="820" y="258" font-size="46" fill="#a85a00" text-anchor="middle" font-weight="780">Rust inside</text><text x="820" y="312" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="500">真正做事的部分</text></g>
+        <g class="a-pop" style="--d:0.50s"><rect x="70" y="120" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="235" y="156.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">Polars</text>
+        <text x="235" y="186.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">DataFrame</text></g>
+        <g class="a-pop" style="--d:0.62s"><rect x="70" y="250" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="235" y="286.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">uv</text>
+        <text x="235" y="316.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">安裝套件</text></g>
+        <g class="a-pop" style="--d:0.74s"><rect x="70" y="380" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="235" y="416.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">ruff</text>
+        <text x="235" y="446.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">檢查、排版程式碼</text></g>
+        <g class="a-pop" style="--d:0.86s"><rect x="1240" y="120" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="1405" y="156.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">pydantic-core</text>
+        <text x="1405" y="186.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">檢查資料</text></g>
+        <g class="a-pop" style="--d:0.98s"><rect x="1240" y="250" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="1405" y="286.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">🤗 tokenizers</text>
+        <text x="1405" y="316.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">文字轉成 token ID</text></g>
+        <g class="a-pop" style="--d:1.10s"><rect x="1240" y="380" width="330" height="86" rx="20" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="1405" y="416.52" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">🤗 safetensors</text>
+        <text x="1405" y="446.28" font-size="24" fill="#087d66" text-anchor="middle" font-weight="650">存模型權重</text></g>
+        <path d="M400 163 L537.7 205.6" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="552.0,210.0 535.1,213.8 540.2,197.4" fill="#087d66"/>
+        <path d="M400 293 L537.2 272.2" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="552.0,270.0 538.5,280.7 535.9,263.7" fill="#087d66"/>
+        <path d="M400 423 L539.2 337.8" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="552.0,330.0 543.7,345.2 534.7,330.5" fill="#087d66"/>
+        <path d="M1240 163 L1102.3 205.6" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="1088.0,210.0 1099.8,197.4 1104.9,213.8" fill="#087d66"/>
+        <path d="M1240 293 L1102.8 272.2" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="1088.0,270.0 1104.1,263.7 1101.5,280.7" fill="#087d66"/>
+        <path d="M1240 423 L1100.8 337.8" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="1088.0,330.0 1105.3,330.5 1096.3,345.2" fill="#087d66"/>
+      </svg>
+    </figure>
+    <p class="center">下一講專門講 <a href="../polars/zh.html">Polars</a>。🤗 的函式庫在 <a href="../transformers-basics/zh.html">Transformers</a> 那講出現過。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>先試試<br>這個語言</h1>
+  <p class="sub">編譯、執行，再讀一讀</p>
+  <p class="small" style="margin-top:34px"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/01-Rust-and-Python-Extensions.ipynb">09-rust-polars/01-Rust-and-Python-Extensions.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- a compiler oven: source goes in, a binary comes out -->
+    <path d="M40 540h560" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="180" y="190" width="290" height="350" rx="30" fill="#fff7e6"/><path d="M270 190v-60h110v60" fill="#f3dba8"/>
+      <rect x="215" y="330" width="220" height="150" rx="20" fill="#fff"/>
+      <path d="M272 462q-26-44 14-84q4 22 18 26q-4-36 30-62q-2 36 26 58q20 34-8 62z" fill="#f3b04e" class="a-bob"/>
+      <path d="M288 274q38 24 74 0" fill="none"/>
+      <path d="M40 420h100l24 24v96H40z" fill="#fff"/><path d="M64 460h60M64 488h76M64 516h44" stroke="#6a45b0"/>
+      <rect x="500" y="440" width="100" height="100" rx="14" fill="#087d66"/>
+    </g>
+    <circle cx="292" cy="244" r="9" fill="#142b28"/><circle cx="358" cy="244" r="9" fill="#142b28"/>
+    <path d="M558 456l-28 38h22l-10 32 32-42h-22z" fill="#fff"/>
+    <text x="102" y="404" font-size="28" font-weight="700" fill="#6a45b0" text-anchor="middle">hello.rs</text><text x="550" y="424" font-size="28" font-weight="700" fill="#087d66" text-anchor="middle">hello</text>
+    <g class="a-bob" fill="none" stroke="#c9d8d2" stroke-width="10" stroke-linecap="round"><path d="M304 106q-16-20 0-40t0-40"/><path d="M348 106q-16-20 0-40t0-40"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">語言本身</p>
+  <h2>裝一次，得到兩個指令</h2>
+  <div class="body">
+    <pre class="s"><code class="language-bash" style="font-size:28px">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal</code></pre>
+    <div class="cols">
+      <div class="card green stack"><h3><code>rustc</code></h3><p class="big">編譯器</p></div>
+      <div class="card amber stack"><h3><code>cargo</code></h3><p class="big">編譯工具兼套件管理，像 <code>pip</code> 和 <code>make</code> 合在一起</p></div>
+    </div>
+    <p class="muted">在 Colab 大約要一分鐘。自己的電腦照 <a href="https://www.rust-lang.org/tools/install">rust-lang.org</a> 做，裝一次就好。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">語言本身</p>
+  <h2>Hello, Rust</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="stack"><pre class=""><code class="language-rust">fn main() {
+    println!("Hello from Rust!");
+}</code></pre>
+      <pre class=""><code class="language-bash">rustc hello.rs -o hello &amp;&amp; ./hello</code></pre>
+      <pre class="out"><code>Hello from Rust!</code></pre></div>
+      <figure><svg viewBox="-3 -3 786 566" role="img" aria-label="Python 執行時需要直譯器，Rust 在執行前就先編譯">
+        <text x="0" y="30" font-size="30" fill="#1d5fae" text-anchor="start" font-weight="750">Python</text>
+        <rect x="0" y="60" width="200" height="90" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="100" y="114.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">hello.py</text>
+        <path d="M206 105 L275.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="290.0,105.0 275.0,113.6 275.0,96.4" fill="#56716a"/>
+        <rect x="296" y="60" width="240" height="90" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="416" y="97.98" font-size="26" fill="#142b28" text-anchor="middle" font-weight="650">直譯器</text>
+        <text x="416" y="130.22" font-size="26" fill="#142b28" text-anchor="middle" font-weight="650">每次都要</text>
+        <path d="M542 105 L605.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="620.0,105.0 605.0,113.6 605.0,96.4" fill="#56716a"/>
+        <rect x="626" y="60" width="150" height="90" rx="14" fill="#ffffff" stroke="#142b28" stroke-width="3"/>
+        <text x="701" y="114.1" font-size="26" fill="#142b28" text-anchor="middle" font-weight="650">結果</text>
+        <path d="M0 230H776" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="0" y="290" font-size="30" fill="#a85a00" text-anchor="start" font-weight="750">Rust</text>
+        <rect x="0" y="320" width="200" height="90" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="100" y="374.1" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="650">hello.rs</text>
+        <path d="M206 365 L275.0 365.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="290.0,365.0 275.0,373.6 275.0,356.4" fill="#56716a"/>
+        <rect x="296" y="320" width="240" height="90" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="416" y="357.98" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="650">rustc</text>
+        <text x="416" y="390.22" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="650">只要一次</text>
+        <path d="M416 416 L416.0 447.0" fill="none" stroke="#a85a00" stroke-width="4"/><polygon points="416.0,462.0 407.4,447.0 424.6,447.0" fill="#a85a00"/>
+        <rect x="296" y="468" width="240" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="416" y="505.98" font-size="26" fill="#087d66" text-anchor="middle" font-weight="650">hello</text>
+        <text x="416" y="538.22" font-size="26" fill="#087d66" text-anchor="middle" font-weight="650">機器碼</text>
+        <path d="M542 513 L605.0 513.0" fill="none" stroke="#087d66" stroke-width="4"/><polygon points="620.0,513.0 605.0,521.6 605.0,504.4" fill="#087d66"/>
+        <rect x="626" y="468" width="150" height="90" rx="14" fill="#ffffff" stroke="#142b28" stroke-width="3"/>
+        <text x="701" y="522.1" font-size="26" fill="#142b28" text-anchor="middle" font-weight="650">結果</text>
+      </svg></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">語言本身</p>
+  <h2>函數：進門先看型別</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <pre class=""><code class="language-rust">fn collatz_steps(mut n: u64) -&gt; u32 {
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 }
+            else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}</code></pre>
+      <div class="stack">
+        <p class="note green"><code>n: u64</code> 和 <code>-&gt; u32</code><br>參數和傳回值都有型別</p>
+        <p class="note amber"><code>mut</code><br>這個變數可以改</p>
+        <p class="note blue"><code>if</code> 是運算式<br>它有值，放在 <code>=</code> 的右邊</p>
+        <p class="note violet"><code>steps</code>，沒有分號<br>最後一個運算式就是傳回值</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">語言本身</p>
+  <h2>它在數什麼：Collatz 數列的步數</h2>
+  <div class="body fill">
+    <canvas data-demo="collatz" width="1690" height="560" style="align-self:center"></canvas>
+    <p class="center">偶數除以二，奇數乘三加一。目前試過的起點，最後都走到 <b>1</b>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">語言本身</p>
+  <h2>和 Python 對照著讀</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:50%">Rust</th><th>Python</th></tr>
+      <tr><td><code>let x = 5;</code></td><td>沒有對應的寫法：<code>x</code> 之後永遠不能改</td></tr>
+      <tr><td><code>let mut total = 0;</code></td><td><code>total = 0</code></td></tr>
+      <tr><td><code>for i in 1..=10 { total += i; }</code></td><td><code>for i in range(1, 11): total += i</code></td></tr>
+      <tr><td><code>(1..=10).map(|i| i * i).collect()</code></td><td><code>[i * i for i in range(1, 11)]</code></td></tr>
+      <tr><td><code>squares.iter().filter(|&amp;&amp;s| s % 2 == 0).sum()</code></td><td><code>sum(s for s in squares if s % 2 == 0)</code></td></tr>
+    </table>
+    <pre class="s out"><code>x = 5, 1 + ... + 10 = 55
+[1, 4, 9, 16, 25, 36, 49, 64, 81, 100] -&gt; sum of the even squares = 220</code></pre>
+    <p><b>沒寫 <code>mut</code> 就不能改</b>，型別通常會自動推論。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">語言本身</p>
+  <h2>不會嚇到你：可能沒有值的，型別會明說</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <div class="stack"><pre class=""><code class="language-rust" style="font-size:28px">let empty: Vec&lt;i64&gt; = Vec::new();
+match empty.iter().max() {
+    Some(m) =&gt; println!("max = {m}"),
+    None =&gt; println!("an empty vector has no max"),
+}</code></pre>
+      <pre class="out"><code>an empty vector has no max</code></pre></div>
+      <figure><svg viewBox="-3 -3 646 356" role="img" aria-label="Option 是一個盒子，裡面有值，或是空的">
+        <text x="320" y="40" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">Option：先把盒子打開</text>
+        <g class="a-pop" style="--d:.2s"><g><path d="M60 130h220v150h-220z" fill="#eaf6f1" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/><path d="M60 130l36-46h148l36 46" fill="#fff" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/><text x="170" y="222" font-size="46" fill="#087d66" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">100</text><text x="170" y="334" font-size="32" fill="#087d66" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">Some(m)</text></g></g>
+        <g class="a-pop" style="--d:.5s"><g><path d="M360 130h220v150h-220z" fill="#fdf0f1" stroke="#b3364a" stroke-width="5" stroke-linejoin="round"/><path d="M360 130l36-46h148l36 46" fill="#fff" stroke="#b3364a" stroke-width="5" stroke-linejoin="round"/><text x="470" y="222" font-size="46" fill="#b3364a" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;"></text><text x="470" y="334" font-size="32" fill="#b3364a" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">None</text></g></g>
+      </svg></figure>
+    </div>
+    <div class="callout">型別是 <code>Option</code>，<em>兩種</em>情況都要處理。漏掉一種就編譯不過。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">語言本身</p>
+  <h2>一百萬個 Collatz 數列</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr">
+      <div class="stack">
+      <pre class=""><code class="language-rust">let (mut best_n, mut best) = (1, 0);
+for n in 1..1_000_000 {
+    let s = collatz_steps(n);
+    if s &gt; best {
+        best = s;
+        best_n = n;
+    }
+}</code></pre>
+      <pre class=""><code class="language-bash">rustc -O basics.rs -o basics &amp;&amp; ./basics</code></pre></div>
+      <div class="stack"><div><div class="num">0.15 s</div><p class="muted">整個程式的時間，包含啟動</p></div>
+      <p class="big">1,000,000 以下，最長的數列從 <b>837,799</b> 開始，要走 <b>524</b> 步。</p>
+      <p><code>-O</code> 會開啟最佳化，就像「release」版本。</p></div>
+    </div>
+    <p class="src">Rust 1.100，雲端 CPU 的一個核心（Xeon 2.3 GHz）。<a href="../numba-loops/zh.html">Numba：快速迴圈</a>裡也有這一題練習。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>所有權</h1>
+  <p class="sub">每個值都剛好有一個擁有者</p>
+  <p class="small" style="margin-top:34px"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/01-Rust-and-Python-Extensions.ipynb">09-rust-polars/01-Rust-and-Python-Extensions.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- one balloon, one string, two people -->
+    <path d="M50 570h540" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M130 540q-4-130 46-138q50 8 46 138z" fill="#f3dba8"/><path d="M158 540v30M194 540v30M212 440l72-22" fill="none"/><circle cx="176" cy="350" r="50" fill="#fff"/>
+      <path d="M418 540q-4-130 46-138q50 8 46 138z" fill="#bfe0d3"/><path d="M446 540v30M482 540v30M428 440l-64-52" fill="none"/><circle cx="464" cy="350" r="50" fill="#fff"/>
+      <path d="M160 374q16-14 32 0M446 368q18 18 36 0" fill="none"/>
+    </g>
+    <g fill="#142b28"><circle cx="160" cy="344" r="6"/><circle cx="192" cy="344" r="6"/><circle cx="448" cy="344" r="6"/><circle cx="480" cy="344" r="6"/></g>
+    <g class="a-bob"><path d="M364 388q-34-40-6-100t-8-80" fill="none" stroke="#142b28" stroke-width="4"/><path d="M350 212l-16 20h32z" fill="#b3364a" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/><ellipse cx="350" cy="122" rx="86" ry="98" fill="#f2a9b3" stroke="#142b28" stroke-width="6"/><text x="350" y="134" font-size="34" font-weight="750" text-anchor="middle" fill="#142b28">words</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">所有權</p>
+  <h2>把值傳出去，值就移走了</h2>
+  <div class="body fill">
+    <canvas data-demo="move" width="1690" height="520" style="align-self:center"></canvas>
+    <p class="center">呼叫 <code>total_length(words)</code> 會把 vector 交出去。函數結束時，擁有者沒了，vector 也跟著沒了。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">所有權</p>
+  <h2>這個程式有 bug，你看得出來嗎？</h2>
+  <div class="body">
+    <pre class=""><code class="language-rust" style="font-size:30px">fn total_length(words: Vec&lt;String&gt;) -&gt; usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+fn main() {
+    let words = vec![String::from("polars"), String::from("uv"), String::from("ruff")];
+    let n = total_length(words);
+    println!("{n} {:?}", words);
+}</code></pre>
+    <div class="callout amber" data-step="1"><code>words</code> 在第 7 行移進函數，所以第 8 行<em class="amber">沒有東西可以印</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">所有權</p>
+  <h2>編譯器會解釋，還會建議怎麼改</h2>
+  <div class="body fill">
+    <pre class="s err"><code>error[E0382]: borrow of moved value: `words`
+ --&gt; ownership.rs:8:26
+  |
+6 |     let words = vec![String::from("polars"), ...];
+  |         ----- move occurs because `words` has type `Vec&lt;String&gt;`, ...
+7 |     let n = total_length(words);
+  |                          ----- value moved here
+8 |     println!("{n} {:?}", words);
+  |                          ^^^^^ value borrowed here after move
+note: consider changing this parameter type in function `total_length`
+      to borrow instead if owning the value isn't necessary</code></pre>
+    <p class="src">rustc 1.100 的訊息，有刪節</p>
+    <div class="cols" style="--n:3;gap:26px">
+      <div class="card green"><h4>什麼錯</h4><p>移走之後還在用</p></div>
+      <div class="card blue"><h4>在哪裡</h4><p>第 6、7、8 行</p></div>
+      <div class="card amber"><h4>可以怎麼改</h4><p>用借的，不要整個拿走</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">所有權</p>
+  <h2>改成借一個 reference</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr">
+      <div class="stack"><pre class=""><code class="language-rust" style="font-size:28px">// borrow: look, don't take
+fn total_length(words: &amp;[String]) -&gt; usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+fn main() {
+    let words = vec![/* ... */];
+    let n = total_length(&amp;words);
+    println!("{n} {:?}", words);
+}</code></pre>
+      <pre class="out"><code>12 ["polars", "uv", "ruff"]</code></pre></div>
+      <canvas data-demo="borrow" width="800" height="560"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">所有權</p>
+  <h2>可以很多人讀，或一個人寫</h2>
+  <div class="body fill">
+    <canvas data-demo="readers" width="1690" height="560" style="align-self:center"></canvas>
+    <p class="center"><code>&amp;h</code> 是借去讀，<code>&amp;mut h</code> 是借去寫。規則由編譯器檢查，執行時完全沒有成本。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">所有權</p>
+  <h2>直方圖的 race，根本編譯不過</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr">
+      <pre class="s"><code class="language-rust">let mut h = vec![0; 4];
+thread::scope(|s| {
+    s.spawn(|| for &amp;k in &amp;x[..2] {
+        h[k] += 1;
+    });
+    s.spawn(|| for &amp;k in &amp;x[2..] {
+        h[k] += 1;
+    });
+});</code></pre>
+      <pre class="s err"><code>error[E0499]: cannot borrow `h` as mutable
+              more than once at a time
+
+  s.spawn(|| ... h[k] += 1 ...
+          -- first mutable borrow
+  s.spawn(|| ... h[k] += 1 ...
+          ^^ second mutable borrow</code></pre>
+    </div>
+    <div class="cols">
+      <div class="card rose"><h4>Numba 加 <code>prange</code></h4><p>編譯會過、也跑得完，答案卻是錯的，而且沒有任何警告（<a href="../numba-parallel-gpu/zh.html">競爭條件</a>）</p></div>
+      <div class="card green"><h4>Rust</h4><p>同時兩個人要寫：程式還沒跑就被擋下來</p></div>
+    </div>
+    <p class="src">兩個 thread 版本的直方圖，用 rustc 1.100 編譯；訊息有刪節</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">所有權</p>
+  <h2>有個嚴格的編譯器陪著，很好</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr">
+      <figure><svg viewBox="-3 -3 706 526" role="img" aria-label="機器人把一頁程式交給拿著印章的嚴格檢查員">
+        <path d="M20 490h660" stroke="#142b28" stroke-width="6" stroke-linecap="round"/>
+        <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="70" y="300" width="150" height="150" rx="24" fill="#edf4fc"/><rect x="60" y="150" width="170" height="130" rx="30" fill="#fff"/><path d="M145 150v-36M100 450v40M190 450v40M220 350l74-30" fill="none"/><circle cx="145" cy="104" r="12" fill="#1d5fae"/><path d="M116 240q29 18 58 0" fill="none"/></g><circle cx="116" cy="206" r="9" fill="#142b28"/><circle cx="174" cy="206" r="9" fill="#142b28"/>
+        <text x="145" y="390" font-size="44" fill="#1d5fae" text-anchor="middle" font-weight="780">AI</text>
+        <g class="a-bob"><rect x="286" y="222" width="130" height="160" rx="10" fill="#fff" stroke="#142b28" stroke-width="5"/><path d="M308 258h70M308 286h86M308 314h56" stroke="#6a45b0" stroke-width="8" stroke-linecap="round"/><path d="M352 336l40 34M392 336l-40 34" stroke="#b3364a" stroke-width="10" stroke-linecap="round"/></g>
+        <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M486 450q-6-150 74-150q80 0 74 150z" fill="#f3dba8"/><circle cx="560" cy="210" r="66" fill="#fff"/><path d="M490 176q70-54 140 0l-8-52H498z" fill="#a85a00"/><path d="M534 246h52M524 194l24 8M596 194l-24 8M530 450v40M590 450v40M498 356l-66-26" fill="none"/></g><circle cx="538" cy="214" r="7" fill="#142b28"/><circle cx="582" cy="214" r="7" fill="#142b28"/>
+      </svg>
+        <figcaption>「這樣不行。看第 8 行。」</figcaption></figure>
+      <div class="stack"><p class="big">AI 寫的程式，很多錯誤<em>還沒執行</em>就抓到了。</p>
+      <p>錯誤訊息會說是哪一行、違反哪條規則。把訊息貼回去給 AI，或自己改。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>用 Rust 寫<br>Python 模組</h1>
+  <p class="sub">像其他套件一樣，直接 import Rust 函數</p>
+  <p class="small" style="margin-top:34px"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/09-rust-polars/01-Rust-and-Python-Extensions.ipynb">09-rust-polars/01-Rust-and-Python-Extensions.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- a bridge between two banks -->
+    <g stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M20 380h150v200H20z" fill="#eaf6f1"/><path d="M470 380h150v200H470z" fill="#fff7e6"/>
+      <path d="M150 380q170-190 340 0" fill="none" stroke-width="10"/><path d="M130 380h380" stroke-width="12"/>
+      <path d="M220 380v-62M280 380v-92M360 380v-92M420 380v-62" fill="none"/>
+    </g>
+    <path d="M182 520q30-20 60 0t60 0 60 0 60 0 40 0M182 560q30-20 60 0t60 0 60 0 60 0 40 0" fill="none" stroke="#9cc4ea" stroke-width="8" stroke-linecap="round"/>
+    <text x="95" y="490" font-size="34" font-weight="780" fill="#087d66" text-anchor="middle">Python</text><text x="545" y="490" font-size="34" font-weight="780" fill="#a85a00" text-anchor="middle">Rust</text>
+    <g class="a-bob"><rect x="262" y="196" width="116" height="66" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/><text x="320" y="240" font-size="30" font-weight="700" fill="#1d5fae" text-anchor="middle" style="font-family:var(--mono)">27</text></g>
+    <text x="320" y="446" font-size="30" font-weight="750" fill="#142b28" text-anchor="middle">PyO3</text>
+    <g stroke="#142b28" stroke-width="5"><path d="M60 380v-70h70v70" fill="#fff"/><path d="M50 312l45-40 45 40z" fill="#7fc7a9" stroke-linejoin="round"/><path d="M510 380v-70h70v70" fill="#fff"/><path d="M500 312l45-40 45 40z" fill="#f3dba8" stroke-linejoin="round"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 模組</p>
+  <h2>從 lib.rs 到 import</h2>
+  <div class="body fill">
+    <canvas data-demo="pipeline" width="1690" height="440" style="align-self:center"></canvas>
+    <div class="cols">
+      <div class="card green"><h4><a href="https://pyo3.rs">PyO3</a></h4><p>Rust 的 Python binding：Python 物件和 Rust 型別互相轉換</p></div>
+      <div class="card amber"><h4><a href="https://www.maturin.rs">maturin</a></h4><p>把 Rust crate 做成 Python wheel</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 模組</p>
+  <h2>一個 maturin 專案有三個檔案</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:.62fr 1fr 1fr;gap:28px;align-items:start">
+      <pre class="s"><code>fastcollatz/
+├─ Cargo.toml
+├─ pyproject.toml
+└─ src/
+   └─ lib.rs</code></pre>
+      <div class="stack"><h4>Cargo.toml：給 Rust</h4><pre class="s"><code class="language-ini">[package]
+name = "fastcollatz"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "fastcollatz"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = "0.30"
+numpy = "0.30"</code></pre></div>
+      <div class="stack"><h4>pyproject.toml：給 Python</h4><pre class="s"><code class="language-ini">[build-system]
+requires = ["maturin&gt;=1.0,&lt;2.0"]
+build-backend = "maturin"
+
+[project]
+name = "fastcollatz"
+version = "0.1.0"</code></pre>
+      <p class="small"><code>[lib] name</code> 就是 <code>import</code> 的名字。<code>cdylib</code> 是 Python 能載入的共享函式庫。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 模組</p>
+  <h2>lib.rs：標出 Python 可以呼叫什麼</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.3fr 1fr">
+      <pre class="s"><code class="language-rust">#[pyo3::pymodule]
+mod fastcollatz {
+    use numpy::PyReadonlyArray1;
+    use pyo3::prelude::*;
+
+    /// Number of Collatz steps from n down to 1.
+    #[pyfunction]
+    fn collatz_steps(mut n: u64) -&gt; u32 { /* as before */ }
+
+    /// Sum of squares of a 1-D float64 NumPy array.
+    #[pyfunction]
+    fn sum_sq(x: PyReadonlyArray1&lt;f64&gt;) -&gt; f64 {
+        x.as_array().iter().map(|v| v * v).sum()
+    }
+}</code></pre>
+      <div class="stack">
+        <p class="note green"><code>#[pymodule]</code><br>要 import 的模組</p>
+        <p class="note blue"><code>#[pyfunction]</code><br>Python 看得到，裡面是普通的 Rust</p>
+        <p class="note amber"><code>PyReadonlyArray1&lt;f64&gt;</code><br>讀 NumPy 陣列，<b>不用複製</b></p>
+        <p class="note violet"><code>///</code><br>變成 <code>help()</code> 的文字</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 模組</p>
+  <h2>編譯、安裝、呼叫</h2>
+  <div class="body">
+    <pre class=""><code class="language-bash" style="font-size:29px">cd fastcollatz &amp;&amp; maturin build --release
+pip install --force-reinstall fastcollatz/target/wheels/fastcollatz-*.whl</code></pre>
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <pre class="s"><code class="language-python">import numpy as np
+import fastcollatz
+
+help(fastcollatz.longest_collatz)
+fastcollatz.collatz_steps(27)         # 111
+fastcollatz.sum_sq(np.arange(4.0))    # 14.0</code></pre>
+      <div class="stack"><p><b>第一次編譯很慢</b>，要一到兩分鐘，因為要下載並編譯 PyO3。之後只要幾秒。</p>
+      <p class="muted">編譯好的模組，Python 沒辦法重新載入。改過之後，要重新啟動 session，或換個名字編譯。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 模組</p>
+  <h2>在邊界檢查型別</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr">
+      <figure><svg viewBox="-3 -3 916 476" role="img" aria-label="三個不對的引數，在進到 Rust 函數之前就被擋下來">
+        <rect x="340" y="0" width="330" height="460" rx="26" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/>
+        <text x="505" y="56" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">collatz_steps</text>
+        <text x="505" y="98" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="500">要 u64</text>
+        <g stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M430 440q-4-120 75-120t75 120z" fill="#f3dba8"/><circle cx="505" cy="250" r="56" fill="#fff"/><path d="M444 222q61-44 122 0l-8-46H452z" fill="#1d5fae"/><path d="M486 280h38" fill="none"/></g><circle cx="486" cy="252" r="6" fill="#142b28"/><circle cx="524" cy="252" r="6" fill="#142b28"/>
+        <g class="a-pop" style="--d:0.3s"><rect x="0" y="60" width="210" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="105" y="111.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">-5</text><path d="M216 100 L315.0 100.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="330.0,100.0 315.0,108.6 315.0,91.4" fill="#56716a"/><text x="700" y="112" font-size="30" fill="#b3364a" text-anchor="start" font-weight="650">負數</text></g>
+        <g class="a-pop" style="--d:0.6s"><rect x="0" y="195" width="210" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="105" y="246.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">2.5</text><path d="M216 235 L315.0 235.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="330.0,235.0 315.0,243.6 315.0,226.4" fill="#56716a"/><text x="700" y="247" font-size="30" fill="#b3364a" text-anchor="start" font-weight="650">不是整數</text></g>
+        <g class="a-pop" style="--d:0.9s"><rect x="0" y="330" width="210" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="105" y="381.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">"27"</text><path d="M216 370 L315.0 370.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="330.0,370.0 315.0,378.6 315.0,361.4" fill="#56716a"/><text x="700" y="382" font-size="30" fill="#b3364a" text-anchor="start" font-weight="650">是字串</text></g>
+      </svg></figure>
+      <div class="stack"><pre class="s"><code class="language-python">for bad in [-5, 2.5, "27"]:
+    try:
+        fastcollatz.collatz_steps(bad)
+    except Exception as e:
+        print(type(e).__name__, e)</code></pre>
+      <p class="big">PyO3 會丟出普通的 <em>Python exception</em>。Rust 程式不會拿到錯的型別。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 模組</p>
+  <h2>Python、Numba、Rust 比一比</h2>
+  <div class="body">
+    <figure><svg viewBox="-3 -3 1646 436" role="img" aria-label="找出 100,000 以下最長 Collatz 數列的時間">
+        <text x="0" y="34" font-size="30" fill="#142b28" text-anchor="start" font-weight="700">100,000 以下最長的數列</text>
+        <text x="190" y="114" font-size="32" fill="#1d5fae" text-anchor="end" font-weight="700">Python</text><g class="a-grow" style="--d:0.1s"><rect x="215" y="70" width="1180.0" height="62" rx="8" fill="#1d5fae"/></g><text x="1413" y="113" font-size="32" fill="#1d5fae" text-anchor="start" font-weight="750">0.95 s</text>
+        <text x="190" y="204" font-size="32" fill="#087d66" text-anchor="end" font-weight="700">Numba</text><g class="a-grow" style="--d:0.5s"><rect x="215" y="160" width="15.2" height="62" rx="8" fill="#087d66"/></g><text x="248.216" y="203" font-size="32" fill="#087d66" text-anchor="start" font-weight="750">0.012 s</text>
+        <text x="190" y="294" font-size="32" fill="#a85a00" text-anchor="end" font-weight="700">Rust</text><g class="a-grow" style="--d:0.7s"><rect x="215" y="250" width="15.0" height="62" rx="8" fill="#a85a00"/></g><text x="247.967" y="293" font-size="32" fill="#a85a00" text-anchor="start" font-weight="750">0.012 s</text>
+        <text x="215" y="390" font-size="30" fill="#142b28" text-anchor="start" font-weight="700">1,000,000 以下：</text>
+        <text x="500" y="390" font-size="30" fill="#087d66" text-anchor="start" font-weight="700">Numba 0.14 s</text>
+        <text x="740" y="390" font-size="30" fill="#a85a00" text-anchor="start" font-weight="700">Rust 0.15 s</text>
+      </svg>
+      <figcaption>雲端 CPU 的一個核心（Xeon 2.3 GHz）。Numba 不含編譯時間，Rust 是用 <code>-O</code> 編譯的程式。</figcaption></figure>
+    <div class="callout">同一個等級：Numba 和 Rust 最後都是 <em>LLVM 機器碼</em>，這裡大約比 Python 快 80 倍。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 模組</p>
+  <h2>Numba 還是 Rust？</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>Numba</th><th>Rust + PyO3</th></tr>
+      <tr><td><b>什麼時候編譯</b></td><td>執行時，在 notebook 裡</td><td>另外一個編譯步驟</td></tr>
+      <tr><td><b>使用者需要</b></td><td>Numba</td><td>只要 wheel：不用編譯器，也不用 Numba</td></tr>
+      <tr><td><b>語言</b></td><td>Python 的一部分</td><td>Rust</td></tr>
+      <tr class="hl"><td><b>很適合</b></td><td>做實驗</td><td>要分享的函式庫和工具</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber">Q</span>做出 <code>fastedit</code></h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr">
+      <div class="stack"><p>再做一個擴充模組，計算 <a href="../numba-loops/zh.html">Numba：快速迴圈</a>講過的編輯距離：</p>
+      <pre class=""><code class="language-rust">edit_distance(a: &amp;str, b: &amp;str) -&gt; usize</code></pre>
+      <p>用兩個字檢查：</p>
+      <pre class="s"><code class="language-python">edit_distance("kitten", "sitting") == 3</code></pre></div>
+      <figure><svg viewBox="-3 -3 766 336" role="img" aria-label="kitten 改三次變成 sitting">
+        <rect x="20" y="10" width="78" height="88" rx="12" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="59" y="68.7" font-size="42" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">k</text>
+        <rect x="120" y="10" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="159" y="68.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text>
+        <rect x="220" y="10" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="259" y="68.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+        <rect x="320" y="10" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="359" y="68.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text>
+        <rect x="420" y="10" width="78" height="88" rx="12" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="459" y="68.7" font-size="42" fill="#b3364a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text>
+        <rect x="520" y="10" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="559" y="68.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text>
+        <g class="a-pop" style="--d:0.2s"><rect x="20" y="220" width="78" height="88" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="59" y="278.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text></g>
+        <g class="a-pop" style="--d:0.30000000000000004s"><rect x="120" y="220" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="159" y="278.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text></g>
+        <g class="a-pop" style="--d:0.4s"><rect x="220" y="220" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="259" y="278.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text></g>
+        <g class="a-pop" style="--d:0.5s"><rect x="320" y="220" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="359" y="278.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">t</text></g>
+        <g class="a-pop" style="--d:0.6000000000000001s"><rect x="420" y="220" width="78" height="88" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="459" y="278.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">i</text></g>
+        <g class="a-pop" style="--d:0.7s"><rect x="520" y="220" width="78" height="88" rx="12" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="559" y="278.7" font-size="42" fill="#56716a" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n</text></g>
+        <g class="a-pop" style="--d:0.8s"><rect x="620" y="220" width="78" height="88" rx="12" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="659" y="278.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">g</text></g>
+        <path d="M59 106V212" fill="none" stroke="#087d66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M159 106V212" fill="none" stroke="#dbe8e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M259 106V212" fill="none" stroke="#dbe8e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M359 106V212" fill="none" stroke="#dbe8e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M459 106V212" fill="none" stroke="#087d66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M559 106V212" fill="none" stroke="#dbe8e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="660" y="150" font-size="34" fill="#087d66" text-anchor="middle" font-weight="750" style="font-family:var(--mono);white-space:pre;">+ g</text>
+      </svg><figcaption>改三次：替換兩次，插入一次</figcaption></figure>
+    </div>
+    <div class="card amber"><h4>提示</h4><p><code>a.chars().collect::&lt;Vec&lt;char&gt;&gt;()</code> 得到可以用索引取出的字元。表格可以用 <code>Vec&lt;Vec&lt;usize&gt;&gt;</code>，或只用兩列輪流交換。</p></div>
+    <p class="src">參考解答：09-rust-polars/q_rust_edit.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總結</p>
+  <h2>帶走這三件事</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>Rust</h4><p>像 C 一樣快，記憶體安全由編譯器檢查，工具又好用。</p></div>
+      <div class="card blue"><h4>所有權</h4><p>只有一個擁有者。很多人讀，或一個人寫。違規就編譯不過。</p></div>
+      <div class="card amber"><h4>PyO3 + maturin</h4><p>Rust 函數變成普通的 Python 套件。</p></div>
+    </div>
+    <div class="callout">做 data science，你大概不會寫很多 Rust，但會<em>用</em>到很多。下一講：<a href="../polars/zh.html">Polars</a>。</div>
+    <p><b>延伸閱讀：</b><a href="https://doc.rust-lang.org/book/">The Rust Book</a> · <a href="https://doc.rust-lang.org/rust-by-example/">Rust by Example</a> · <a href="https://pyo3.rs">PyO3 guide</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

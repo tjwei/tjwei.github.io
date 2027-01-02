@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從零打造 Attention 和 GPT｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · 從零打造 Attention 和 GPT">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1 style="max-width:940px">從零打造 Attention 和 GPT</h1>
+  <p class="sub" style="max-width:860px">Self-attention、Transformer，<br>還有會逐字元寫莎士比亞的小語言模型</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b></p>
+  <svg viewBox="-3 -3 786 686" role="img" aria-label="打字機正在打：To be, or not to b" style="position:absolute;right:96px;top:200px;width:780px">
+    <g class="a-fade">
+    <rect x="190" y="10" width="400" height="290" rx="8" fill="#ffffff" stroke="#dbe8e2" stroke-width="4"/>
+    <text x="222" y="72" font-size="30" fill="#56716a" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">ROMEO:</text>
+    <text x="222" y="120" font-size="30" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">To be, or not</text>
+    <text x="222" y="168" font-size="30" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">to b</text>
+    </g>
+    <g class="a-pop" style="--d:1.1s"><rect x="298" y="138" width="34" height="42" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="315" y="168" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">e</text></g>
+    <g class="a-pop" style="--d:1.30s"><rect x="370" y="140" width="190" height="24" rx="6" fill="#087d66"/><text x="352" y="160" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">e</text></g>
+    <g class="a-pop" style="--d:1.45s"><rect x="370" y="176" width="32" height="24" rx="6" fill="#b9d3ca"/><text x="352" y="196" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">u</text></g>
+    <g class="a-pop" style="--d:1.60s"><rect x="370" y="212" width="22" height="24" rx="6" fill="#b9d3ca"/><text x="352" y="232" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">o</text></g>
+    <rect x="120" y="262" width="540" height="62" rx="31" fill="#142b28"/><circle cx="112" cy="293" r="34" fill="#a85a00"/><circle cx="668" cy="293" r="34" fill="#a85a00"/><rect x="180" y="282" width="420" height="10" rx="5" fill="#3d5a54"/>
+    <path d="M150 324 H630 L720 620 Q724 648 696 648 H84 Q56 648 60 620 Z" fill="#eaf6f1" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="210" y="346" width="360" height="56" rx="14" fill="#ffffff" stroke="#087d66" stroke-width="4"/>
+    <text x="390" y="384" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">下一個字元</text>
+    <g class="a-pop" style="--d:0.30s"><circle cx="172" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="172" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">Q</text></g>
+    <g class="a-pop" style="--d:0.34s"><circle cx="236" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="236" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">W</text></g>
+    <g class="a-pop" style="--d:0.38s"><circle cx="300" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="300" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">E</text></g>
+    <g class="a-pop" style="--d:0.42s"><circle cx="364" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="364" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">R</text></g>
+    <g class="a-pop" style="--d:0.46s"><circle cx="428" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="428" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">T</text></g>
+    <g class="a-pop" style="--d:0.50s"><circle cx="492" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="492" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">Y</text></g>
+    <g class="a-pop" style="--d:0.54s"><circle cx="556" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="556" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">U</text></g>
+    <g class="a-pop" style="--d:0.58s"><circle cx="620" cy="452" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="620" y="461" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">I</text></g>
+    <g class="a-pop" style="--d:0.62s"><circle cx="204" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="204" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">A</text></g>
+    <g class="a-pop" style="--d:0.66s"><circle cx="268" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="268" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">S</text></g>
+    <g class="a-pop" style="--d:0.70s"><circle cx="332" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="332" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">D</text></g>
+    <g class="a-pop" style="--d:0.74s"><circle cx="396" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="396" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">F</text></g>
+    <g class="a-pop" style="--d:0.78s"><circle cx="460" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="460" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">G</text></g>
+    <g class="a-pop" style="--d:0.82s"><circle cx="524" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="524" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">H</text></g>
+    <g class="a-pop" style="--d:0.86s"><circle cx="588" cy="510" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="588" y="519" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">J</text></g>
+    <g class="a-pop" style="--d:0.94s"><circle cx="236" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="236" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">Z</text></g>
+    <g class="a-pop" style="--d:0.98s"><circle cx="300" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="300" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">X</text></g>
+    <g class="a-pop" style="--d:1.02s"><circle cx="364" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="364" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">C</text></g>
+    <g class="a-pop" style="--d:1.06s"><circle cx="428" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="428" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">V</text></g>
+    <g class="a-pop" style="--d:1.10s"><circle cx="492" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="492" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">B</text></g>
+    <g class="a-pop" style="--d:1.14s"><circle cx="556" cy="568" r="25" fill="#ffffff" stroke="#087d66" stroke-width="4"/><text x="556" y="577" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">N</text></g>
+    <rect x="240" y="612" width="300" height="22" rx="11" fill="#087d66"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>打開 notebook</h2>
+  <div class="body">
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card green"><div class="num" style="font-size:72px">1</div><h3>資料</h3><p class="muted">輸入字元，輸出下一個字元，加上 bigram baseline</p></div>
+      <div class="card blue"><div class="num blue" style="font-size:72px">2</div><h3>Self-attention</h3><p class="muted">從把過去平均起來，走到 Q、K、V</p></div>
+      <div class="card violet"><div class="num violet" style="font-size:72px">3</div><h3>Transformer</h3><p class="muted">Head、block，再組成完整的 GPT</p></div>
+      <div class="card amber"><div class="num amber" style="font-size:72px">4</div><h3>訓練和取樣</h3><p class="muted">Loss 曲線、temperature、top‑k</p></div>
+    </div>
+    <div class="callout"><b>05-Attention-and-GPT</b>：<a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/05-Attention-and-GPT.ipynb">在 GitHub 上看</a>，或<a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/05-Attention-and-GPT.ipynb">在 Colab 上執行</a>，用 T4 GPU。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>整件事就是：預測下一個字元</h2>
+  <div class="body fill">
+    <canvas data-demo="typing" width="1640" height="520"></canvas>
+    <p>模型給每個字元一個機率。挑一個、接上去、再問一次。ChatGPT 也是這個原理，只是規模大非常多。</p>
+    <p class="src">實際執行的結果。這是為這份投影片訓練的小 GPT：0.6M 個參數，在雲端 CPU 上跑 1,500 步，temperature 0.5。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>資料和 baseline</h1>
+  <p class="sub">Tiny Shakespeare、只有 65 個字元的 tokenizer，還有最簡單的寫作模型</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="320" cy="586" rx="250" ry="16" fill="#eaf6f1" stroke="none"/>
+      <rect x="70" y="430" width="130" height="130" rx="16" fill="#eaf6f1"/><rect x="215" y="430" width="130" height="130" rx="16" fill="#edf4fc"/><rect x="360" y="430" width="130" height="130" rx="16" fill="#fff7e6"/>
+      <g class="a-bob"><rect x="290" y="270" width="130" height="130" rx="16" fill="#f4effc" transform="rotate(9 355 335)"/></g>
+      <path d="M430 250q110-140 130-200q-150 20-190 150q20 30 60 50z" fill="#bfe0d3"/><path d="M430 250q50-90 100-160M430 250l-28 24" />
+      <path d="M536 470v-26h48v26" fill="#fff"/><path d="M510 560v-62q0-28 28-28h44q28 0 28 28v62z" fill="#c6dcf3"/><path d="M510 516h100v44H510z" fill="#1d5fae"/>
+    </g>
+    <text x="135" y="520" font-size="74" font-weight="700" text-anchor="middle" fill="#087d66" style="font-family:var(--mono)">t</text>
+    <text x="280" y="520" font-size="74" font-weight="700" text-anchor="middle" fill="#1d5fae" style="font-family:var(--mono)">h</text>
+    <text x="425" y="520" font-size="74" font-weight="700" text-anchor="middle" fill="#a85a00" style="font-family:var(--mono)">e</text>
+    <g class="a-bob"><text x="355" y="360" font-size="74" font-weight="700" text-anchor="middle" fill="#6a45b0" style="font-family:var(--mono)" transform="rotate(9 355 360)">?</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資料</p>
+  <h2>Tiny Shakespeare</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:.82fr 1fr;gap:56px">
+      <div class="stack">
+        <pre style="white-space:pre"><code style="font-size:31px">First Citizen:
+Before we proceed any further,
+hear me speak.
+
+All:
+Speak, speak.</code></pre>
+        <div class="row" style="flex-wrap:nowrap;gap:50px"><div><div class="num" style="font-size:66px">1,115,394</div><p class="muted">字元</p></div><div><div class="num blue" style="font-size:66px">65</div><p class="muted">種不同的字元</p></div></div>
+      </div>
+      <figure style="--h:560px">
+        <svg viewBox="-3 -3 826 476" role="img" aria-label="Tiny Shakespeare 裡每種字元出現的次數">
+          <rect x="4" y="30" width="40" height="370" rx="6" fill="#9cc9bb" class="a-rise" style="--d:0.00s"/><text x="24" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">␣</text>
+          <rect x="55" y="194" width="40" height="206" rx="6" fill="#087d66" class="a-rise" style="--d:0.04s"/><text x="75" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">e</text>
+          <rect x="106" y="254" width="40" height="146" rx="6" fill="#087d66" class="a-rise" style="--d:0.08s"/><text x="126" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">t</text>
+          <rect x="157" y="257" width="40" height="143" rx="6" fill="#087d66" class="a-rise" style="--d:0.12s"/><text x="177" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">o</text>
+          <rect x="208" y="279" width="40" height="121" rx="6" fill="#087d66" class="a-rise" style="--d:0.16s"/><text x="228" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">a</text>
+          <rect x="259" y="288" width="40" height="112" rx="6" fill="#087d66" class="a-rise" style="--d:0.20s"/><text x="279" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">h</text>
+          <rect x="310" y="292" width="40" height="108" rx="6" fill="#087d66" class="a-rise" style="--d:0.24s"/><text x="330" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">s</text>
+          <rect x="361" y="294" width="40" height="106" rx="6" fill="#087d66" class="a-rise" style="--d:0.28s"/><text x="381" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">r</text>
+          <rect x="412" y="294" width="40" height="106" rx="6" fill="#087d66" class="a-rise" style="--d:0.32s"/><text x="432" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">n</text>
+          <rect x="463" y="301" width="40" height="99" rx="6" fill="#087d66" class="a-rise" style="--d:0.36s"/><text x="483" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">i</text>
+          <rect x="514" y="313" width="40" height="87" rx="6" fill="#087d66" class="a-rise" style="--d:0.40s"/><text x="534" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">↵</text>
+          <rect x="565" y="327" width="40" height="73" rx="6" fill="#087d66" class="a-rise" style="--d:0.44s"/><text x="585" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">l</text>
+          <rect x="616" y="332" width="40" height="68" rx="6" fill="#087d66" class="a-rise" style="--d:0.48s"/><text x="636" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">d</text>
+          <rect x="667" y="342" width="40" height="58" rx="6" fill="#087d66" class="a-rise" style="--d:0.52s"/><text x="687" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">u</text>
+          <rect x="718" y="352" width="40" height="48" rx="6" fill="#087d66" class="a-rise" style="--d:0.56s"/><text x="738" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">m</text>
+          <rect x="769" y="355" width="40" height="45" rx="6" fill="#087d66" class="a-rise" style="--d:0.60s"/><text x="789" y="440" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">y</text>
+          <text x="76" y="30" font-size="24" fill="#56716a" text-anchor="start" font-weight="500">169,892 個空格</text>
+        </svg>
+        <figcaption>最常出現的 16 種字元，直接從檔案數出來的</figcaption>
+      </figure>
+    </div>
+    <p>前 90% 的文字用來訓練，最後 10% 用來 validation。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資料</p>
+  <h2>最簡單的 tokenizer：一個字元一個 ID</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 336" role="img" aria-label="Hello 變成五個整數，再變回來">
+        <g class="a-pop" style="--d:0.0s"><rect x="60" y="20" width="126" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="123" y="86.1" font-size="46" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">H</text></g>
+        <path d="M123 132 L123.0 181.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="123.0,196.0 114.4,181.0 131.6,181.0" fill="#56716a"/>
+        <g class="a-pop" style="--d:0.5s"><rect x="60" y="204" width="126" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="123" y="268" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">20</text></g>
+        <g class="a-pop" style="--d:0.1s"><rect x="210" y="20" width="126" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="273" y="86.1" font-size="46" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text></g>
+        <path d="M273 132 L273.0 181.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="273.0,196.0 264.4,181.0 281.6,181.0" fill="#56716a"/>
+        <g class="a-pop" style="--d:0.6s"><rect x="210" y="204" width="126" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="273" y="268" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">43</text></g>
+        <g class="a-pop" style="--d:0.2s"><rect x="360" y="20" width="126" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="423" y="86.1" font-size="46" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">l</text></g>
+        <path d="M423 132 L423.0 181.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="423.0,196.0 414.4,181.0 431.6,181.0" fill="#56716a"/>
+        <g class="a-pop" style="--d:0.7s"><rect x="360" y="204" width="126" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="423" y="268" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">50</text></g>
+        <g class="a-pop" style="--d:0.30000000000000004s"><rect x="510" y="20" width="126" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="573" y="86.1" font-size="46" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">l</text></g>
+        <path d="M573 132 L573.0 181.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="573.0,196.0 564.4,181.0 581.6,181.0" fill="#56716a"/>
+        <g class="a-pop" style="--d:0.8s"><rect x="510" y="204" width="126" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="573" y="268" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">50</text></g>
+        <g class="a-pop" style="--d:0.4s"><rect x="660" y="20" width="126" height="100" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="723" y="86.1" font-size="46" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">o</text></g>
+        <path d="M723 132 L723.0 181.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="723.0,196.0 714.4,181.0 731.6,181.0" fill="#56716a"/>
+        <g class="a-pop" style="--d:0.9s"><rect x="660" y="204" width="126" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="723" y="268" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">53</text></g>
+        <text x="880" y="60" font-size="34" fill="#087d66" text-anchor="start" font-weight="700">encode</text>
+        <text x="880" y="104" font-size="28" fill="#56716a" text-anchor="start" font-weight="500">每個字元到字典裡查編號</text>
+        <text x="880" y="244" font-size="34" fill="#1d5fae" text-anchor="start" font-weight="700">decode</text>
+        <text x="880" y="288" font-size="28" fill="#56716a" text-anchor="start" font-weight="500">每個編號查回字元，再接起來</text>
+      </svg>
+    </figure>
+    <pre class=""><code class="language-python">chars = sorted(set(text))                      # 65 characters
+stoi = {c: i for i, c in enumerate(chars)}
+itos = {i: c for i, c in enumerate(chars)}
+encode = lambda s: [stoi[c] for c in s]
+decode = lambda l: "".join(itos[i] for i in l)</code></pre>
+    <p class="muted">真正的 LLM 用的是 BPE 之類的 subword tokenizer，下一個單元就會看到。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">資料</p>
+  <h2>把輸入往後移一格，就是目標</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 356" role="img" aria-label="輸入和目標是同一段文字，差一個字元">
+        <text x="0" y="82" font-size="34" fill="#087d66" text-anchor="start" font-weight="700">輸入 x</text>
+        <text x="0" y="282" font-size="34" fill="#1d5fae" text-anchor="start" font-weight="700">目標 y</text>
+        <rect x="210" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="285" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text>
+        <rect x="392" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="467" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">p</text>
+        <rect x="574" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="649" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text>
+        <rect x="756" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="831" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">a</text>
+        <rect x="938" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1013" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">k</text>
+        <rect x="1120" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1195" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">,</text>
+        <rect x="1302" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1377" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">␣</text>
+        <rect x="1484" y="24" width="150" height="94" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1559" y="85.7" font-size="42" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text>
+        <g data-step="1"><path d="M285 126 L285.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="285.0,216.0 276.4,201.0 293.6,201.0" fill="#56716a"/>
+        <rect x="210" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="285" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">p</text></g>
+        <g data-step="1"><path d="M467 126 L467.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="467.0,216.0 458.4,201.0 475.6,201.0" fill="#56716a"/>
+        <rect x="392" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="467" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">e</text></g>
+        <g data-step="1"><path d="M649 126 L649.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="649.0,216.0 640.4,201.0 657.6,201.0" fill="#56716a"/>
+        <rect x="574" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="649" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">a</text></g>
+        <g data-step="2"><path d="M831 126 L831.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="831.0,216.0 822.4,201.0 839.6,201.0" fill="#56716a"/>
+        <rect x="756" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="831" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">k</text></g>
+        <g data-step="2"><path d="M1013 126 L1013.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1013.0,216.0 1004.4,201.0 1021.6,201.0" fill="#56716a"/>
+        <rect x="938" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1013" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">,</text></g>
+        <g data-step="2"><path d="M1195 126 L1195.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1195.0,216.0 1186.4,201.0 1203.6,201.0" fill="#56716a"/>
+        <rect x="1120" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1195" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">␣</text></g>
+        <g data-step="2"><path d="M1377 126 L1377.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1377.0,216.0 1368.4,201.0 1385.6,201.0" fill="#56716a"/>
+        <rect x="1302" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1377" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">s</text></g>
+        <g data-step="2"><path d="M1559 126 L1559.0 201.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1559.0,216.0 1550.4,201.0 1567.6,201.0" fill="#56716a"/>
+        <rect x="1484" y="224" width="150" height="94" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1559" y="285.7" font-size="42" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">p</text></g>
+      </svg>
+    </figure>
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr">
+      <pre class="s"><code class="language-python">ix = torch.randint(len(d) - block_size - 1, (batch_size,))
+x = torch.stack([d[i:i + block_size] for i in ix])
+y = torch.stack([d[i + 1:i + block_size + 1] for i in ix])</code></pre>
+      <div class="callout" style="font-size:34px">一段 256 個字元，就有 <em>256 次預測</em>可以學，而且前文一次比一次長。</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Baseline</p>
+  <h2>Bigram：只看前一個字元</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <pre class="s"><code class="language-python">class Bigram(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.table = nn.Embedding(vocab_size, vocab_size)
+    def forward(self, idx, targets=None):
+        logits = self.table(idx)          # (B, T, vocab)
+        loss = None if targets is None else \
+            F.cross_entropy(logits.view(-1, vocab_size),
+                            targets.view(-1))
+        return logits, loss</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>整個模型就是一張表</h4><p>Row：剛看到的字元。Column：每個可能的下一個字元，各有一個分數。</p></div>
+        <div class="card blue"><h4>參數</h4><p>\(65 \times 65 = 4225\) 個數字</p></div>
+        <p class="muted">和 MNIST 一樣用 cross entropy，只是現在每個位置都有 65 類。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Baseline</p>
+  <h2>訓練好的表格學到了什麼</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:780px 1fr;gap:64px">
+      <canvas data-demo="bigram" width="780" height="760"></canvas>
+      <div class="stack">
+        <p class="big">每個 row 都是下一個字元的機率分佈。</p>
+        <div class="card rose"><h4>q 後面接 u</h4><p>98% 都是這樣。這條規則是模型自己從資料裡找到的。</p></div>
+        <div class="card"><p><code>t</code> 後面最常接 <code>h</code>（35%）。逗號後面是空格（69%）或換行（29%）。</p></div>
+        <p class="src">Row：前一個字元。Column：下一個字元。取自 65 × 65 表格裡的小寫字母和標點，訓練 3,000 步之後。␣ 是空格，↵ 是換行。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Baseline</p>
+  <h2>生成：預測、取樣、接上去、再來一次</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.32fr;gap:50px">
+      <figure style="--h:600px">
+        <svg viewBox="-3 -3 806 606" role="img" aria-label="生成的迴圈">
+          <rect x="250" y="10" width="300" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="400" y="69.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="650">前文</text>
+          <path d="M550 70 L639.1 176.9" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="650.0,190.0 631.8,183.0 646.4,170.9" fill="#56716a"/>
+          <rect x="510" y="200" width="280" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="650" y="240.44" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">最後位置</text>
+          <text x="650" y="275.16" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">的 logits</text>
+          <path d="M650 300 L607.0 394.5" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="600.0,410.0 598.4,390.6 615.7,398.5" fill="#56716a"/>
+          <rect x="430" y="420" width="280" height="96" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="570" y="460.44" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">÷ temperature</text>
+          <text x="570" y="495.16" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">softmax</text>
+          <path d="M424 468 L355.0 468.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="338.0,468.0 355.0,458.5 355.0,477.5" fill="#56716a"/>
+          <rect x="60" y="420" width="270" height="96" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="195" y="478.5" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="650">抽出一個</text>
+          <path d="M170 414 L195.5 321.4" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="200.0,305.0 204.6,323.9 186.3,318.9" fill="#56716a"/>
+          <rect x="40" y="200" width="280" height="96" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+          <text x="180" y="258.5" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="650">接上去</text>
+          <path d="M180 194 L250.0 124.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="262.0,112.0 256.7,130.7 243.3,117.3" fill="#56716a"/>
+        </svg>
+      </figure>
+      <pre class="s"><code class="language-python">@torch.no_grad()
+def generate(model, idx, max_new_tokens,
+             temperature=1.0, block_size=None):
+    model.eval()
+    for _ in range(max_new_tokens):
+        idx_cond = idx if block_size is None \
+                   else idx[:, -block_size:]
+        logits, _ = model(idx_cond)
+        logits = logits[:, -1, :].float() / temperature
+        probs = F.softmax(logits, dim=-1)
+        next_id = torch.multinomial(probs, num_samples=1)
+        idx = torch.cat([idx, next_id], dim=1)
+    return idx</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Baseline</p>
+  <h2>Bigram 模型寫出來長這樣</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:50px">
+      <pre><code style="font-size:33px">By
+M:
+The uspl, thartie, by f ces.
+Bowin'sanvif tearaicadeemotiraim. s,
+aroflfo aiee, hees n, grit ofustelor d:
+By cerisbeatsishisot therdvees me y!</code></pre>
+      <div class="stack">
+        <div class="row" style="gap:54px;flex-wrap:nowrap"><div><div class="num" style="color:var(--muted);font-size:84px">4.17</div><p class="muted">純猜的 loss，<br>\(\ln 65\)</p></div><div><div class="num" style="font-size:84px">2.48</div><p class="muted">bigram 的<br>validation loss</p></div></div>
+        <p>空格、換行、兩個字母的組合看起來都差不多對。單字就不行了，因為模型只記得一個字元，其他全忘了。</p>
+      </div>
+    </div>
+    <p class="src">為這份投影片訓練，設定和 notebook 一樣（3,000 步，batch 64，AdamW）。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>Self-attention</h1>
+  <p class="sub">讓每個位置都能參考前面寫過的所有東西</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="320" cy="586" rx="250" ry="16" fill="#eaf6f1" stroke="none"/>
+      <rect x="60" y="470" width="76" height="86" rx="12" fill="#bfe0d3"/>
+      <rect x="148" y="470" width="76" height="86" rx="12" fill="#eaf6f1"/>
+      <rect x="236" y="470" width="76" height="86" rx="12" fill="#eaf6f1"/>
+      <rect x="324" y="470" width="76" height="86" rx="12" fill="#d5ece3"/>
+      <rect x="412" y="470" width="76" height="86" rx="12" fill="#eaf6f1"/>
+      <rect x="500" y="470" width="76" height="86" rx="12" fill="#fdf0f1"/>
+      <path d="M500 460q-190-150-390 0" stroke="#087d66" stroke-width="16" class="a-draw" pathLength="1"/>
+      <path d="M530 460q-70-70-160 0" stroke="#7fbfae" stroke-width="8" class="a-draw" pathLength="1" style="--d:.6s"/>
+      <path d="M386 262q0-104 104-104t104 104v40q0 84-104 84t-104-84z" fill="#dccff2"/><path d="M470 160q-6-40-34-50M508 160q6-40 34-50"/>
+      <circle cx="454" cy="240" r="34" fill="#fff"/><circle cx="526" cy="240" r="34" fill="#fff"/>
+      <path d="M470 316h40"/>
+    </g>
+    <circle cx="438" cy="250" r="13" fill="#142b28"/><circle cx="510" cy="250" r="13" fill="#142b28"/>
+    <text x="98" y="528" font-size="42" font-weight="700" text-anchor="middle" fill="#142b28" style="font-family:var(--mono)">R</text>
+    <text x="186" y="528" font-size="42" font-weight="700" text-anchor="middle" fill="#142b28" style="font-family:var(--mono)">O</text>
+    <text x="274" y="528" font-size="42" font-weight="700" text-anchor="middle" fill="#142b28" style="font-family:var(--mono)">M</text>
+    <text x="362" y="528" font-size="42" font-weight="700" text-anchor="middle" fill="#142b28" style="font-family:var(--mono)">E</text>
+    <text x="450" y="528" font-size="42" font-weight="700" text-anchor="middle" fill="#142b28" style="font-family:var(--mono)">O</text>
+    <text x="538" y="528" font-size="42" font-weight="700" text-anchor="middle" fill="#b3364a" style="font-family:var(--mono)">?</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>第一個想法：把過去全部平均</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:660px 1fr;gap:64px">
+      <canvas data-demo="average" width="660" height="610"></canvas>
+      <div class="stack">
+        <pre class=""><code class="language-python">T = 5
+mask = torch.tril(torch.ones(T, T))
+w = torch.zeros(T, T).masked_fill(
+        mask == 0, float("-inf"))
+w = F.softmax(w, dim=-1)</code></pre>
+        <p><b>下三角：</b>位置 \(t\) 看得到位置 \(0 \ldots t\)。</p>
+        <p><b>上三角：</b>\(-\infty\) 的權重變成 0。這就是 <em>causal mask</em>：不准偷看未來。</p>
+        <p class="muted">一次矩陣乘法 <code>w @ x</code>，所有位置的平均同時算完。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>Attention：權重讓資料自己決定</h2>
+  <div class="body fill">
+    <figure style="--h:420px">
+      <svg viewBox="-3 -3 1666 426" role="img" aria-label="讀者帶著問題，和書架上的標籤比對，再把內容混合起來">
+        <circle cx="150" cy="150" r="52" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/><circle cx="134" cy="144" r="6" fill="#142b28"/><circle cx="168" cy="144" r="6" fill="#142b28"/><path d="M134 170 Q151 184 168 170" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M72 340 Q74 220 150 220 Q226 220 228 340 Z" fill="#087d66"/>
+        <path d="M232 40 H470 Q490 40 490 60 V120 Q490 140 470 140 H262 L222 168 L236 134 V60 Q236 40 256 40 Z" fill="#fff" stroke="#b3364a" stroke-width="4"/>
+        <text x="362" y="82" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">「剛剛</text>
+        <text x="362" y="116" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">是誰說的？」</text>
+        <g class="a-up" style="--d:0.1s"><rect x="620" y="120" width="78" height="210" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><rect x="625" y="142" width="68" height="34" rx="5" fill="#fff" stroke="#1d5fae" stroke-width="3"/><text x="659" y="166" font-size="20" fill="#1d5fae" text-anchor="middle" font-weight="700">名詞</text></g>
+        <g class="a-up" style="--d:0.2s"><rect x="706" y="90" width="78" height="240" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><rect x="711" y="112" width="68" height="34" rx="5" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="745" y="136" font-size="20" fill="#6a45b0" text-anchor="middle" font-weight="700">名字</text></g>
+        <g class="a-up" style="--d:0.3s"><rect x="792" y="140" width="78" height="190" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><rect x="797" y="162" width="68" height="34" rx="5" fill="#fff" stroke="#1d5fae" stroke-width="3"/><text x="831" y="186" font-size="20" fill="#1d5fae" text-anchor="middle" font-weight="700">動詞</text></g>
+        <g class="a-up" style="--d:0.4s"><rect x="878" y="104" width="78" height="226" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><rect x="883" y="126" width="68" height="34" rx="5" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="917" y="150" font-size="20" fill="#6a45b0" text-anchor="middle" font-weight="700">名字</text></g>
+        <g class="a-up" style="--d:0.5s"><rect x="964" y="130" width="78" height="200" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><rect x="969" y="152" width="68" height="34" rx="5" fill="#fff" stroke="#1d5fae" stroke-width="3"/><text x="1003" y="176" font-size="20" fill="#1d5fae" text-anchor="middle" font-weight="700">the</text></g>
+        <rect x="596" y="330" width="470" height="18" rx="6" fill="#a85a00"/>
+        <path d="M500 150 L584.2 183.7" fill="none" stroke="#b3364a" stroke-width="5"/><polygon points="600.0,190.0 580.7,192.5 587.7,174.9" fill="#b3364a"/>
+        <path d="M1080 230 L1183.0 230.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="1200.0,230.0 1183.0,239.5 1183.0,220.5" fill="#56716a"/>
+        <path d="M1230 170 H1400 L1384 330 H1246 Z" fill="#fff" stroke="#087d66" stroke-width="5" stroke-linejoin="round"/><path d="M1240 238 Q1278 218 1315 238 T1391 238 L1384 326 H1248 Z" fill="#eaf6f1"/>
+        <text x="1315" y="292" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">混合</text>
+        <text x="362" y="214" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="700">query</text>
+        <text x="831" y="390" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">key 是標籤，value 是裡面的內容</text>
+        <text x="1315" y="390" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">加權平均</text>
+      </svg>
+    </figure>
+    <div class="cols" style="--n:3">
+      <div class="card rose"><h4>Query \(q\)</h4><p>這個位置想找什麼</p></div>
+      <div class="card blue"><h4>Key \(k\)</h4><p>前面每個位置拿什麼來讓人比對</p></div>
+      <div class="card green"><h4>Value \(v\)</h4><p>比對上了，就交出什麼</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>公式一塊一塊看</h2>
+  <div class="body">
+    <div class="center" style="font-size:58px">\[ \mathrm{Attention}(Q,K,V) = \mathrm{softmax}\left(\frac{QK^T}{\sqrt{d}} + M\right)V \]</div>
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card" data-step="1"><h4>\(QK^T\)</h4><p>每一對都有一個分數：這個 query 和那個 key 合不合？</p></div>
+      <div class="card blue" data-step="2"><h4>\(\div \sqrt{d}\)</h4><p>向量變長，分數也不會大得太誇張</p></div>
+      <div class="card amber" data-step="3"><h4>\(+\, M\)、softmax</h4><p>遮住未來，再把每個 row 變成加起來是 1 的權重</p></div>
+      <div class="card green" data-step="4"><h4>\(\times\, V\)</h4><p>每個輸出都是 value 的加權平均</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>手算第一步：每個 query 碰上每個 key</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 436" role="img" aria-label="Q 乘 K 的轉置，得到分數矩陣">
+        <text x="166" y="38" font-size="30" fill="#b3364a" text-anchor="middle" font-weight="700">Q</text>
+        <rect x="12" y="64" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="49" y="111.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="90" y="64" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="127" y="111.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="168" y="64" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="205" y="111.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="246" y="64" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="283" y="111.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="12" y="142" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="49" y="189.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="90" y="142" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="127" y="189.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">2</text>
+        <rect x="168" y="142" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="205" y="189.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="246" y="142" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="283" y="189.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="12" y="220" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="49" y="267.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="90" y="220" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="127" y="267.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="168" y="220" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="205" y="267.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="246" y="220" width="74" height="74" rx="10" fill="#fdf0f1"/><text x="283" y="267.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="12" y="298" width="74" height="74" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="49" y="345.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">0</text>
+        <rect x="90" y="298" width="74" height="74" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="127" y="345.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="168" y="298" width="74" height="74" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="205" y="345.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">1</text>
+        <rect x="246" y="298" width="74" height="74" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="283" y="345.08" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">2</text>
+        <text x="166" y="416" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">4 個位置，d = 4</text>
+        <text x="380" y="232" font-size="54" fill="#56716a" text-anchor="middle" font-weight="500">×</text>
+        <text x="596" y="38" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">Kᵀ</text>
+        <rect x="442" y="64" width="74" height="74" rx="10" fill="#edf4fc"/><text x="479" y="111.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">2</text>
+        <rect x="520" y="64" width="74" height="74" rx="10" fill="#edf4fc"/><text x="557" y="111.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="598" y="64" width="74" height="74" rx="10" fill="#edf4fc"/><text x="635" y="111.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="676" y="64" width="74" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="713" y="111.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="442" y="142" width="74" height="74" rx="10" fill="#edf4fc"/><text x="479" y="189.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="520" y="142" width="74" height="74" rx="10" fill="#edf4fc"/><text x="557" y="189.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="598" y="142" width="74" height="74" rx="10" fill="#edf4fc"/><text x="635" y="189.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="676" y="142" width="74" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="713" y="189.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">2</text>
+        <rect x="442" y="220" width="74" height="74" rx="10" fill="#edf4fc"/><text x="479" y="267.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="520" y="220" width="74" height="74" rx="10" fill="#edf4fc"/><text x="557" y="267.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="598" y="220" width="74" height="74" rx="10" fill="#edf4fc"/><text x="635" y="267.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="676" y="220" width="74" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="713" y="267.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="442" y="298" width="74" height="74" rx="10" fill="#edf4fc"/><text x="479" y="345.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="520" y="298" width="74" height="74" rx="10" fill="#edf4fc"/><text x="557" y="345.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="598" y="298" width="74" height="74" rx="10" fill="#edf4fc"/><text x="635" y="345.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="676" y="298" width="74" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="713" y="345.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <text x="596" y="416" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">一個位置一個 column</text>
+        <text x="810" y="232" font-size="54" fill="#56716a" text-anchor="middle" font-weight="500">=</text>
+        <g data-step="1">
+        <text x="1026" y="38" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700">分數</text>
+        <rect x="872" y="64" width="74" height="74" rx="10" fill="#f4effc"/><text x="909" y="111.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="950" y="64" width="74" height="74" rx="10" fill="#f4effc"/><text x="987" y="111.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="1028" y="64" width="74" height="74" rx="10" fill="#f4effc"/><text x="1065" y="111.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="1106" y="64" width="74" height="74" rx="10" fill="#f4effc"/><text x="1143" y="111.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="872" y="142" width="74" height="74" rx="10" fill="#f4effc"/><text x="909" y="189.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="950" y="142" width="74" height="74" rx="10" fill="#f4effc"/><text x="987" y="189.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="1028" y="142" width="74" height="74" rx="10" fill="#f4effc"/><text x="1065" y="189.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="1106" y="142" width="74" height="74" rx="10" fill="#f4effc"/><text x="1143" y="189.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">5</text>
+        <rect x="872" y="220" width="74" height="74" rx="10" fill="#f4effc"/><text x="909" y="267.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="950" y="220" width="74" height="74" rx="10" fill="#f4effc"/><text x="987" y="267.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="1028" y="220" width="74" height="74" rx="10" fill="#f4effc"/><text x="1065" y="267.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="1106" y="220" width="74" height="74" rx="10" fill="#f4effc"/><text x="1143" y="267.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="872" y="298" width="74" height="74" rx="10" fill="#f4effc"/><text x="909" y="345.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="950" y="298" width="74" height="74" rx="10" fill="#f4effc"/><text x="987" y="345.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="1028" y="298" width="74" height="74" rx="10" fill="#f4effc"/><text x="1065" y="345.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">3</text>
+        <rect x="1106" y="298" width="74" height="74" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="1143" y="345.08" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">4</text>
+        <text x="1026" y="416" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">row 提問，column 回答</text>
+        </g>
+        <g data-step="2">
+        <text x="1240" y="170" font-size="27" fill="#56716a" text-anchor="start" font-weight="500">最後的 row 和 column</text>
+        <text x="1240" y="216" font-size="30" fill="#6a45b0" text-anchor="start" font-weight="700">0·0 + 1·2 + 1·0 + 2·1 = 4</text>
+        <text x="1240" y="300" font-size="27" fill="#56716a" text-anchor="start" font-weight="500">「位置 3 給自己</text>
+        <text x="1240" y="336" font-size="27" fill="#56716a" text-anchor="start" font-weight="500">打 4 分」</text>
+        </g>
+      </svg>
+    </figure>
+    <div class="callout">四個位置，向量長度是 4。一次矩陣乘法，<em>16 個內積</em>同時算完。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>手算第二步：mask、softmax、混合 value</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 436" role="img" aria-label="Mask、softmax，再乘上 V">
+        <text x="160" y="38" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700">÷ √4, + M</text>
+        <rect x="2" y="64" width="76" height="76" rx="10" fill="#f4effc"/><text x="40" y="111.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="82" y="64" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="120" y="111.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="162" y="64" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="200" y="111.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="242" y="64" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="280" y="111.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="2" y="144" width="76" height="76" rx="10" fill="#f4effc"/><text x="40" y="191.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="82" y="144" width="76" height="76" rx="10" fill="#f4effc"/><text x="120" y="191.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="162" y="144" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="200" y="191.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="242" y="144" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="280" y="191.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="2" y="224" width="76" height="76" rx="10" fill="#f4effc"/><text x="40" y="271.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="82" y="224" width="76" height="76" rx="10" fill="#f4effc"/><text x="120" y="271.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">0.5</text>
+        <rect x="162" y="224" width="76" height="76" rx="10" fill="#f4effc"/><text x="200" y="271.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">0.5</text>
+        <rect x="242" y="224" width="76" height="76" rx="10" fill="#f1f4f3"/><text x="280" y="271.36" font-size="26" fill="#9aaba6" text-anchor="middle" font-weight="650">−∞</text>
+        <rect x="2" y="304" width="76" height="76" rx="10" fill="#f4effc"/><text x="40" y="351.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="82" y="304" width="76" height="76" rx="10" fill="#f4effc"/><text x="120" y="351.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="162" y="304" width="76" height="76" rx="10" fill="#f4effc"/><text x="200" y="351.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">1.5</text>
+        <rect x="242" y="304" width="76" height="76" rx="10" fill="#f4effc"/><text x="280" y="351.36" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <text x="160" y="424" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">未來是 −∞</text>
+        <path d="M334 222 L381.0 222.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="398.0,222.0 381.0,231.5 381.0,212.5" fill="#56716a"/>
+        <g data-step="1">
+        <text x="570" y="38" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">softmax：權重</text>
+        <rect x="412" y="64" width="76" height="76" rx="10" fill="rgb(8,125,102)"/><text x="450" y="111" font-size="25" fill="#ffffff" text-anchor="middle" font-weight="650">1.00</text>
+        <rect x="492" y="64" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="530" y="111" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="572" y="64" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="610" y="111" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="652" y="64" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="690" y="111" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="412" y="144" width="76" height="76" rx="10" fill="rgb(178,215,207)"/><text x="450" y="191" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.27</text>
+        <rect x="492" y="144" width="76" height="76" rx="10" fill="rgb(70,158,140)"/><text x="530" y="191" font-size="25" fill="#ffffff" text-anchor="middle" font-weight="650">0.73</text>
+        <rect x="572" y="144" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="610" y="191" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="652" y="144" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="690" y="191" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="412" y="224" width="76" height="76" rx="10" fill="rgb(135,192,180)"/><text x="450" y="271" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.45</text>
+        <rect x="492" y="224" width="76" height="76" rx="10" fill="rgb(176,214,206)"/><text x="530" y="271" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.27</text>
+        <rect x="572" y="224" width="76" height="76" rx="10" fill="rgb(176,214,206)"/><text x="610" y="271" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.27</text>
+        <rect x="652" y="224" width="76" height="76" rx="10" fill="rgb(240,248,245)"/><text x="690" y="271" font-size="25" fill="#9aaba6" text-anchor="middle" font-weight="650">0</text>
+        <rect x="412" y="304" width="76" height="76" rx="10" fill="rgb(225,240,236)"/><text x="450" y="351" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.06</text>
+        <rect x="492" y="304" width="76" height="76" rx="10" fill="rgb(200,227,220)"/><text x="530" y="351" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.17</text>
+        <rect x="572" y="304" width="76" height="76" rx="10" fill="rgb(173,213,204)"/><text x="610" y="351" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.29</text>
+        <rect x="652" y="304" width="76" height="76" rx="10" fill="rgb(130,190,177)"/><text x="690" y="351" font-size="25" fill="#142b28" text-anchor="middle" font-weight="650">0.47</text>
+        <text x="570" y="424" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">每個 row 加起來是 1</text>
+        </g>
+        <g data-step="2">
+        <text x="764" y="232" font-size="54" fill="#56716a" text-anchor="middle" font-weight="500">×</text>
+        <text x="888" y="38" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">V</text>
+        <rect x="810" y="64" width="76" height="76" rx="10" fill="#edf4fc"/><text x="848" y="112.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="890" y="64" width="76" height="76" rx="10" fill="#edf4fc"/><text x="928" y="112.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="810" y="144" width="76" height="76" rx="10" fill="#edf4fc"/><text x="848" y="192.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        <rect x="890" y="144" width="76" height="76" rx="10" fill="#edf4fc"/><text x="928" y="192.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="810" y="224" width="76" height="76" rx="10" fill="#edf4fc"/><text x="848" y="272.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="890" y="224" width="76" height="76" rx="10" fill="#edf4fc"/><text x="928" y="272.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">1</text>
+        <rect x="810" y="304" width="76" height="76" rx="10" fill="#edf4fc"/><text x="848" y="352.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">2</text>
+        <rect x="890" y="304" width="76" height="76" rx="10" fill="#edf4fc"/><text x="928" y="352.08" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">0</text>
+        </g>
+        <g data-step="3">
+        <text x="1004" y="232" font-size="54" fill="#56716a" text-anchor="middle" font-weight="500">=</text>
+        <text x="1120" y="38" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700">輸出</text>
+        <rect x="1042" y="64" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1080" y="111" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">1.00</text>
+        <rect x="1122" y="64" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1160" y="111" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.00</text>
+        <rect x="1042" y="144" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1080" y="191" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.27</text>
+        <rect x="1122" y="144" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1160" y="191" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.73</text>
+        <rect x="1042" y="224" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1080" y="271" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.73</text>
+        <rect x="1122" y="224" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1160" y="271" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.55</text>
+        <rect x="1042" y="304" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1080" y="351" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">1.30</text>
+        <rect x="1122" y="304" width="76" height="76" rx="10" fill="#fff7e6"/><text x="1160" y="351" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="650">0.46</text>
+        <text x="1240" y="140" font-size="26" fill="#56716a" text-anchor="start" font-weight="500">位置 0 只有自己</text>
+        <text x="1240" y="250" font-size="26" fill="#56716a" text-anchor="start" font-weight="500">位置 3 混合四個：</text>
+        <text x="1240" y="292" font-size="28" fill="#a85a00" text-anchor="start" font-weight="700">.06 v₀ + .17 v₁</text>
+        <text x="1240" y="332" font-size="28" fill="#a85a00" text-anchor="start" font-weight="700">+ .29 v₂ + .47 v₃</text>
+        </g>
+      </svg>
+    </figure>
+    <div class="callout">權重不再是固定的。它透過 Q 和 K，<em>隨著文字內容改變</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention</p>
+  <h2>實際上：一個內建函數就好</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python">y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+# q, k, v: (B, n_head, T, head_dim)</code></pre>
+    <div class="cols">
+      <div class="card green"><h4>數學一模一樣</h4><p>分數、causal mask、softmax，再乘上 \(V\)</p></div>
+      <div class="card blue"><h4>用現有最快的實作</h4><p>SDPA 會自動挑：FlashAttention、memory-efficient attention 等等</p></div>
+    </div>
+    <p>T4 沒有 FlashAttention 2。SDPA 會改用 T4 支援的 memory-efficient kernel。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Self-Attention · 練習</p>
+  <h2>Q：自己實作 causal attention</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 420px;gap:70px">
+      <div class="stack" style="gap:30px">
+        <p><span class="tag amber">Q</span></p>
+        <p class="big">只用基本的矩陣運算，再和內建函數的結果比較</p>
+        <pre class=""><code class="language-python">F.scaled_dot_product_attention(q, k, v, is_causal=True)</code></pre>
+        <ul>
+          <li><code>q, k, v</code> 的 shape 都是 <code>(B, n_head, T, head_dim)</code></li>
+          <li>印出兩者差距的最大絕對值</li>
+        </ul>
+        <p class="muted">參考解答：<code>q_attention.py</code></p>
+      </div>
+      <figure>
+        <svg viewBox="-3 -3 426 366" role="img" aria-label="天平上放著兩個結果">
+          <path d="M210 70 V310 M130 310 H290" stroke="#142b28" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M70 90 H350" stroke="#142b28" stroke-width="10" stroke-linecap="round"/><circle cx="210" cy="80" r="16" fill="#a85a00"/>
+          <path d="M70 92 L22 200 H118 Z M350 92 L302 200 H398 Z" fill="none" stroke="#56716a" stroke-width="4"/><path d="M12 200 H128 Q120 244 70 244 Q20 244 12 200 Z" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/><path d="M292 200 H408 Q400 244 350 244 Q300 244 292 200 Z" fill="#edf4fc" stroke="#1d5fae" stroke-width="5"/>
+          <text x="70" y="188" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">你的</text>
+          <text x="350" y="188" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="700">SDPA</text>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Transformer</h1>
+  <p class="sub">好幾個 head，組成一個 block，再把 block 重複六次</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="320" cy="586" rx="250" ry="16" fill="#eaf6f1" stroke="none"/>
+      <rect x="150" y="500" width="340" height="56" rx="14" fill="#fff7e6"/>
+      <rect x="150" y="444" width="340" height="56" rx="14" fill="#fdf0f1"/>
+      <rect x="150" y="388" width="340" height="56" rx="14" fill="#fff7e6"/>
+      <rect x="150" y="332" width="340" height="56" rx="14" fill="#fdf0f1"/>
+      <rect x="150" y="276" width="340" height="56" rx="14" fill="#fff7e6"/>
+      <rect x="150" y="220" width="340" height="56" rx="14" fill="#fdf0f1"/>
+      <path transform="translate(0 -18)" d="M150 214q0-46 60-46h220q60 0 60 46q-10 34-34 4q-20 34-50 2q-26 38-60 0q-30 34-62 0q-26 32-52-2q-20 28-82-4z" fill="#bfe0d3"/>
+      <path d="M100 560h440" stroke-width="12"/>
+      <path d="M320 148v-48" stroke="#1d5fae" stroke-width="14"/>
+      <g class="a-bob"><path d="M320 94q-26-28 0-64q26 36 0 64z" fill="#f3dba8"/></g>
+    </g>
+    <text x="320" y="540" font-size="30" font-weight="700" text-anchor="middle" fill="#a85a00" style="font-family:var(--mono)">block 1</text>
+    <text x="320" y="484" font-size="30" font-weight="700" text-anchor="middle" fill="#a85a00" style="font-family:var(--mono)">block 2</text>
+    <text x="320" y="428" font-size="30" font-weight="700" text-anchor="middle" fill="#a85a00" style="font-family:var(--mono)">block 3</text>
+    <text x="320" y="372" font-size="30" font-weight="700" text-anchor="middle" fill="#a85a00" style="font-family:var(--mono)">block 4</text>
+    <text x="320" y="316" font-size="30" font-weight="700" text-anchor="middle" fill="#a85a00" style="font-family:var(--mono)">block 5</text>
+    <text x="320" y="260" font-size="30" font-weight="700" text-anchor="middle" fill="#a85a00" style="font-family:var(--mono)">block 6</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>Multi-head：同時問好幾個問題</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 458" role="img" aria-label="384 個數字的向量切成六個 head，每個 64，各自做 attention，再把結果接起來">
+        <text x="800" y="36" font-size="30" fill="#142b28" text-anchor="middle" font-weight="700">一個位置：384 個數字</text>
+        <rect x="200" y="56" width="200" height="60" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="300" y="96" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">64</text>
+        <rect x="400" y="56" width="200" height="60" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="500" y="96" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">64</text>
+        <rect x="600" y="56" width="200" height="60" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="700" y="96" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">64</text>
+        <rect x="800" y="56" width="200" height="60" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="900" y="96" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">64</text>
+        <rect x="1000" y="56" width="200" height="60" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="1100" y="96" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700">64</text>
+        <rect x="1200" y="56" width="200" height="60" fill="#eef2f1" stroke="#142b28" stroke-width="4"/><text x="1300" y="96" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">64</text>
+        <g class="a-up" style="--d:0.00s"><path d="M300 122 L300.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="300.0,172.0 291.4,157.0 308.6,157.0" fill="#56716a"/><rect x="212" y="180" width="176" height="96" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/><text x="300" y="220" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">head 1</text><text x="300" y="254" font-size="24" fill="#087d66" text-anchor="middle" font-weight="500">attention</text><path d="M300 282 L300.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="300.0,332.0 291.4,317.0 308.6,317.0" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.15s"><path d="M500 122 L500.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="500.0,172.0 491.4,157.0 508.6,157.0" fill="#56716a"/><rect x="412" y="180" width="176" height="96" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/><text x="500" y="220" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">head 2</text><text x="500" y="254" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="500">attention</text><path d="M500 282 L500.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="500.0,332.0 491.4,317.0 508.6,317.0" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.30s"><path d="M700 122 L700.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="700.0,172.0 691.4,157.0 708.6,157.0" fill="#56716a"/><rect x="612" y="180" width="176" height="96" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/><text x="700" y="220" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">head 3</text><text x="700" y="254" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="500">attention</text><path d="M700 282 L700.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="700.0,332.0 691.4,317.0 708.6,317.0" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.45s"><path d="M900 122 L900.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="900.0,172.0 891.4,157.0 908.6,157.0" fill="#56716a"/><rect x="812" y="180" width="176" height="96" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/><text x="900" y="220" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="700">head 4</text><text x="900" y="254" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="500">attention</text><path d="M900 282 L900.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="900.0,332.0 891.4,317.0 908.6,317.0" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.60s"><path d="M1100 122 L1100.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1100.0,172.0 1091.4,157.0 1108.6,157.0" fill="#56716a"/><rect x="1012" y="180" width="176" height="96" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/><text x="1100" y="220" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700">head 5</text><text x="1100" y="254" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="500">attention</text><path d="M1100 282 L1100.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1100.0,332.0 1091.4,317.0 1108.6,317.0" fill="#56716a"/></g>
+        <g class="a-up" style="--d:0.75s"><path d="M1300 122 L1300.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1300.0,172.0 1291.4,157.0 1308.6,157.0" fill="#56716a"/><rect x="1212" y="180" width="176" height="96" rx="14" fill="#eef2f1" stroke="#142b28" stroke-width="4"/><text x="1300" y="220" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">head 6</text><text x="1300" y="254" font-size="24" fill="#142b28" text-anchor="middle" font-weight="500">attention</text><path d="M1300 282 L1300.0 317.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1300.0,332.0 1291.4,317.0 1308.6,317.0" fill="#56716a"/></g>
+        <rect x="200" y="340" width="200" height="60" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <rect x="400" y="340" width="200" height="60" fill="#edf4fc" stroke="#1d5fae" stroke-width="4"/>
+        <rect x="600" y="340" width="200" height="60" fill="#fff7e6" stroke="#a85a00" stroke-width="4"/>
+        <rect x="800" y="340" width="200" height="60" fill="#fdf0f1" stroke="#b3364a" stroke-width="4"/>
+        <rect x="1000" y="340" width="200" height="60" fill="#f4effc" stroke="#6a45b0" stroke-width="4"/>
+        <rect x="1200" y="340" width="200" height="60" fill="#eef2f1" stroke="#142b28" stroke-width="4"/>
+        <text x="800" y="444" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">接起來，再過一個 linear layer</text>
+      </svg>
+    </figure>
+    <div class="cols">
+      <p>把向量切成幾段，每段<b>各自</b>做 attention。每個 head 有自己的權重，所以可以看不同的地方。</p>
+      <pre class=""><code class="language-python"># (B, T, C) -&gt; (B, n_head, T, head_dim)
+t = t.view(B, T, n_head, C // n_head)
+t = t.transpose(1, 2)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>一個 block，和 Llama、Qwen 一樣的做法</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:560px 1fr;gap:70px">
+      <figure style="--h:745px">
+        <svg viewBox="-3 -3 566 746" role="img" aria-label="Pre-norm 的 Transformer block，有兩個 residual connection">
+          <text x="220" y="734" font-size="34" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">x</text>
+          <path d="M220 700 L220.0 671.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,654.0 229.5,671.0 210.5,671.0" fill="#142b28"/>
+          <rect x="110" y="592" width="220" height="60" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="220" y="631.8" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">RMSNorm</text>
+          <path d="M220 590 L220.0 563.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,546.0 229.5,563.0 210.5,563.0" fill="#142b28"/>
+          <rect x="70" y="452" width="300" height="92" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="220" y="490.71" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">Attention</text>
+          <text x="220" y="524.19" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">multi-head、causal</text>
+          <path d="M220 450 L220.0 421.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,404.0 229.5,421.0 210.5,421.0" fill="#142b28"/>
+          <circle cx="220" cy="380" r="24" fill="#fff" stroke="#142b28" stroke-width="5"/>
+          <text x="220" y="392" font-size="38" fill="#142b28" text-anchor="middle" font-weight="700">+</text>
+          <path d="M220 676 H456 V380 H262" fill="none" stroke="#b3364a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1"/>
+          <polygon points="248,380 266,371 266,389" fill="#b3364a"/>
+          <path d="M220 354 L220.0 323.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,306.0 229.5,323.0 210.5,323.0" fill="#142b28"/>
+          <rect x="110" y="244" width="220" height="60" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="220" y="283.8" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">RMSNorm</text>
+          <path d="M220 242 L220.0 215.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,198.0 229.5,215.0 210.5,215.0" fill="#142b28"/>
+          <rect x="70" y="104" width="300" height="92" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="220" y="142.71" font-size="27" fill="#a85a00" text-anchor="middle" font-weight="650">MLP</text>
+          <text x="220" y="176.19" font-size="27" fill="#a85a00" text-anchor="middle" font-weight="650">384 → 1536 → 384</text>
+          <path d="M220 102 L220.0 75.0" fill="none" stroke="#142b28" stroke-width="5"/><polygon points="220.0,58.0 229.5,75.0 210.5,75.0" fill="#142b28"/>
+          <circle cx="220" cy="34" r="24" fill="#fff" stroke="#142b28" stroke-width="5"/>
+          <text x="220" y="46" font-size="38" fill="#142b28" text-anchor="middle" font-weight="700">+</text>
+          <path d="M220 330 H456 V34 H262" fill="none" stroke="#b3364a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="a-draw" style="--d:0.6s" pathLength="1"/>
+          <polygon points="248,34 266,25 266,43" fill="#b3364a"/>
+          <text x="474" y="540" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">skip</text>
+          <text x="474" y="190" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">skip</text>
+        </svg>
+      </figure>
+      <div class="stack" style="gap:26px">
+        <pre class="l"><code class="language-python">x = x + Attention(RMSNorm(x))
+x = x + MLP(RMSNorm(x))</code></pre>
+        <div class="card green"><h4>Attention</h4><p>位置之間交換資訊</p></div>
+        <div class="card amber"><h4>MLP</h4><p>每個位置自己想一想</p></div>
+        <div class="card rose"><h4>Residual connection + pre-normalization</h4><p>讓深的網路容易訓練</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>程式：causal self-attention</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">class CausalSelfAttention(nn.Module):
+    def __init__(self, n_embd, n_head, dropout):
+        super().__init__()
+        self.n_head = n_head
+        self.qkv = nn.Linear(n_embd, 3 * n_embd, bias=False)     # q, k and v in one layer
+        self.proj = nn.Linear(n_embd, n_embd, bias=False)
+        self.dropout = dropout
+    def forward(self, x):
+        B, T, C = x.shape
+        q, k, v = self.qkv(x).split(C, dim=2)
+        q, k, v = [t.view(B, T, self.n_head, C // self.n_head).transpose(1, 2) for t in (q, k, v)]
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=True,
+                                           dropout_p=self.dropout if self.training else 0.0)
+        y = y.transpose(1, 2).contiguous().view(B, T, C)
+        return self.proj(y)</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>程式：MLP 和 block</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:28px">
+      <pre class="s"><code class="language-python" style="font-size:24px">class MLP(nn.Module):
+    def __init__(self, n_embd, dropout):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(n_embd, 4 * n_embd, bias=False),
+            nn.GELU(),
+            nn.Linear(4 * n_embd, n_embd, bias=False),
+            nn.Dropout(dropout))
+    def forward(self, x):
+        return self.net(x)</code></pre>
+      <pre class="s"><code class="language-python" style="font-size:25px">class Block(nn.Module):
+    def __init__(self, n_embd, n_head, dropout):
+        super().__init__()
+        self.norm1 = nn.RMSNorm(n_embd)
+        self.attn = CausalSelfAttention(
+            n_embd, n_head, dropout)
+        self.norm2 = nn.RMSNorm(n_embd)
+        self.mlp = MLP(n_embd, dropout)
+    def forward(self, x):
+        x = x + self.attn(self.norm1(x))
+        x = x + self.mlp(self.norm2(x))
+        return x</code></pre>
+    </div>
+    <p>真正的 LLM 還會加上 <b>RoPE</b> 位置編碼、<b>SwiGLU</b>、<b>GQA</b> 之類的改良。這裡是最簡單的版本。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>完整的 GPT</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1666 526" role="img" aria-label="GPT 架構：embedding、六個 block、norm，輸出層和 embedding 共用權重">
+        <rect x="0" y="150" width="170" height="110" rx="14" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="85" y="197.71" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650">字元</text>
+        <text x="85" y="231.19" font-size="27" fill="#142b28" text-anchor="middle" font-weight="650">(B, T)</text>
+        <path d="M174 205 L221.0 205.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="236.0,205.0 221.0,213.6 221.0,196.4" fill="#56716a"/>
+        <rect x="244" y="90" width="240" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="364" y="127.71" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">token</text>
+        <text x="364" y="161.19" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">embedding</text>
+        <rect x="244" y="236" width="240" height="90" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="364" y="273.71" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="650">position</text>
+        <text x="364" y="307.19" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="650">embedding</text>
+        <path d="M490 135 L544.5 180.4" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="556.0,190.0 539.0,187.0 550.0,173.8" fill="#56716a"/>
+        <path d="M490 281 L544.8 232.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="556.0,222.0 550.5,238.4 539.1,225.6" fill="#56716a"/>
+        <circle cx="580" cy="206" r="26" fill="#fff" stroke="#142b28" stroke-width="4"/>
+        <text x="580" y="218" font-size="38" fill="#142b28" text-anchor="middle" font-weight="700">+</text>
+        <path d="M610 206 L647.0 206.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="662.0,206.0 647.0,214.6 647.0,197.4" fill="#56716a"/>
+        <g class="a-up" style="--d:0.00s"><rect x="676" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(717,206) rotate(-90)">block 1</text></g>
+        <g class="a-up" style="--d:0.12s"><rect x="752" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(793,206) rotate(-90)">block 2</text></g>
+        <g class="a-up" style="--d:0.24s"><rect x="828" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(869,206) rotate(-90)">block 3</text></g>
+        <g class="a-up" style="--d:0.36s"><rect x="904" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(945,206) rotate(-90)">block 4</text></g>
+        <g class="a-up" style="--d:0.48s"><rect x="980" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(1021,206) rotate(-90)">block 5</text></g>
+        <g class="a-up" style="--d:0.60s"><rect x="1056" y="96" width="62" height="220" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="0" y="0" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700" transform="translate(1097,206) rotate(-90)">block 6</text></g>
+        <path d="M1132 206 L1169.0 206.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1184.0,206.0 1169.0,214.6 1169.0,197.4" fill="#56716a"/>
+        <rect x="1192" y="161" width="150" height="90" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1267" y="215.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650">RMSNorm</text>
+        <path d="M1346 206 L1377.0 206.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1392.0,206.0 1377.0,214.6 1377.0,197.4" fill="#56716a"/>
+        <rect x="1400" y="150" width="240" height="110" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1520" y="197.71" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">linear</text>
+        <text x="1520" y="231.19" font-size="27" fill="#087d66" text-anchor="middle" font-weight="650">384 → 65</text>
+        <path d="M1520 264 L1520.0 311.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1520.0,326.0 1511.4,311.0 1528.6,311.0" fill="#56716a"/>
+        <rect x="1400" y="334" width="240" height="80" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+        <text x="1520" y="383.8" font-size="28" fill="#b3364a" text-anchor="middle" font-weight="650">65 個 logits</text>
+        <path d="M364 84 V30 H1520 V142" fill="none" stroke="#087d66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+        <text x="942" y="18" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">weight tying：共用同一個 65 × 384 矩陣</text>
+        <text x="904" y="362" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">n_layer = 6,  n_head = 6,  n_embd = 384</text>
+        <text x="364" y="372" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">256 個位置，每個都有</text>
+        <text x="364" y="404" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">一個可以學的向量</text>
+      </svg>
+    </figure>
+    <pre class=""><code class="language-python">x = self.tok_emb(idx) + self.pos_emb(pos)
+x = self.blocks(x)
+logits = self.lm_head(self.norm(x))</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Transformer</p>
+  <h2>10.7M 個參數都在哪裡？</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1666 406" role="img" aria-label="各部分的參數量">
+        <text x="520" y="54" font-size="29" fill="#142b28" text-anchor="end" font-weight="600">MLP</text><rect x="545" y="22" width="880" height="46" rx="8" fill="#a85a00" class="a-grow" style="--d:0.00s"/><text x="1440" y="55" font-size="28" fill="#a85a00" text-anchor="start" font-weight="700">7,077,888</text>
+        <text x="520" y="130" font-size="29" fill="#142b28" text-anchor="end" font-weight="600">Q、K、V 層</text><rect x="545" y="98" width="330" height="46" rx="8" fill="#087d66" class="a-grow" style="--d:0.12s"/><text x="890" y="131" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">2,654,208</text>
+        <text x="520" y="206" font-size="29" fill="#142b28" text-anchor="end" font-weight="600">Attention 輸出層</text><rect x="545" y="174" width="110" height="46" rx="8" fill="#1d5fae" class="a-grow" style="--d:0.24s"/><text x="670" y="207" font-size="28" fill="#1d5fae" text-anchor="start" font-weight="700">884,736</text>
+        <text x="520" y="282" font-size="29" fill="#142b28" text-anchor="end" font-weight="600">Position embedding</text><rect x="545" y="250" width="12" height="46" rx="8" fill="#6a45b0" class="a-grow" style="--d:0.36s"/><text x="572.222" y="283" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700">98,304</text>
+        <text x="520" y="358" font-size="29" fill="#142b28" text-anchor="end" font-weight="600">Token embedding（共用）</text><rect x="545" y="326" width="3" height="46" rx="8" fill="#b3364a" class="a-grow" style="--d:0.48s"/><text x="563.103" y="359" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">24,960</text>
+      </svg>
+    </figure>
+    <div class="callout">Notebook 的設定：<code>GPT(vocab_size, block_size=256, n_layer=6, n_head=6, n_embd=384)</code>，總共 <em>10,745,088</em> 個參數。三分之二在 MLP 裡。</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>訓練和取樣</h1>
+  <p class="sub">1,500 步，從雜訊變成看起來像劇本的東西</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M50 90h540" stroke-width="12"/>
+      <path d="M60 96h110q10 240-90 440q-20 0-20-20zM580 96H470q-10 240 90 440q20 0 20-20z" fill="#f2c9cf"/>
+      <path d="M96 110q10 190-20 340M544 110q-10 190 20 340" stroke="#b3364a" stroke-width="5"/>
+      <path d="M40 570h560" stroke="#a85a00" stroke-width="16"/>
+      <path d="M230 330q0-130 96-130t96 130v110q0 100-96 100t-96-100z" fill="#bfe0d3"/>
+      <path d="M250 370q-40 70 10 130q40-40 34-110z" fill="#edf4fc"/>
+      <circle cx="354" cy="276" r="26" fill="#fff"/>
+      <path d="M392 270q62 6 46 72q-40-10-56-34z" fill="#f3dba8"/>
+      <path d="M300 204q-20-50 20-64q0 30 14 58" fill="#f3dba8"/>
+      <path d="M300 540v28M350 540v28" stroke="#a85a00" stroke-width="10"/>
+      <g class="a-bob"><rect x="380" y="380" width="110" height="130" rx="8" fill="#fff"/><path d="M400 414h70M400 440h56M400 466h66" stroke="#56716a" stroke-width="5"/></g>
+    </g>
+    <circle cx="360" cy="278" r="10" fill="#142b28"/>
+    <text x="320" y="180" font-size="10" font-weight="700" text-anchor="middle" fill="#142b28" style="font-family:var(--mono)"></text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練</p>
+  <h2>訓練迴圈，加上三張安全網</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:40px">
+      <pre class="s"><code class="language-python">for step in range(max_steps):
+    xb, yb = get_batch("train", batch_size, block_size)
+    with torch.autocast(device, dtype=torch.float16):
+        _, loss = model(xb, yb)
+    optimizer.zero_grad(set_to_none=True)
+    scaler.scale(loss).backward()
+    scaler.unscale_(optimizer)
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    scaler.step(optimizer)
+    scaler.update()
+    scheduler.step()</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>Mixed precision</h4><p>T4 上用 fp16，配 GradScaler</p></div>
+        <div class="card blue"><h4>Gradient clipping</h4><p>梯度的 norm 不超過 1.0，unscale 之後才做</p></div>
+        <div class="card amber"><h4>One-cycle learning rate</h4><p>AdamW，最高 <code>1e-3</code>，5% warm‑up</p></div>
+      </div>
+    </div>
+    <p>1,500 步，每步 64 段，每段 256 個字元：<b>在 Colab T4 上大約 3 分鐘</b>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練</p>
+  <h2>要看兩條 loss，不是一條</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:50px">
+      <figure>
+        <svg viewBox="-3 -3 1006 566" role="img" aria-label="Training loss 和 validation loss">
+          <path d="M110 455 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="463.172" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">1.5</text>
+          <path d="M110 381 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="389.034" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">2.0</text>
+          <path d="M110 307 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="314.897" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">2.5</text>
+          <path d="M110 233 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="240.759" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">3.0</text>
+          <path d="M110 159 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="166.621" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">3.5</text>
+          <path d="M110 84 H980" stroke="#dbe8e2" stroke-width="2"/><text x="94" y="92.4828" font-size="24" fill="#56716a" text-anchor="end" font-weight="500">4.0</text>
+          <text x="110" y="510" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">0</text>
+          <text x="396.667" y="510" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">500</text>
+          <text x="683.333" y="510" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">1,000</text>
+          <text x="970" y="510" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">1,500</text>
+          <text x="545" y="550" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">訓練步數</text>
+          <path d="M110 311 H980" fill="none" stroke="#56716a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+          <text x="976" y="296.597" font-size="26" fill="#56716a" text-anchor="end" font-weight="700">bigram 2.48</text>
+          <path d="M110 59 L167 305 L225 323 L282 340 L339 361 L397 370 L454 381 L511 386 L569 392 L626 395 L683 401 L741 404 L798 410 L855 414 L913 411 L970 416" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1" style="--t:2s"/>
+          <path d="M110 59 L167 309 L225 328 L282 349 L339 373 L397 387 L454 396 L511 406 L569 415 L626 424 L683 424 L741 429 L798 433 L855 430 L913 436 L970 438" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="a-draw" pathLength="1" style="--t:2s"/>
+          <text x="976" y="394.472" font-size="26" fill="#a85a00" text-anchor="end" font-weight="700">validation 1.76</text>
+          <text x="976" y="481.824" font-size="26" fill="#087d66" text-anchor="end" font-weight="700">train 1.62</text>
+        </svg>
+        <figcaption>為這份投影片訓練的小 GPT：3 層、4 個 head、128 維、0.61M 個參數，context 96。雲端 CPU 兩個 thread，大約 5 分鐘。</figcaption>
+      </figure>
+      <div class="stack">
+        <div class="card green"><h4>兩條都下降</h4><p>模型有在學。</p></div>
+        <div class="card rose"><h4>Train 下降，validation 上升</h4><p><em>Overfitting</em>：開始背訓練資料了。</p></div>
+        <div class="card amber"><h4>用 notebook 的 10.7M 模型試試看</h4><p>把 <code>max_steps</code> 設成 3000，或 <code>dropout</code> 設成 0.0，曲線會怎樣？</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練</p>
+  <h2>慢慢學會寫字</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:4;gap:24px">
+      <div class="stack" style="gap:14px" data-step="1">
+        <p class="row" style="gap:16px;flex-wrap:nowrap"><span class="tag rose">第 0 步</span><span class="muted small">val 4.17</span></p>
+        <pre class="s" style="padding:20px 20px;height:462px;border-left-color:var(--rose)"><code style="font-size:26px;line-height:1.45">ROMEO:
+T wmZ
+HGKFeU'QwKRtWOG
+O XfBOGlrBykRyM;d,YyK
+mWNQz:DqiqSR-DnKlKWjO
+mGtq?ANUfQ3vp3dz'-!St
+CEs;
+fbXVYL3OMeW:gCdlVrKpn
+dz3RoIfm'mRkh'cBpG.zs
+IwGMcr,UtHG?ew-f;KbXi
+gBEU?.Q</code></pre>
+        <p class="small">雜訊</p>
+      </div>
+      <div class="stack" style="gap:14px" data-step="2">
+        <p class="row" style="gap:16px;flex-wrap:nowrap"><span class="tag amber">第 100 步</span><span class="muted small">val 2.52</span></p>
+        <pre class="s" style="padding:20px 20px;height:462px;border-left-color:var(--amber)"><code style="font-size:26px;line-height:1.45">ROMEO:
+T willeantels wont as
+beat d lrstheaver, y
+me e is in wis Ke
+alasithellafole t
+y'dyst he;
+Hy
+OELOOMea ger thepnd
+IRowheses heche cts
+woucr,
+ARG thefangrigis f w</code></pre>
+        <p class="small">有空格，單字長度也像了</p>
+      </div>
+      <div class="stack" style="gap:14px" data-step="3">
+        <p class="row" style="gap:16px;flex-wrap:nowrap"><span class="tag blue">第 300 步</span><span class="muted small">val 2.27</span></p>
+        <pre class="s" style="padding:20px 20px;height:462px;border-left-color:var(--blue)"><code style="font-size:26px;line-height:1.45">ROMEO:
+THOLENUS:
+TUMPETROUS:
+OUS:
+OLORE:
+RUMEON:
+BUS:
+I boin wn bKE Whas
+thel af lorve.
+
+GOt he to wer thee a</code></pre>
+        <p class="small">大寫的人名、冒號、分行</p>
+      </div>
+      <div class="stack" style="gap:14px" data-step="4">
+        <p class="row" style="gap:16px;flex-wrap:nowrap"><span class="tag ">第 1,500 步</span><span class="muted small">val 1.76</span></p>
+        <pre class="s" style="padding:20px 20px;height:462px;border-left-color:var(--green)"><code style="font-size:26px;line-height:1.45">ROMEO:
+Then you hels worth
+shall the prive more
+of my proving.
+The fall it hold with
+deput the would the
+sea did,
+To not to them will
+prots of the to it
+did;
+Will so w</code></pre>
+        <p class="small">大部分是英文單字，每行像詩句</p>
+      </div>
+    </div>
+    <p class="src">上一頁的小 GPT，prompt 是 “ROMEO:”，temperature 0.8，每次都用同一個 random seed。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">看看模型裡面</p>
+  <h2>這些 head 在看什麼？</h2>
+  <div class="body fill">
+    <div class="stack" style="gap:24px">
+      <div><p><b class="green">第 1 層的 head 1</b> 學會一件簡單的事：看<em>前一個字元</em>。</p><canvas data-demo="head-a" width="1690" height="250"></canvas></div>
+      <div><p><b class="green">第 2 層的 head 2</b> 常常跳到很前面，這裡是跳到<em>說話者名字後面的換行</em>。</p><canvas data-demo="head-b" width="1690" height="318"></canvas></div>
+    </div>
+    <p class="src">小 GPT 真正的 attention 權重。紅框：正在提問的位置。越深越粗，權重越大。␣ 是空格，↵ 是換行。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">取樣</p>
+  <h2>Temperature：大膽還是保守？</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:56px">
+      <canvas data-demo="temperature" width="940" height="600"></canvas>
+      <div class="stack" style="gap:28px">
+        <div class="center" style="font-size:44px">\[ p = \mathrm{softmax}\left(\frac{\text{logits}}{T}\right) \]</div>
+        <div class="card blue"><h4>Temperature 低</h4><p>幾乎每次都是最有可能的那個贏。保守、重複、無聊。</p></div>
+        <div class="card amber"><h4>Temperature 高</h4><p>不太可能的字元也有機會。比較有創意，也比較多胡言亂語。</p></div>
+        <p class="src">“My h” 的下一個字元，說話的是 King Richard III，由小 GPT 預測。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">取樣</p>
+  <h2>同一個模型，三種 temperature</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:28px">
+      <div class="stack" style="gap:16px">
+        <p><span class="tag blue">temperature 0.3</span></p>
+        <pre class="s" style="padding:24px 26px;height:530px;border-left-color:var(--blue)"><code style="font-size:26px;line-height:1.5">ROMEO:
+What not the of the shall the
+prover him to the soul.
+
+KING RICHARD III:
+What is shall see had the
+king to that the with the
+death.
+
+SICINIUS:
+I we man:
+I do make me the so the would</code></pre>
+      </div>
+      <div class="stack" style="gap:16px">
+        <p><span class="tag ">temperature 1.0</span></p>
+        <pre class="s" style="padding:24px 26px;height:530px;border-left-color:var(--green)"><code style="font-size:26px;line-height:1.5">ROMEO:
+Why speak to oble soul kill
+more our no
+and to their alt their is to
+deplay: loess why easing.
+
+QUEEN ELIUST:
+For you now I will you careas
+and in thou kind.
+
+DUKE VINCENTIO:
+Now beter Har sa? pury seven</code></pre>
+      </div>
+      <div class="stack" style="gap:16px">
+        <p><span class="tag amber">temperature 1.5</span></p>
+        <pre class="s" style="padding:24px 26px;height:530px;border-left-color:var(--amber)"><code style="font-size:26px;line-height:1.5">ROMEO:
+Why speak to oble south
+likemom'd us?
+
+
+WORWICK:
+Sir.-mtot God,
+antionRoman:gue
+As why eening. Gu
+Of'tword I'at my pOwn it.
+which madam oave
+the let sir'd doo my your</code></pre>
+      </div>
+    </div>
+    <p class="src">這份投影片的小 GPT 取樣的結果，prompt 是 “ROMEO:”，同一個 random seed。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">取樣 · 練習</p>
+  <h2>Q：top-k sampling</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:50px">
+      <div class="stack" style="gap:26px">
+        <p><span class="tag amber">Q</span></p>
+        <p class="big">修改 <code>generate</code>，只從最有可能的 \(k\) 個字元裡取樣。</p>
+        <p><b>提示：</b>其他的 logits 設成 <code>-inf</code>，可以看看 <code>torch.topk(logits, k)</code></p>
+        <p class="muted">參考解答：<code>q_topk.py</code></p>
+      </div>
+      <figure style="--h:400px">
+        <svg viewBox="-3 -3 866 476" role="img" aria-label="留下最有可能的五個開頭字元，其他都砍掉">
+          <rect x="10" y="50" width="48" height="340" rx="7" fill="#087d66" class="a-rise" style="--d:0.00s"/><text x="34" y="430" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">T</text>
+          <rect x="70" y="152" width="48" height="238" rx="7" fill="#087d66" class="a-rise" style="--d:0.05s"/><text x="94" y="430" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">I</text>
+          <rect x="130" y="163" width="48" height="227" rx="7" fill="#087d66" class="a-rise" style="--d:0.10s"/><text x="154" y="430" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">W</text>
+          <rect x="190" y="225" width="48" height="165" rx="7" fill="#087d66" class="a-rise" style="--d:0.15s"/><text x="214" y="430" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">A</text>
+          <rect x="250" y="255" width="48" height="135" rx="7" fill="#087d66" class="a-rise" style="--d:0.20s"/><text x="274" y="430" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">S</text>
+          <rect x="310" y="268" width="48" height="122" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.25s"/><text x="334" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">O</text>
+          <rect x="370" y="277" width="48" height="113" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.30s"/><text x="394" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">H</text>
+          <rect x="430" y="283" width="48" height="107" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.35s"/><text x="454" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">N</text>
+          <rect x="490" y="301" width="48" height="89" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.40s"/><text x="514" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">M</text>
+          <rect x="550" y="308" width="48" height="82" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.45s"/><text x="574" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">B</text>
+          <rect x="610" y="317" width="48" height="73" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.50s"/><text x="634" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">Y</text>
+          <rect x="670" y="337" width="48" height="53" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.55s"/><text x="694" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">C</text>
+          <rect x="730" y="337" width="48" height="53" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.60s"/><text x="754" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">F</text>
+          <rect x="790" y="342" width="48" height="48" rx="7" fill="#dfe7e4" class="a-rise" style="--d:0.65s"/><text x="814" y="430" font-size="28" fill="#9aaba6" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">G</text>
+          <path d="M307 20 V446" fill="none" stroke="#b3364a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+          <text x="322" y="44" font-size="32" fill="#b3364a" text-anchor="start" font-weight="750">k = 5</text>
+          <text x="322" y="84" font-size="26" fill="#56716a" text-anchor="start" font-weight="500">這條線以外的</text>
+          <text x="322" y="116" font-size="26" fill="#56716a" text-anchor="start" font-weight="500">都抽不到</text>
+        </svg>
+        <figcaption>“ROMEO:” 之後的第一個字元，由這份投影片的小 GPT 預測</figcaption>
+      </figure>
+    </div>
+    <h4>做對了，就會看到這張圖</h4>
+    <div class="cols" style="gap:30px">
+      <pre class="s" style="padding:16px 26px;border-left-color:var(--blue)"><code><b class="blue">k = 1</b>  The shall the shall the shall the shall t …
+       The shall the shall the shall the shall t …
+       And the shall the shall the shall the sha …</code></pre>
+      <pre class="s" style="padding:16px 26px"><code><b class="green">k = 5</b>  Why so, and more to she mine,
+       And my had we to thou truth are with a …
+       In all, the true a fatheread of the too …</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">想一想</p>
+  <h2>生成得更快：KV cache</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:56px">
+      <figure>
+        <svg viewBox="-3 -3 806 386" role="img" aria-label="沒有 cache，所有位置都要重算；有 cache，只算新的那一個">
+          <text x="0" y="34" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">我們的迴圈</text>
+          <rect x="0" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.00s"/>
+          <rect x="62" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.00s"/>
+          <rect x="124" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.00s"/>
+          <rect x="186" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.00s"/>
+          <rect x="248" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.00s"/>
+          <rect x="310" y="54" width="54" height="28" rx="6" fill="#b3364a" opacity="1.0" class="a-fade" style="--d:0.00s"/>
+          <rect x="0" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="62" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="124" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="186" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="248" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="310" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.25s"/>
+          <rect x="372" y="90" width="54" height="28" rx="6" fill="#b3364a" opacity="1.0" class="a-fade" style="--d:0.25s"/>
+          <rect x="0" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="62" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="124" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="186" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="248" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="310" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="372" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="0.35" class="a-fade" style="--d:0.50s"/>
+          <rect x="434" y="126" width="54" height="28" rx="6" fill="#b3364a" opacity="1.0" class="a-fade" style="--d:0.50s"/>
+          <text x="560" y="112" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">每一步</text>
+          <text x="560" y="144" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">全部重算</text>
+          <text x="0" y="214" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">有 KV cache</text>
+          <rect x="0" y="234" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:0.80s"/>
+          <rect x="62" y="234" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:0.80s"/>
+          <rect x="124" y="234" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:0.80s"/>
+          <rect x="186" y="234" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:0.80s"/>
+          <rect x="248" y="234" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:0.80s"/>
+          <rect x="310" y="234" width="54" height="28" rx="6" fill="#087d66" class="a-fade" style="--d:0.80s"/>
+          <rect x="0" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="62" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="124" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="186" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="248" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="310" y="270" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.05s"/>
+          <rect x="372" y="270" width="54" height="28" rx="6" fill="#087d66" class="a-fade" style="--d:1.05s"/>
+          <rect x="0" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="62" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="124" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="186" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="248" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="310" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="372" y="306" width="54" height="28" rx="6" fill="#dcebe6" class="a-fade" style="--d:1.30s"/>
+          <rect x="434" y="306" width="54" height="28" rx="6" fill="#087d66" class="a-fade" style="--d:1.30s"/>
+          <text x="560" y="292" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">key 和 value</text>
+          <text x="560" y="324" font-size="25" fill="#56716a" text-anchor="start" font-weight="500">都留著</text>
+        </svg>
+      </figure>
+      <div class="stack">
+        <p class="big">現在每多一個字元，就要把整個序列重算一次。</p>
+        <p>真正的 LLM 會把算過的 key 和 value 存起來，這就是 <em>KV cache</em>。下一個單元，🤗 Transformers 會幫我們處理好。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">想一想</p>
+  <h2>同樣的想法，不同的規模</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1666 436" role="img" aria-label="用對數刻度比較我們的模型和 Qwen3-0.6B">
+        <text x="330" y="72" font-size="31" fill="#142b28" text-anchor="end" font-weight="700">參數</text>
+        <rect x="360" y="22" width="487" height="40" rx="8" fill="#087d66" class="a-grow"/><text x="860.65" y="52" font-size="27" fill="#087d66" text-anchor="start" font-weight="700">1,070 萬</text>
+        <rect x="360" y="68" width="608" height="40" rx="8" fill="#6a45b0" class="a-grow" style="--d:.3s"/><text x="981.718" y="98" font-size="27" fill="#6a45b0" text-anchor="start" font-weight="700">6 億</text>
+        <text x="330" y="212" font-size="31" fill="#142b28" text-anchor="end" font-weight="700">詞彙量</text>
+        <rect x="360" y="162" width="126" height="40" rx="8" fill="#087d66" class="a-grow"/><text x="499.509" y="192" font-size="27" fill="#087d66" text-anchor="start" font-weight="700">65 個字元</text>
+        <rect x="360" y="208" width="358" height="40" rx="8" fill="#6a45b0" class="a-grow" style="--d:.3s"/><text x="732.345" y="238" font-size="27" fill="#6a45b0" text-anchor="start" font-weight="700">約 15 萬個 token</text>
+        <text x="330" y="352" font-size="31" fill="#142b28" text-anchor="end" font-weight="700">訓練文字</text>
+        <rect x="360" y="302" width="415" height="40" rx="8" fill="#087d66" class="a-grow"/><text x="789.385" y="332" font-size="27" fill="#087d66" text-anchor="start" font-weight="700">100 萬個字元</text>
+        <rect x="360" y="348" width="939" height="40" rx="8" fill="#6a45b0" class="a-grow" style="--d:.3s"/><text x="1312.51" y="378" font-size="27" fill="#6a45b0" text-anchor="start" font-weight="700">36 兆個 token</text>
+      </svg>
+      <figcaption><b class="green">綠色：</b>notebook 裡的 GPT。<b class="violet">紫色：</b>Qwen3-0.6B，這還算是小的 LLM。長條用對數刻度。</figcaption>
+    </figure>
+    <div class="callout">接下來換別的文字試試：中文小說，或你自己寫的程式。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總結</p>
+  <h2>我們做了什麼</h2>
+  <div class="body">
+    <div class="cols" style="--n:2;gap:26px">
+      <div class="card green"><h4>語言模型</h4><p>文字往後移一格就是目標。取樣再把機率變回文字。</p></div>
+      <div class="card blue"><h4>Attention</h4><p>權重來自 \(QK^T\)，causal mask 遮住未來，value 依權重混合。</p></div>
+      <div class="card violet"><h4>Transformer</h4><p>Multi-head attention 加 MLP，各自配上 norm 和 residual connection，再重複很多次。</p></div>
+      <div class="card amber"><h4>取樣</h4><p>Temperature 和 top-k，是在多變和合理之間取捨。</p></div>
+    </div>
+    <p>下一份：同樣的步驟，換成已經懂很多東西的模型，<a href="../transformers-basics/zh.html">Transformers：Pipeline、Tokenizer、生成</a>。</p>
+    <p class="src">Notebook：<a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/05-Attention-and-GPT.ipynb">05-Attention-and-GPT.ipynb</a>。Tiny Shakespeare：<a href="https://github.com/karpathy/char-rnn">karpathy/char-rnn</a>。Attention：Vaswani et al., Attention Is All You Need, 2017.</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="data.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

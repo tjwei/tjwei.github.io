@@ -1,0 +1,1437 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>這個 Transformer 是一台電腦｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · 這個 Transformer 是一台電腦">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* this deck only */
+.body>pre,.stack>pre{flex:none}
+.body>canvas{margin:0 auto}
+h2 .tag{font-size:34px;padding:2px 24px;margin-right:14px;vertical-align:.14em}
+.section .rule{margin:36px 0 28px}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>這個 Transformer<br>是一台電腦</h1>
+  <p class="sub">用 attention 和 ReLU 神經元，做出一顆小 CPU 和一台圖靈機</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b><br>陽明交大</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="a-bob">
+    <path d="M320 92 V54" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="320" cy="42" r="16" fill="#a85a00" stroke="#142b28" stroke-width="5"/>
+    <rect x="214" y="92" width="212" height="134" rx="34" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <circle cx="284.3" cy="146" r="8.4" fill="#142b28"/>
+    <circle cx="355.7" cy="146" r="8.4" fill="#142b28"/>
+    <path d="M299 171.2 Q320 190.1 341 171.2" fill="none" stroke="#142b28" stroke-width="6.300000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="259.1" cy="169.1" r="10.5" fill="#f3b9c0"/>
+    <circle cx="380.9" cy="169.1" r="10.5" fill="#f3b9c0"/>
+    </g>
+    <path d="M170 300 C110 330 92 400 108 470" fill="none" stroke="#142b28" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M470 300 C530 330 548 400 532 470" fill="none" stroke="#142b28" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="160" y="240" width="320" height="252" rx="36" fill="#ffffff" stroke="#142b28" stroke-width="6"/>
+    <g class="a-pop" style="--d:0.4s"><rect x="186" y="268" width="60" height="74" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+    <text x="216" y="298.52" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text>
+    <text x="216" y="328.28" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">42</text></g>
+    <g class="a-pop" style="--d:0.6s"><rect x="256" y="268" width="60" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="286" y="298.52" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text>
+    <text x="286" y="328.28" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">7</text></g>
+    <g class="a-pop" style="--d:0.8s"><rect x="326" y="268" width="60" height="74" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="356" y="298.52" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">C</text>
+    <text x="356" y="328.28" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text></g>
+    <g class="a-pop" style="--d:1.0s"><rect x="396" y="268" width="60" height="74" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+    <text x="426" y="298.52" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">Z</text>
+    <text x="426" y="328.28" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text></g>
+    <g class="a-pop" style="--d:1.20s"><rect x="190" y="366" width="260" height="12" rx="6" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="0"/></g>
+    <g class="a-pop" style="--d:1.32s"><rect x="190" y="384" width="260" height="12" rx="6" fill="#c6dcf3" stroke="#c6dcf3" stroke-width="0"/></g>
+    <g class="a-pop" style="--d:1.44s"><rect x="190" y="402" width="260" height="12" rx="6" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="0"/></g>
+    <g class="a-pop" style="--d:1.56s"><rect x="190" y="420" width="260" height="12" rx="6" fill="#f3dba8" stroke="#f3dba8" stroke-width="0"/></g>
+    <g class="a-pop" style="--d:1.68s"><rect x="190" y="438" width="260" height="12" rx="6" fill="#bfe0d3" stroke="#bfe0d3" stroke-width="0"/></g>
+    <g class="a-pop" style="--d:1.80s"><rect x="190" y="456" width="260" height="12" rx="6" fill="#dccff2" stroke="#dccff2" stroke-width="0"/></g>
+    <rect x="20" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="57.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <rect x="95" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="132.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="170" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="207.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="245" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="282.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <rect x="320" y="500" width="75" height="75" rx="6" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/>
+    <text x="357.5" y="551" font-size="41" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="395" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="432.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="470" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="507.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <rect x="545" y="500" width="75" height="75" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="582.5" y="551" font-size="41" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <circle cx="108" cy="488" r="26" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <circle cx="532" cy="488" r="26" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>LLM 會寫程式，那 Transformer 能執行程式嗎？</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 336" role="img" aria-label="程式和狀態送進 Transformer，輸出下一個狀態，再送回去">
+        <rect x="0" y="20" width="330" height="100" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="80.5" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="650">程式（ROM）</text>
+        <rect x="0" y="170" width="330" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="165" y="212.44" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">狀態：暫存器、</text>
+        <text x="165" y="247.16" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">旗標、記憶體</text>
+        <path d="M336 70 L541.3 112.9" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="556.0,116.0 539.6,121.3 543.1,104.5" fill="#56716a"/>
+        <path d="M336 220 L541.3 177.1" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="556.0,174.0 543.1,185.5 539.6,168.7" fill="#56716a"/>
+        <rect x="560" y="60" width="500" height="170" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="810" y="135.28" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650">Transformer</text>
+        <text x="810" y="179.92" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650">一次 forward pass</text>
+        <path d="M1066 145 L1281.0 145.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1296.0,145.0 1281.0,153.6 1281.0,136.4" fill="#56716a"/>
+        <rect x="1300" y="80" width="386" height="130" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1493" y="136.9" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650">執行完一個指令</text>
+        <text x="1493" y="174.1" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650">之後的狀態</text>
+        <path d="M1493 216 V310 H165 V292" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+        <polygon points="165,274 156,294 174,294" fill="#a85a00"/>
+        <text x="830" y="298" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">送回去，執行下一個指令</text>
+      </svg>
+    </figure>
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>A1 · 一顆迷你 8 位元 CPU</h4><p>先手工設計權重，再和訓練好的模型比較。</p><p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A1-Neural-CPU.ipynb">GitHub 上的 notebook</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A1-Neural-CPU.ipynb">在 Colab 開啟</a></p></div>
+      <div class="card violet"><h4>A2 · 任何小型圖靈機</h4><p>要執行哪一台機器，也是輸入的一部分。</p><p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A2-Transformer-Turing-Machine.ipynb">GitHub 上的 notebook</a> · <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A2-Transformer-Turing-Machine.ipynb">在 Colab 開啟</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>TinyCPU</h1>
+  <p class="sub">4 個暫存器、2 個旗標、8 bytes 記憶體、17 個指令</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A1-Neural-CPU.ipynb">A1-Neural-CPU.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M170 130 V90 M170 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M230 130 V90 M230 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M290 130 V90 M290 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M350 130 V90 M350 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M410 130 V90 M410 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M470 130 V90 M470 510 V550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 170 H90 M510 170 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 230 H90 M510 230 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 290 H90 M510 290 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 350 H90 M510 350 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 410 H90 M510 410 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 470 H90 M510 470 H550" fill="none" stroke="#a85a00" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="130" y="130" width="380" height="380" rx="44" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <rect x="176" y="176" width="288" height="130" rx="26" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <circle cx="282.6" cy="226" r="8.8" fill="#142b28"/>
+    <circle cx="357.4" cy="226" r="8.8" fill="#142b28"/>
+    <path d="M298 252.4 Q320 272.2 342 252.4" fill="none" stroke="#142b28" stroke-width="6.6000000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="256.2" cy="250.2" r="11.0" fill="#f3b9c0"/>
+    <circle cx="383.8" cy="250.2" r="11.0" fill="#f3b9c0"/>
+    <g class="a-pop" style="--d:0.40s"><rect x="176" y="336" width="63" height="76" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="207.5" y="385.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A</text></g>
+    <g class="a-pop" style="--d:0.55s"><rect x="251" y="336" width="63" height="76" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="282.5" y="385.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B</text></g>
+    <g class="a-pop" style="--d:0.70s"><rect x="326" y="336" width="63" height="76" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="357.5" y="385.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">C</text></g>
+    <g class="a-pop" style="--d:0.85s"><rect x="401" y="336" width="63" height="76" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+    <text x="432.5" y="385.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">D</text></g>
+    <rect x="176" y="440" width="29" height="34" rx="6" fill="#fff7e6" stroke="#142b28" stroke-width="4"/>
+    <rect x="213" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="250" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="287" y="440" width="29" height="34" rx="6" fill="#fff7e6" stroke="#142b28" stroke-width="4"/>
+    <rect x="324" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="361" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="398" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="435" y="440" width="29" height="34" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">TinyCPU</p>
+  <h2>一頁就畫得完的整台機器</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 526" role="img" aria-label="TinyCPU 的各個部分">
+        <text x="0" y="30" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700">ROM，16 個指令</text>
+        <rect x="0" y="52" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="82.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0  MVI A,0</text>
+        <rect x="0" y="104" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="134.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1  MVI B,7</text>
+        <rect x="0" y="156" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="186.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">2  MVI C,6</text>
+        <rect x="0" y="208" width="330" height="44" rx="8" fill="#6a45b0" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="238.4" font-size="24" fill="#ffffff" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">3  ADD B</text>
+        <rect x="0" y="260" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="290.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">4  DEC C</text>
+        <rect x="0" y="312" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="342.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">5  JNZ 3</text>
+        <rect x="0" y="364" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="394.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">6  ST [0],A</text>
+        <rect x="0" y="416" width="330" height="44" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="165" y="446.4" font-size="24" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">7  HALT</text>
+        <text x="165" y="496" font-size="24" fill="#56716a" text-anchor="middle" font-weight="500">……最多到 15</text>
+        <rect x="480" y="190" width="190" height="120" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="575" y="241.9" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">PC</text>
+        <text x="575" y="279.1" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">0 到 15</text>
+        <path d="M474 238 L357.0 231.0" fill="none" stroke="#087d66" stroke-width="5"/><polygon points="340.0,230.0 357.5,221.5 356.4,240.5" fill="#087d66"/>
+        <text x="790" y="30" font-size="28" fill="#1d5fae" text-anchor="start" font-weight="700">暫存器，每個 8 bits</text>
+        <rect x="790" y="52" width="206" height="120" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="893" y="103.36" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">A</text>
+        <text x="893" y="143.04" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">0 到 255</text>
+        <rect x="1016" y="52" width="206" height="120" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1119" y="103.36" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">B</text>
+        <text x="1119" y="143.04" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">0 到 255</text>
+        <rect x="1242" y="52" width="206" height="120" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1345" y="103.36" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">C</text>
+        <text x="1345" y="143.04" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">0 到 255</text>
+        <rect x="1468" y="52" width="206" height="120" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1571" y="103.36" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">D</text>
+        <text x="1571" y="143.04" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">0 到 255</text>
+        <text x="790" y="236" font-size="28" fill="#a85a00" text-anchor="start" font-weight="700">旗標</text>
+        <rect x="790" y="256" width="420" height="96" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1000" y="313.8" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">Z：結果是 0</text>
+        <rect x="1242" y="256" width="430" height="96" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1457" y="313.8" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="650">CF：進位或借位</text>
+        <text x="790" y="418" font-size="28" fill="#56716a" text-anchor="start" font-weight="700">資料記憶體，8 bytes</text>
+        <rect x="790" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="841" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M0</text>
+        <rect x="901" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="952" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M1</text>
+        <rect x="1012" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1063" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M2</text>
+        <rect x="1123" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1174" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M3</text>
+        <rect x="1234" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1285" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M4</text>
+        <rect x="1345" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1396" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M5</text>
+        <rect x="1456" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1507" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M6</text>
+        <rect x="1567" y="438" width="102" height="70" rx="10" fill="#f6f9f8" stroke="#142b28" stroke-width="3"/>
+        <text x="1618" y="482.8" font-size="28" fill="#142b28" text-anchor="middle" font-weight="650">M7</text>
+      </svg>
+    </figure>
+    <p class="center">狀態：<em>15 個數字</em>，<code>[PC, A, B, C, D, Z, CF, M0 … M7]</code>。指令：<code>[op, x, y, n]</code>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">TinyCPU</p>
+  <h2>17 個指令，Z80 風格</h2>
+  <div class="body">
+    <div class="cols" style="gap:48px">
+      <table class="tight">
+        <tr><th>指令</th><th>動作</th></tr>
+        <tr><td><code>NOP</code></td><td>什麼都不做</td></tr>
+        <tr><td><code>MOV x,y</code></td><td>x = y</td></tr>
+        <tr><td><code>MVI x,n</code></td><td>x = n</td></tr>
+        <tr><td><code>ADD y</code></td><td>A = A + y，更新 Z、CF</td></tr>
+        <tr><td><code>SUB y</code></td><td>A = A − y，更新 Z、CF</td></tr>
+        <tr><td><code>INC x</code> <code>DEC x</code></td><td>x ± 1，更新 Z</td></tr>
+      </table>
+      <table class="tight">
+        <tr><th>指令</th><th>動作</th></tr>
+        <tr><td><code>AND y</code> <code>OR y</code> <code>XOR y</code></td><td>A = A op y，更新 Z，CF = 0</td></tr>
+        <tr><td><code>LD x,[n]</code></td><td>x = M[n]</td></tr>
+        <tr><td><code>ST [n],x</code></td><td>M[n] = x</td></tr>
+        <tr><td><code>JP n</code></td><td>跳到 n</td></tr>
+        <tr><td><code>JZ</code> <code>JNZ</code> <code>JC n</code></td><td>條件跳躍</td></tr>
+        <tr><td><code>HALT</code></td><td>停止，狀態不再變</td></tr>
+      </table>
+    </div>
+    <p class="muted">x 和 y 是暫存器，n 是 8 位元的數字。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">TinyCPU</p>
+  <h2>6 × 7，小電腦是這樣算的</h2>
+  <div class="body fill">
+    <canvas data-demo="tinycpu" width="1690" height="590"></canvas>
+    <p class="center">加 7、倒數、跳回去。執行 22 個指令之後，<em>M0 = 42</em>。點一下可以重跑。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">TinyCPU</p>
+  <h2>每個指令都分三個階段</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card violet stack"><h3>Fetch 擷取</h3><p>用 PC 從程式裡找到指令。</p><p class="muted">就是查表，正好是 attention 擅長的事。</p></div>
+      <div class="card blue stack"><h3>Decode 解碼</h3><p>哪個運算？哪個暫存器？哪個數字？</p><p class="muted">一大堆「是不是這一個」的小問題。</p></div>
+      <div class="card amber stack"><h3>Execute 執行</h3><p>8 位元加減法和進位、邏輯運算、記憶體、跳躍。</p><p class="muted">都是整數的函數，一點都不能錯。</p></div>
+    </div>
+    <div class="callout">用 PyTorch 寫的標準模擬器 <code>cpu_step(prog, s)</code>，任何程式和狀態都能給出正確答案。我們拿它來對答案。</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>手工設計權重</h1>
+  <p class="sub">不訓練：每個神經元做什麼，由我們決定</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A1-Neural-CPU.ipynb">A1-Neural-CPU.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="60" y="400" width="520" height="150" rx="26" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <circle cx="120" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <circle cx="200" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <circle cx="280" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <circle cx="360" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <circle cx="440" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <circle cx="520" cy="475" r="24" fill="#ffffff" stroke="#087d66" stroke-width="6"/>
+    <path d="M144 475 h32" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M224 475 h32" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M304 475 h32" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M384 475 h32" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M464 475 h32" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="200" cy="190" r="92" fill="#ffffff" stroke="#142b28" stroke-width="6"/>
+    <circle cx="168" cy="186" r="30" fill="#edf4fc" stroke="#142b28" stroke-width="6"/>
+    <circle cx="232" cy="186" r="30" fill="#edf4fc" stroke="#142b28" stroke-width="6"/>
+    <path d="M198 186 h4" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="172" cy="190" r="8" fill="#142b28"/>
+    <circle cx="236" cy="190" r="8" fill="#142b28"/>
+    <path d="M180 240 Q200 254 220 240" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M106 180 C100 90 160 66 212 78 C268 72 306 110 294 180 C276 150 262 134 238 132 C200 140 150 134 106 180 Z" fill="#142b28" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M124 400 Q124 296 200 296 Q276 296 276 400" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="a-bob">
+    <path d="M250 330 C310 330 370 290 424 226" fill="none" stroke="#142b28" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M250 330 C310 330 370 290 424 226" fill="none" stroke="#087d66" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M436 226 L448 312 M452 220 L474 312" fill="none" stroke="#142b28" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="460" cy="330" r="24" fill="#fff7e6" stroke="#a85a00" stroke-width="7"/>
+    <circle cx="438" cy="212" r="28" fill="#ffffff" stroke="#142b28" stroke-width="6"/>
+    </g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">想法</p>
+  <h2>替每個維度取名字</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 426" role="img" aria-label="17 個 token，每個都是一個向量，各維度都有名字">
+        <text x="0" y="30" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700">16 個 ROM token，一個指令一個</text>
+        <rect x="0" y="50" width="80" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="40" y="91.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">0</text>
+        <rect x="92" y="50" width="80" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="132" y="91.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">1</text>
+        <rect x="184" y="50" width="80" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="224" y="91.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">2</text>
+        <rect x="276" y="50" width="80" height="64" rx="10" fill="#6a45b0" stroke="#6a45b0" stroke-width="3"/>
+        <text x="316" y="91.8" font-size="28" fill="#ffffff" text-anchor="middle" font-weight="650">3</text>
+        <rect x="368" y="50" width="80" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="408" y="91.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">…</text>
+        <rect x="460" y="50" width="80" height="64" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="500" y="91.8" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="650">15</text>
+        <text x="800" y="30" font-size="28" fill="#1d5fae" text-anchor="start" font-weight="700">1 個 state token</text>
+        <rect x="800" y="50" width="200" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="900" y="91.8" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">state</text>
+        <path d="M316 120 L316.0 171.0" fill="none" stroke="#6a45b0" stroke-width="4"/><polygon points="316.0,186.0 307.4,171.0 324.6,171.0" fill="#6a45b0"/>
+        <path d="M900 120 L900.0 171.0" fill="none" stroke="#1d5fae" stroke-width="4"/><polygon points="900.0,186.0 891.4,171.0 908.6,171.0" fill="#1d5fae"/>
+        <text x="0" y="224" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700">token 3 的內容</text>
+        <rect x="0" y="244" width="190" height="80" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="95" y="293.1" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">addr3 = 1</text>
+        <rect x="204" y="244" width="220" height="80" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="314" y="293.1" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">op_ADD = 1</text>
+        <rect x="438" y="244" width="120" height="80" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="498" y="293.1" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">y = B</text>
+        <rect x="572" y="244" width="110" height="80" rx="10" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="627" y="293.1" font-size="26" fill="#6a45b0" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">n = 0</text>
+        <text x="800" y="224" font-size="28" fill="#1d5fae" text-anchor="start" font-weight="700">state token 的內容</text>
+        <rect x="800" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="869" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">PC = 3</text>
+        <rect x="948" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1017" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A = 0</text>
+        <rect x="1096" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1165" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">B = 7</text>
+        <rect x="1244" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1313" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">C = 6</text>
+        <rect x="1392" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1461" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">Z = 0</text>
+        <rect x="1540" y="244" width="138" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1609" y="293.1" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">…</text>
+        <text x="845" y="400" font-size="30" fill="#56716a" text-anchor="middle" font-weight="500">「carry」、「result」這些草稿用的維度，一開始都是 0，一路上慢慢填進去。</text>
+      </svg>
+    </figure>
+    <div class="cols">
+      <div class="card violet"><h4>Attention</h4><p>在 token 之間搬資料</p></div>
+      <div class="card green"><h4>MLP：Linear、ReLU、Linear</h4><p>做計算，再把結果加到向量上</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">技巧 1</p>
+  <h2>一個神經元就是一個 AND 閘</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.1fr;gap:60px">
+      <div class="stack">
+        <p class="big">\[ \mathrm{ReLU}(a + b - 1) = a \wedge b \]</p>
+        <figure>
+          <svg viewBox="-3 -3 746 306" role="img" aria-label="一個神經元，輸入是 a 和 b，bias 是負一">
+        <rect x="0" y="30" width="110" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="55" y="84" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650">a</text>
+        <rect x="0" y="190" width="110" height="80" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="55" y="244" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="650">b</text>
+        <path d="M116 70 L315.6 127.8" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="330.0,132.0 313.2,136.1 318.0,119.6" fill="#56716a"/>
+        <path d="M116 230 L315.6 172.2" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="330.0,168.0 318.0,180.4 313.2,163.9" fill="#56716a"/>
+        <text x="222" y="78" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">× 1</text>
+        <text x="222" y="248" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">× 1</text>
+        <circle cx="400" cy="150" r="64" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/>
+        <text x="400" y="146" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">ReLU</text>
+        <text x="400" y="178" font-size="24" fill="#087d66" text-anchor="middle" font-weight="500">bias −1</text>
+        <path d="M470 150 L595.0 150.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="610.0,150.0 595.0,158.6 595.0,141.4" fill="#56716a"/>
+        <rect x="614" y="110" width="120" height="80" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="674" y="161.2" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="650">a ∧ b</text>
+      </svg>
+        </figure>
+      </div>
+      <table>
+        <tr><th class="r">a</th><th class="r">b</th><th class="r">a + b − 1</th><th class="r">ReLU 之後</th></tr>
+        <tr><td class="r">0</td><td class="r">0</td><td class="r">−1</td><td class="r"><b>0</b></td></tr><tr><td class="r">0</td><td class="r">1</td><td class="r">0</td><td class="r"><b>0</b></td></tr><tr><td class="r">1</td><td class="r">0</td><td class="r">0</td><td class="r"><b>0</b></td></tr><tr class="hl"><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r"><b>1</b></td></tr>
+      </table>
+    </div>
+    <p class="center">三個輸入的話：\(\mathrm{ReLU}(a + b + c - 2)\)。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">技巧 2</p>
+  <h2>閘門：數字放行，或是不放行</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:56px">
+      <canvas data-demo="gate" width="900" height="600"></canvas>
+      <div class="stack">
+        <p class="big">\[ \mathrm{ReLU}\big(v - 255\,(1 - c)\big) = c \cdot v \]</p>
+        <p>其中 \(0 \le v \le 255\)，開關 \(c \in \{0, 1\}\)。</p>
+        <div class="card green"><h4>讀取暫存器</h4><p>四個閘門：只有 \(x_r = 1\) 的那個會讓 R[r] 通過。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">技巧 3</p>
+  <h2>帽子：「u 是不是 5？」</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:50px">
+      <canvas data-demo="hat" width="980" height="640"></canvas>
+      <div class="stack">
+        <p>三個 ReLU，權重是 1、−2、1，加起來就是一頂帽子。</p>
+        <p class="big">\[ [u = k] \]</p>
+        <div class="callout">在 \(u = k\) 剛好是 1，在<em>其他整數</em>剛好是 0。</div>
+        <p class="muted">兩個整數之間是斜坡，不過 CPU 不會走到那裡。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">技巧 3</p>
+  <h2>把帽子加起來：任何整數函數都做得到</h2>
+  <div class="body fill">
+    <canvas data-demo="lut" width="1690" height="450"></canvas>
+    <p class="center">\[ f(u) = \sum_k f(k)\,[u = k] \]</p>
+    <p class="center">這裡是 \(f(u) = u \bmod 4\)。再加上第二個輸出「u 是不是 5 的倍數？」，總共 <em>18 個 ReLU 神經元</em>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">神經元寫成程式碼</p>
+  <h2>一個神經元就是 list 裡的一行</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.45fr 1fr">
+<pre class="s"><code class="language-python"># neuron = (input weights, bias, output weights)
+# weights are dicts {dimension name: weight}
+
+def and_(layer, a, b, out):          # ReLU(a + b - 1)
+    layer.append((plus(a, b), -1, out))
+
+def gate(layer, b, v, out, K=255):   # ReLU(v - K (1 - b))
+    layer.append((plus(v, {k: K * w for k, w in b.items()}),
+                  -K, out))
+
+# rx = R[x]: four gates, one per register
+for r in range(4):
+    gate(mlp2, {f"x{r}": 1}, {REGS[r]: 1}, {"rx": 1})</code></pre>
+      <div class="stack">
+        <div class="card blue"><h4>唸唸看</h4><p>「如果 <code>x0</code> 是 1，就把暫存器 <code>A</code> 的值加到 <code>rx</code>。」</p></div>
+        <div class="card green"><h4>先有名字，再編號</h4><p>最後把 list 變成權重矩陣的時候，每個名字才會拿到一個編號。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Attention</p>
+  <h2>Fetch：用 attention 精確查表</h2>
+  <div class="body fill">
+    <canvas data-demo="fetch" width="1690" height="620"></canvas>
+    <p class="center">Query 和 key 都是 one-hot，所以 \(q \cdot k\) 對一個 token 是 1，其他都是 0。放大 1000 倍之後，其他的只剩 \(e^{-1000}\)，在浮點數裡就是 0。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">程式</p>
+  <h2>六個 Transformer block</h2>
+  <div class="body">
+    <table>
+      <tr><th>Block</th><th>Attention</th><th>MLP</th></tr>
+      <tr><td><b>1</b></td><td class="muted">無</td><td>PC 轉成 one-hot（當 query），以及 (PC + 1) mod 16</td></tr>
+      <tr class="hl"><td><b>2</b></td><td><em>fetch</em>：從位址 PC 的 ROM token 複製 op、x、y、n</td><td>讀 R[x] 和 R[y]，選出目標暫存器，決定要不要跳</td></tr>
+      <tr><td><b>3</b></td><td class="muted">無</td><td>ALU：加、減、± 1、進位、零、A 和 y 的 bits、讀記憶體</td></tr>
+      <tr><td><b>4</b></td><td class="muted">無</td><td>用各個 bit 算 AND、OR、XOR</td></tr>
+      <tr><td><b>5</b></td><td class="muted">無</td><td>挑出目前這個指令的結果</td></tr>
+      <tr><td><b>6</b></td><td class="muted">無</td><td>寫回去：把（新 − 舊）加到 PC、暫存器、旗標、記憶體</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">程式</p>
+  <h2>跟著一個指令走：<code>ADD B</code>，A = 250，B = 10</h2>
+  <div class="body fill">
+    <figure>
+      <svg style="overflow:visible" viewBox="-3 -3 1696 496" role="img" aria-label="每個 block 寫進 state token 的值">
+        <g><rect x="0" y="60" width="236" height="420" rx="14" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="118" y="40" font-size="28" fill="#56716a" text-anchor="middle" font-weight="700">block 1</text>
+        <text x="22" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">pc_oh2 = 1</text>
+        <text x="22" y="158" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">pc_next = 3</text></g>
+        <g data-step="1"><rect x="256" y="60" width="280" height="420" rx="14" fill="#ffffff" stroke="#6a45b0" stroke-width="3"/><text x="396" y="40" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700">block 2</text>
+        <text x="278" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">op_ADD = 1</text>
+        <text x="278" y="158" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">rx = 250</text>
+        <text x="278" y="204" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">ry = 10</text>
+        <text x="278" y="250" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">dest0 = 1</text>
+        <text x="278" y="296" font-size="25" fill="#6a45b0" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">(dest0 是 A)</text></g>
+        <g data-step="2"><rect x="556" y="60" width="280" height="420" rx="14" fill="#ffffff" stroke="#1d5fae" stroke-width="3"/><text x="696" y="40" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">block 3</text>
+        <text x="578" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">add = 4</text>
+        <text x="578" y="158" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">carry = 1</text>
+        <text x="578" y="204" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">sub = 240</text>
+        <text x="578" y="250" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">inc = 251</text>
+        <text x="578" y="296" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">dec = 249</text>
+        <text x="578" y="342" font-size="25" fill="#1d5fae" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">A、y 的 bits</text></g>
+        <g data-step="2"><rect x="856" y="60" width="250" height="420" rx="14" fill="#ffffff" stroke="#1d5fae" stroke-width="3"/><text x="981" y="40" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">block 4</text>
+        <text x="878" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">and = 10</text>
+        <text x="878" y="158" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">or = 250</text>
+        <text x="878" y="204" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">xor = 240</text></g>
+        <g data-step="3"><rect x="1126" y="60" width="250" height="420" rx="14" fill="#ffffff" stroke="#087d66" stroke-width="3"/><text x="1251" y="40" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">block 5</text>
+        <text x="1148" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">result = 4</text>
+        <text x="1148" y="158" font-size="25" fill="#087d66" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">(ADD 的閘門</text>
+        <text x="1148" y="204" font-size="25" fill="#087d66" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;"> 是開的)</text></g>
+        <g data-step="4"><rect x="1396" y="60" width="290" height="420" rx="14" fill="#ffffff" stroke="#a85a00" stroke-width="3"/><text x="1541" y="40" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">block 6</text>
+        <text x="1418" y="112" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">A  += -246</text>
+        <text x="1418" y="158" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">CF += 1</text>
+        <text x="1418" y="204" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">PC += 1</text>
+        <text x="1418" y="250" font-size="25" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;"></text>
+        <text x="1418" y="296" font-size="25" fill="#a85a00" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">A = 4</text>
+        <text x="1418" y="342" font-size="25" fill="#a85a00" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">CF = 1</text>
+        <text x="1418" y="388" font-size="25" fill="#a85a00" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">PC = 3</text></g>
+      </svg>
+    </figure>
+    <div class="cols">
+      <div class="card blue"><p><b>全部都算。</b>Block 3 和 4 把所有運算都做完，不管用不用得到。</p></div>
+      <div class="card green"><p><b>只留一個。</b>250 + 10 = 260，用 8 bits 存就是 4，再加一個進位。</p></div>
+    </div>
+    <p class="src">這些數字是手工設計的模型執行時，從 state token 讀出來的。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">程式</p>
+  <h2>寫入，就是把差加上去</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:56px">
+      <figure>
+        <svg viewBox="-3 -3 906 396" role="img" aria-label="Residual connection：x 加上 block(x)">
+        <rect x="0" y="170" width="190" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="95" y="231.9" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">A = 250</text>
+        <path d="M196 220 H590" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M590 220 L619.0 220.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="636.0,220.0 619.0,229.5 619.0,210.5" fill="#56716a"/>
+        <path d="M260 220 V70 H330" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="330" y="20" width="260" height="100" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="460" y="81.2" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">MLP: −246</text>
+        <path d="M596 70 H670 V170" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="670,190 660,168 680,168" fill="#a85a00"/>
+        <circle cx="670" cy="220" r="30" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+        <path d="M670 204 V236 M654 220 H686" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M704 220 L743.0 220.0" fill="none" stroke="#56716a" stroke-width="5"/><polygon points="760.0,220.0 743.0,229.5 743.0,210.5" fill="#56716a"/>
+        <text x="824" y="232" font-size="34" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">A = 4</text>
+        <text x="425" y="282" font-size="26" fill="#56716a" text-anchor="middle" font-weight="500">舊的值一路帶著走</text>
+        <text x="430" y="360" font-size="38" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">x = x + MLP(x)</text>
+      </svg>
+      </figure>
+      <div class="stack">
+        <p>Block 只能往 residual stream 上<em>加</em>東西。想換掉一個值，就減掉舊的，再加上新的。</p>
+        <p class="muted">不是目標的暫存器就 + 0，維持原樣。</p>
+      </div>
+    </div>
+<pre class="s"><code class="language-python"># R[r] += result - R[r]
+gate(mlp6, {f"dest{r}": 1}, {"result": 1}, {REGS[r]: 1})
+gate(mlp6, {f"dest{r}": 1}, {REGS[r]: 1}, {REGS[r]: -1})</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">編譯</p>
+  <h2>把 list 變成普通的權重矩陣</h2>
+  <div class="body fill">
+    <figure><img src="img/block3-w1.png" alt="Block 3 第一個線性層裡不是零的權重" style="height:260px;object-fit:fill;border:2px solid var(--line);border-radius:12px"><figcaption>Block 3（ALU）的第一層，165 個維度 × 552 個神經元。點出來的是 583 個不是零的權重。</figcaption></figure>
+    <div class="cols center" style="--n:4;gap:26px">
+      <div class="card"><div class="num">165</div><p>個維度</p></div>
+      <div class="card"><div class="num blue">6</div><p>個 block，最寬的有 552 個神經元</p></div>
+      <div class="card"><div class="num violet" style="font-size:74px;line-height:1.35">319,704</div><p>個參數</p></div>
+      <div class="card amber"><div class="num amber">4,652</div><p>個不是零</p></div>
+    </div>
+    <p class="center">都是標準的 <code>nn.Linear</code>、<code>scaled_dot_product_attention</code> 和 residual connection，<br>沒有 LayerNorm。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">測試</p>
+  <h2>完全精確嗎？是的</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.25fr;gap:56px">
+      <div class="card green center"><div class="num" style="font-size:150px">100%</div><p>200,000 組隨機的程式和狀態，各執行一個指令，每種指令都測到了</p></div>
+      <table>
+        <tr><th>程式</th><th>結果</th><th>和模擬器比較</th></tr>
+        <tr><td>6 × 7</td><td><code>M0 = 42</code></td><td class="green">每一步都相同</td></tr>
+        <tr><td>Fibonacci</td><td><code>M1 = 89</code></td><td class="green">每一步都相同</td></tr>
+        <tr><td>1 + 2 + … + 20</td><td><code>M2 = 210</code></td><td class="green">每一步都相同</td></tr>
+        <tr><td>1,000 個隨機程式</td><td>各 2,000 步</td><td class="green">全部都沒走偏</td></tr>
+      </table>
+    </div>
+    <div class="callout">輸出都會四捨五入成整數，但本來就已經是整數。完全精確，所以<em>想跑多久就跑多久</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber">Q</span> 手工設計的電路有多脆弱？</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:60px">
+      <div class="stack">
+        <p><b>複製</b>一份手工設計的 CPU，每個權重都加上標準差 \(\sigma\) 的高斯雜訊，量量看單步的準確率：</p>
+        <p class="big center">\(\sigma = 10^{-6},\ 10^{-4},\ 10^{-3},\ 10^{-2},\ 10^{-1}\)</p>
+        <p>設計裡的哪個部分最先壞掉？</p>
+        <div class="card amber"><h4>提示</h4><p>想想閘門裡的 255，還有 attention 那個超大的倍率。</p></div>
+        <p class="src">參考解答：06-transformers/q_cpu_noise.py</p>
+      </div>
+      <figure>
+        <svg viewBox="-3 -3 566 566" role="img" aria-label="一座紙牌塔，一隻小蒼蠅正要停上去">
+        <path d="M60 520 L110 410 L160 520" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M190 520 L240 410 L290 520" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M320 520 L370 410 L420 520" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M125 396 L175 286 L225 396" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M255 396 L305 286 L355 396" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M190 272 L240 162 L290 272" fill="#eaf6f1" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M150 402 H410 M215 278 H345" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M30 526 H470" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="a-bob">
+        <ellipse cx="420" cy="96" rx="34" ry="22" fill="#142b28"/>
+        <ellipse cx="404" cy="68" rx="28" ry="15" fill="#edf4fc" stroke="#142b28" stroke-width="4" transform="rotate(24 404 68)"/>
+        <ellipse cx="440" cy="68" rx="28" ry="15" fill="#edf4fc" stroke="#142b28" stroke-width="4" transform="rotate(-24 440 68)"/>
+        <circle cx="450" cy="92" r="6" fill="#ffffff"/>
+        <path d="M372 118 C330 140 300 130 276 148" fill="none" stroke="#56716a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+        </g>
+        <text x="470" y="150" font-size="44" fill="#a85a00" text-anchor="middle" font-weight="700">σ</text>
+      </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>訓練出來的 Transformer CPU</h1>
+  <p class="sub">忘掉剛剛的設計，從例子學會同一顆 CPU</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A1-Neural-CPU.ipynb">A1-Neural-CPU.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="a-bob">
+    <path d="M200 118 V84" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="200" cy="74" r="13" fill="#a85a00" stroke="#142b28" stroke-width="5"/>
+    <rect x="110" y="118" width="180" height="130" rx="30" fill="#f4effc" stroke="#142b28" stroke-width="6"/>
+    <circle cx="169.4" cy="172" r="7.2" fill="#142b28"/>
+    <circle cx="230.6" cy="172" r="7.2" fill="#142b28"/>
+    <path d="M182 193.6 Q200 209.8 218 193.6" fill="none" stroke="#142b28" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="147.8" cy="191.8" r="9.0" fill="#f3b9c0"/>
+    <circle cx="252.2" cy="191.8" r="9.0" fill="#f3b9c0"/>
+    </g>
+    <rect x="130" y="262" width="140" height="150" rx="26" fill="#f4effc" stroke="#142b28" stroke-width="6"/>
+    <path d="M136 300 C90 330 90 372 118 396 M264 300 C312 308 330 290 352 262" fill="none" stroke="#142b28" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="40" y="412" width="560" height="26" rx="10" fill="#fff7e6" stroke="#142b28" stroke-width="5"/>
+    <path d="M90 440 V580 M550 440 V580" fill="none" stroke="#142b28" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="rotate(8 460 200)">
+    <rect x="350" y="110" width="220" height="170" rx="16" fill="#ffffff" stroke="#142b28" stroke-width="6"/>
+    <text x="460" y="180" font-size="40" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">250 + 10</text>
+    <text x="460" y="238" font-size="42" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">= ?</text>
+    </g>
+    <rect x="400" y="372" width="150" height="40" rx="8" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="394" y="358" width="150" height="40" rx="8" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="388" y="344" width="150" height="40" rx="8" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練資料</p>
+  <h2>練習題要多少有多少</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card blue stack"><h3>隨機狀態</h3><p>程式、暫存器、旗標都隨機。多放一些小數字、0 和 255，這樣才會常常遇到進位和零。</p><p class="mono small">A=43 B=0 C=11 D=104 …</p></div>
+      <div class="card green stack"><h3>像樣的程式</h3><p>從全部是 0 開始，ROM 剩下的位置補 <code>HALT</code>，先跑隨機的步數，再問下一步。</p><p class="mono small">A=21 B=7 C=3 D=0 …</p></div>
+    </div>
+    <figure>
+      <svg viewBox="-3 -3 1696 136" role="img" aria-label="訓練時兩種各一半">
+        <rect x="0" y="20" width="420" height="90" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="210" y="75.5" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="650">50% 隨機</text>
+        <rect x="440" y="20" width="420" height="90" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="650" y="75.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">50% 像樣的</text>
+        <path d="M870 65 L995.0 65.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1010.0,65.0 995.0,73.6 995.0,56.4" fill="#56716a"/>
+        <rect x="1014" y="20" width="320" height="90" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="1174" y="75.5" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="650">下一個狀態？</text>
+        <path d="M1340 65 L1425.0 65.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1440.0,65.0 1425.0,73.6 1425.0,56.4" fill="#56716a"/>
+        <rect x="1444" y="20" width="240" height="90" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1564" y="75.5" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="650">模擬器</text>
+      </svg>
+    </figure>
+    <p class="center">只有隨機狀態，就看不到真正的程式長什麼樣子。答案由模擬器提供。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">模型</p>
+  <h2>標準的 Transformer encoder，31 個 token</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 376" role="img" aria-label="16 個指令 token 和 15 個狀態 token 經過 6 層 encoder">
+        <rect x="0" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="50" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="100" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="150" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="200" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="250" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="300" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="350" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="400" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="450" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="500" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="550" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="600" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="650" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="700" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="750" y="20" width="42" height="80" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="850" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="906" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="962" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1018" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1074" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1130" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1186" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1242" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1298" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1354" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1410" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1466" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1522" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1578" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1634" y="20" width="48" height="80" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="396" y="140" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700">16 個指令 token</text>
+        <text x="1266" y="140" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">15 個狀態 token</text>
+        <path d="M845 120 L845.0 157.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="845.0,172.0 836.4,157.0 853.6,157.0" fill="#56716a"/>
+        <rect x="200" y="176" width="1290" height="78" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="845" y="225.5" font-size="30" fill="#087d66" text-anchor="middle" font-weight="650">6 層，256 維，8 個 head，每個 token 都看得到所有 token</text>
+        <path d="M1266 258 L1266.0 283.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="1266.0,298.0 1257.4,283.0 1274.6,283.0" fill="#56716a"/>
+        <rect x="850" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="906" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="962" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1018" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1074" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1130" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1186" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1242" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1298" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1354" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1410" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1466" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1522" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1578" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <rect x="1634" y="302" width="48" height="60" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="830" y="342" font-size="28" fill="#a85a00" text-anchor="end" font-weight="700">15 個新的值，一次全部輸出</text>
+      </svg>
+    </figure>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>數字用二進位</h4><p>一個 byte 就是 8 個 bit，輸入輸出都是。比起用 256 個符號，進位好學多了。</p></div>
+      <div class="card violet"><h4>位址 embedding</h4><p>讓 attention 可以用 PC 找到指令。</p></div>
+      <div class="card amber"><h4>大小</h4><p>大約 4.8M 個參數，訓練 15,000 步，每步 512 筆。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">比較</p>
+  <h2>非常高，還是不等於 100%</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.55fr 1fr;gap:50px">
+      <canvas data-demo="pk" width="1010" height="600"></canvas>
+      <div class="stack">
+        <p>一步答對的機率是 \(p\)，\(k\) 步全對的機率大約就是 \(p^k\)。</p>
+        <div class="card amber"><h4>p = 99.9%</h4><p>90% 的程式撐得過 100 步，撐得過 1,000 步的只有 37%。</p></div>
+        <div class="callout rose">電腦每秒執行幾百萬個指令，錯一個 bit 就可能讓程式當掉。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber">Q</span> 跑你自己寫的程式</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:60px">
+      <div class="stack">
+        <p>寫一個 TinyCPU 程式，例如</p>
+        <ul class="big"><li>\(2^7\)</li><li>兩個數字裡比較大的那個</li><li>100 除以 7 的商</li></ul>
+        <p>用 <code>compare(src, steps, name)</code> 分別在模擬器、手工設計的 CPU、訓練出來的 CPU 上跑。</p>
+        <p class="src">參考解答：06-transformers/q_cpu_program.py</p>
+      </div>
+      <figure>
+        <svg viewBox="-3 -3 726 476" role="img" aria-label="終端機裡有一個空的程式，還有三顆 CPU 等著跑">
+        <rect x="0" y="10" width="720" height="440" rx="24" fill="#ffffff" stroke="#142b28" stroke-width="6"/>
+        <rect x="0" y="10" width="720" height="60" rx="24" fill="#f6f9f8" stroke="#142b28" stroke-width="6"/>
+        <circle cx="36" cy="40" r="9" fill="#b3364a"/>
+        <circle cx="66" cy="40" r="9" fill="#a85a00"/>
+        <circle cx="96" cy="40" r="9" fill="#087d66"/>
+        <text x="34" y="130" font-size="30" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">    MVI A,...</text>
+        <text x="34" y="176" font-size="30" fill="#56716a" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">    ...</text>
+        <text x="34" y="222" font-size="30" fill="#142b28" text-anchor="start" font-weight="600" style="font-family:var(--mono);white-space:pre;">    HALT</text>
+        <text x="34" y="300" font-size="28" fill="#1d5fae" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">模擬器<tspan x="219">?</tspan></text>
+        <text x="34" y="350" font-size="28" fill="#087d66" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">手工設計<tspan x="219">?</tspan></text>
+        <text x="34" y="400" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">訓練<tspan x="219">?</tspan></text>
+        <rect class="a-fade" x="244" y="152" width="18" height="34" fill="#087d66"/>
+      </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber">Q</span> 如果模型只有 2 層呢？</h2>
+  <div class="body">
+    <p>訓練一個 2 層的模型。哪些指令最難學？為什麼？</p>
+    <figure>
+      <svg viewBox="-3 -3 1306 336" role="img" aria-label="二進位的 127 加 1，進位一路傳過七個 bit">
+        <text x="130" y="96" font-size="40" fill="#56716a" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">127</text>
+        <text x="130" y="176" font-size="40" fill="#56716a" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">+ 1</text>
+        <text x="130" y="286" font-size="40" fill="#087d66" text-anchor="end" font-weight="700" style="font-family:var(--mono);white-space:pre;">128</text>
+        <rect x="200" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="255" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="330" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="385" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="460" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="515" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="590" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="645" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="720" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="775" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="850" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="905" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="980" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1035" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="1110" y="50" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1165" y="94.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="200" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="255" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="330" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="385" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="460" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="515" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="590" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="645" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="720" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="775" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="850" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="905" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="980" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1035" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="1110" y="130" width="110" height="64" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1165" y="174.6" font-size="36" fill="#1d5fae" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <path d="M200 216 H1220" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="200" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="255" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="330" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="385" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="460" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="515" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="590" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="645" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="720" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="775" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="850" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="905" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="980" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1035" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="1110" y="240" width="110" height="64" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1165" y="284.6" font-size="36" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <g class="a-fade" style="--d:2.2s"><path d="M385 44 C365 8 275 8 260 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="255,48 251,28 270,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:1.9s"><path d="M515 44 C495 8 405 8 390 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="385,48 381,28 400,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:1.6s"><path d="M645 44 C625 8 535 8 520 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="515,48 511,28 530,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:1.3s"><path d="M775 44 C755 8 665 8 650 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="645,48 641,28 660,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:1.0s"><path d="M905 44 C885 8 795 8 780 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="775,48 771,28 790,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:0.7s"><path d="M1035 44 C1015 8 925 8 910 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="905,48 901,28 920,33" fill="#a85a00"/></g>
+        <g class="a-fade" style="--d:0.4s"><path d="M1165 44 C1145 8 1055 8 1040 36" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="1035,48 1031,28 1050,33" fill="#a85a00"/></g>
+      </svg>
+    </figure>
+    <div class="card amber"><h4>提示</h4><p>8 位元加法的進位，有時候要從 bit 0 一路傳到 bit 7。</p></div>
+    <p class="src">參考解答：06-transformers/q_cpu_small_model.py</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">速度</p>
+  <h2>跑得動 8 位元遊戲機嗎？</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="-3 -3 1696 256" role="img" aria-label="每秒執行的指令數">
+        <text x="420" y="64" font-size="28" fill="#142b28" text-anchor="end" font-weight="650">NES（6502，1.79 MHz）</text>
+        <rect x="440" y="26" width="1000" height="62" rx="10" fill="#087d66" stroke="#087d66" stroke-width="0"/>
+        <text x="1460" y="70" font-size="34" fill="#087d66" text-anchor="start" font-weight="700">511,000 / s</text>
+        <text x="420" y="174" font-size="28" fill="#142b28" text-anchor="end" font-weight="650">手工設計的 Transformer CPU</text>
+        <rect x="440" y="136" width="4" height="62" rx="2" fill="#a85a00" stroke="#a85a00" stroke-width="0"/>
+        <text x="464" y="180" font-size="34" fill="#a85a00" text-anchor="start" font-weight="700">大約 1,800 / s</text>
+      </svg>
+      <figcaption>NES：平均每個指令 3.5 個時脈週期。Transformer：一顆 TinyCPU，用雲端 CPU 的兩個 thread 跑。</figcaption>
+    </figure>
+    <div class="cols" style="--n:3">
+      <div class="card"><h4>一格畫面</h4><p>1/60 秒約 8,500 個指令。</p></div>
+      <div class="card amber"><h4>照這個速度</h4><p>一格畫面要將近 5 秒，還沒算繪圖。</p></div>
+      <div class="card blue"><h4>平行執行</h4><p>一張 GPU 可以同時跑幾千顆，但單獨一顆還是慢。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">比較</p>
+  <h2>手工設計，還是訓練？</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>手工設計</th><th>訓練</th></tr>
+      <tr><td><b>怎麼來的</b></td><td>有人把每個神經元都想清楚</td><td>用隨機例子做梯度下降</td></tr>
+      <tr><td><b>單步</b></td><td class="green">完全精確</td><td>非常高，但不是 100%</td></tr>
+      <tr><td><b>很長的程式</b></td><td class="green">一個錯都沒有</td><td>錯誤會累積，\(p^k\)</td></tr>
+      <tr><td><b>參數</b></td><td>320K，只有 4.7K 不是零</td><td>4.8M，全部都用到</td></tr>
+      <tr><td><b>權重有雜訊</b></td><td>脆弱</td><td class="green">變差得比較慢</td></tr>
+      <tr><td><b>加一個新指令</b></td><td>設計新的電路</td><td class="green">產生資料，重新訓練</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">再做大一點</p>
+  <h2>Z80、6502，還是整台遊戲機？</h2>
+  <div class="body">
+    <table class="tight">
+      <tr><th></th><th>TinyCPU</th><th>Z80 / 6502</th><th>NES / Apple II</th></tr>
+      <tr><td><b>暫存器</b></td><td>4 個 8-bit</td><td>7 到 14 個，有些是 16-bit</td><td>A、X、Y、SP、P、PC</td></tr>
+      <tr><td><b>記憶體</b></td><td>8 bytes + 16 個指令</td><td>64 KB 位址空間</td><td>RAM、卡匣、顯示</td></tr>
+      <tr><td><b>指令</b></td><td>17</td><td>大約 700 / 151 個</td><td>還有繪圖、聲音、時序</td></tr>
+    </table>
+    <div class="cols">
+      <div class="card green"><h4>手工設計</h4><p>原則上做得到：記憶體當成 token，用 bit 做 16 位元運算，一個指令一個電路。卡在<b>速度</b>。</p></div>
+      <div class="card violet"><h4>訓練</h4><p>單步學得會。卡在長時間執行還要<b>完全精確</b>。</p></div>
+    </div>
+    <p class="muted small">GameNGen（DOOM，2024）和 Oasis（Minecraft，2024）這類 world model 是在模仿畫面，並沒有執行遊戲的程式。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>這個 Transformer 是圖靈機</h1>
+  <p class="sub">最簡單的電腦，而且哪一台都行</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A2-Transformer-Turing-Machine.ipynb">A2-Transformer-Turing-Machine.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="-40" y="400" width="120" height="120" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="20" y="481.6" font-size="66" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <rect x="80" y="400" width="120" height="120" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="140" y="481.6" font-size="66" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="200" y="400" width="120" height="120" rx="6" fill="#fff7e6" stroke="#a85a00" stroke-width="5"/>
+    <text x="260" y="481.6" font-size="66" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="320" y="400" width="120" height="120" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="380" y="481.6" font-size="66" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <rect x="440" y="400" width="120" height="120" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="500" y="481.6" font-size="66" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+    <rect x="560" y="400" width="120" height="120" rx="6" fill="#ffffff" stroke="#142b28" stroke-width="5"/>
+    <text x="620" y="481.6" font-size="66" fill="#142b28" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+    <g class="a-bob">
+    <rect x="190" y="170" width="220" height="170" rx="30" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <circle cx="262.6" cy="232" r="8.8" fill="#142b28"/>
+    <circle cx="337.4" cy="232" r="8.8" fill="#142b28"/>
+    <path d="M278 258.4 Q300 278.2 322 258.4" fill="none" stroke="#142b28" stroke-width="6.6000000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="236.2" cy="256.2" r="11.0" fill="#f3b9c0"/>
+    <circle cx="363.8" cy="256.2" r="11.0" fill="#f3b9c0"/>
+    <path d="M270 340 H330 L300 388 Z" fill="#087d66" stroke="#142b28" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M300 170 V130" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="240" y="56" width="120" height="74" rx="16" fill="#fff7e6" stroke="#142b28" stroke-width="5"/>
+    <text x="300" y="108" font-size="44" fill="#a85a00" text-anchor="middle" font-weight="750">A</text>
+    </g>
+    <path d="M60 560 H190 M60 560 l26 -18 M60 560 l26 18 M580 560 H450 M580 560 l-26 -18 M580 560 l-26 18" fill="none" stroke="#56716a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">圖靈機</p>
+  <h2>紙帶、讀寫頭、狀態、規則表</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 336" role="img" aria-label="紙帶、讀寫頭和規則表">
+        <rect x="0" y="30" width="90" height="90" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="45" y="91.8" font-size="48" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <rect x="96" y="30" width="90" height="90" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="141" y="91.8" font-size="48" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <rect x="192" y="30" width="90" height="90" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="237" y="91.8" font-size="48" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="288" y="30" width="90" height="90" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="333" y="91.8" font-size="48" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="384" y="30" width="90" height="90" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="429" y="91.8" font-size="48" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="480" y="30" width="90" height="90" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="525" y="91.8" font-size="48" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="576" y="30" width="90" height="90" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="621" y="91.8" font-size="48" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <rect x="672" y="30" width="90" height="90" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="717" y="91.8" font-size="48" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <rect x="768" y="30" width="90" height="90" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="813" y="91.8" font-size="48" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <polygon points="525,128 505,154 545,154" fill="#087d66"/>
+        <rect x="470" y="152" width="110" height="84" rx="16" fill="#087d66" stroke="#087d66" stroke-width="3"/>
+        <text x="525" y="210.1" font-size="46" fill="#ffffff" text-anchor="middle" font-weight="650">A</text>
+        <text x="525" y="276" font-size="28" fill="#087d66" text-anchor="middle" font-weight="650">讀寫頭，狀態 A</text>
+        <text x="130" y="190" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="650">紙帶，沒有盡頭</text>
+        <text x="980" y="34" font-size="28" fill="#6a45b0" text-anchor="start" font-weight="700">規則表：該做什麼</text>
+        <text x="980" y="86" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">狀態，讀到</text>
+        <text x="1210" y="86" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">寫入</text>
+        <text x="1340" y="86" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">移動</text>
+        <text x="1480" y="86" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">下一個狀態</text>
+        <path d="M980 104 H1690" fill="none" stroke="#6a45b0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="980" y="154" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">A 1</text>
+        <text x="1230" y="154" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">0</text>
+        <text x="1360" y="154" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">L</text>
+        <text x="1520" y="154" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">A</text>
+        <text x="980" y="212" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">A 0</text>
+        <text x="1230" y="212" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <text x="1360" y="212" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">S</text>
+        <text x="1520" y="212" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">H</text>
+        <text x="980" y="270" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">A _</text>
+        <text x="1230" y="270" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">1</text>
+        <text x="1360" y="270" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">S</text>
+        <text x="1520" y="270" font-size="38" fill="#142b28" text-anchor="start" font-weight="700" style="font-family:var(--mono);white-space:pre;">H</text>
+      </svg>
+    </figure>
+    <div class="cols" style="--n:3">
+      <div class="card"><h4>一步</h4><p>讀、查表、寫、移動、換狀態。一直重複，直到停機狀態 <b>H</b>。</p></div>
+      <div class="card"><h4>Alan Turing，1936</h4><p>任何電腦算得出來的，它都算得出來：這就是 Church–Turing thesis。</p></div>
+      <div class="card"><h4>記號</h4><p><code>_</code> 是空白。L、S、R：往左、不動、往右。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">圖靈機</p>
+  <h2>三條規則，完成加 1</h2>
+  <div class="body fill">
+    <canvas data-demo="inc" width="1690" height="400"></canvas>
+    <div class="cols" style="--n:3">
+      <div class="card blue"><h4><code>A1 → 0LA</code></h4><p>1 加進位是 0，再往左進位。</p></div>
+      <div class="card green"><h4><code>A0 → 1SH</code></h4><p>0 加上進位變 1，完成。</p></div>
+      <div class="card amber"><h4><code>A_ → 1SH</code></h4><p>超過最高位：補 1，完成。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">圖靈機</p>
+  <h2>程式就是資料</h2>
+  <div class="body">
+    <p class="statement">通用圖靈機從輸入讀進<span class="green">另一台機器</span>的規則表，然後就變成那台機器。</p>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>我們的 Transformer</h4><p>權重固定，規則表當成 token 輸入。</p></div>
+      <div class="card blue"><h4>內儲程式</h4><p>每一台能載入軟體的電腦，背後都是這個想法。</p></div>
+      <div class="card amber"><h4>它的容量</h4><p>6 個狀態、3 個符號（<code>_ 0 1</code>）、32 格紙帶。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">設計</p>
+  <h2>51 個 token 就裝得下全部</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="-3 -3 1696 306" role="img" aria-label="18 個規則表 token、1 個讀寫頭 token、32 個紙帶 token">
+        <rect x="0" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="50" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="100" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="150" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="200" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="250" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="300" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="350" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="400" y="20" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="0" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="50" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="100" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="150" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="200" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="250" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="300" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="350" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="400" y="84" width="44" height="56" rx="8" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <rect x="530" y="20" width="130" height="120" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="595" y="91.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="650">讀寫頭</text>
+        <rect x="740" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="799" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="858" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="917" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="976" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1035" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1094" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1153" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1212" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1271" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1330" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1389" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1448" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1507" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1566" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1625" y="20" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="740" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="799" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="858" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="917" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="976" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1035" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1094" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1153" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1212" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1271" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1330" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1389" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1448" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1507" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1566" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="1625" y="84" width="52" height="56" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="222" y="190" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700">18 個規則表 token</text>
+        <text x="595" y="190" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">1 個讀寫頭 token</text>
+        <text x="1210" y="190" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">32 個紙帶 token</text>
+        <text x="222" y="240" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">6 個狀態 × 3 個符號</text>
+        <text x="1210" y="240" font-size="25" fill="#56716a" text-anchor="middle" font-weight="500">一格一個</text>
+      </svg>
+    </figure>
+    <table>
+      <tr><th>Token</th><th>向量裡放什麼，每個數字都是 0 或 1</th></tr>
+      <tr><td class="violet"><b>規則表</b></td><td>自己的（狀態, 符號）、要寫什麼、往哪裡移動、下一個狀態</td></tr>
+      <tr><td class="green"><b>讀寫頭</b></td><td>目前的狀態和讀寫頭的位置，都是 one-hot</td></tr>
+      <tr><td class="blue"><b>紙帶</b></td><td>自己的位置和符號，都是 one-hot</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">設計</p>
+  <h2>圖靈機走一步，用三個 block</h2>
+  <div class="body fill">
+    <canvas data-demo="tmstep" width="1690" height="690"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">設計</p>
+  <h2>寫入和移動，只靠 AND 閘</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:44px">
+<pre class="s"><code class="language-python" style="font-size:25px"># tape cell i: replace the symbol if the head is here
+and3(mlp3, tpos[i], hp[i], hw[s],  {sym[s]: +1})
+and3(mlp3, tpos[i], hp[i], sym[s], {sym[s]: -1})
+
+# head token: shift the one-hot position
+and3(mlp3, is_head, stay,  hpos[i],   {hpos[i]: +1})
+and3(mlp3, is_head, right, hpos[i-1], {hpos[i]: +1})
+and3(mlp3, is_head, left,  hpos[i+1], {hpos[i]: +1})
+and_(mlp3, is_head, hpos[i],          {hpos[i]: -1})</code></pre>
+      <figure>
+        <svg viewBox="-3 -3 726 366" role="img" aria-label="One-hot 的位置往左移一格">
+        <text x="0" y="34" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">舊位置</text>
+        <rect x="0" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="40" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="88" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="128" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="176" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="216" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="264" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="304" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="352" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="392" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="440" y="50" width="80" height="70" rx="10" fill="#087d66" stroke="#087d66" stroke-width="3"/>
+        <text x="480" y="96.9" font-size="34" fill="#ffffff" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="528" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="568" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="616" y="50" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="656" y="96.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <g class="a-fade" style="--d:0.5s"><path d="M480 128 L412.6 203.8" fill="none" stroke="#a85a00" stroke-width="6"/><polygon points="400.0,218.0 404.8,196.9 420.4,210.7" fill="#a85a00"/></g>
+        <text x="560" y="186" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">move = L</text>
+        <rect x="0" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="40" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="88" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="128" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="176" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="216" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="264" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="304" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="352" y="226" width="80" height="70" rx="10" fill="#087d66" stroke="#087d66" stroke-width="3"/>
+        <text x="392" y="272.9" font-size="34" fill="#ffffff" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="440" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="480" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="528" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="568" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="616" y="226" width="80" height="70" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="656" y="272.9" font-size="34" fill="#9db0aa" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <text x="0" y="340" font-size="26" fill="#56716a" text-anchor="start" font-weight="600">新位置</text>
+      </svg>
+      </figure>
+    </div>
+    <div class="callout">MLP 會先讀完所有輸入，才把輸出加上去。所以「先寫，再移動」自然就成立了。</div>
+    <p class="src">寫法比 notebook 精簡。在紙帶兩端，讀寫頭會停在原地。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">設計</p>
+  <h2>繞圈圈的 Transformer</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:56px">
+      <figure>
+        <svg viewBox="-3 -3 766 526" role="img" aria-label="三個 block 繞成一圈">
+        <rect x="180" y="20" width="400" height="84" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="380" y="73.2" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="650">1 · 讀</text>
+        <rect x="180" y="130" width="400" height="84" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <text x="380" y="183.2" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="650">2 · 查表</text>
+        <rect x="180" y="240" width="400" height="84" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="380" y="293.2" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="650">3 · 廣播、更新</text>
+        <path d="M380 106 L380.0 113.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="380.0,128.0 371.4,113.0 388.6,113.0" fill="#56716a"/>
+        <path d="M380 216 L380.0 223.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="380.0,238.0 371.4,223.0 388.6,223.0" fill="#56716a"/>
+        <path d="M380 326 L380.0 331.0" fill="none" stroke="#56716a" stroke-width="4"/><polygon points="380.0,346.0 371.4,331.0 388.6,331.0" fill="#56716a"/>
+        <rect x="180" y="350" width="400" height="84" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="380" y="403.2" font-size="32" fill="#087d66" text-anchor="middle" font-weight="650">清掉草稿</text>
+        <path d="M586 392 H680 V62 H604" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="586,62 608,52 608,72" fill="#087d66"/>
+        <text transform="rotate(90 706 240)" x="706" y="240" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">下一步</text>
+        <text x="380" y="494" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">跑一圈 = 走一步</text>
+      </svg>
+      </figure>
+      <div class="stack">
+        <p>深度靠的是<em>重複</em>，不是更多層。</p>
+        <table>
+          <tr><td>維度</td><td class="r"><b>174</b></td><td class="muted">機器用 106，草稿用 68</td></tr>
+          <tr><td>神經元</td><td class="r"><b>350</b></td><td class="muted">block 1：18，block 3：332</td></tr>
+          <tr><td>參數</td><td class="r"><b>157,298</b></td><td class="muted">1,890 個不是零</td></tr>
+        </table>
+        <div class="card green"><h4>一樣完全精確</h4><p>300 台隨機的機器，各走 50 步，整個狀態都檢查：15,000 步，<b>0 個錯誤</b>。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">真正的機器</p>
+  <h2>Busy beaver 忙碌海狸：表很小，跑很久</h2>
+  <div class="body fill">
+    <canvas data-demo="bb4" width="1690" height="600"></canvas>
+    <p class="center">4 個狀態、2 個符號、從空白紙帶開始而且會停的機器裡，跑得最久的就是它：<em>107 步、13 個 1</em>（Brady, 1983）。我們的 Transformer 權重不變，只換規則表，就能跑出一樣的結果。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">真正的機器</p>
+  <h2>永遠不會停的機器</h2>
+  <div class="body fill">
+    <canvas data-demo="counter" width="1690" height="590"></canvas>
+    <p class="center">狀態 A 負責加 1，狀態 B 走回最右邊，永遠重複。走了 400 步，數到 102。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">練習</p>
+  <h2><span class="tag amber">Q</span> 寫一台你自己的機器</h2>
+  <div class="body">
+    <p class="big">一進位加法：3 + 2 = 5。比較模擬器和 Transformer。</p>
+    <figure>
+      <svg viewBox="-3 -3 1306 256" role="img" aria-label="111_11 變成 11111">
+        <rect x="0" y="20" width="84" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="42" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="92" y="20" width="84" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="134" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="184" y="20" width="84" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="226" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="276" y="20" width="84" height="84" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="318" y="78.1" font-size="46" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <rect x="368" y="20" width="84" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="410" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="460" y="20" width="84" height="84" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="502" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <text x="272" y="150" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">開始之前</text>
+        <path d="M580 62 L681.0 62.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="700.0,62.0 681.0,72.4 681.0,51.6" fill="#087d66"/>
+        <rect x="740" y="20" width="84" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="782" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="832" y="20" width="84" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="874" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="924" y="20" width="84" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="966" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="1016" y="20" width="84" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1058" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="1108" y="20" width="84" height="84" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <text x="1150" y="78.1" font-size="46" fill="#142b28" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="1200" y="20" width="84" height="84" rx="10" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="3"/>
+        <text x="1242" y="78.1" font-size="46" fill="#b4c4bf" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">_</text>
+        <text x="1012" y="150" font-size="28" fill="#56716a" text-anchor="middle" font-weight="500">停機之後</text>
+        <text x="272" y="220" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="700">3 和 2</text>
+        <text x="1012" y="220" font-size="34" fill="#087d66" text-anchor="middle" font-weight="700">5</text>
+      </svg>
+    </figure>
+    <div class="card amber"><h4>提示</h4><p>往右走過第一個數字，把中間的空白改成 <code>1</code>，走到底，退一步，擦掉最後一個 <code>1</code>。</p></div>
+    <p class="src">參考解答：06-transformers/q_tm_program.py</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">5</p>
+  <h1>這對 Transformer<br>代表什麼？</h1>
+  <p class="sub">有限的機器、會變長的 context，還有一步一步想</p>
+  <div class="rule"></div>
+  <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/06-transformers/A2-Transformer-Turing-Machine.ipynb">A2-Transformer-Turing-Machine.ipynb</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="20" y="180" width="300" height="300" rx="36" fill="#eaf6f1" stroke="#142b28" stroke-width="6"/>
+    <circle cx="127.5" cy="270" r="10.0" fill="#142b28"/>
+    <circle cx="212.5" cy="270" r="10.0" fill="#142b28"/>
+    <path d="M145 300 Q170 322.5 195 300" fill="none" stroke="#142b28" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="97.5" cy="297.5" r="12.5" fill="#f3b9c0"/>
+    <circle cx="242.5" cy="297.5" r="12.5" fill="#f3b9c0"/>
+    <rect x="60" y="360" width="220" height="24" rx="10" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <rect x="60" y="400" width="220" height="24" rx="10" fill="#ffffff" stroke="#142b28" stroke-width="4"/>
+    <g class="a-pop" style="--d:0.4s"><rect x="332" y="290" width="58" height="76" rx="10" fill="#fff7e6" stroke="#142b28" stroke-width="5"/></g>
+    <g class="a-pop" style="--d:0.6s"><rect x="398" y="290" width="58" height="76" rx="10" fill="#fff7e6" stroke="#142b28" stroke-width="5"/></g>
+    <g class="a-pop" style="--d:0.8s"><rect x="464" y="290" width="58" height="76" rx="10" fill="#fff7e6" stroke="#142b28" stroke-width="5"/></g>
+    <text x="560" y="340" font-size="44" fill="#142b28" text-anchor="middle" font-weight="700">…</text>
+    <path d="M340 250 C370 200 430 190 488 270" fill="none" stroke="#56716a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+    <text x="440" y="180" font-size="26" fill="#56716a" text-anchor="middle" font-weight="600">再一個 token</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">理論</p>
+  <h2>通用，但是有限</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card blue stack"><h3>Token 數量固定</h3><p>32 格、6 個狀態、3 個符號。這是有限狀態的系統，<b>不是</b> Turing complete（圖靈完備）。</p></div>
+      <div class="card green stack"><h3>Context 可以變長</h3><p>對 Transformer 來說，記憶體就是 <em>context</em>。如果像 LLM 那樣可以一直接新的 token，就沒有上限了。</p></div>
+    </div>
+    <figure>
+      <svg viewBox="-3 -3 1696 136" role="img" aria-label="Context 一個 token 一個 token 變長">
+        <rect x="0" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="96" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="192" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="288" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="384" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="480" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="576" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <rect x="672" y="20" width="86" height="80" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <g class="a-pop" style="--d:0.3s"><rect x="768" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:0.55s"><rect x="864" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:0.8s"><rect x="960" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:1.05s"><rect x="1056" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:1.3s"><rect x="1152" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:1.55s"><rect x="1248" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <g class="a-pop" style="--d:1.8s"><rect x="1344" y="20" width="86" height="80" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/></g>
+        <path d="M1452 60 L1541.0 60.0" fill="none" stroke="#087d66" stroke-width="6"/><polygon points="1560.0,60.0 1541.0,70.4 1541.0,49.6" fill="#087d66"/>
+        <text x="1630" y="72" font-size="50" fill="#087d66" text-anchor="middle" font-weight="700">…</text>
+      </svg>
+    </figure>
+    <p class="center">證明還需要兩件事：紙帶再長都能用的位置編碼，以及序列變長之後依然精確的 attention。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">理論</p>
+  <h2>三個研究結果</h2>
+  <div class="body">
+    <table>
+      <tr><th>論文</th><th>說明了什麼</th></tr>
+      <tr><td><a href="https://arxiv.org/abs/1901.03429">Pérez, Marinković, Barceló</a><br><span class="muted small">2019, 2021</span></td><td>用 hard attention、又能一直生成 token 的 Transformer 是 <b>Turing complete</b>。每個 token 記錄一步。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2310.07923">Merrill, Sabharwal</a><br><span class="muted small">2024</span></td><td>一次 forward pass 只做得到一個很小的複雜度類別。有 T 個 chain-of-thought token，就能模擬圖靈機的 <b>T 步</b>。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2301.13196">Giannou et al.</a><br><span class="muted small">2023</span></td><td>固定的 Transformer 放進<b>迴圈</b>，就能執行通用指令集的程式。</td></tr>
+    </table>
+    <div class="callout">一步一步推理對 LLM 有幫助，這是理論上的一個原因。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">理論</p>
+  <h2>記憶放在哪裡？</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card rose stack"><h3>RNN 和 LSTM</h3>
+        <figure><svg viewBox="-3 -3 706 156" role="img" aria-label="一個固定大小的向量">
+        <rect x="170" y="20" width="360" height="100" rx="16" fill="#ffffff" stroke="#b3364a" stroke-width="5"/>
+        <text x="350" y="82" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="700" style="font-family:var(--mono);white-space:pre;">0.0110110…</text>
+      </svg></figure>
+        <p>一個固定大小的向量。經典的證明（Siegelmann, Sontag, 1995）把紙帶存在實數的<b>各位數</b>裡，需要無限的精確度。</p></div>
+      <div class="card green stack"><h3>Transformer</h3>
+        <figure><svg viewBox="-3 -3 706 156" role="img" aria-label="很多個小小的 token">
+        <rect x="20" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="57" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="104" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="141" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="188" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="225" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="272" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="309" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="356" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="393" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="440" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="477" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">1</text>
+        <rect x="524" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="561" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">0</text>
+        <rect x="608" y="30" width="74" height="80" rx="10" fill="#ffffff" stroke="#087d66" stroke-width="3"/>
+        <text x="645" y="84" font-size="40" fill="#087d66" text-anchor="middle" font-weight="650" style="font-family:var(--mono);white-space:pre;">…</text>
+      </svg></figure>
+        <p>一格一個 token，用 attention 來讀。記憶體跟著 <b>context</b> 變大，每個數字還是很小。</p></div>
+    </div>
+    <p class="center">用 float32 的 LSTM 就是一台有限狀態機。這是架構上真正的差別。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總結</p>
+  <h2>今天要帶走的</h2>
+  <div class="body">
+    <div class="cols" style="gap:28px">
+      <div class="card violet"><h4>Attention 就是查表</h4><p>One-hot 的 query、one-hot 的 key、很大的倍率：就是用內容來找的記憶體。</p></div>
+      <div class="card green"><h4>ReLU 就是邏輯</h4><p>AND、閘門、帽子能精確算出任何整數函數。</p></div>
+      <div class="card amber"><h4>手工設計的電路完全精確</h4><p>訓練出來的模型沒有理由找到這種解，小小的誤差會越積越多。</p></div>
+      <div class="card blue"><h4>所以 LLM 要呼叫工具</h4><p>又長又不能錯的計算，就一步一步寫出來，或交給真正的程式。見 <a href="../llm-apps/zh.html">LLM 應用</a>。</p></div>
+    </div>
+    <p class="small">延伸閱讀：<a href="https://arxiv.org/abs/2301.05062">Tracr</a>，把程式編譯成 Transformer 的權重 · Wikipedia 的 <a href="https://en.wikipedia.org/wiki/Turing_machine">Turing machine</a> 和 <a href="https://en.wikipedia.org/wiki/Busy_beaver">busy beaver</a> · <a href="https://bbchallenge.org">bbchallenge.org</a>，眾人合作證明 BB(5) = 47,176,870</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

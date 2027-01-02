@@ -1,0 +1,2534 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cython 和 Numba｜Data Science 2025</title>
+<meta name="deck" content="Data Science 2025 · Cython 和 Numba">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* illustrations: k = ink outline, n = line without fill, t = thinner line */
+.k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+.n{fill:none}
+.t{stroke-width:4}
+.eye{fill:#142b28}
+svg .m{font-family:var(--mono);font-weight:700}
+.spot{display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Data Science 2025</p>
+  <h1>Cython 和 Numba</h1>
+  <p class="sub">C extension、JIT compiler、JAX 和 Rust，<br>讓 Python 更快</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 560H624"/><g class="a-stagger"><g transform="translate(92 546)"><path class="k n" style="stroke-width:9" d="M0 -34V-14"/><path class="k" fill="#b3364a" d="M-14 -18H12Q18 -4 40 -2Q48 0 48 12H-14Z"/><path d="M-14 12H48" stroke="#142b28" stroke-width="8" stroke-linecap="round"/></g><g transform="translate(196 546)"><path class="k n" style="stroke-width:9" d="M0 -34V-14"/><path class="k" fill="#1d5fae" d="M-14 -18H12Q18 -4 40 -2Q48 0 48 12H-14Z"/><path d="M-14 12H48" stroke="#142b28" stroke-width="8" stroke-linecap="round"/></g><g transform="translate(300 546)"><path class="k n" style="stroke-width:9" d="M0 -34V-14"/><path class="k" fill="#ffd76a" d="M-14 -18H12Q18 -4 40 -2Q48 0 48 12H-14Z"/><path d="M-14 12H48" stroke="#142b28" stroke-width="8" stroke-linecap="round"/></g><g transform="translate(404 546)"><path class="k n" style="stroke-width:9" d="M0 -34V-14"/><path class="k" fill="#b3364a" d="M-14 -18H12Q18 -4 40 -2Q48 0 48 12H-14Z"/><path d="M-14 12H48" stroke="#142b28" stroke-width="8" stroke-linecap="round"/></g></g><path d="M52 420C60 500 110 500 160 486S260 480 310 490S430 500 460 440S430 320 440 250" fill="none" stroke="#142b28" stroke-width="74" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 420C60 500 110 500 160 486S260 480 310 490S430 500 460 440S430 320 440 250" fill="none" stroke="#8fd0bb" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+    <g stroke="#5fa58f" stroke-width="10" stroke-linecap="round" fill="none"><path d="M150 470v28M206 464v28M262 462v30M318 468v30M374 470v30"/></g><g class="a-bob"><g transform="translate(470 196) scale(1.12 1.12)"><path class="k n" style="stroke:#b3364a;stroke-width:7" d="M76 16l30 4l14 -11M106 20l13 13"/><path class="k" fill="#8fd0bb" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M0 16q32 20 62 0"/></g><path class="k" fill="#b3364a" d="M396 158C402 116 440 104 480 108C530 112 560 134 562 156L396 164Z"/><path class="k n" d="M392 160H566" style="stroke-width:12"/></g>
+    <path class="n" stroke="#087d66" stroke-width="10" stroke-linecap="round" d="M24 250H130M60 300H180M16 350H120"/><path class="k" fill="#ffd76a" d="M250 300l54 -96h-34l30 -80h64l-34 58h36l-92 124 20 -6Z" transform="translate(-24 60) scale(.9)"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">參考資源</p>
+  <h2>Notebook 在哪裡</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;gap:52px">
+      <table>
+        <tr><th><a href="https://github.com/tjwei/NCTU_IOG5017">tjwei/NCTU_IOG5017</a> 裡的資料夾</th></tr>
+        <tr><td><code>basic_machine_learning</code></td></tr>
+        <tr class="hl"><td><b><code>cython_intro</code></b></td></tr>
+        <tr><td><code>matplotlib_intro</code></td></tr>
+        <tr class="hl"><td><b><code>numba</code></b></td></tr>
+        <tr><td><code>numpy_intro</code>, <code>pandas_intro</code>, <code>sympy_intro</code></td></tr>
+        <tr><td><code>python_intro</code>, <code>python_review</code></td></tr>
+      </table>
+      <div class="stack">
+        <div class="card green a-pop"><h4>cython_intro</h4><p>用 submodule 連到 <a href="https://github.com/yungyuc/cythonup">yungyuc/cythonup</a> 這個 repo。</p></div>
+        <div class="card blue"><h4>numba</h4><p>Numba 的範例：<a href="https://github.com/tjwei/NCTU_IOG5017/tree/master/numba">打開資料夾</a></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1>Python 和它的親戚</h1>
+  <p class="sub">同一個語言有很多實作，還有一些長得很像的語言</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <rect class="k" x="36" y="96" width="568" height="460" rx="14" fill="#e7c48d"/><rect class="k" x="70" y="130" width="500" height="392" rx="6" fill="#edf4fc"/><path class="k n" d="M240 96L320 30L400 96"/><circle class="k" cx="320" cy="28" r="10" fill="#ffd76a"/>
+    <g transform="translate(200 330) scale(0.8)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#c6dcf3" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#c6dcf3" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M0 16q32 20 62 0"/></g><path class="k" fill="#142b28" d="M-62 -192h100v-12h-20v-54h-60v54h-20Z"/></g><g transform="translate(440 330) scale(0.8)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#dccff2" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#dccff2" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><ellipse class="eye" cx="34" cy="20" rx="9" ry="11"/></g><path class="k t" fill="#b3364a" d="M-50 -196C-46 -230 30 -232 36 -196Z"/><circle class="k t" cx="-7" cy="-228" r="10" fill="#fff"/></g>
+    <g class="a-bob"><g transform="translate(320 492) scale(1.12)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#8fd0bb" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#8fd0bb" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M0 16q32 20 62 0"/></g><path class="k t" fill="#ffd76a" d="M-52 -194L-60 -238L-30 -216L-8 -244L14 -216L44 -238L36 -194Z"/></g></g><g transform="translate(140 500) scale(0.66)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#f3dba8" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#f3dba8" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M0 16q32 20 62 0"/></g></g><g transform="translate(500 500) scale(0.66)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#f2c9cf" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#f2c9cf" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M0 16q32 20 62 0"/></g><path class="k t" fill="#087d66" d="M-30 -206l24 14 -24 14ZM18 -206l-24 14 24 14Z"/></g><rect class="k t" x="250" y="534" width="140" height="0" />
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 和它的親戚</p>
+  <h2>Python 的各種實作</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green stack">
+        <h3>CPython</h3><svg viewBox="0 0 500 240" style="display:block;width:100%;height:200px" aria-hidden="true"><g transform="translate(150 214) scale(1)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#8fd0bb" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#8fd0bb" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M0 16q32 20 62 0"/></g></g><path class="k n" d="M240 150H330" style="stroke:#087d66;stroke-width:10"/><rect class="k" x="330" y="96" width="120" height="110" rx="18" fill="#fff"/><text class="m" x="390" y="172" font-size="66" text-anchor="middle" fill="#1d5fae">C</text></svg>
+        <p>透過 <em>Python C API</em> 擴充。</p>
+      </div>
+      <div class="card blue stack">
+        <h3>PyPy</h3><svg viewBox="0 0 500 240" style="display:block;width:100%;height:200px" aria-hidden="true"><g transform="translate(150 214) scale(1)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#c6dcf3" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#c6dcf3" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M0 16q32 20 62 0"/></g></g><g transform="translate(370 150)"><circle class="k" r="66" fill="#fff"/><path class="k n" d="M0 -36V0L26 16"/><path class="k" fill="#ffd76a" d="M-12 -80h24v16h-24Z"/><path class="n" stroke="#a85a00" stroke-width="9" stroke-linecap="round" d="M84 -20h34M88 8h40M80 36h30"/></g></svg>
+        <ul>
+          <li>用 <b>CFFI</b> 呼叫 C</li>
+          <li><b>RPython</b>，寫 PyPy 用的語言</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 和它的親戚</p>
+  <h2>其他 Python 實作</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>其他平台和變形</h4><p>Jython、IronPython、MicroPython、Stackless Python</p></div>
+      <div class="card blue"><h4>用其他語言寫的</h4><p>hython、CLPython、berp</p></div>
+      <div class="card amber"><h4>JavaScript</h4><p>Brython、pyjs、Transcrypt、Skulpt</p></div>
+      <div class="card violet"><h4>Compiler</h4><p>Shed Skin、Nuitka<br>Numba、Pythran</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 和它的親戚</p>
+  <h2>長得很像的語言</h2>
+  <div class="body">
+    <div class="cols" style="--n:5;gap:24px">
+      <div class="card green center"><h3>Boo</h3></div>
+      <div class="card blue center"><h3>Nim</h3></div>
+      <div class="card amber center"><h3>Genie</h3></div>
+      <div class="card violet center"><h3>MyHDL</h3></div>
+      <div class="card rose center"><h3>Mojo</h3></div>
+    </div>
+    <div class="callout">縮排、<code>def</code>、<code>for … in</code>：沒學過也幾乎看得懂。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 和它的親戚</p>
+  <h2>Nim：macro 在編譯時產生程式碼</h2>
+  <div class="body">
+    <pre><code class="language-python">import macros, strutils
+
+macro toLookupTable(data: static[string]): untyped =
+  result = newTree(nnkBracket)
+  for w in data.split(';'):
+    result.add newLit(w)
+
+const
+  data = "mov;btc;cli;xor"
+  opcodes = toLookupTable(data)
+
+for o in opcodes:
+  echo o</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 和它的親戚</p>
+  <h2>你可能也想要的語法</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <pre class="l"><code class="language-python">D = {'a': 1, 'b': 2, 'c': 3, ...}
+a, c = **D</code></pre>
+      <div class="card rose" data-step="1"><h4>在 Python 裡</h4><svg viewBox="0 0 500 240" style="display:block;width:100%;height:210px" aria-hidden="true"><g transform="translate(200 214) scale(1)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#8fd0bb" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#8fd0bb" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M10 20h44"/></g><path class="k n t" d="M-40 -212l22 8M30 -212l-20 8"/></g><text class="a-bob" x="330" y="120" font-size="110" font-weight="800" fill="#b3364a">?!</text></svg><p class="big"><code>SyntaxError</code></p><p>Tuple 可以寫 <code style="white-space:nowrap">a, c = t</code> 拆開，dict 不行。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 和它的親戚</p>
+  <h2>MyHDL：用 Python 描述硬體</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.08fr 1fr;gap:32px">
+      <pre class="s"><code class="language-python">from random import randrange
+
+@block
+def test_dff():
+
+    q, d, clk = [Signal(bool(0)) for i in range(3)]
+
+    dff_inst = dff(q, d, clk)
+
+    @always(delay(10))
+    def clkgen():
+        clk.next = not clk
+
+    @always(clk.negedge)
+    def stimulus():
+        d.next = randrange(2)
+
+    return dff_inst, clkgen, stimulus</code></pre>
+      <div class="stack">
+        <pre class="s"><code class="language-python">def simulate(timesteps):
+    simInst = test_dff()
+    simInst.config_sim(trace=True,
+                       tracebackup=False)
+    simInst.run_sim(timesteps, quiet=0)
+
+simulate(2000)</code></pre>
+        <div class="card violet"><h4>D flip-flop 的 test bench</h4><p>Decorator 標出哪些程式在 clock edge 或延遲之後執行。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 和它的親戚</p>
+  <h2>Mojo：像 Python 的 <code>def</code>，像 Rust 的 <code>fn</code></h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <pre><code class="language-python">def sub(x, y):
+    """A pythonic subtraction."""
+    res = x - y
+    return res</code></pre>
+        <p class="center muted" data-step="1">不用寫型別</p>
+      </div>
+      <div class="stack">
+        <pre><code class="language-python">fn add(x: Int, y: Int) -&gt; Int:
+    """A rustacean addition."""
+    let res: Int = x + y
+    return res</code></pre>
+        <p class="center muted" data-step="1">每個地方都要宣告型別</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 和它的親戚</p>
+  <h2>Boo</h2>
+  <div class="body">
+    <pre><code class="language-python">def fib():
+    a, b = 0L, 1L
+    # The 'L's make the numbers double word length (typically 64 bits)
+    while true:
+        yield b
+        a, b = b, a + b
+
+# Print the first 5 numbers in the series:
+for index as int, element in zip(range(5), fib()):
+    print("${index+1}: ${element}")</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Python 和它的親戚</p>
+  <h2>Genie</h2>
+  <div class="body">
+    <div class="stack">
+      <pre><code class="language-python">init
+	pi:double = Math.PI
+	print pi.to_string()</code></pre>
+      <pre><code class="language-python">init
+	Intl.setlocale( LocaleCategory.ALL, "" )
+	print "Hello World! 你好世界"</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>C extension</h1>
+  <p class="sub">從 Python 呼叫 C，<br>或用 C 寫新的 Python 型別和函數</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="320" cy="560" rx="280" ry="15" fill="#eaf6f1"/><path class="k n" style="stroke-width:22" d="M10 440C60 540 90 360 130 360"/><g><rect class="k" x="124" y="270" width="150" height="180" rx="40" fill="#8fd0bb"/><path class="k" fill="#dbe8e2" d="M274 306h54v24h-54ZM274 390h54v24h-54Z"/><g transform="translate(196 344)"><circle class="eye" cx="-33.6" r="10.2"/><circle class="eye" cx="33.6" r="10.2"/><path class="k t" fill="#fff" d="M-20.4 21.599999999999998h40.8q-3.5999999999999996 22.8 -20.4 22.8t-20.4 -22.8Z"/></g><text class="m" x="200" y="428" font-size="30" text-anchor="middle" fill="#142b28">.py</text></g>
+    <g><rect class="k" x="400" y="220" width="190" height="280" rx="34" fill="#c6dcf3"/><rect class="k" x="396" y="296" width="46" height="44" rx="8" fill="#142b28"/><rect class="k" x="396" y="380" width="46" height="44" rx="8" fill="#142b28"/><g transform="translate(516 330)"><circle class="eye" cx="-33.6" r="10.2"/><circle class="eye" cx="33.6" r="10.2"/><path class="k n t" d="M-16.8 26.4q16.8 15.6 33.6 0"/></g><text class="m" x="516" y="430" font-size="44" text-anchor="middle" fill="#1d5fae">.c</text><path class="k n" style="stroke-width:10" d="M440 500V556M550 500V556"/></g>
+    <g class="a-stagger" stroke="#d98200" stroke-width="10" stroke-linecap="round"><path d="M362 270V214"/><path d="M340 282L308 238"/><path d="M362 450V506"/><path d="M340 440L310 484"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension</p>
+  <h2>寫 C extension 的各種方法</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3;gap:28px">
+      <div class="card green"><h3>ctypes</h3><p>在 Python 裡載入 shared library</p></div>
+      <div class="card green"><h3>cffi</h3><p>貼上 C 的宣告，就可以呼叫</p></div>
+      <div class="card blue"><h3>pybind11</h3><p>把 C++ 的 class 和函數開放出來</p></div>
+      <div class="card blue"><h3>SWIG</h3><p>從 interface 檔產生 wrapper</p></div>
+      <div class="card amber"><h3>Cython</h3><p>用很像 Python 的語法寫</p></div>
+      <div class="card rose"><h3>maturin</h3><p>用 Rust 寫 extension，負責 build 和發布</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · Python C API</p>
+  <h2>Python C API：只要 include 一個 header</h2>
+  <div class="body">
+    <pre class="l"><code class="language-c">#define PY_SSIZE_T_CLEAN
+#include &lt;Python.h&gt;</code></pre>
+    <p class="big">在 C 這邊，每個 Python 物件都是 <code>PyObject *</code>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · Python C API</p>
+  <h2>從 C 建立 Python 物件</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:1;gap:26px">
+      <div class="stack">
+        <h4>一個一個放</h4>
+        <pre><code class="language-c">PyObject *t;
+
+t = PyTuple_New(3);
+PyTuple_SetItem(t, 0, PyLong_FromLong(1L));
+PyTuple_SetItem(t, 1, PyLong_FromLong(2L));
+PyTuple_SetItem(t, 2, PyUnicode_FromString("three"));</code></pre>
+      </div>
+      <div class="stack">
+        <h4>或用 format string</h4>
+        <pre><code class="language-c">PyObject *tuple, *list;
+
+tuple = Py_BuildValue("(iis)", 1, 2, "three");
+list = Py_BuildValue("[iis]", 1, 2, "three");</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · Python C API</p>
+  <h2>用 C 加總一個 sequence：一個一個拿</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s"><code class="language-c">long
+sum_sequence(PyObject *sequence)
+{
+    Py_ssize_t i, n;
+    long total = 0, value;
+    PyObject *item;
+    n = PySequence_Length(sequence);
+    if (n &lt; 0)
+        return -1; /* Has no length */
+    for (i = 0; i &lt; n; i++) {
+        item = PySequence_GetItem(sequence, i);
+        if (item == NULL)
+            return -1; /* Not a sequence, or other failure */</code></pre>
+      <div class="stack">
+        <div class="card blue"><h4>錯誤</h4><p>C 沒有 exception：每次呼叫完都要檢查回傳值。</p></div>
+        <div class="card green"><h4>所有權</h4><p><code>PySequence_GetItem</code> 給我們一個 reference，用完要自己釋放。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · Python C API</p>
+  <h2>用 C 加總一個 sequence：轉型，再釋放</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:2.1fr 1fr;gap:36px">
+      <pre class="s"><code class="language-c">        if (PyLong_Check(item)) {
+            value = PyLong_AsLong(item);
+            Py_DECREF(item);
+            if (value == -1 &amp;&amp; PyErr_Occurred())
+                /* Integer too big to fit in a C long, bail out */
+                return -1;
+            total += value;
+        }
+        else {
+            Py_DECREF(item); /* Discard reference ownership */
+        }
+    }
+    return total;
+}</code></pre>
+      <div class="stack">
+        <div class="card rose"><h4><code>Py_DECREF</code></h4><p>每條路徑都要寫，不然物件會 leak。</p></div>
+        <div class="card amber"><h4>-1 有兩種可能</h4><p>可能是值，也可能是錯誤，所以要問 <code>PyErr_Occurred()</code>。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · Python C API</p>
+  <h2>C API 的穩定性</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h4>原始碼（API）</h4><p>依照向後相容政策 <b>PEP 387</b>。大部分的改變只是加新的 API；修改和移除要先經過 deprecation 期，除非有嚴重的問題。</p></div>
+      <div class="card green"><h4>Binary（ABI）</h4><p><em>同一個 minor release 裡</em>向前向後都相容，只要用同樣的方式編譯。</p></div>
+    </div>
+    <figure>
+      <svg viewBox="0 0 1696 330" role="img" aria-label="不同 Python 版本之間的 ABI 相容性">
+        <defs><marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="60" width="380" height="180" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="2.5"/>
+        <text x="190" y="145" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="700">3.9.x</text>
+        <text x="190" y="190" font-size="26" fill="#2b423e" text-anchor="middle">要分開編譯</text>
+        <rect x="500" y="60" width="696" height="180" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <rect x="1316" y="60" width="380" height="180" rx="14" fill="#fdf0f1" stroke="#b3364a" stroke-width="2.5"/>
+        <text x="1506" y="145" font-size="40" fill="#b3364a" text-anchor="middle" font-weight="700">3.11.x</text>
+        <text x="1506" y="190" font-size="26" fill="#2b423e" text-anchor="middle">要分開編譯</text>
+        <text x="848" y="102" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">3.10.x：build 一次，全部都能用</text>
+        <rect x="560" y="130" width="180" height="80" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="650" y="180.24" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">3.10.0</text>
+        <rect x="956" y="130" width="180" height="80" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="1046" y="180.24" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">3.10.8</text>
+        <path d="M752 170 L944 170" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah1)"/>
+        <path d="M944 170 L752 170" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah1)"/>
+        <text x="848" y="155" font-size="30" fill="#56716a" text-anchor="middle">…</text>
+      </svg>
+    </figure>
+    <p class="src">來源：Python documentation, C API Stability</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · Python C API</p>
+  <h2>兩種等級，穩定性不同</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card rose stack"><h3>Unstable API</h3><p>Minor version 就可能改，<em>不會先有 deprecation 期</em>。</p><p>名稱以 <code>PyUnstable</code> 開頭。</p></div>
+      <div class="card green stack"><h3>Limited API</h3><p>在<em>好幾個 minor release</em> 之間都相容。</p><p>定義了 <code>Py_LIMITED_API</code>，<code>Python.h</code> 就只開放這一部分。</p></div>
+    </div>
+    <p class="src">來源：Python documentation, C API Stability</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · ctypes</p>
+  <h2>ctypes：載入 shared library</h2>
+  <div class="body">
+    <pre><code class="language-python-repl">&gt;&gt;&gt; from ctypes import *
+&gt;&gt;&gt; print(windll.kernel32)
+&lt;WinDLL 'kernel32', handle ... at ...&gt;
+&gt;&gt;&gt; print(cdll.msvcrt)
+&lt;CDLL 'msvcrt', handle ... at ...&gt;
+&gt;&gt;&gt; libc = cdll.msvcrt
+&gt;&gt;&gt;</code></pre>
+    <p>在 Windows 上，C runtime 是 <code>msvcrt</code>。我們這邊不需要 compiler。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · ctypes</p>
+  <h2>ctypes：呼叫 <code>printf</code></h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.7fr 1fr;gap:44px">
+      <pre><code class="language-python-repl">&gt;&gt;&gt; printf = libc.printf
+&gt;&gt;&gt; printf(b"Hello, %s\n", b"World!")
+Hello, World!
+14
+&gt;&gt;&gt; printf(b"Hello, %S\n", "World!")
+Hello, World!
+14
+&gt;&gt;&gt; printf(b"%d bottles of beer\n", 42)
+42 bottles of beer
+19</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>%s 和 bytes</h4><p><code>b"World!"</code> 是 <code>char *</code></p></div>
+        <div class="card blue"><h4>%S 和 str</h4><p><code>"World!"</code> 是 wide string</p></div>
+        <div class="card amber"><h4>14 和 19</h4><p><code>printf</code> 的回傳值：印了幾個字元</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · ctypes</p>
+  <h2>ctypes 不知道怎麼傳 float</h2>
+  <div class="body">
+    <div class="stack">
+      <pre style="border-left-color:var(--rose)"><code class="language-python-repl">&gt;&gt;&gt; printf(b"%f bottles of beer\n", 42.5)
+Traceback (most recent call last):
+  File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+ctypes.ArgumentError: argument 2: TypeError: Don't know how to convert parameter 2
+&gt;&gt;&gt;</code></pre>
+      <p data-step="1">要自己包成 C 的型別：</p>
+      <pre data-step="1"><code class="language-python-repl">&gt;&gt;&gt; printf(b"An int %d, a double %f\n", 1234, c_double(3.14))
+An int 1234, a double 3.140000
+31
+&gt;&gt;&gt;</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · CFFI</p>
+  <h2>CFFI：貼上 C 的宣告，直接呼叫</h2>
+  <div class="body fill">
+    <pre><code class="language-python-repl">&gt;&gt;&gt; from cffi import FFI
+&gt;&gt;&gt; ffi = FFI()
+&gt;&gt;&gt; ffi.cdef("""
+...     int printf(const char *format, ...);
+... """)
+&gt;&gt;&gt; C = ffi.dlopen(None)
+&gt;&gt;&gt; arg = ffi.new("char[]", b"world")
+&gt;&gt;&gt; C.printf(b"hi there, %s.\n", arg)
+hi there, world.
+17
+&gt;&gt;&gt;</code></pre>
+    <p class="src">來源：CFFI documentation</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · CFFI</p>
+  <h2>CFFI：拿 C struct 當檔案的 buffer</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:30px">
+      <pre class="s"><code class="language-python">from cffi import FFI
+ffi = FFI()
+ffi.cdef("""
+    typedef struct {
+        unsigned char r, g, b;
+    } pixel_t;
+""")
+image = ffi.new("pixel_t[]", 800*600)
+
+f = open('data', 'rb')     # binary mode -- important
+f.readinto(ffi.buffer(image))
+f.close()</code></pre>
+      <pre class="s"><code class="language-python">image[100].r = 255
+image[100].g = 192
+image[100].b = 128
+
+f = open('data', 'wb')
+f.write(ffi.buffer(image))
+f.close()</code></pre>
+    </div>
+    <div class="cols" style="--n:2;gap:30px">
+      <div class="card green"><h4>宣告、讀取</h4><p>800 × 600 個像素，直接從檔案填進去</p></div>
+      <div class="card amber"><h4>修改、寫回</h4><p>改一個像素，再把 byte 寫回去</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · CFFI</p>
+  <h2>CFFI 搭配自己寫的 C 程式碼</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s" style="padding-top:18px;padding-bottom:18px"><code class="language-c">/* filename: pi.c*/
+# include &lt;stdlib.h&gt;
+# include &lt;math.h&gt;
+
+/* Returns a very crude approximation of Pi
+   given a int: a number of iteration */
+float pi_approx(int n){
+  double i,x,y,sum=0;
+
+  for(i=0;i&lt;n;i++){
+    x=rand();
+    y=rand();
+
+    if (sqrt(x*x+y*y) &lt; sqrt((double)RAND_MAX*RAND_MAX))
+      sum++; }
+
+  return 4*(float)sum/(float)n; }</code></pre>
+      <div class="stack">
+        <pre class="s"><code class="language-c">/* filename: pi.h*/
+float pi_approx(int n);</code></pre>
+        <canvas data-demo="pi" width="560" height="600" role="img" aria-label="正方形裡的隨機點，落在四分之一圓裡就算一次；估計值慢慢穩定在 3.14 附近"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · CFFI</p>
+  <h2>CFFI：build script 和指令</h2>
+  <div class="body fill">
+    <div class="stack">
+      <pre class="s"><code class="language-python">from cffi import FFI
+ffibuilder = FFI()
+
+ffibuilder.cdef("float pi_approx(int n);")
+
+ffibuilder.set_source("_pi",  # name of the output C extension
+"""
+    #include "pi.h"
+""",
+    sources=['pi.c'],   # includes pi.c as additional sources
+    libraries=['m'])    # on Unix, link with the math library
+
+if __name__ == "__main__":
+    ffibuilder.compile(verbose=True)</code></pre>
+      <pre><code class="language-bash">python pi_extension_build.py</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · CFFI</p>
+  <h2>CFFI：使用編譯好的 extension</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:44px">
+      <pre><code class="language-python">from _pi.lib import pi_approx
+
+approx = pi_approx(10)
+assert str(approx).startswith("3.")
+
+approx = pi_approx(10000)
+assert str(approx).startswith("3.1")</code></pre>
+      <div class="card green"><h4>多跑幾次</h4><svg viewBox="80 0 380 246" style="display:block;width:100%;height:210px" aria-hidden="true"><path class="k n" d="M250 220V244"/><circle class="k" cx="250" cy="116" r="106" fill="#f2c9cf"/><circle class="k" cx="250" cy="116" r="72" fill="#fff"/><circle class="k" cx="250" cy="116" r="38" fill="#f2c9cf"/><circle cx="250" cy="116" r="12" fill="#b3364a"/><g class="a-stagger"><g><path class="k n t" d="M262 122l60 -34"/><path class="k t" fill="#ffd76a" d="M312 94l28 -30 6 18 18 -2 -34 26Z"/></g><g><path class="k n t" d="M214 150l60 -34"/><path class="k t" fill="#bfe0d3" d="M264 122l28 -30 6 18 18 -2 -34 26Z"/></g><g><path class="k n t" d="M300 176l60 -34"/><path class="k t" fill="#c6dcf3" d="M350 148l28 -30 6 18 18 -2 -34 26Z"/></g></g></svg><p>10 個點大約得到 3，10000 個點大約得到 3.1。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · pybind11</p>
+  <h2>pybind11：把 C++ 的 class 開放出來</h2>
+  <div class="body fill">
+    <div class="stack">
+      <pre class="s" style="padding-top:16px;padding-bottom:16px"><code class="language-cpp">struct Pet {
+    Pet(const std::string &amp;name) : name(name) { }
+    void setName(const std::string &amp;name_) { name = name_; }
+    const std::string &amp;getName() const { return name; }
+
+    std::string name;
+};</code></pre>
+      <pre class="s" style="padding-top:16px;padding-bottom:16px"><code class="language-cpp">#include &lt;pybind11/pybind11.h&gt;
+
+namespace py = pybind11;
+
+PYBIND11_MODULE(example, m) {
+    py::class_&lt;Pet&gt;(m, "Pet")
+        .def(py::init&lt;const std::string &amp;&gt;())
+        .def("setName", &amp;Pet::setName)
+        .def("getName", &amp;Pet::getName);
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · pybind11</p>
+  <h2>pybind11：在 Python 裡使用</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.6fr 1fr;gap:44px">
+      <pre><code class="language-python-repl">&gt;&gt;&gt; import example
+&gt;&gt;&gt; p = example.Pet("Molly")
+&gt;&gt;&gt; print(p)
+&lt;example.Pet object at 0x10cd98060&gt;
+&gt;&gt;&gt; p.getName()
+'Molly'
+&gt;&gt;&gt; p.setName("Charly")
+&gt;&gt;&gt; p.getName()
+'Charly'</code></pre>
+      <div class="stack">
+        <div class="card blue"><h4>C++ 這邊</h4><p><code>py::class_&lt;Pet&gt;</code></p></div>
+        <div class="card green"><h4>Python 這邊</h4><p><code>example.Pet</code>，method 就是 <code>.def</code> 寫的那些</p></div>
+      </div>
+    </div>
+    <p class="src">來源：pybind11 documentation</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">C extension · pybind11</p>
+  <h2>pybind11：在 C++ 裡用 Python</h2>
+  <div class="body">
+    <div class="stack">
+      <pre><code class="language-cpp">// Equivalent to "from decimal import Decimal"
+py::object Decimal = py::module_::import("decimal").attr("Decimal");</code></pre>
+      <pre><code class="language-cpp">// Construct a Python object of class Decimal
+py::object pi = Decimal("3.14159");</code></pre>
+      <pre><code class="language-cpp">// Use Python to make our directories
+py::object os = py::module_::import("os");
+py::object makedirs = os.attr("makedirs");
+makedirs("/tmp/path/to/somewhere");</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>Cython</h1>
+  <p class="sub">不寫 C，也能寫 C extension</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="320" cy="584" rx="240" ry="15" fill="#eaf6f1"/><path d="M470 470C400 560 200 540 170 380C150 250 230 160 330 160" fill="none" stroke="#142b28" stroke-width="104" stroke-linecap="round" stroke-linejoin="round"/><path d="M470 470C400 560 200 540 170 380C150 250 230 160 330 160" fill="none" stroke="#8fd0bb" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#5fa58f" stroke-width="13" stroke-linecap="round" fill="none"><path d="M196 236l-40 -26M160 320l-46 -4M166 410l-44 14M214 484l-34 32M290 520l-10 46"/></g>
+    <g class="a-bob"><g transform="translate(400 170) scale(1.45 1.45)"><path class="k" fill="#8fd0bb" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M10 20h44"/></g><g class="k n" style="stroke-width:11"><circle cx="400" cy="130" r="42" fill="#fff" fill-opacity=".25"/><circle cx="480" cy="132" r="42" fill="#fff" fill-opacity=".25"/><path d="M440 126q2 -8 0 0M356 122L320 106"/></g><path class="k" fill="#f2c9cf" d="M428 146C424 190 470 194 466 150Z"/><path class="k" fill="#142b28" d="M446 196C420 176 386 186 372 214C400 206 420 222 446 208C472 222 494 206 522 214C508 186 472 176 446 196Z"/></g>
+    <g transform="rotate(-6 470 520)"><rect class="k" x="380" y="430" width="190" height="78" rx="12" fill="#fff"/><text class="m" x="475" y="480" font-size="33" text-anchor="middle" fill="#1d5fae">「我是 C」</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython</p>
+  <h2>Hello world：兩個檔案</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1.5fr;gap:36px">
+      <div class="stack">
+        <h4>helloworld.pyx</h4>
+        <pre><code class="language-python">print("Hello World")</code></pre>
+      </div>
+      <div class="stack">
+        <h4>setup.py</h4>
+        <pre><code class="language-python">from setuptools import setup
+from Cython.Build import cythonize
+
+setup(
+    ext_modules = cythonize("helloworld.pyx")
+)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython</p>
+  <h2>Hello world：編譯，再 import</h2>
+  <div class="body">
+    <pre><code class="language-bash">$ python setup.py build_ext --inplace</code></pre>
+    <figure>
+      <svg viewBox="0 0 1696 250" role="img" aria-label="Cython 的 build 流程">
+        <defs><marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="50" width="304" height="150" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="2.5"/>
+        <text x="152" y="116.6" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700">helloworld.pyx</text>
+        <text x="152" y="154.6" font-size="26" fill="#2b423e" text-anchor="middle">很像 Python 的原始碼</text>
+        <g data-step="1"><path d="M312 125 L454 125" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah3)"/>
+        <text x="384" y="100" font-size="24" fill="#56716a" text-anchor="middle">cythonize</text>
+        <rect x="464" y="50" width="304" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+        <text x="616" y="116.6" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">helloworld.c</text>
+        <text x="616" y="154.6" font-size="26" fill="#2b423e" text-anchor="middle">產生的 C 程式碼</text></g>
+<g data-step="2"><path d="M776 125 L918 125" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah3)"/>
+        <text x="848" y="100" font-size="24" fill="#56716a" text-anchor="middle">C compiler</text>
+        <rect x="928" y="50" width="304" height="150" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="2.5"/>
+        <text x="1080" y="116.6" font-size="30" fill="#6a45b0" text-anchor="middle" font-weight="700">extension module</text>
+        <text x="1080" y="154.6" font-size="26" fill="#2b423e" text-anchor="middle">.so 或 .pyd</text></g>
+<g data-step="3"><path d="M1240 125 L1382 125" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah3)"/>
+        <text x="1312" y="100" font-size="24" fill="#56716a" text-anchor="middle">import</text>
+        <rect x="1392" y="50" width="304" height="150" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="1544" y="116.6" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">import helloworld</text>
+        <text x="1544" y="154.6" font-size="26" fill="#2b423e" text-anchor="middle">在 Python 裡</text></g>
+</svg>
+    </figure>
+    <pre><code class="language-python-repl">&gt;&gt;&gt; import helloworld
+Hello World</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython</p>
+  <h2>看 Cython 的兩種角度</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green stack"><span><span class="tag">從 Python 來看</span></span><svg viewBox="40 0 480 240" style="display:block;width:100%;height:200px" aria-hidden="true"><g transform="translate(180 214) scale(1)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#8fd0bb" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#8fd0bb" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M0 16q32 20 62 0"/></g></g><path class="k" fill="#fff" d="M300 60H460V204H300Z"/><text class="m" x="318" y="114" font-size="30" fill="#1d5fae">double</text><text class="m" x="318" y="160" font-size="30" fill="#142b28">x</text></svg><p class="statement" style="font-size:56px">加上型別標註，<br>把 Python 寫得更快</p></div>
+      <div class="card blue stack" data-step="1"><span><span class="tag blue">從 C++ 來看</span></span><svg viewBox="40 0 480 240" style="display:block;width:100%;height:200px" aria-hidden="true"><g transform="translate(180 232) scale(0.753333)"><path class="k n" stroke-width="7" d="M-62 -150C-96 -140 -98 -104 -92 -84M62 -146C96 -140 116 -150 134 -168M-30 -54V-8M30 -54V-8"/><path class="k n" style="stroke-width:12" d="M-44 -5h26M18 -5h26"/><circle class="k" cx="-92" cy="-76" r="12" fill="#c6dcf3"/><circle class="k" cx="142" cy="-174" r="12" fill="#c6dcf3"/>
+<rect class="k" x="-64" y="-176" width="128" height="124" rx="26" fill="#c6dcf3"/><rect class="k t" x="-45" y="-146" width="90" height="62" rx="10" fill="#fff"/><g transform="translate(0 -115)"><text class="m" y="14" font-size="38" text-anchor="middle" fill="#1d5fae">C++</text></g>
+<path class="k n" d="M0 -284v-22"/><circle class="k t" cx="0" cy="-312" r="10" fill="#ffd76a"/><rect class="k" x="-72" y="-284" width="144" height="100" rx="32" fill="#fff"/><g transform="translate(0 -242)"><circle class="eye" cx="-28.5" r="8.075"/><circle class="eye" cx="28.5" r="8.075"/><path class="k t" fill="#fff" d="M-16.15 17.099999999999998h32.3q-2.8499999999999996 18.05 -16.15 18.05t-16.15 -18.05Z"/></g></g><path class="k" fill="#fff" d="M320 60H470V204H320Z"/><path d="M340 96h60M360 126h80M360 156h50" stroke="#087d66" stroke-width="11" stroke-linecap="round"/></svg><p class="statement" style="font-size:56px">用 Python 的語法寫 C++</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · 提升效能</p>
+  <h2>提升效能：測試資料</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1000px 1fr;gap:36px">
+    <pre><code class="language-python">df = pd.DataFrame(
+    {
+        "a": np.random.randn(1000),
+        "b": np.random.randn(1000),
+        "N": np.random.randint(100, 1000, (1000)),
+        "x": "x",
+    }
+)</code></pre>
+    <canvas data-demo="riemann" width="760" height="430" role="img" aria-label="x(x-1) 從 a 到 b 底下的面積，用 N 條長方形的總和來算；條數越多，總和越接近真正的積分"></canvas></div>
+    <div class="callout">1000 列資料。每一列都把 \(f(x)=x(x-1)\) 從 <code>a</code> 到 <code>b</code> 分成 <code>N</code> 步積分。</div>
+    <p class="src">來源：Cython (writing C extensions for pandas), <a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · 提升效能</p>
+  <h2>純 Python：比較的基準</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">In [5]: %timeit df.apply(lambda x: integrate_f(x["a"], x["b"], x["N"]), axis=1)</code></pre>
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <pre><code class="language-python">def f(x):
+    return x * (x - 1)
+
+
+def integrate_f(a, b, N):
+    s = 0
+    dx = (b - a) / N
+    for i in range(N):
+        s += f(a + i * dx)
+    return s * dx</code></pre>
+      <div class="card rose" data-step="1">
+        <h4><code>%timeit</code></h4>
+        <div class="num rose">84 ms</div>
+        <p class="small muted">± 1.01 ms per loop (mean ± std. dev. of 7 runs, 10 loops each)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · 提升效能</p>
+  <h2>時間花在哪裡？</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python"># most time consuming 4 calls
+In [6]: %prun -l 4 df.apply(lambda x: integrate_f(x["a"], x["b"], x["N"]), axis=1)</code></pre>
+    <p><b>605956</b> 次函數呼叫（605938 次 primitive call），共 <b>0.171 秒</b>，依 internal time 排序</p>
+    <table class="tight">
+      <tr><th class="r">ncalls</th><th class="r">tottime</th><th class="r">percall</th><th class="r">cumtime</th><th class="r">percall</th><th>filename:lineno(function)</th></tr>
+      <tr class="hl"><td class="r">1000</td><td class="r">0.099</td><td class="r">0.000</td><td class="r">0.152</td><td class="r">0.000</td><td><code>&lt;ipython-input-4-c2a74e076cf0&gt;:1(integrate_f)</code></td></tr>
+      <tr class="hl"><td class="r">552423</td><td class="r">0.053</td><td class="r">0.000</td><td class="r">0.053</td><td class="r">0.000</td><td><code>&lt;ipython-input-3-c138bdd570e3&gt;:1(f)</code></td></tr>
+      <tr><td class="r">3000</td><td class="r">0.003</td><td class="r">0.000</td><td class="r">0.013</td><td class="r">0.000</td><td><code>series.py:1095(__getitem__)</code></td></tr>
+      <tr><td class="r">3000</td><td class="r">0.002</td><td class="r">0.000</td><td class="r">0.006</td><td class="r">0.000</td><td><code>series.py:1220(_get_value)</code></td></tr>
+    </table>
+    <div class="callout">幾乎全部花在<em>我們自己的兩個函數</em>裡。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · 提升效能</p>
+  <h2>第 1 步：同樣的程式碼，用 <code>%%cython</code> 編譯</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">In [9]: %timeit df.apply(lambda x: integrate_f_plain(x["a"], x["b"], x["N"]), axis=1)</code></pre>
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <pre><code class="language-python">%%cython
+def f_plain(x):
+    return x * (x - 1)
+def integrate_f_plain(a, b, N):
+    s = 0
+    dx = (b - a) / N
+    for i in range(N):
+        s += f_plain(a + i * dx)
+    return s * dx</code></pre>
+      <div class="card amber" data-step="1">
+        <h4><code>%timeit</code></h4>
+        <div class="num amber">47.2 ms</div>
+        <p class="small muted">± 366 µs per loop (mean ± std. dev. of 7 runs, 10 loops each)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · 提升效能</p>
+  <h2>第 2 步：加上 C 的型別</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">In [11]: %timeit df.apply(lambda x: integrate_f_typed(x["a"], x["b"], x["N"]), axis=1)</code></pre>
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s"><code class="language-python">%%cython
+cdef double f_typed(double x) except? -2:
+    return x * (x - 1)
+cpdef double integrate_f_typed(double a, double b, int N):
+    cdef int i
+    cdef double s, dx
+    s = 0
+    dx = (b - a) / N
+    for i in range(N):
+        s += f_typed(a + i * dx)
+    return s * dx</code></pre>
+      <div class="card green" data-step="1">
+        <h4><code>%timeit</code></h4>
+        <div class="num green">7.75 ms</div>
+        <p class="small muted">± 23.9 µs per loop (mean ± std. dev. of 7 runs, 100 loops each)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · 提升效能</p>
+  <h2>現在時間都花在 pandas 上</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">In [12]: %prun -l 4 df.apply(lambda x: integrate_f_typed(x["a"], x["b"], x["N"]), axis=1)</code></pre>
+    <p><b>52533</b> 次函數呼叫（52515 次 primitive call），共 <b>0.019 秒</b>，依 internal time 排序</p>
+    <table class="tight">
+      <tr><th class="r">ncalls</th><th class="r">tottime</th><th class="r">percall</th><th class="r">cumtime</th><th class="r">percall</th><th>filename:lineno(function)</th></tr>
+      <tr class="hl"><td class="r">3000</td><td class="r">0.003</td><td class="r">0.000</td><td class="r">0.012</td><td class="r">0.000</td><td><code>series.py:1095(__getitem__)</code></td></tr>
+      <tr class="hl"><td class="r">3000</td><td class="r">0.002</td><td class="r">0.000</td><td class="r">0.005</td><td class="r">0.000</td><td><code>series.py:1220(_get_value)</code></td></tr>
+      <tr class="hl"><td class="r">3000</td><td class="r">0.002</td><td class="r">0.000</td><td class="r">0.002</td><td class="r">0.000</td><td><code>base.py:3777(get_loc)</code></td></tr>
+      <tr class="hl"><td class="r">3000</td><td class="r">0.002</td><td class="r">0.000</td><td class="r">0.002</td><td class="r">0.000</td><td><code>indexing.py:2765(check_dict_or_set_indexers)</code></td></tr>
+    </table>
+    <div class="callout">每一列都要建立 Series、再用 index 取值：3 次查找 × 1000 列。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · 提升效能</p>
+  <h2>第 3 步：把每一列的迴圈搬進 Cython</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s"><code class="language-python">%%cython
+cimport numpy as np
+import numpy as np
+cdef double f_typed(double x) except? -2:
+    return x * (x - 1)
+cpdef double integrate_f_typed(double a, double b, int N):
+    cdef int i
+    cdef double s, dx
+    s = 0
+    dx = (b - a) / N
+    for i in range(N):
+        s += f_typed(a + i * dx)
+    return s * dx</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>和前面一樣</h4><p>有型別的那兩個函數不用改。</p></div>
+        <div class="card blue"><h4>新的：<code>cimport numpy</code></h4><p>讓 Cython 拿到 <code>np.ndarray</code> 在 C 層級的定義。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · 提升效能</p>
+  <h2>第 3 步：用 NumPy array，不用 Series</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">cpdef np.ndarray[double] apply_integrate_f(np.ndarray col_a, np.ndarray col_b,
+                                           np.ndarray col_N):
+    assert (col_a.dtype == np.float64
+            and col_b.dtype == np.float64 and col_N.dtype == np.dtype(int))
+    cdef Py_ssize_t i, n = len(col_N)
+    assert (len(col_a) == len(col_b) == n)
+    cdef np.ndarray[double] res = np.empty(n)
+    for i in range(len(col_a)):
+        res[i] = integrate_f_typed(col_a[i], col_b[i], col_N[i])
+    return res</code></pre>
+    <div class="cols mid" style="grid-template-columns:620px 1fr;gap:36px">
+      <pre class="s" style="padding-right:12px"><code class="language-python">In [14]: %timeit apply_integrate_f(
+    df["a"].to_numpy(),
+    df["b"].to_numpy(),
+    df["N"].to_numpy())</code></pre>
+      <div class="card green" data-step="1">
+        <h4><code>%timeit</code></h4>
+        <div class="num green">834 µs</div>
+        <p class="small muted">± 2.87 µs per loop (mean ± std. dev. of 7 runs, 1,000 loops each)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · 提升效能</p>
+  <h2>第 4 步：寫出精確的 NumPy 型別</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:40px">
+      <pre class="s"><code class="language-python">cdef np.float64_t f_typed(np.float64_t x) except? -2:
+    return x * (x - 1)
+cpdef np.float64_t integrate_f_typed(np.float64_t a,
+                                     np.float64_t b,
+                                     np.int64_t N):
+    cdef np.int64_t i
+    cdef np.float64_t s = 0.0, dx
+    dx = (b - a) / N
+    for i in range(N):
+        s += f_typed(a + i * dx)
+    return s * dx</code></pre>
+      <table>
+        <tr><th>之前</th><th>現在</th></tr>
+        <tr><td><code>double</code></td><td><code>np.float64_t</code></td></tr>
+        <tr><td><code>int</code></td><td><code>np.int64_t</code></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · 提升效能</p>
+  <h2>第 4 步：關掉安全檢查</h2>
+  <div class="body fill">
+    <div class="stack">
+      <pre style="background:var(--amber-bg);border-color:var(--amber-line);border-left-color:var(--amber);padding:18px 34px"><code class="language-python">@cython.boundscheck(False)
+@cython.wraparound(False)</code></pre>
+      <div class="cols mid" style="grid-template-columns:2.35fr 1fr;gap:30px">
+        <pre class="s"><code class="language-python">cpdef np.ndarray[np.float64_t] apply_integrate_f_wrap(
+    np.ndarray[np.float64_t] col_a,
+    np.ndarray[np.float64_t] col_b,
+    np.ndarray[np.int64_t] col_N
+):
+    cdef np.int64_t i, n = len(col_N)
+    assert len(col_a) == len(col_b) == n
+    cdef np.ndarray[np.float64_t] res = np.empty(n, dtype=np.float64)
+    for i in range(n):
+        res[i] = integrate_f_typed(col_a[i], col_b[i], col_N[i])
+    return res</code></pre>
+        <div class="card green" data-step="1">
+          <h4><code>%timeit</code></h4>
+          <div class="num green">622 µs</div>
+          <p class="small muted">± 672 ns per loop (mean ± std. dev. of 7 runs, 1,000 loops each)</p>
+        </div>
+      </div>
+      <pre class="s" style="padding:16px 34px"><code class="language-python">In [17]: %timeit apply_integrate_f_wrap(df["a"].to_numpy(), df["b"].to_numpy(), df["N"].to_numpy())</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Cython · 提升效能</p>
+  <h2>從 84 ms 到 0.62 ms</h2>
+  <div class="body">
+    <canvas data-demo="race" width="1696" height="470" role="img" aria-label="每一步的時間：84 ms、47.2 ms、7.75 ms、834 µs、622 µs，以及純 Python 跑完一次時，每個版本可以跑完幾次"></canvas>
+    <div class="callout">只做編譯，不到 2 倍。其他都靠<em>型別</em>，和<em>不讓 Python 物件進到迴圈裡</em>。</div>
+    <p class="src">來源：<a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">4</p>
+  <h1>Numba</h1>
+  <p class="sub">Python 和 NumPy 程式碼的 just-in-time compiler</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 596H624"/><path class="n" stroke="#a85a00" stroke-width="10" stroke-linecap="round" d="M20 250H130M40 330H120M16 410H140"/>
+    <path class="k n" style="stroke-width:20" d="M290 460L230 520L160 510M400 456L450 520L430 590"/><path class="k" fill="#b3364a" d="M168 486L120 500L128 540L160 536Z"/><path class="k" fill="#b3364a" d="M404 574H452L490 584V600H400Z"/>
+    <g transform="rotate(8 340 300)"><rect class="k" x="314" y="66" width="52" height="40" rx="8" fill="#f3dba8"/><path class="k n" style="stroke-width:14" d="M296 60H384"/><path class="k" fill="#f3dba8" d="M470 128l34 -28 22 26 -32 30Z"/><circle class="k" cx="340" cy="290" r="186" fill="#ffd76a"/><circle class="k" cx="340" cy="290" r="146" fill="#fff"/><path class="k n t" d="M340 158v22M472 290h-22M340 422v-22M208 290h22"/><path class="k a-pop" fill="#b3364a" fill-opacity=".9" d="M340 290V170A120 120 0 0 0 256 204Z"/><path class="k n" d="M340 290V176"/><g transform="translate(340 316)"><circle class="eye" cx="-57.8" r="14.45"/><circle class="eye" cx="57.8" r="14.45"/><path class="k t" fill="#fff" d="M-28.9 30.599999999999998h57.8q-5.1 32.3 -28.9 32.3t-28.9 -32.3Z"/></g></g>
+    <path class="k n" style="stroke-width:20" d="M158 330L96 290M516 330L566 280"/><g transform="translate(566 268) rotate(30)"><path class="k" fill="#93a9ba" d="M-11 80V2C-32 -8 -36 -36 -20 -50V-26L0 -16L20 -26V-50C36 -36 32 -8 11 2V80Q0 92 -11 80Z"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 搭配 pandas</p>
+  <h2>pandas 內建 Numba engine</h2>
+  <div class="body">
+    <p class="big">裝了 Numba，就可以在某些 pandas method 加上 <code>engine="numba"</code>，改用 Numba 執行。</p>
+    <div class="callout blue">也可以加 <code>engine_kwargs</code>，一個布林值的 dictionary，傳給 <code>@jit</code>。</div>
+    <table>
+      <tr><th>Key</th><th>預設值</th></tr>
+      <tr><td><code>"nogil"</code></td><td><code>False</code></td></tr>
+      <tr class="hl"><td><code>"nopython"</code></td><td><code>True</code></td></tr>
+      <tr><td><code>"parallel"</code></td><td><code>False</code></td></tr>
+    </table>
+    <p class="src">來源：<a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 搭配 pandas</p>
+  <h2>Rolling apply：第一次呼叫要付編譯的時間</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1026px 1fr;gap:26px">
+      <pre class="s"><code class="language-python">In [1]: data = pd.Series(range(1_000_000))
+
+In [2]: roll = data.rolling(10)
+
+In [3]: def f(x):
+   ...:     return np.sum(x) + 5
+
+# first run: includes compilation
+In [4]: %timeit -r 1 -n 1 roll.apply(f, engine='numba', raw=True)
+
+# function is cached
+In [5]: %timeit roll.apply(f, engine='numba', raw=True)
+
+In [6]: %timeit roll.apply(f, engine='cython', raw=True)</code></pre>
+      <table>
+        <tr><th>哪一次</th><th class="r">每次執行的時間</th></tr>
+        <tr><td>numba，第一次</td><td class="r"><b>1.23 s</b><br><span class="muted small">± 0 ns, 1 run, 1 loop</span></td></tr>
+        <tr class="hl"><td>numba，已 cache</td><td class="r"><b>188 ms</b><br><span class="muted small">± 1.93 ms, 7 runs,<br>10 loops</span></td></tr>
+        <tr><td>cython</td><td class="r"><b>3.92 s</b><br><span class="muted small">± 59 ms, 7 runs, 1 loop</span></td></tr>
+      </table>
+    </div>
+    <p class="src">來源：<a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 搭配 pandas</p>
+  <h2>用兩個 thread 算 rolling mean</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.6fr 1fr;gap:40px">
+      <pre class="s"><code class="language-python">In [1]: import numba
+
+In [2]: numba.set_num_threads(1)
+
+In [3]: df = pd.DataFrame(np.random.randn(10_000, 100))
+
+In [4]: roll = df.rolling(100)
+
+In [5]: %timeit roll.mean(engine="numba",
+                          engine_kwargs={"parallel": True})
+
+In [6]: numba.set_num_threads(2)
+
+In [7]: %timeit roll.mean(engine="numba",
+                          engine_kwargs={"parallel": True})</code></pre>
+      <div class="stack">
+        <div class="card amber">
+          <h4><code>1 thread</code></h4>
+          <div class="num amber">347 ms</div>
+          <p class="small muted">± 26 ms per loop (7 runs, 1 loop each)</p>
+        </div>
+        <div class="card green" data-step="1">
+          <h4><code>2 threads</code></h4>
+          <div class="num green">201 ms</div>
+          <p class="small muted">± 2.97 ms per loop (7 runs, 1 loop each)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 搭配 pandas</p>
+  <h2>同樣的積分，加一個 decorator</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:44px">
+      <pre><code class="language-python">@numba.jit
+def f_plain(x):
+    return x * (x - 1)
+
+
+@numba.jit
+def integrate_f_numba(a, b, N):
+    s = 0
+    dx = (b - a) / N
+    for i in range(N):
+        s += f_plain(a + i * dx)
+    return s * dx</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>純 Python</h4><p>沒有 <code>cdef</code>，不寫型別，不用 build。</p></div>
+        <div class="card blue"><h4>型別</h4><p>第一次呼叫時，Numba 看參數推斷。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 搭配 pandas</p>
+  <h2>每個 column 的迴圈也交給 Numba</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:2.1fr 1fr;gap:34px">
+      <pre class="s"><code class="language-python">@numba.jit
+def apply_integrate_f_numba(col_a, col_b, col_N):
+    n = len(col_N)
+    result = np.empty(n, dtype="float64")
+    assert len(col_a) == len(col_b) == n
+    for i in range(n):
+        result[i] = integrate_f_numba(col_a[i], col_b[i], col_N[i])
+    return result
+
+
+def compute_numba(df):
+    result = apply_integrate_f_numba(
+        df["a"].to_numpy(), df["b"].to_numpy(), df["N"].to_numpy()
+    )
+    return pd.Series(result, index=df.index, name="result")</code></pre>
+      <div class="card green" data-step="1">
+        <h4><code>%timeit compute_numba(df)</code></h4>
+        <div class="num green">798 µs</div>
+        <p class="small muted">1000 loops, best of 3</p>
+      </div>
+    </div>
+    <p class="src">來源：<a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 搭配 pandas</p>
+  <h2>把自訂函數向量化</h2>
+  <div class="body">
+    <div class="stack">
+      <pre><code class="language-python">@numba.vectorize
+def double_every_value_withnumba(x):
+    return x * 2</code></pre>
+      <table>
+        <tr><th></th><th>In</th><th class="r">Best of 3，每次執行</th></tr>
+        <tr><td>自訂函數，沒有 numba</td><td><code>df["a"].apply(double_every_value_nonumba)</code></td><td class="r"><b>797 µs</b></td></tr>
+        <tr><td>標準寫法（比自訂函數快）</td><td><code>df["a"] * 2</code></td><td class="r"><b>233 µs</b></td></tr>
+        <tr class="hl"><td>自訂函數，用 numba</td><td><code>double_every_value_withnumba(<br>&nbsp;&nbsp;df["a"].to_numpy())</code></td><td class="r"><b>145 µs</b></td></tr>
+      </table>
+    </div>
+    <p class="src">來源：<a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 效能小技巧</p>
+  <h2>No Python mode vs object mode</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>No Python mode</h4><p>要快，真正的關鍵就是它。</p></div>
+      <div class="card rose" data-step="1"><h4>Object mode</h4><p>退路。靠 loop-lifting 還是可以快一點。</p></div>
+    </div>
+    <p class="big" data-step="1"><code>@jit</code> 先試 no Python mode，失敗了再用 object mode 試一次。</p>
+    <div class="callout"><code>@njit</code> 就是 <code>@jit(nopython=True)</code>：只用 no Python mode，編譯失敗就丟 <em>exception</em>。</div>
+    <p class="src">來源：Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 效能小技巧</p>
+  <h2>用迴圈也沒問題</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;gap:36px">
+      <pre class="s"><code class="language-python">@njit
+def ident_np(x):
+    return np.cos(x) ** 2 + np.sin(x) ** 2
+
+@njit
+def ident_loops(x):
+    r = np.empty_like(x)
+    n = len(x)
+    for i in range(n):
+        r[i] = (np.cos(x[i]) ** 2
+                + np.sin(x[i]) ** 2)
+    return r</code></pre>
+      <figure>
+        <svg viewBox="0 0 860 410" role="img" aria-label="有 njit 和沒有 njit 的執行時間">
+          <line x1="300" y1="0" x2="300" y2="410" stroke="#9db5ad" stroke-width="2"/>
+          <text x="282" y="56" font-size="25" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">ident_np</text>
+          <rect class="a-grow" x="300" y="22" width="8.53056" height="56" rx="5" fill="#7d948d"/>
+          <text x="322.531" y="58" font-size="29" fill="#7d948d" text-anchor="start" font-weight="700">0.581 s</text>
+          <text x="282" y="156" font-size="25" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">ident_np @njit</text>
+          <rect class="a-grow" x="300" y="122" width="9.67579" height="56" rx="5" fill="#087d66"/>
+          <text x="323.676" y="158" font-size="29" fill="#087d66" text-anchor="start" font-weight="700">0.659 s</text>
+          <text x="282" y="256" font-size="25" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">ident_loops</text>
+          <rect class="a-grow" x="300" y="222" width="370" height="56" rx="5" fill="#b3364a"/>
+          <text x="684" y="258" font-size="29" fill="#b3364a" text-anchor="start" font-weight="700">25.2 s</text>
+          <text x="282" y="356" font-size="25" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">ident_loops @njit</text>
+          <rect class="a-grow" x="300" y="322" width="9.8373" height="56" rx="5" fill="#087d66"/>
+          <text x="323.837" y="358" font-size="29" fill="#087d66" text-anchor="start" font-weight="700">0.670 s</text>
+        </svg>
+      </figure>
+    </div>
+    <p>NumPy 喜歡向量化，Numba 遇到迴圈也一樣開心。像 C 或 Fortran 那樣寫 Python，沒問題。</p>
+    <p class="src">來源：Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 效能小技巧</p>
+  <h2>Fastmath：放寬 IEEE 754，換取速度</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;gap:44px">
+      <pre><code class="language-python">@njit(fastmath=True)
+def do_sum_fast(A):
+    acc = 0.
+    # the reduction can be vectorized
+    for x in A:
+        acc += np.sqrt(x)
+    return acc</code></pre>
+      <table>
+        <tr><th>函數名稱</th><th class="r">執行時間</th></tr>
+        <tr><td><code>do_sum</code></td><td class="r"><b>35.2 ms</b></td></tr>
+        <tr class="hl"><td><code>do_sum_fast</code></td><td class="r"><b>17.8 ms</b></td></tr>
+      </table>
+    </div>
+    <div class="callout">有些應用不需要嚴格遵守 IEEE 754。放掉一點數值上的嚴謹，就能換到更多速度。</div>
+    <p class="src">來源：Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 效能小技巧</p>
+  <h2><code>parallel=True</code></h2>
+  <div class="body">
+    <pre><code class="language-python">@njit(parallel=True)
+def ident_parallel(x):
+    return np.cos(x) ** 2 + np.sin(x) ** 2</code></pre>
+    <div class="cols" style="--n:3">
+      <div class="card green"><h4>自動</h4><p>程式裡有支援的平行化運算，就會自動平行。</p></div>
+      <div class="card blue"><h4>原生 thread</h4><p>跑在多個 thread 上，<b>沒有 GIL</b>。</p></div>
+      <div class="card amber"><h4>一個關鍵字</h4><p>只要加上 <code>parallel</code> 參數。</p></div>
+    </div>
+    <p class="src">來源：Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 效能小技巧</p>
+  <h2>Intel SVML：短向量的數學函式庫</h2>
+  <div class="body fill">
+    <pre><code class="language-bash">conda install -c numba icc_rt</code></pre>
+    <figure>
+      <svg viewBox="0 0 1696 560" role="img" aria-label="有 SVML 和沒有 SVML 的執行時間">
+        <rect x="520" y="0" width="30" height="26" rx="4" fill="#7d948d"/>
+        <text x="562" y="22" font-size="26" fill="#142b28" text-anchor="start">沒有 SVML</text>
+        <rect x="820" y="0" width="30" height="26" rx="4" fill="#087d66"/>
+        <text x="862" y="22" font-size="26" fill="#142b28" text-anchor="start">有 SVML</text>
+        <line x1="520" y1="50" x2="520" y2="560" stroke="#9db5ad" stroke-width="2"/>
+        <text x="498" y="122" font-size="28" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">None</text>
+        <rect x="520" y="64" width="1037.28" height="44" rx="5" fill="#7d948d"/>
+        <text x="1571.28" y="96" font-size="28" fill="#2b423e" text-anchor="start" font-weight="700">5.95 s</text>
+        <rect x="520" y="114" width="393.993" height="44" rx="5" fill="#087d66"/>
+        <text x="927.993" y="146" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">2.26 s</text>
+        <text x="498" y="246" font-size="28" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">fastmath=True</text>
+        <rect x="520" y="188" width="1040.77" height="44" rx="5" fill="#7d948d"/>
+        <text x="1574.77" y="220" font-size="28" fill="#2b423e" text-anchor="start" font-weight="700">5.97 s</text>
+        <rect x="520" y="238" width="313.8" height="44" rx="5" fill="#087d66"/>
+        <text x="847.8" y="270" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">1.8 s</text>
+        <text x="498" y="370" font-size="28" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">parallel=True</text>
+        <rect x="520" y="312" width="237.093" height="44" rx="5" fill="#7d948d"/>
+        <text x="771.093" y="344" font-size="28" fill="#2b423e" text-anchor="start" font-weight="700">1.36 s</text>
+        <rect x="520" y="362" width="108.784" height="44" rx="5" fill="#087d66"/>
+        <text x="642.784" y="394" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">0.624 s</text>
+        <text x="498" y="494" font-size="28" fill="#142b28" text-anchor="end" style="font-family:'JetBrains Mono',monospace">parallel=True, fastmath=True</text>
+        <rect x="520" y="436" width="230.12" height="44" rx="5" fill="#7d948d"/>
+        <text x="764.12" y="468" font-size="28" fill="#2b423e" text-anchor="start" font-weight="700">1.32 s</text>
+        <rect x="520" y="486" width="100.416" height="44" rx="5" fill="#087d66"/>
+        <text x="634.416" y="518" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">0.576 s</text>
+      </svg>
+      <figcaption><code>ident_np</code> 搭配不同 <code>@njit</code> 參數的執行時間</figcaption>
+    </figure>
+    <p class="src">來源：Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · 效能小技巧</p>
+  <h2>線性代數</h2>
+  <div class="body">
+    <p class="big">Numba 在 no Python mode 支援大部分的 <code>numpy.linalg</code>。</p>
+    <figure>
+      <svg viewBox="0 0 1696 190" role="img" aria-label="Numba 線性代數的層級">
+        <defs><marker id="ah7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="20" width="500" height="150" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="250" y="86.88" font-size="34" fill="#087d66" text-anchor="middle" font-weight="700">numpy.linalg</text>
+        <text x="250" y="126.88" font-size="28" fill="#2b423e" text-anchor="middle">在 no Python mode</text>
+        <path d="M508 95 L588 95" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah7)"/>
+        <rect x="598" y="20" width="500" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+        <text x="848" y="86.88" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="700">SciPy</text>
+        <text x="848" y="126.88" font-size="28" fill="#2b423e" text-anchor="middle">提供 binding</text>
+        <path d="M1106 95 L1186 95" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah7)"/>
+        <rect x="1196" y="20" width="500" height="150" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="2.5"/>
+        <text x="1446" y="86.88" font-size="34" fill="#a85a00" text-anchor="middle" font-weight="700">LAPACK / BLAS</text>
+        <text x="1446" y="126.88" font-size="28" fill="#2b423e" text-anchor="middle">實際做數值計算</text>
+      </svg>
+    </figure>
+    <div class="callout">要跑得快，SciPy 得搭配<em>最佳化做得好</em>的 LAPACK/BLAS。Anaconda 用的是 Intel MKL。</div>
+    <p class="src">來源：Numba documentation, Performance Tips</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>用 Numba 寫 CUDA：programming model</h2>
+  <div class="body">
+    <div class="callout">Numba 提供的 CUDA 功能，大部分都<em>直接對應到 NVIDIA 的 CUDA C 語言</em>。</div>
+    <div class="cols mid" style="grid-template-columns:1.4fr 1fr"><p class="big">所以建議先讀官方的 CUDA C programming guide。</p><svg viewBox="60 30 420 236" style="display:block;width:100%;height:270px" aria-hidden="true"><g transform="translate(150 250) scale(0.954545)"><path class="k" fill="#ffd76a" d="M0 -220C56 -220 78 -176 78 -128V-22Q78 0 56 0H-56Q-78 0 -78 -22V-128C-78 -176 -56 -220 0 -220Z"/><g transform="translate(0 -138)"><circle class="eye" cx="-26" r="8.5"/><circle class="eye" cx="26" r="8.5"/><path class="k n t" d="M-11 25h22"/></g></g><path class="k" fill="#087d66" d="M210 150L330 126L450 150V256L330 236L210 256Z"/><path class="k" fill="#fff" d="M222 140Q280 116 330 140Q380 116 438 140V238Q380 216 330 238Q280 216 222 238Z"/><path class="k n t" d="M330 140V238M244 158q36 -10 66 0M244 186q36 -10 66 0M350 158q36 -10 66 0M350 186q36 -10 66 0"/><circle class="k n" cx="124" cy="118" r="24"/><circle class="k n" cx="176" cy="118" r="24"/><path class="k n t" d="M148 118h4"/></svg></div>
+    <p class="src">來源：Numba documentation, Numba for CUDA GPUs</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>Kernel 看起來就像 JIT 函數</h2>
+  <div class="body">
+    <pre><code class="language-python">@cuda.jit
+def increment_by_one(an_array):
+    """
+    Increment all array elements by one.
+    """
+    # code elided here; read further for different implementations</code></pre>
+    <p>用 Numba 寫 CUDA kernel，和寫給 CPU 的 JIT 函數非常像。</p>
+    <p class="src">來源：Numba documentation, Writing CUDA kernels</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>每個 thread 找到自己的元素</h2>
+  <div class="body fill" style="gap:18px">
+    <div class="cols mid" style="grid-template-columns:1.7fr 1fr;gap:36px">
+      <pre class="s" style="padding-top:18px;padding-bottom:18px"><code class="language-python">@cuda.jit
+def increment_by_one(an_array):
+    # Thread id in a 1D block
+    tx = cuda.threadIdx.x
+    # Block id in a 1D grid
+    ty = cuda.blockIdx.x
+    # Block width, i.e. number of threads per block
+    bw = cuda.blockDim.x
+    # Compute flattened index inside the array
+    pos = tx + ty * bw
+    if pos &lt; an_array.size:  # Check array boundaries
+        an_array[pos] += 1</code></pre>
+      <div class="card green"><h4>pos = tx + ty × bw</h4><p>下圖：<code>bw</code> = 4，三個 block，陣列有 12 個元素。</p></div>
+    </div>
+    <canvas data-demo="cuda" width="1696" height="250" role="img" aria-label="Thread 和 block 的 index 對應到陣列的位置：pos = tx + ty 乘 4"></canvas>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>CUDA C 範例：tjwei/cuda_tutorial</h2>
+  <div class="body">
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card green"><div class="num" style="font-size:72px">01</div><h3>hello</h3></div>
+      <div class="card blue"><div class="num blue" style="font-size:72px">02</div><h3>threads</h3></div>
+      <div class="card amber"><div class="num amber" style="font-size:72px">03</div><h3>naive</h3></div>
+      <div class="card violet"><div class="num violet" style="font-size:72px">04</div><h3>shared-mem</h3></div>
+    </div>
+    <p class="big"><a href="https://github.com/tjwei/cuda_tutorial">github.com/tjwei/cuda_tutorial</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>矩陣乘法：naive 的寫法</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.55fr 1fr;gap:40px">
+      <pre class="s"><code class="language-python">@cuda.jit
+def matmul(A, B, C):
+    """Perform square matrix multiplication of C = A * B
+    """
+    i, j = cuda.grid(2)
+    if i &lt; C.shape[0] and j &lt; C.shape[1]:
+        tmp = 0.
+        for k in range(A.shape[1]):
+            tmp += A[i, k] * B[k, j]
+        C[i, j] = tmp</code></pre>
+      <canvas data-demo="matmul" width="680" height="560" role="img" aria-label="C 的一個元素要用到 A 的一列和 B 的一行；每個 thread 各自加總自己的元素"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>Blocked 演算法：少讀 device memory</h2>
+  <div class="body fill">
+    <canvas data-demo="blocked" width="1696" height="430" role="img" aria-label="透過 shared memory 的 blocked 矩陣乘法：一個 tile 接一個 tile 複製進來，相乘，加到 tmp"></canvas>
+    <p>把 A 的一個 tile 和 B 的一個 tile 複製到 <em>shared memory</em>，讓整個 block 的 thread 重複使用，會比較快。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>Blocked 版：shared memory 和 index</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:2.3fr 1fr;gap:30px">
+      <pre class="s" style="padding-top:18px;padding-bottom:18px"><code class="language-python">from numba import cuda, float32
+
+# Controls threads per block and shared memory usage.
+# The computation will be done on blocks of TPBxTPB elements.
+TPB = 16
+
+@cuda.jit
+def fast_matmul(A, B, C):
+    # Define an array in the shared memory
+    # The size and type of the arrays must be known at compile time
+    sA = cuda.shared.array(shape=(TPB, TPB), dtype=float32)
+    sB = cuda.shared.array(shape=(TPB, TPB), dtype=float32)
+
+    x, y = cuda.grid(2)
+
+    tx = cuda.threadIdx.x
+    ty = cuda.threadIdx.y
+    bpg = cuda.gridDim.x    # blocks per grid</code></pre>
+      <div class="stack">
+        <div class="card amber"><h4>TPB</h4><p>每個 block 在每個方向的 thread 數</p></div>
+        <div class="card green"><h4>x, y</h4><p>在整個 grid 裡的位置</p></div>
+        <div class="card blue"><h4>tx, ty</h4><p>在 block 裡的位置</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · CUDA</p>
+  <h2>Blocked 版：預載、sync、相乘、sync</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:2.3fr 1fr;gap:30px">
+      <pre class="s" style="line-height:1.4;padding:12px 28px"><code class="language-python">    if x &gt;= C.shape[0] and y &gt;= C.shape[1]:
+        # Quit if (x, y) is outside of valid C boundary
+        return
+    # Each thread computes one element in the result matrix.
+    # The dot product is chunked into dot products of TPB-long vectors.
+    tmp = 0.
+    for i in range(bpg):
+        # Preload data into shared memory
+        sA[tx, ty] = A[x, ty + i * TPB]
+        sB[tx, ty] = B[tx + i * TPB, y]
+        # Wait until all threads finish preloading
+        cuda.syncthreads()
+
+        # Computes partial product on the shared memory
+        for j in range(TPB):
+            tmp += sA[tx, j] * sB[j, ty]
+        # Wait until all threads finish computing
+        cuda.syncthreads()
+    C[x, y] = tmp</code></pre>
+      <div class="stack">
+        <div class="card green"><h4><code>syncthreads()</code> 兩次</h4><p>等 tile 都到了才能用；等所有 thread 都用完才能覆寫。</p></div>
+        <div class="card blue"><h4>內層迴圈</h4><p>只讀 shared memory</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Numba · AMD GPU</p>
+  <h2>在 AMD ROC GPU 上用 Numba <span class="tag rose">已過時</span></h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s"><code class="language-python">@roc.jit
+def increment_by_one(an_array):
+    # workitem id in a 1D workgroup
+    tx = roc.get_local_id(0)
+    # workgroup id in a 1D grid
+    ty = roc.get_group_id(0)
+    # workgroup size, i.e. number of workitem per workgroup
+    bw = roc.get_local_size(0)
+    # Compute flattened index inside the array
+    pos = tx + ty * bw
+    # The above is equivalent to pos = roc.get_global_id(0)
+    if pos &lt; an_array.size:  # Check array boundaries
+        an_array[pos] += 1</code></pre>
+      <div class="stack">
+        <div class="card rose"><h4>以前</h4><p><code>@roc.jit</code>，見<a href="https://numba.pydata.org/numba-doc/dev/roc/index.html">舊版文件</a></p></div>
+        <div class="card green" data-step="1"><h4>現在</h4><h3><a href="https://github.com/ROCm/numba-hip">ROCm/numba-hip</a></h3><p>Numba 的 HIP backend patch。Numba 是看得懂 NumPy 的動態 Python compiler，底層用 LLVM。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">5</p>
+  <h1>NumExpr、PyPy 和 CuPy</h1>
+  <p class="sub">計算運算式、換掉 interpreter，或用 GPU</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 596H624"/><g transform="translate(120 594) scale(0.954545)"><path class="k" fill="#ffd76a" d="M0 -220C56 -220 78 -176 78 -128V-22Q78 0 56 0H-56Q-78 0 -78 -22V-128C-78 -176 -56 -220 0 -220Z"/><g transform="translate(0 -138)"><circle class="eye" cx="-26" r="8.5"/><circle class="eye" cx="26" r="8.5"/><path class="k t" fill="#fff" d="M-17 18h34q-3 19 -17 19t-17 -19Z"/></g></g><g transform="translate(320 594) scale(0.954545)"><path class="k" fill="#8fd0bb" d="M0 -220C56 -220 78 -176 78 -128V-22Q78 0 56 0H-56Q-78 0 -78 -22V-128C-78 -176 -56 -220 0 -220Z"/><g transform="translate(0 -138)"><circle class="eye" cx="-26" r="8.5"/><circle class="eye" cx="26" r="8.5"/><path class="k n t" d="M-14 22q14 13 28 0"/></g></g><g transform="translate(520 594) scale(0.954545)"><path class="k" fill="#dccff2" d="M0 -220C56 -220 78 -176 78 -128V-22Q78 0 56 0H-56Q-78 0 -78 -22V-128C-78 -176 -56 -220 0 -220Z"/><g transform="translate(0 -138)"><circle class="eye" cx="-26" r="8.5"/><circle class="eye" cx="26" r="8.5"/><path class="k t" fill="#fff" d="M-17 18h34q-3 19 -17 19t-17 -19Z"/></g></g>
+    <g class="a-stagger"><g><path class="k" fill="#fff" d="M30 236H214Q232 236 232 254V320Q232 338 214 338H140L118 366L108 338H30Q12 338 12 320V254Q12 236 30 236Z"/><text class="m" x="122" y="300" font-size="34" text-anchor="middle" fill="#1d5fae">“2*a+b”</text></g>
+    <g transform="translate(320 250)"><circle class="k" r="72" fill="#fff"/><path class="n" stroke="#087d66" stroke-width="13" stroke-linecap="round" d="M-40 -14A44 44 0 0 1 36 -24M40 14A44 44 0 0 1 -36 24"/><path fill="#087d66" d="M22 -4l32 4 -4 -34ZM-22 4l-32 -4 4 34Z"/></g>
+    <g><rect class="k" x="416" y="190" width="196" height="120" rx="14" fill="#5fa58f"/><circle class="k t" cx="468" cy="250" r="34" fill="#dbe8e2"/><circle class="k t" cx="558" cy="250" r="34" fill="#dbe8e2"/><path class="k n t" d="M468 226v48M444 250h48M558 226v48M534 250h48"/><path class="k" fill="#ffd76a" d="M440 310h140v18h-140Z"/></g></g><path class="k n" d="M62 470Q40 400 60 352M462 470Q440 400 452 344M578 470Q600 400 588 344M262 470Q240 380 268 318M378 470Q400 380 372 318"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NumExpr</p>
+  <h2>NumExpr：把運算式寫成字串</h2>
+  <div class="body fill">
+    <pre class="s"><code class="language-python">In [1]: import numpy as np
+In [2]: import numexpr as ne
+In [3]: a = np.random.rand(1e6)
+In [4]: b = np.random.rand(1e6)
+In [5]: timeit 2*a + 3*b
+In [6]: timeit ne.evaluate("2*a + 3*b")
+In [7]: timeit 2*a + b**10
+In [8]: timeit ne.evaluate("2*a + b**10")</code></pre>
+    <table>
+      <tr><th>運算式</th><th class="r">NumPy</th><th class="r">NumExpr</th><th>加速</th></tr>
+      <tr><td><code>2*a + 3*b</code></td><td class="r">18.9 ms</td><td class="r">5.83 ms</td><td><b>3.2×</b>，中等（簡單的運算式）</td></tr>
+      <tr class="hl"><td><code>2*a + b**10</code></td><td class="r">158 ms</td><td class="r">7.59 ms</td><td><b>20×</b>，很多，因為 <code>pow()</code> 最佳化過</td></tr>
+    </table>
+    <p class="small muted">Best of 3，每次執行</p>
+    <p class="src">來源：<a href="https://github.com/pydata/numexpr">pydata/numexpr</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NumExpr</p>
+  <h2><code>DataFrame.eval()</code></h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.9fr;gap:44px">
+      <p>除了最上層的 <code>pandas.eval()</code>，也可以在一個 <code>DataFrame</code> 的 “context” 裡計算運算式。</p>
+      <pre><code class="language-python">In [42]: df = pd.DataFrame(np.random.randn(5, 2),
+                           columns=["a", "b"])
+
+In [43]: df.eval("a + b")
+Out[43]:
+0   -0.161099
+1    0.805452
+2    0.747447
+3    1.189042
+4   -2.057490
+dtype: float64</code></pre>
+    </div>
+    <p class="src">來源：<a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">NumExpr</p>
+  <h2>DataFrame 夠大，<code>DataFrame.eval()</code> 才划算</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:768px 1fr;gap:50px">
+      <figure>
+        <img src="img/eval-perf.webp" alt="時間對列數的關係，比較 python 和 numexpr 兩種 engine" style="width:768px">
+      </figure>
+      <div class="stack">
+        <div class="card amber"><h4>小的 DataFrame</h4><p>純 Python 稍微快一點。</p></div>
+        <div class="card green"><h4>大約 10<sup>5</sup> 列以上</h4><p>NumExpr 比較快，而且差距越來越大。</p></div>
+      </div>
+    </div>
+    <p class="src">來源：<a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">pandas user guide, Enhancing performance</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PyPy</p>
+  <h2>PyPy：同樣的 Python，換一個 interpreter</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h4>為什麼比較快</h4><svg viewBox="20 0 480 240" style="display:block;width:100%;height:200px" aria-hidden="true"><g transform="translate(150 214) scale(1)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#c6dcf3" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#c6dcf3" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M0 16q32 20 62 0"/></g><path class="k t" fill="#ffd76a" d="M-56 -194C-52 -232 34 -232 40 -194Z"/><path class="k n t" d="M-66 -194H50"/></g><g transform="translate(360 140)"><path class="k" fill="#93a9ba" d="M-14 -78h28l6 20 18 8 18 -10 20 20 -10 18 8 18 20 6v28l-20 6 -8 18 10 18 -20 20 -18 -10 -18 8 -6 20h-28l-6 -20 -18 -8 -18 10 -20 -20 10 -18 -8 -18 -20 -6v-28l20 -6 8 -18 -10 -18 20 -20 18 10 18 -8Z" transform="translate(0 -14)"/><circle class="k" r="34" cy="0" fill="#fff"/><path fill="#ffd76a" stroke="#142b28" stroke-width="4" stroke-linejoin="round" d="M6 -22l-20 26h14l-6 20 20 -26h-14Z"/></g></svg><p>Interpreter 裡面就有 just-in-time compiler。不用 decorator，也不用宣告型別。</p></div>
+      <div class="card blue"><h4>後面的圖怎麼看</h4><svg viewBox="20 0 480 240" style="display:block;width:100%;height:200px" aria-hidden="true"><path class="k n" d="M30 220H470"/><path d="M30 90H470" stroke="#b3364a" stroke-width="6" stroke-dasharray="14 10"/><text x="474" y="100" font-size="30" font-weight="700" fill="#b3364a">1</text><rect class="k a-rise" style="--d:0.0s" x="60" y="160" width="54" height="60" rx="6" fill="#5fa58f"/><rect class="k a-rise" style="--d:0.1s" x="142" y="184" width="54" height="36" rx="6" fill="#5fa58f"/><rect class="k a-rise" style="--d:0.2s" x="224" y="60" width="54" height="160" rx="6" fill="#e0a24a"/><rect class="k a-rise" style="--d:0.3s" x="306" y="136" width="54" height="84" rx="6" fill="#5fa58f"/><rect class="k a-rise" style="--d:0.4s" x="388" y="170" width="54" height="50" rx="6" fill="#5fa58f"/></svg><p>每根長條是一個 benchmark。CPython = 1，<em>越短越快</em>。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PyPy</p>
+  <h2>PyPy3.10 有多快？</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 690" role="img" aria-label="45 個 benchmark 的長條圖，時間以 CPython 3.7.19 為基準">
+        <line x1="70" y1="446" x2="1696" y2="446" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="454" font-size="22" fill="#56716a" text-anchor="end">0</text>
+        <line x1="70" y1="312.667" x2="1696" y2="312.667" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="320.667" font-size="22" fill="#56716a" text-anchor="end">0.5</text>
+        <line x1="70" y1="179.333" x2="1696" y2="179.333" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="187.333" font-size="22" fill="#56716a" text-anchor="end">1</text>
+        <line x1="70" y1="46" x2="1696" y2="46" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="54" font-size="22" fill="#56716a" text-anchor="end">1.5</text>
+        <rect x="85" y="390.697" width="21.9111" height="55.303" rx="2" fill="#087d66"/>
+        <text x="103" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 103 464)">ai</text>
+        <rect x="120.911" y="347.768" width="21.9111" height="98.2323" rx="2" fill="#087d66"/>
+        <text x="139" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 139 464)">bm_chameleon</text>
+        <rect x="156.822" y="292.212" width="21.9111" height="153.788" rx="2" fill="#087d66"/>
+        <text x="175" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 175 464)">bm_dulwich_log</text>
+        <rect x="192.733" y="340.192" width="21.9111" height="105.808" rx="2" fill="#087d66"/>
+        <text x="211" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 211 464)">bm_mako</text>
+        <rect x="228.644" y="52.3131" width="21.9111" height="393.687" rx="2" fill="#a85a00"/>
+        <text x="247" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 247 464)">bm_mdp</text>
+        <rect x="264.556" y="431.101" width="21.9111" height="14.899" rx="2" fill="#087d66"/>
+        <text x="283" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 283 464)">chaos</text>
+        <rect x="300.467" y="436.152" width="21.9111" height="9.84848" rx="2" fill="#087d66"/>
+        <text x="318" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 318 464)">crypto_pyaes</text>
+        <rect x="336.378" y="289.687" width="21.9111" height="156.313" rx="2" fill="#087d66"/>
+        <text x="354" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 354 464)">deltablue</text>
+        <rect x="372.289" y="408.374" width="21.9111" height="37.6263" rx="2" fill="#087d66"/>
+        <text x="390" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 390 464)">django</text>
+        <rect x="408.2" y="299.788" width="21.9111" height="146.212" rx="2" fill="#087d66"/>
+        <text x="426" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 426 464)">eparse</text>
+        <rect x="444.111" y="403.323" width="21.9111" height="42.6768" rx="2" fill="#087d66"/>
+        <text x="462" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 462 464)">fannkuch</text>
+        <rect x="480.022" y="418.475" width="21.9111" height="27.5253" rx="2" fill="#087d66"/>
+        <text x="498" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 498 464)">float</text>
+        <rect x="515.933" y="393.222" width="21.9111" height="52.7778" rx="2" fill="#087d66"/>
+        <text x="534" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 534 464)">go</text>
+        <rect x="551.844" y="410.899" width="21.9111" height="35.101" rx="2" fill="#087d66"/>
+        <text x="570" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 570 464)">hexiom2</text>
+        <rect x="587.756" y="370.495" width="21.9111" height="75.5051" rx="2" fill="#087d66"/>
+        <text x="606" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 606 464)">html5lib</text>
+        <rect x="623.667" y="378.071" width="21.9111" height="67.9293" rx="2" fill="#087d66"/>
+        <text x="642" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 642 464)">json_bench</text>
+        <rect x="659.578" y="327.566" width="21.9111" height="118.434" rx="2" fill="#087d66"/>
+        <text x="678" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 678 464)">meteor-contest</text>
+        <rect x="695.489" y="405.848" width="21.9111" height="40.1515" rx="2" fill="#087d66"/>
+        <text x="713" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 713 464)">nbody_modified</text>
+        <rect x="731.4" y="259.384" width="21.9111" height="186.616" rx="2" fill="#087d66"/>
+        <text x="749" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 749 464)">nqueens</text>
+        <rect x="767.311" y="213.929" width="21.9111" height="232.071" rx="2" fill="#087d66"/>
+        <text x="785" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 785 464)">pidigits</text>
+        <rect x="803.222" y="327.566" width="21.9111" height="118.434" rx="2" fill="#087d66"/>
+        <text x="821" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 821 464)">pyflate-fast</text>
+        <rect x="839.133" y="322.515" width="21.9111" height="123.485" rx="2" fill="#087d66"/>
+        <text x="857" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 857 464)">pyxl_bench</text>
+        <rect x="875.044" y="441.202" width="21.9111" height="4.79798" rx="2" fill="#087d66"/>
+        <text x="893" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 893 464)">raytrace-simple</text>
+        <rect x="910.956" y="438.677" width="21.9111" height="7.32323" rx="2" fill="#087d66"/>
+        <text x="929" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 929 464)">richards</text>
+        <rect x="946.867" y="441.202" width="21.9111" height="4.79798" rx="2" fill="#087d66"/>
+        <text x="965" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 965 464)">scimark_fft</text>
+        <rect x="982.778" y="443.727" width="21.9111" height="2.27273" rx="2" fill="#087d66"/>
+        <text x="1001" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1001 464)">scimark_lu</text>
+        <rect x="1018.69" y="438.677" width="21.9111" height="7.32323" rx="2" fill="#087d66"/>
+        <text x="1037" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1037 464)">scimark_montecarlo</text>
+        <rect x="1054.6" y="444.99" width="21.9111" height="1.0101" rx="2" fill="#087d66"/>
+        <text x="1073" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1073 464)">scimark_sor</text>
+        <rect x="1090.51" y="438.677" width="21.9111" height="7.32323" rx="2" fill="#087d66"/>
+        <text x="1108" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1108 464)">scimark_sparsematmult</text>
+        <rect x="1126.42" y="433.626" width="21.9111" height="12.3737" rx="2" fill="#087d66"/>
+        <text x="1144" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1144 464)">spectral-norm</text>
+        <rect x="1162.33" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1163 40 L1173 24 L1183 40z" fill="#a85a00"/>
+        <text x="1180" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1180 464)">sphinx</text>
+        <rect x="1198.24" y="277.061" width="21.9111" height="168.939" rx="2" fill="#087d66"/>
+        <text x="1216" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1216 464)">spitfire2</text>
+        <rect x="1234.16" y="367.97" width="21.9111" height="78.0303" rx="2" fill="#087d66"/>
+        <text x="1252" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1252 464)">spitfire_cstringio2</text>
+        <rect x="1270.07" y="112.919" width="21.9111" height="333.081" rx="2" fill="#a85a00"/>
+        <text x="1288" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1288 464)">sqlalchemy_declarative</text>
+        <rect x="1305.98" y="92.7172" width="21.9111" height="353.283" rx="2" fill="#a85a00"/>
+        <text x="1324" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1324 464)">sqlalchemy_imperative</text>
+        <rect x="1341.89" y="128.071" width="21.9111" height="317.929" rx="2" fill="#a85a00"/>
+        <text x="1360" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1360 464)">sqlitesynth</text>
+        <rect x="1377.8" y="317.465" width="21.9111" height="128.535" rx="2" fill="#087d66"/>
+        <text x="1396" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1396 464)">sympy_expand</text>
+        <rect x="1413.71" y="72.5152" width="21.9111" height="373.485" rx="2" fill="#a85a00"/>
+        <text x="1432" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1432 464)">sympy_integrate</text>
+        <rect x="1449.62" y="135.646" width="21.9111" height="310.354" rx="2" fill="#a85a00"/>
+        <text x="1468" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1468 464)">sympy_str</text>
+        <rect x="1485.53" y="135.646" width="21.9111" height="310.354" rx="2" fill="#a85a00"/>
+        <text x="1503" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1503 464)">sympy_sum</text>
+        <rect x="1521.44" y="171" width="21.9111" height="275" rx="2" fill="#a85a00"/>
+        <text x="1539" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1539 464)">telco</text>
+        <rect x="1557.36" y="418.475" width="21.9111" height="27.5253" rx="2" fill="#087d66"/>
+        <text x="1575" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1575 464)">twisted_iteration</text>
+        <rect x="1593.27" y="365.444" width="21.9111" height="80.5556" rx="2" fill="#087d66"/>
+        <text x="1611" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1611 464)">twisted_names</text>
+        <rect x="1629.18" y="408.374" width="21.9111" height="37.6263" rx="2" fill="#087d66"/>
+        <text x="1647" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1647 464)">twisted_pb</text>
+        <rect x="1665.09" y="342.717" width="21.9111" height="103.283" rx="2" fill="#087d66"/>
+        <text x="1683" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1683 464)">twisted_tcp</text>
+        <line x1="70" y1="179.333" x2="1696" y2="179.333" stroke="#b3364a" stroke-width="4" stroke-dasharray="12 8"/>
+        <rect x="890" y="127.333" width="250" height="40" rx="6" fill="#fff" opacity=".92"/>
+        <text x="1015" y="157.333" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="700">CPython 3.7.19 = 1</text>
+      </svg>
+    </figure>
+    <p class="src">來源：speed.pypy.org。長條高度讀自原圖；▲ 表示超過 1.5</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PyPy</p>
+  <h2>PyPy3.11 有多快？</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 690" role="img" aria-label="45 個 benchmark 的長條圖，時間以 CPython 3.11.9 為基準">
+        <line x1="70" y1="446" x2="1696" y2="446" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="454" font-size="22" fill="#56716a" text-anchor="end">0</text>
+        <line x1="70" y1="312.667" x2="1696" y2="312.667" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="320.667" font-size="22" fill="#56716a" text-anchor="end">0.5</text>
+        <line x1="70" y1="179.333" x2="1696" y2="179.333" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="187.333" font-size="22" fill="#56716a" text-anchor="end">1</text>
+        <line x1="70" y1="46" x2="1696" y2="46" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="54" font-size="22" fill="#56716a" text-anchor="end">1.5</text>
+        <rect x="85" y="360.761" width="21.9111" height="85.2386" rx="2" fill="#087d66"/>
+        <text x="103" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 103 464)">ai</text>
+        <rect x="120.911" y="263.092" width="21.9111" height="182.908" rx="2" fill="#087d66"/>
+        <text x="139" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 139 464)">bm_chameleon</text>
+        <rect x="156.822" y="239.415" width="21.9111" height="206.585" rx="2" fill="#087d66"/>
+        <text x="175" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 175 464)">bm_dulwich_log</text>
+        <rect x="192.733" y="218.697" width="21.9111" height="227.303" rx="2" fill="#087d66"/>
+        <text x="211" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 211 464)">bm_mako</text>
+        <rect x="228.644" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M230 40 L240 24 L250 40z" fill="#a85a00"/>
+        <text x="247" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 247 464)">bm_mdp</text>
+        <rect x="264.556" y="419.955" width="21.9111" height="26.0451" rx="2" fill="#087d66"/>
+        <text x="283" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 283 464)">chaos</text>
+        <rect x="300.467" y="437.713" width="21.9111" height="8.28709" rx="2" fill="#087d66"/>
+        <text x="318" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 318 464)">crypto_pyaes</text>
+        <rect x="336.378" y="76.6326" width="21.9111" height="369.367" rx="2" fill="#a85a00"/>
+        <text x="354" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 354 464)">deltablue</text>
+        <rect x="372.289" y="366.681" width="21.9111" height="79.3193" rx="2" fill="#087d66"/>
+        <text x="390" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 390 464)">django</text>
+        <rect x="408.2" y="263.092" width="21.9111" height="182.908" rx="2" fill="#087d66"/>
+        <text x="426" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 426 464)">eparse</text>
+        <rect x="444.111" y="384.439" width="21.9111" height="61.5612" rx="2" fill="#087d66"/>
+        <text x="462" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 462 464)">fannkuch</text>
+        <rect x="480.022" y="402.197" width="21.9111" height="43.8032" rx="2" fill="#087d66"/>
+        <text x="498" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 498 464)">float</text>
+        <rect x="515.933" y="313.407" width="21.9111" height="132.593" rx="2" fill="#087d66"/>
+        <text x="534" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 534 464)">go</text>
+        <rect x="551.844" y="378.519" width="21.9111" height="67.4806" rx="2" fill="#087d66"/>
+        <text x="570" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 570 464)">hexiom2</text>
+        <rect x="587.756" y="319.326" width="21.9111" height="126.674" rx="2" fill="#087d66"/>
+        <text x="606" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 606 464)">html5lib</text>
+        <rect x="623.667" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M625 40 L635 24 L645 40z" fill="#a85a00"/>
+        <text x="642" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 642 464)">json_bench</text>
+        <rect x="659.578" y="289.729" width="21.9111" height="156.271" rx="2" fill="#087d66"/>
+        <text x="678" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 678 464)">meteor-contest</text>
+        <rect x="695.489" y="384.439" width="21.9111" height="61.5612" rx="2" fill="#087d66"/>
+        <text x="713" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 713 464)">nbody_modified</text>
+        <rect x="731.4" y="206.858" width="21.9111" height="239.142" rx="2" fill="#087d66"/>
+        <text x="749" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 749 464)">nqueens</text>
+        <rect x="767.311" y="183.181" width="21.9111" height="262.819" rx="2" fill="#087d66"/>
+        <text x="785" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 785 464)">pidigits</text>
+        <rect x="803.222" y="230.536" width="21.9111" height="215.464" rx="2" fill="#087d66"/>
+        <text x="821" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 821 464)">pyflate-fast</text>
+        <rect x="839.133" y="248.294" width="21.9111" height="197.706" rx="2" fill="#087d66"/>
+        <text x="857" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 857 464)">pyxl_bench</text>
+        <rect x="875.044" y="434.753" width="21.9111" height="11.2468" rx="2" fill="#087d66"/>
+        <text x="893" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 893 464)">raytrace-simple</text>
+        <rect x="910.956" y="434.753" width="21.9111" height="11.2468" rx="2" fill="#087d66"/>
+        <text x="929" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 929 464)">richards</text>
+        <rect x="946.867" y="440.673" width="21.9111" height="5.32741" rx="2" fill="#087d66"/>
+        <text x="965" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 965 464)">scimark_fft</text>
+        <rect x="982.778" y="443.632" width="21.9111" height="2.36774" rx="2" fill="#087d66"/>
+        <text x="1001" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1001 464)">scimark_lu</text>
+        <rect x="1018.69" y="434.753" width="21.9111" height="11.2468" rx="2" fill="#087d66"/>
+        <text x="1037" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1037 464)">scimark_montecarlo</text>
+        <rect x="1054.6" y="444.816" width="21.9111" height="1.18387" rx="2" fill="#087d66"/>
+        <text x="1073" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1073 464)">scimark_sor</text>
+        <rect x="1090.51" y="437.713" width="21.9111" height="8.28709" rx="2" fill="#087d66"/>
+        <text x="1108" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1108 464)">scimark_sparsematmult</text>
+        <rect x="1126.42" y="428.834" width="21.9111" height="17.1661" rx="2" fill="#087d66"/>
+        <text x="1144" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1144 464)">spectral-norm</text>
+        <rect x="1162.33" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1163 40 L1173 24 L1183 40z" fill="#a85a00"/>
+        <text x="1180" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1180 464)">sphinx</text>
+        <rect x="1198.24" y="239.415" width="21.9111" height="206.585" rx="2" fill="#087d66"/>
+        <text x="1216" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1216 464)">spitfire2</text>
+        <rect x="1234.16" y="325.245" width="21.9111" height="120.755" rx="2" fill="#087d66"/>
+        <text x="1252" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1252 464)">spitfire_cstringio2</text>
+        <rect x="1270.07" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1271 40 L1281 24 L1291 40z" fill="#a85a00"/>
+        <text x="1288" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1288 464)">sqlalchemy_declarative</text>
+        <rect x="1305.98" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1307 40 L1317 24 L1327 40z" fill="#a85a00"/>
+        <text x="1324" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1324 464)">sqlalchemy_imperative</text>
+        <rect x="1341.89" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1343 40 L1353 24 L1363 40z" fill="#a85a00"/>
+        <text x="1360" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1360 464)">sqlitesynth</text>
+        <rect x="1377.8" y="260.132" width="21.9111" height="185.868" rx="2" fill="#087d66"/>
+        <text x="1396" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1396 464)">sympy_expand</text>
+        <rect x="1413.71" y="52.9552" width="21.9111" height="393.045" rx="2" fill="#a85a00"/>
+        <text x="1432" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1432 464)">sympy_integrate</text>
+        <rect x="1449.62" y="46" width="21.9111" height="400" rx="2" fill="#a85a00"/>
+        <path d="M1451 40 L1461 24 L1471 40z" fill="#a85a00"/>
+        <text x="1468" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1468 464)">sympy_str</text>
+        <rect x="1485.53" y="91.431" width="21.9111" height="354.569" rx="2" fill="#a85a00"/>
+        <text x="1503" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1503 464)">sympy_sum</text>
+        <rect x="1521.44" y="357.802" width="21.9111" height="88.1983" rx="2" fill="#087d66"/>
+        <text x="1539" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1539 464)">telco</text>
+        <rect x="1557.36" y="396.277" width="21.9111" height="49.7225" rx="2" fill="#087d66"/>
+        <text x="1575" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1575 464)">twisted_iteration</text>
+        <rect x="1593.27" y="334.124" width="21.9111" height="111.876" rx="2" fill="#087d66"/>
+        <text x="1611" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1611 464)">twisted_names</text>
+        <rect x="1629.18" y="396.277" width="21.9111" height="49.7225" rx="2" fill="#087d66"/>
+        <text x="1647" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1647 464)">twisted_pb</text>
+        <rect x="1665.09" y="310.447" width="21.9111" height="135.553" rx="2" fill="#087d66"/>
+        <text x="1683" y="464" font-size="20" fill="#2b423e" text-anchor="end" transform="rotate(-62 1683 464)">twisted_tcp</text>
+        <line x1="70" y1="179.333" x2="1696" y2="179.333" stroke="#b3364a" stroke-width="4" stroke-dasharray="12 8"/>
+        <rect x="890" y="127.333" width="250" height="40" rx="6" fill="#fff" opacity=".92"/>
+        <text x="1015" y="157.333" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="700">CPython 3.11.9 = 1</text>
+      </svg>
+    </figure>
+    <p class="src">來源：speed.pypy.org。長條高度讀自原圖；▲ 表示超過 1.5</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PyPy</p>
+  <h2>PyPy 這些年變快了多少？</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 640" role="img" aria-label="各版 PyPy 的速度，以 CPython 3.11.9 為基準">
+        <line x1="70" y1="560" x2="1696" y2="560" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="568" font-size="24" fill="#56716a" text-anchor="end">0</text>
+        <line x1="70" y1="425" x2="1696" y2="425" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="433" font-size="24" fill="#56716a" text-anchor="end">1</text>
+        <line x1="70" y1="290" x2="1696" y2="290" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="298" font-size="24" fill="#56716a" text-anchor="end">2</text>
+        <line x1="70" y1="155" x2="1696" y2="155" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="163" font-size="24" fill="#56716a" text-anchor="end">3</text>
+        <line x1="70" y1="20" x2="1696" y2="20" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="56" y="28" font-size="24" fill="#56716a" text-anchor="end">4</text>
+        <rect x="100" y="425" width="120.667" height="135" rx="5" fill="#7d948d"/>
+        <text x="160.333" y="411" font-size="30" fill="#2b423e" text-anchor="middle" font-weight="700">1.0×</text>
+        <text x="160.333" y="600" font-size="23" fill="#142b28" text-anchor="middle">CPython 3.11.9</text>
+        <rect x="280.667" y="418.25" width="120.667" height="141.75" rx="5" fill="#7d948d"/>
+        <text x="341" y="404.25" font-size="30" fill="#2b423e" text-anchor="middle" font-weight="700">1.05×</text>
+        <text x="341" y="600" font-size="23" fill="#142b28" text-anchor="middle">CPython 3.12.4</text>
+        <rect x="461.333" y="137.45" width="120.667" height="422.55" rx="5" fill="#087d66"/>
+        <text x="521.667" y="123.45" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">3.1×</text>
+        <text x="521.667" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.8</text>
+        <rect x="642" y="110.45" width="120.667" height="449.55" rx="5" fill="#087d66"/>
+        <text x="702.333" y="96.45" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">3.3×</text>
+        <text x="702.333" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.10</text>
+        <rect x="822.667" y="110.45" width="120.667" height="449.55" rx="5" fill="#087d66"/>
+        <text x="883" y="96.45" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">3.3×</text>
+        <text x="883" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.12</text>
+        <rect x="1003.33" y="109.1" width="120.667" height="450.9" rx="5" fill="#087d66"/>
+        <text x="1063.67" y="95.1" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">3.3×</text>
+        <text x="1063.67" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.14</text>
+        <rect x="1184" y="117.2" width="120.667" height="442.8" rx="5" fill="#087d66"/>
+        <text x="1244.33" y="103.2" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">3.3×</text>
+        <text x="1244.33" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.17</text>
+        <rect x="1364.67" y="167.15" width="120.667" height="392.85" rx="5" fill="#087d66"/>
+        <text x="1425" y="153.15" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">2.9×</text>
+        <text x="1425" y="600" font-size="23" fill="#142b28" text-anchor="middle">PyPy 7.3.18</text>
+        <rect x="1545.33" y="179.3" width="120.667" height="380.7" rx="5" fill="#087d66"/>
+        <text x="1605.67" y="165.3" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">2.8×</text>
+        <text x="1605.67" y="600" font-size="23" fill="#142b28" text-anchor="middle">最新的 PyPy3.11</text>
+      </svg>
+      <figcaption>速度以 CPython 3.11.9 為基準，越高越快</figcaption>
+    </figure>
+    <p class="src">來源：speed.pypy.org</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CuPy</p>
+  <h2>CuPy：自己寫 elementwise kernel</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:40px">
+      <pre class="s"><code class="language-python-repl">&gt;&gt;&gt; x = cp.arange(6, dtype='f').reshape(2, 3)
+&gt;&gt;&gt; y = cp.arange(3, dtype='f')
+&gt;&gt;&gt; kernel = cp.ElementwiseKernel(
+...     'float32 x, float32 y', 'float32 z',
+...     '''
+...     if (x - 2 &gt; y) {
+...       z = x * y;
+...     } else {
+...       z = x + y;
+...     }
+...     ''', 'my_kernel')
+&gt;&gt;&gt; kernel(x, y)
+array([[ 0.,  2.,  4.],
+       [ 0.,  4., 10.]], dtype=float32)</code></pre>
+      <div class="stack">
+        <div class="card green"><h4>很像 NumPy 的陣列</h4><p><code>cp.arange</code>、<code>reshape</code>、<code>y</code> 的 broadcasting，都和 NumPy 一樣。</p></div>
+        <div class="card blue"><h4>很像 C 的 kernel</h4><p>輸入、輸出，再來是<em>一個</em>元素怎麼算。</p></div>
+      </div>
+    </div>
+    <p class="src">來源：<a href="https://github.com/cupy/cupy">cupy/cupy</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">CuPy</p>
+  <h2>CuPy 比 NumPy 快幾倍</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1696 650" role="img" aria-label="CuPy 比 NumPy 快幾倍，對數刻度">
+        <line x1="90" y1="576" x2="1696" y2="576" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="584" font-size="22" fill="#56716a" text-anchor="end">1</text>
+        <line x1="90" y1="518.002" x2="1696" y2="518.002" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="526.002" font-size="22" fill="#56716a" text-anchor="end">2</text>
+        <line x1="90" y1="441.332" x2="1696" y2="441.332" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="449.332" font-size="22" fill="#56716a" text-anchor="end">5</text>
+        <line x1="90" y1="383.334" x2="1696" y2="383.334" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="391.334" font-size="22" fill="#56716a" text-anchor="end">10</text>
+        <line x1="90" y1="325.336" x2="1696" y2="325.336" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="333.336" font-size="22" fill="#56716a" text-anchor="end">20</text>
+        <line x1="90" y1="248.666" x2="1696" y2="248.666" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="256.666" font-size="22" fill="#56716a" text-anchor="end">50</text>
+        <line x1="90" y1="190.668" x2="1696" y2="190.668" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="198.668" font-size="22" fill="#56716a" text-anchor="end">100</text>
+        <line x1="90" y1="132.67" x2="1696" y2="132.67" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="140.67" font-size="22" fill="#56716a" text-anchor="end">200</text>
+        <line x1="90" y1="56" x2="1696" y2="56" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="64" font-size="22" fill="#56716a" text-anchor="end">500</text>
+        <rect x="990" y="0" width="30" height="26" rx="4" fill="#6a45b0"/>
+        <text x="1032" y="22" font-size="26" fill="#142b28" text-anchor="start">陣列大小 800 MB</text>
+        <rect x="1330" y="0" width="30" height="26" rx="4" fill="#1f9bb0"/>
+        <text x="1372" y="22" font-size="26" fill="#142b28" text-anchor="start">陣列大小 8 MB</text>
+        <rect x="114" y="107.559" width="73.375" height="468.441" rx="3" fill="#6a45b0"/>
+        <text x="150.688" y="97.5586" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">270×</text>
+        <rect x="193.375" y="156.741" width="73.375" height="419.259" rx="3" fill="#1f9bb0"/>
+        <text x="230.062" y="146.741" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">150×</text>
+        <text x="190.375" y="616" font-size="25" fill="#142b28" text-anchor="middle">逐元素運算</text>
+        <rect x="314.75" y="128.587" width="73.375" height="447.413" rx="3" fill="#6a45b0"/>
+        <text x="351.438" y="118.587" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">210×</text>
+        <rect x="394.125" y="436.457" width="73.375" height="139.543" rx="3" fill="#1f9bb0"/>
+        <text x="430.812" y="426.457" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">5.3×</text>
+        <text x="391.125" y="616" font-size="25" fill="#142b28" text-anchor="middle">FFT</text>
+        <rect x="515.5" y="136.961" width="73.375" height="439.039" rx="3" fill="#6a45b0"/>
+        <text x="552.188" y="126.961" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">190×</text>
+        <rect x="594.875" y="468.819" width="73.375" height="107.181" rx="3" fill="#1f9bb0"/>
+        <text x="631.562" y="458.819" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">3.6×</text>
+        <text x="591.875" y="616" font-size="25" fill="#142b28" text-anchor="middle">陣列 slice</text>
+        <rect x="716.25" y="156.741" width="73.375" height="419.259" rx="3" fill="#6a45b0"/>
+        <text x="752.938" y="146.741" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">150×</text>
+        <rect x="795.625" y="439.675" width="73.375" height="136.325" rx="3" fill="#1f9bb0"/>
+        <text x="832.312" y="429.675" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">5.1×</text>
+        <text x="792.625" y="616" font-size="25" fill="#142b28" text-anchor="middle">Stencil</text>
+        <rect x="917" y="225.436" width="73.375" height="350.564" rx="3" fill="#6a45b0"/>
+        <text x="953.688" y="215.436" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">66×</text>
+        <rect x="996.375" y="398.925" width="73.375" height="177.075" rx="3" fill="#1f9bb0"/>
+        <text x="1033.06" y="388.925" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">8.3×</text>
+        <text x="993.375" y="616" font-size="25" fill="#142b28" text-anchor="middle">加總</text>
+        <rect x="1117.75" y="375.359" width="73.375" height="200.641" rx="3" fill="#6a45b0"/>
+        <text x="1154.44" y="365.359" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">11×</text>
+        <rect x="1197.12" y="334.152" width="73.375" height="241.848" rx="3" fill="#1f9bb0"/>
+        <text x="1233.81" y="324.152" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">18×</text>
+        <text x="1194.12" y="616" font-size="25" fill="#142b28" text-anchor="middle">矩陣乘法</text>
+        <rect x="1318.5" y="338.934" width="73.375" height="237.066" rx="3" fill="#6a45b0"/>
+        <text x="1355.19" y="328.934" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">17×</text>
+        <rect x="1397.88" y="542.073" width="73.375" height="33.9268" rx="3" fill="#1f9bb0"/>
+        <text x="1434.56" y="532.073" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">1.5×</text>
+        <text x="1394.88" y="616" font-size="25" fill="#142b28" text-anchor="middle">SVD</text>
+        <rect x="1519.25" y="471.177" width="73.375" height="104.823" rx="3" fill="#6a45b0"/>
+        <text x="1555.94" y="461.177" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">3.5×</text>
+        <rect x="1598.62" y="568.025" width="73.375" height="7.97497" rx="3" fill="#1f9bb0"/>
+        <text x="1635.31" y="558.025" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">1.1×</text>
+        <text x="1595.62" y="616" font-size="25" fill="#142b28" text-anchor="middle">標準差</text>
+      </svg>
+    </figure>
+    <p class="src">來源：CuPy 網站，引用自 RAPIDS AI。對數刻度；數值讀自原圖</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">6</p>
+  <h1>JAX</h1>
+  <p class="sub">很像 NumPy 的陣列，加上 JIT、自動微分和向量化</p>
+  <svg class="art" viewBox="0 -40 640 660" aria-hidden="true">
+    <path class="k n" d="M16 600H624"/><g transform="translate(320 598) scale(1.33333)"><path class="k n" stroke-width="7" d="M-62 -146C-104 -152 -112 -190 -106 -222M62 -146C104 -152 112 -190 106 -222M-30 -54V-8M30 -54V-8"/><path class="k n" style="stroke-width:12" d="M-44 -5h26M18 -5h26"/><circle class="k" cx="-106" cy="-232" r="12" fill="#bfe0d3"/><circle class="k" cx="106" cy="-232" r="12" fill="#bfe0d3"/>
+    <rect class="k" x="-64" y="-176" width="128" height="124" rx="26" fill="#bfe0d3"/><rect class="k t" x="-45" y="-146" width="90" height="62" rx="10" fill="#fff"/><g transform="translate(0 -115)"><text class="m" y="15" font-size="42" text-anchor="middle">f(x)</text></g>
+    <path class="k n" d="M0 -284v-22"/><circle class="k t" cx="0" cy="-312" r="10" fill="#ffd76a"/><rect class="k" x="-72" y="-284" width="144" height="100" rx="32" fill="#fff"/><g transform="translate(0 -242)"><circle class="eye" cx="-28.5" r="8.075"/><circle class="eye" cx="28.5" r="8.075"/><path class="k t" fill="#fff" d="M-16.15 17.099999999999998h32.3q-2.8499999999999996 18.05 -16.15 18.05t-16.15 -18.05Z"/></g></g><g class="a-stagger"><g><path class="k" fill="#c6dcf3" d="M245.0 220V146H395.0V220Z"/><path class="k n" style="stroke-width:16" d="M211.0 220H429.0"/><text class="m" x="320" y="196" font-size="38" text-anchor="middle" fill="#142b28">jit</text></g><g><path class="k" fill="#f3dba8" d="M245.0 136V62H395.0V136Z"/><path class="k n" style="stroke-width:16" d="M211.0 136H429.0"/><text class="m" x="320" y="112" font-size="38" text-anchor="middle" fill="#142b28">vmap</text></g><g><path class="k" fill="#f2c9cf" d="M245.0 52V-22H395.0V52Z"/><path class="k n" style="stroke-width:16" d="M211.0 52H429.0"/><text class="m" x="320" y="28" font-size="38" text-anchor="middle" fill="#142b28">grad</text></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>JAX：以陣列為中心的數值計算</h2>
+  <div class="body">
+    <p class="big"><em>NumPy 風格</em>的函式庫，有自動微分和 JIT 編譯，可以做高效能的機器學習研究。</p>
+    <div class="cols" style="--n:4;gap:24px">
+      <div class="card green"><h4>一種介面</h4><p>很像 NumPy，可以跑在 CPU、GPU 或 TPU，單機或分散式都行</p></div>
+      <div class="card blue"><h4>JIT</h4><p>內建編譯，用的是 OpenXLA</p></div>
+      <div class="card amber"><h4>梯度</h4><p>自動微分，很有效率</p></div>
+      <div class="card violet"><h4>Batch</h4><p>函數可以自動向量化，一次算整個陣列</p></div>
+    </div>
+    <p class="src">來源：JAX documentation, Quickstart</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>把 JAX 當 NumPy 用</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;gap:40px">
+      <div class="stack">
+        <p>大部分時候，用的都是很眼熟的 <code>jax.numpy</code> API，import 成 <code>jnp</code>。</p>
+        <pre class="s"><code class="language-python">import jax.numpy as jnp
+
+def selu(x, alpha=1.67, lmbda=1.05):
+  return lmbda * jnp.where(x &gt; 0, x,
+           alpha * jnp.exp(x) - alpha)
+
+x = jnp.arange(5.0)
+print(selu(x))</code></pre>
+        <pre class="s"><code class="language-plaintext">[0.        1.05      2.1       3.1499999 4.2      ]</code></pre>
+      </div>
+      <figure style="--h:600px">
+        <svg viewBox="0 0 760 600" role="img" aria-label="selu 函數，和它在 0、1、2、3、4 的值">
+          <line x1="80" y1="30" x2="80" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="80" y="574" font-size="24" fill="#56716a" text-anchor="middle">-4</text>
+          <line x1="234.762" y1="30" x2="234.762" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="234.762" y="574" font-size="24" fill="#56716a" text-anchor="middle">-2</text>
+          <line x1="389.524" y1="30" x2="389.524" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="389.524" y="574" font-size="24" fill="#56716a" text-anchor="middle">0</text>
+          <line x1="544.286" y1="30" x2="544.286" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="544.286" y="574" font-size="24" fill="#56716a" text-anchor="middle">2</text>
+          <line x1="699.048" y1="30" x2="699.048" y2="540" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="699.048" y="574" font-size="24" fill="#56716a" text-anchor="middle">4</text>
+          <line x1="80" y1="525.833" x2="730" y2="525.833" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="66" y="533.833" font-size="24" fill="#56716a" text-anchor="end">-2</text>
+          <line x1="80" y1="384.167" x2="730" y2="384.167" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="66" y="392.167" font-size="24" fill="#56716a" text-anchor="end">0</text>
+          <line x1="80" y1="242.5" x2="730" y2="242.5" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="66" y="250.5" font-size="24" fill="#56716a" text-anchor="end">2</text>
+          <line x1="80" y1="100.833" x2="730" y2="100.833" stroke="#dbe8e2" stroke-width="2"/>
+          <text x="66" y="108.833" font-size="24" fill="#56716a" text-anchor="end">4</text>
+          <path d="M80.0 506.1 88.1 505.8 96.2 505.6 104.4 505.3 112.5 504.9 120.6 504.5 128.8 504.1 136.9 503.6 145.0 503.1 153.1 502.5 161.2 501.9 169.4 501.2 177.5 500.4 185.6 499.5 193.8 498.5 201.9 497.4 210.0 496.2 218.1 494.8 226.2 493.3 234.4 491.6 242.5 489.8 250.6 487.7 258.8 485.5 266.9 482.9 275.0 480.1 283.1 477.0 291.2 473.5 299.4 469.6 307.5 465.3 315.6 460.6 323.8 455.3 331.9 449.4 340.0 442.9 348.1 435.6 356.2 427.6 364.4 418.6 372.5 408.7 380.6 397.7 388.8 385.4 396.9 377.1 405.0 369.3 413.1 361.5 421.2 353.7 429.4 345.9 437.5 338.1 445.6 330.2 453.8 322.4 461.9 314.6 470.0 306.8 478.1 299.0 486.2 291.2 494.4 283.4 502.5 275.6 510.6 267.8 518.8 260.0 526.9 252.2 535.0 244.3 543.1 236.5 551.2 228.7 559.4 220.9 567.5 213.1 575.6 205.3 583.8 197.5 591.9 189.7 600.0 181.9 608.1 174.1 616.2 166.2 624.4 158.4 632.5 150.6 640.6 142.8 648.8 135.0 656.9 127.2 665.0 119.4 673.1 111.6 681.2 103.8 689.4 96.0 697.5 88.2 705.6 80.3 713.8 72.5 721.9 64.7 730.0 56.9" fill="none" stroke="#087d66" stroke-width="6" stroke-linejoin="round"/>
+          <text x="312.143" y="157.5" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">selu(x)</text>
+          <circle cx="389.5" cy="384.2" r="10" fill="#a85a00" stroke="#fff" stroke-width="3"/>
+          <circle cx="466.9" cy="309.8" r="10" fill="#a85a00" stroke="#fff" stroke-width="3"/>
+          <circle cx="544.3" cy="235.4" r="10" fill="#a85a00" stroke="#fff" stroke-width="3"/>
+          <circle cx="621.7" cy="161.0" r="10" fill="#a85a00" stroke="#fff" stroke-width="3"/>
+          <circle cx="699.0" cy="86.7" r="10" fill="#a85a00" stroke="#fff" stroke-width="3"/>
+        </svg>
+      </figure>
+    </div>
+    <p class="src">來源：JAX documentation, Quickstart</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>JAX array：建立陣列</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:44px">
+      <div class="stack">
+        <p>通常不會直接呼叫 <code>jax.Array</code> 的 constructor，而是用 JAX API 的函數來建立陣列。</p>
+        <div class="card green"><h4>NumPy 風格，在 <code>jax.numpy</code> 裡</h4><p><code>zeros()</code>、<code>linspace()</code>、<code>arange()</code> 等等</p></div>
+      </div>
+      <pre><code class="language-python">import jax
+import jax.numpy as jnp
+
+x = jnp.arange(5)
+isinstance(x, jax.Array)</code></pre>
+    </div>
+    <p class="src">來源：JAX documentation, Key concepts</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>陣列的 device 和 sharding</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="stack">
+        <h4>陣列在哪裡？</h4>
+        <pre><code class="language-python">x.devices()</code></pre>
+        <pre><code class="language-plaintext">{CpuDevice(id=0)}</code></pre>
+      </div>
+      <div class="stack">
+        <h4>怎麼切開的？</h4>
+        <pre><code class="language-python">x.sharding</code></pre>
+        <pre><code class="language-plaintext">SingleDeviceSharding(
+  device=CpuDevice(id=0),
+  memory_kind=unpinned_host)</code></pre>
+      </div>
+    </div>
+    <div class="callout">一般來說，一個陣列可以<em>切開，分散到多個 device</em>，用 <code>sharding</code> 屬性就看得到怎麼切。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>Transformation：對函數做運算的函數</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card blue"><h3><code>jax.jit()</code></h3><p>Just-in-time (JIT) 編譯</p></div>
+      <div class="card green"><h3><code>jax.vmap()</code></h3><p>向量化</p></div>
+      <div class="card amber"><h3><code>jax.grad()</code></h3><p>求梯度</p></div>
+    </div>
+    <div class="callout">除了對陣列做運算的函數，JAX 還有 transformation，是對 <em>JAX 函數</em>做運算。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2><code>jax.jit</code>：編譯整個函數</h2>
+  <div class="body">
+    <pre><code class="language-python">@jax.jit
+def selu(x, alpha=1.67, lambda_=1.05):
+  return lambda_ * jnp.where(x &gt; 0, x, alpha * jnp.exp(x) - alpha)</code></pre>
+    <figure>
+      <svg viewBox="0 0 1696 190" role="img" aria-label="從 Python 函數到編譯好的程式碼">
+        <defs><marker id="ah16" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="20" width="340" height="150" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="2.5"/>
+        <text x="170" y="86.74" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="700">Python 函數</text>
+        <text x="170" y="125.74" font-size="27" fill="#2b423e" text-anchor="middle">selu(x)</text>
+        <g class="a-fade" style="--d:0.40s"><path d="M348 95 L442 95" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah16)"/>
+        <rect x="452" y="20" width="340" height="150" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="2.5"/>
+        <text x="622" y="86.74" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="700">jaxpr</text>
+        <text x="622" y="125.74" font-size="27" fill="#2b423e" text-anchor="middle">JAX 運算</text></g>
+<g class="a-fade" style="--d:0.90s"><path d="M800 95 L894 95" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah16)"/>
+        <rect x="904" y="20" width="340" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+        <text x="1074" y="86.74" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700">OpenXLA</text>
+        <text x="1074" y="125.74" font-size="27" fill="#2b423e" text-anchor="middle">compiler</text></g>
+<g class="a-fade" style="--d:1.40s"><path d="M1252 95 L1346 95" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah16)"/>
+        <rect x="1356" y="20" width="340" height="150" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="1526" y="86.74" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700">編譯好的程式碼</text>
+        <text x="1526" y="125.74" font-size="27" fill="#2b423e" text-anchor="middle">CPU、GPU、TPU</text></g>
+</svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>Jaxpr：JAX 自己的中間表示法</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.05fr;gap:40px">
+      <div class="stack">
+        <p>它是一串簡單的運算。<code>selu</code> 這個函數會變成：</p>
+        <pre><code class="language-python">def selu(x, alpha=1.67,
+         lambda_=1.05):
+  return lambda_ * jnp.where(
+      x &gt; 0,
+      x,
+      alpha * jnp.exp(x) - alpha)</code></pre>
+      </div>
+      <figure style="--h:700px">
+        <svg viewBox="0 0 860 640" role="img" aria-label="selu 裡各個運算的 graph">
+          <defs><marker id="ah17" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+          <rect x="330" y="0" width="170" height="74" rx="14" fill="#f6f9f8" stroke="#7d948d" stroke-width="2.5"/>
+          <text x="415" y="45.64" font-size="27" fill="#7d948d" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">x</text>
+          <text x="512" y="46" font-size="30" fill="#7d948d" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">a</text>
+          <rect x="40" y="130" width="210" height="74" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="2.5"/>
+          <text x="145" y="175.64" font-size="27" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">gt 0.0</text>
+          <text x="262" y="176" font-size="30" fill="#a85a00" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">b</text>
+          <rect x="560" y="120" width="200" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+          <text x="660" y="165.64" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">exp</text>
+          <text x="772" y="166" font-size="30" fill="#1d5fae" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">c</text>
+          <rect x="560" y="235" width="200" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+          <text x="660" y="280.64" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">mul 1.67</text>
+          <text x="772" y="281" font-size="30" fill="#1d5fae" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">d</text>
+          <rect x="560" y="350" width="200" height="74" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+          <text x="660" y="395.64" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">sub 1.67</text>
+          <text x="772" y="396" font-size="30" fill="#1d5fae" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">e</text>
+          <rect x="260" y="440" width="240" height="74" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="2.5"/>
+          <text x="380" y="485.64" font-size="27" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">_where</text>
+          <text x="512" y="486" font-size="30" fill="#6a45b0" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">f</text>
+          <rect x="275" y="560" width="210" height="74" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+          <text x="380" y="605.64" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">mul 1.05</text>
+          <text x="497" y="606" font-size="30" fill="#087d66" text-anchor="start" font-weight="700" style="font-family:'JetBrains Mono',monospace">k</text>
+          <path d="M360 76 L165 126" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M415 76 L415 436" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M480 76 L640 116" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M660 196 L660 231" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M660 311 L660 346" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M145 206 L145 477 L254 477" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M660 426 L660 477 L560 477" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+          <path d="M380 516 L380 556" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah17)"/>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>用 <code>jax.make_jaxpr</code> 印出來</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <div class="stack">
+        <pre class="s"><code class="language-python">x = jnp.arange(5.0)
+jax.make_jaxpr(selu)(x)</code></pre>
+        <pre class="s"><code class="language-plaintext">{ lambda ; a:f32[5]. let
+    b:bool[5] = gt a 0.0
+    c:f32[5] = exp a
+    d:f32[5] = mul 1.6699999570846558 c
+    e:f32[5] = sub d 1.6699999570846558
+    f:f32[5] = pjit[
+      name=_where
+      jaxpr={ lambda ; g:bool[5] h:f32[5] i:f32[5]. let
+          j:f32[5] = select_n g i h
+        in (j,) }
+    ] b a e
+    k:f32[5] = mul 1.0499999523162842 f
+  in (k,) }</code></pre>
+      </div>
+      <div class="stack">
+        <div class="card green"><h4>一行，一個運算</h4><p>每個值都有名字、型別和 shape。</p></div>
+        <div class="card violet"><h4><code>pjit</code></h4><p><code>jnp.where</code> 還是一個函數，包在函數裡面。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>用 <code>jax.vmap</code> 自動向量化</h2>
+  <div class="body fill" style="gap:22px">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:30px">
+      <pre class="s"><code class="language-python">auto_batch_convolve_v2 = jax.vmap(convolve, in_axes=1, out_axes=1)
+
+xst = jnp.transpose(xs)
+wst = jnp.transpose(ws)
+
+auto_batch_convolve_v2(xst, wst)</code></pre>
+      <pre class="s"><code class="language-plaintext">Array([[11., 11.],
+       [20., 20.],
+       [29., 29.]], dtype=float32)</code></pre>
+    </div>
+    <canvas data-demo="vmap" width="1696" height="330" role="img" aria-label="vmap 把 convolve 套用到每個 column：兩個 column 同時計算"></canvas>
+    <p>只要寫一個訊號的 <code>convolve</code>，batch 那個軸讓 JAX 來加。</p>
+    <p class="src">來源：JAX documentation, Automatic vectorization</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX</p>
+  <h2>用 <code>jax.grad</code> 求梯度</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr;gap:44px">
+      <div class="stack">
+        <p>在 JAX 裡，<em>輸出是純量</em>的函數可以用 <code>jax.grad()</code> 這個 transformation 來微分：</p>
+        <pre><code class="language-python">import jax
+import jax.numpy as jnp
+from jax import grad
+
+grad_tanh = grad(jnp.tanh)
+print(grad_tanh(2.0))</code></pre>
+        <pre><code class="language-plaintext">0.070650816</code></pre>
+      </div>
+      <canvas data-demo="tangent" width="760" height="600" role="img" aria-label="tanh 和它的切線，一路滑到 x = 2"></canvas>
+    </div>
+    <p class="src">來源：JAX documentation, Automatic differentiation</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX · 各個 module</p>
+  <h2><code>jax.nn</code>：activation function</h2>
+  <div class="body">
+    <table class="tight">
+      <tr><th>函數</th><th>說明</th></tr>
+      <tr><td><code>relu</code></td><td>Rectified linear unit activation function</td></tr>
+      <tr><td><code>relu6</code></td><td>Rectified Linear Unit 6 activation function</td></tr>
+      <tr><td><code>sigmoid(x)</code></td><td>Sigmoid activation function</td></tr>
+      <tr><td><code>softplus(x)</code></td><td>Softplus activation function</td></tr>
+      <tr><td><code>sparse_plus(x)</code></td><td>Sparse plus function</td></tr>
+      <tr><td><code>sparse_sigmoid(x)</code></td><td>Sparse sigmoid activation function</td></tr>
+      <tr><td><code>soft_sign(x)</code></td><td>Soft-sign activation function</td></tr>
+      <tr><td><code>silu(x)</code>, <code>swish(x)</code></td><td>SiLU（也叫 swish）activation function</td></tr>
+    </table>
+    <p class="src">來源：JAX documentation, jax.nn module</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX · 各個 module</p>
+  <h2>其他的 public API</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h3><code>jax.numpy</code></h3></div>
+      <div class="card green"><h3><code>jax.scipy</code></h3></div>
+      <div class="card amber"><h3><code>jax.lax</code></h3></div>
+    </div>
+    <div class="cols" style="--n:2">
+      <div class="card blue"><h3><code>jax.random</code></h3></div>
+      <div class="card blue"><h3><code>jax.sharding</code></h3></div>
+    </div>
+    <div class="callout amber"><code>jax.lax</code> 放的是最基本的運算，<code>jax.numpy</code> 就建立在它們上面。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">JAX · 各個 module</p>
+  <h2>建立在 JAX 上的工具</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green"><h3><a href="https://github.com/google/flax">Flax</a></h3><p>JAX 的神經網路函式庫</p></div>
+      <div class="card rose"><h3><a href="https://github.com/keras-team/keras">Keras</a></h3><p>深度學習 API，JAX 是它的其中一個 backend</p></div>
+      <div class="card blue"><h3><a href="https://github.com/AI-Hypercomputer/maxtext">MaxText</a></h3><p>用 Python 和 JAX 寫的 LLM 函式庫</p></div>
+    </div>
+    <p class="big">更多在 JAX 文件：<a href="https://jax.readthedocs.io/en/latest/#ecosystem">Ecosystem</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">7</p>
+  <h1>Rust 和 Polars</h1>
+  <p class="sub">用 Rust 寫的 Python extension，和用 Rust 寫的 DataFrame 函式庫</p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k n" d="M16 600H624"/><g transform="translate(320 470)"><path class="k" fill="#e0a24a" d="M-24 -132h48l10 36 34 14 32 -20 34 34 -20 32 14 34 36 10v48l-36 10 -14 34 20 32 -34 34 -34 -20H-66l-34 20 -34 -34 20 -32 -14 -34 -36 -10V-8l36 -10 14 -34 -20 -32 34 -34 32 20 34 -14Z"/><circle class="k" r="46" cy="10" fill="#fff"/></g>
+    <g class="a-bob"><path class="k" fill="#fff" d="M210 340C200 250 250 210 320 210S440 250 430 340Z"/><ellipse class="k" cx="238" cy="338" rx="36" ry="20" fill="#fff"/><ellipse class="k" cx="402" cy="338" rx="36" ry="20" fill="#fff"/><circle class="k" cx="250" cy="84" r="26" fill="#fff"/><circle class="k" cx="390" cy="84" r="26" fill="#fff"/><circle cx="250" cy="84" r="11" fill="#f2c9cf"/><circle cx="390" cy="84" r="11" fill="#f2c9cf"/><path class="k" fill="#fff" d="M224 150C224 90 270 66 320 66S416 90 416 150C416 206 372 232 320 232S224 206 224 150Z"/><circle class="eye" cx="286" cy="140" r="10"/><circle class="eye" cx="354" cy="140" r="10"/><ellipse class="eye" cx="320" cy="172" rx="16" ry="11"/><path class="k n t" d="M320 182v10q-14 14 -26 2M320 192q14 14 26 2"/><path class="k n" d="M232 270Q170 280 160 250"/><g transform="translate(152 236) rotate(-30)"><path class="k" fill="#93a9ba" d="M-11 70V2C-32 -8 -36 -36 -20 -50V-26L0 -16L20 -26V-50C36 -36 32 -8 11 2V70Q0 82 -11 70Z"/></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust</p>
+  <h2>Rust</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr">
+      <div class="stack"><p class="statement">A language empowering everyone to build reliable and efficient software.<br><span style="font-size:38px;font-weight:500;letter-spacing:0">讓每個人都能寫出可靠又有效率的軟體</span></p></div>
+      <svg viewBox="0 0 600 300" style="width:100%" aria-hidden="true"><path class="k n" d="M10 292H590"/><g class="a-stagger"><path class="k" fill="#f2c9cf" d="M40 244h92v44h-92Z"/><path class="k" fill="#f3dba8" d="M136 244h92v44h-92Z"/><path class="k" fill="#f2c9cf" d="M232 244h92v44h-92Z"/><path class="k" fill="#f3dba8" d="M88 196h92v44h-92Z"/><path class="k" fill="#f2c9cf" d="M184 196h92v44h-92Z"/><path class="k" fill="#f2c9cf" d="M136 148h92v44h-92Z"/></g><g transform="translate(420 290) scale(0.933333)"><path class="k n" stroke-width="7" d="M62 -150C96 -140 98 -104 92 -84M-62 -146C-96 -140 -116 -150 -134 -168M-30 -54V-8M30 -54V-8"/><path class="k n" style="stroke-width:12" d="M-44 -5h26M18 -5h26"/><circle class="k" cx="92" cy="-76" r="12" fill="#f3dba8"/><circle class="k" cx="-142" cy="-174" r="12" fill="#f3dba8"/>
+<rect class="k" x="-64" y="-176" width="128" height="124" rx="26" fill="#f3dba8"/><rect class="k t" x="-45" y="-146" width="90" height="62" rx="10" fill="#fff"/><g transform="translate(0 -115)"><path class="k n t" d="M-24 0l16 14 32 -30"/></g>
+<path class="k n" d="M0 -284v-22"/><circle class="k t" cx="0" cy="-312" r="10" fill="#ffd76a"/><rect class="k" x="-72" y="-284" width="144" height="100" rx="32" fill="#fff"/><g transform="translate(0 -242)"><circle class="eye" cx="-28.5" r="8.075"/><circle class="eye" cx="28.5" r="8.075"/><path class="k t" fill="#fff" d="M-16.15 17.099999999999998h32.3q-2.8499999999999996 18.05 -16.15 18.05t-16.15 -18.05Z"/></g></g><g transform="translate(300 148) rotate(-60)"><path class="k" fill="#e7c48d" d="M-7 0h14v70h-14Z"/><path class="k" fill="#93a9ba" d="M-34 -26H34V4H-34Z"/></g></svg>
+    </div>
+    <p class="big"><a href="https://www.rust-lang.org/">rust-lang.org</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust</p>
+  <h2>Rust 快速入門：工具</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;gap:28px">
+      <div class="card green stack">
+        <h3>rustup</h3>
+        <p>管理 toolchain。</p>
+        <p><code>rustup self uninstall</code><br>解除安裝</p>
+        <p><code>rustup doc</code><br>在瀏覽器讀本機上的文件</p>
+      </div>
+      <div class="card blue stack">
+        <h3>rustc</h3>
+        <p>就是 compiler。</p>
+        <p>拿一個檔案試試：<br><code>rustc simple.rs</code></p>
+      </div>
+      <div class="card amber stack">
+        <h3>cargo</h3>
+        <p>管理專案的指令。</p>
+        <p><code>cargo new hello_world</code><br><code>cd hello_world</code><br><code>cargo build</code> 或<br><code>cargo run</code></p>
+      </div>
+    </div>
+    <p>上課用的程式碼：<a href="https://github.com/tjwei/DataScienceSoftware/tree/main/00_rust_intro">DataScienceSoftware/00_rust_intro</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust</p>
+  <h2>Rust 快速入門：安裝，加一行測試</h2>
+  <div class="body">
+    <div class="stack">
+      <h4>安裝，給 Linux 類的系統</h4>
+      <pre><code class="language-bash">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></pre>
+      <h4>從 standard input 讀程式，編譯後執行</h4>
+      <pre><code class="language-bash">echo 'fn main(){println!("test");}'|rustc -o ss - &amp;&amp; ./ss</code></pre>
+    </div>
+    <p class="src">來源：<a href="https://www.rust-lang.org/tools/install">rust-lang.org/tools/install</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust · Rust 和 Python</p>
+  <h2>Rust 和 Python</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green"><svg viewBox="0 0 480 240" style="display:block;width:100%;height:200px" aria-hidden="true"><g transform="translate(120 214) scale(0.9)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#8fd0bb" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#8fd0bb" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M0 16q32 20 62 0"/></g></g><path class="k n" style="stroke-dasharray:12 12;stroke:#087d66" d="M220 150H290"/><g transform="translate(370 150) scale(.52)"><path class="k" style="stroke-width:11" fill="#e0a24a" d="M-24 -132h48l10 36 34 14 32 -20 34 34 -20 32 14 34 36 10v48l-36 10 -14 34 20 32 -34 34 -34 -20H-66l-34 20 -34 -34 20 -32 -14 -34 -36 -10V-8l36 -10 14 -34 -20 -32 34 -34 32 20 34 -14Z"/><circle class="k" style="stroke-width:11" r="46" cy="10" fill="#fff"/></g></svg><h3>PyO3</h3><p>Rust 和 Python 之間的 binding</p></div>
+      <div class="card blue"><svg viewBox="0 0 480 240" style="display:block;width:100%;height:200px" aria-hidden="true"><path class="k" fill="#e7c48d" d="M130 90L240 50L350 90V180L240 224L130 180Z"/><path class="k" fill="#d3a866" d="M240 128L350 90V180L240 224Z"/><path class="k n" d="M130 90L240 128V224"/><g transform="translate(186 146)"><circle class="eye" cx="-18" r="7.65"/><circle class="eye" cx="18" r="7.65"/><path class="k n t" d="M-12.6 19.8q12.6 11.700000000000001 25.2 0"/></g><path class="n" stroke="#1d5fae" stroke-width="12" stroke-linecap="round" d="M390 180V80M362 108L390 78L418 108"/></svg><h3>Maturin</h3><p>Build 和發布用 Rust 寫的 Python 套件</p></div>
+      <div class="card amber"><svg viewBox="0 0 480 240" style="display:block;width:100%;height:200px" aria-hidden="true"><g transform="translate(240 214) scale(1)"><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#142b28" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 0H60C110 0 110 -44 60 -44H-20C-60 -44 -52 -96 -30 -120" fill="none" stroke="#e0a24a" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-10 -150) scale(0.72 0.72)"><path class="k" fill="#e0a24a" d="M-70 10C-78 -48 -36 -74 8 -72C62 -70 88 -36 82 2C76 34 36 46 -10 46C-44 46 -66 36 -70 10Z"/><circle class="k t" cx="0" cy="-28" r="18" fill="#fff"/><circle class="k t" cx="52" cy="-26" r="18" fill="#fff"/><circle class="eye" cx="6" cy="-26" r="8"/><circle class="eye" cx="58" cy="-24" r="8"/><path class="k n t" d="M0 16q32 20 62 0"/></g></g></svg><h3>RustPython</h3><p>用 Rust 寫的 Python interpreter</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust · Rust 和 Python</p>
+  <h2>用 Rust 寫 Python module，一步一步來</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 1696 170" role="img" aria-label="用 maturin 的步驟">
+        <defs><marker id="ah20" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+        <rect x="0" y="10" width="340" height="150" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="2.5"/>
+        <text x="170" y="76.74" font-size="32" fill="#087d66" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">maturin new</text>
+        <text x="170" y="115.74" font-size="27" fill="#2b423e" text-anchor="middle">建立專案</text>
+        <g data-step="1"><path d="M348 85 L442 85" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah20)"/>
+        <rect x="452" y="10" width="340" height="150" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="2.5"/>
+        <text x="622" y="76.74" font-size="32" fill="#a85a00" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">src/lib.rs</text>
+        <text x="622" y="115.74" font-size="27" fill="#2b423e" text-anchor="middle">寫 Rust</text></g>
+<g data-step="2"><path d="M800 85 L894 85" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah20)"/>
+        <rect x="904" y="10" width="340" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="2.5"/>
+        <text x="1074" y="76.74" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">maturin develop</text>
+        <text x="1074" y="115.74" font-size="27" fill="#2b423e" text-anchor="middle">build、安裝</text></g>
+<g data-step="3"><path d="M1252 85 L1346 85" fill="none" stroke="#56716a" stroke-width="4" marker-end="url(#ah20)"/>
+        <rect x="1356" y="10" width="340" height="150" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="2.5"/>
+        <text x="1526" y="76.74" font-size="32" fill="#6a45b0" text-anchor="middle" font-weight="700" style="font-family:'JetBrains Mono',monospace">import</text>
+        <text x="1526" y="115.74" font-size="27" fill="#2b423e" text-anchor="middle">在 Python 裡使用</text></g>
+</svg>
+    </figure>
+    <pre><code class="language-bash">pipx install maturin
+maturin new -b pyo3 guessing_game</code></pre>
+    <p class="src">來源：<a href="https://www.maturin.rs/tutorial#tutorial">maturin tutorial</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust · Rust 和 Python</p>
+  <h2>用 Rust 寫函數</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:36px">
+      <pre class="s" style="padding-top:10px;padding-bottom:8px"><code class="language-rust">use pyo3::prelude::*;
+use rand::Rng;
+use std::cmp::Ordering;
+use std::io;
+#[pyfunction]
+fn guess_the_number() {
+    println!("Guess the number!");
+
+    let secret_number = rand::thread_rng().gen_range(1..101);
+
+    loop {
+        println!("Please input your guess.");
+        let mut guess = String::new();
+
+        io::stdin()
+            .read_line(&amp;mut guess)
+            .expect("Failed to read line");</code></pre>
+      <div class="stack">
+        <div class="card green"><h4><code>#[pyfunction]</code></h4><p>加一個 attribute，就能從 Python 呼叫。</p></div>
+        <div class="card blue"><h4>其他的部分</h4><p>就是 The Rust Book 裡的猜數字遊戲。</p></div>
+        <p class="small muted">完整的程式碼在教學裡。</p>
+      </div>
+    </div>
+    <p class="src">來源：<a href="https://www.maturin.rs/tutorial#tutorial">maturin tutorial</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust · Rust 和 Python</p>
+  <h2>匯出、build，開始玩</h2>
+  <div class="body fill">
+    <div class="stack">
+      <pre><code class="language-rust">#[pymodule]
+fn guessing_game(m: &amp;Bound&lt;'_, PyModule&gt;) -&gt; PyResult&lt;()&gt; {
+    m.add_function(wrap_pyfunction!(guess_the_number, m)?)?;
+
+    Ok(())
+}</code></pre>
+      <div class="cols" style="grid-template-columns:1fr 1.6fr;gap:36px">
+        <div class="stack">
+          <h4>Build 和安裝</h4>
+          <pre><code class="language-bash">% maturin develop</code></pre>
+        </div>
+        <div class="stack">
+          <h4>開始玩</h4>
+          <pre><code class="language-python-repl">&gt;&gt;&gt; import guessing_game
+&gt;&gt;&gt; guessing_game.guess_the_number()
+Guess the number!
+Please input your guess.
+42</code></pre>
+        </div>
+      </div>
+    </div>
+    <p class="src">來源：<a href="https://www.maturin.rs/tutorial#tutorial">maturin tutorial</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Rust · Crate</p>
+  <h2>crates.io：Rust 社群的 crate registry</h2>
+  <div class="body">
+    <table>
+      <tr><th>Crate</th><th>說明</th><th class="r">累計下載</th><th class="r">近期下載</th><th>更新</th></tr>
+      <tr class="hl"><td><b>polars</b><br><span class="muted small">v0.44.2</span></td><td>以 Apache Arrow 為基礎的 DataFrame 函式庫</td><td class="r">2,110,123</td><td class="r">516,606</td><td style="white-space:nowrap">1 個月前</td></tr>
+      <tr><td><b>polars-ai</b><br><span class="muted small">v0.0.2</span></td><td>用自然語言和 AI 操作 Polars DataFrame 的 CLI 和函式庫</td><td class="r">2,045</td><td class="r">611</td><td style="white-space:nowrap">1 年前</td></tr>
+      <tr><td><b>polars-cli</b><br><span class="muted small">v0.8.0</span></td><td>執行 SQL 查詢的 CLI 介面，backend 是 Polars</td><td class="r">7,286</td><td class="r">1,940</td><td style="white-space:nowrap">6 個月前</td></tr>
+      <tr><td style="white-space:nowrap"><b>pyo3-polars</b><br><span class="muted small">v0.18.0</span></td><td>給 polars 用的 expression plugin 和 PyO3 型別</td><td class="r">849,169</td><td class="r">300,747</td><td style="white-space:nowrap">1 個月前</td></tr>
+    </table>
+    <p class="src">來源：<a href="https://crates.io/">crates.io</a>，搜尋 “polars” 的結果，下載數是截圖當時的數字</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Polars</p>
+  <h2>Polars</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.4fr 1fr">
+      <div class="stack"><p class="statement">新時代的 DataFrame</p></div>
+      <svg viewBox="0 20 500 240" style="width:100%;max-height:250px" aria-hidden="true"><path class="k n" d="M10 252H490"/><rect class="k" x="250" y="70" width="220" height="180" rx="10" fill="#fff"/><path class="k" fill="#c6dcf3" d="M250 112V80Q250 70 260 70H460Q470 70 470 80V112Z"/><path class="k n t" d="M250 158H470M250 204H470M324 70V250M398 70V250"/><g transform="translate(130 250) scale(.82)"><circle class="k" cx="-56" cy="-226" r="24" fill="#fff"/><circle class="k" cx="56" cy="-226" r="24" fill="#fff"/><path class="k" fill="#fff" d="M-90 0C-100 -80 -70 -120 0 -120S100 -80 90 0Z"/><path class="k" fill="#fff" d="M-86 -166C-86 -224 -44 -246 0 -246S86 -224 86 -166C86 -116 44 -92 0 -92S-86 -116 -86 -166Z"/><circle class="eye" cx="-30" cy="-176" r="9"/><circle class="eye" cx="30" cy="-176" r="9"/><ellipse class="eye" cx="0" cy="-148" rx="14" ry="10"/><path class="k n t" d="M0 -138v8q-12 12 -22 2M0 -130q12 12 22 2"/><path class="k n" d="M84 -60Q120 -80 146 -110"/></g></svg>
+    </div>
+    <div class="cols" style="--n:2">
+      <div class="card blue"><div class="num blue">90M+</div><p>累計下載</p></div>
+      <div class="card green"><div class="num">30k+</div><p>GitHub star 數</p></div>
+    </div>
+    <p><a href="https://github.com/pola-rs/polars">github.com/pola-rs/polars</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Polars</p>
+  <h2>Polars：主要特色</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;gap:24px;font-size:31px">
+      <div class="card green"><h4>快</h4><p>用 Rust 從零寫起，貼近機器，沒有外部相依</p></div>
+      <div class="card green"><h4>I/O</h4><p>本機、雲端儲存、資料庫都支援</p></div>
+      <div class="card blue"><h4>Out of core</h4><p>有 streaming API，不用把所有資料同時放進記憶體</p></div>
+    </div>
+    <div class="cols" style="--n:3;gap:24px;font-size:31px;margin-top:-10px">
+      <div class="card blue"><h4>平行</h4><p>把工作分給每個 CPU 核心，不用另外設定</p></div>
+      <div class="card amber"><h4>向量化的查詢引擎</h4><p>用 Apache Arrow 這種 columnar 資料格式，和 SIMD</p></div>
+      <div class="card amber"><h4>支援 GPU</h4><p>放得進記憶體的工作，可以選擇用 NVIDIA GPU 來查詢</p></div>
+    </div>
+    <div class="callout" style="font-size:34px;padding:18px 38px"><b>直覺的 API</b>：照你想的方式寫查詢就好。Query optimizer 會決定最有效率的執行方法。</div>
+    <p class="src">來源：Polars user guide</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Polars</p>
+  <h2>Polars 範例：lazy query</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.5fr 1fr;gap:44px">
+      <pre><code class="language-python">import polars as pl
+
+q = (
+    pl.scan_csv("docs/assets/data/iris.csv")
+    .filter(pl.col("sepal_length") &gt; 5)
+    .group_by("species")
+    .agg(pl.all().sum())
+)
+
+df = q.collect()</code></pre>
+      <ol>
+        <li><code>scan_csv</code>：描述資料來源</li>
+        <li data-step="1"><code>filter</code>：留下某些列</li>
+        <li data-step="2"><code>group_by</code>、<code>agg</code>：每個 species 各自加總</li>
+        <li data-step="3"><code>collect</code>：最佳化，然後執行</li>
+      </ol>
+    </div>
+    <p class="src">來源：Polars user guide</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

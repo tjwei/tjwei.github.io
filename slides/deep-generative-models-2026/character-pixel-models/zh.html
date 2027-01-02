@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字元與像素的模型｜Deep Generative Model 2026</title>
+<meta name="deck" content="Deep Generative Model 2026 · 字元與像素的模型">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+  /* shared look of the inline diagrams in this deck */
+  svg .t{font-size:30px;font-weight:650;fill:#142b28;text-anchor:middle}
+  svg .c{font-size:25px;fill:#56716a;text-anchor:middle}
+  svg .m{font-family:KaTeX_Math,KaTeX_Main,Georgia,serif;font-style:italic;font-size:42px;fill:#142b28;text-anchor:middle}
+  svg .mb{font-style:normal;font-family:KaTeX_Main,Georgia,serif;font-weight:700;font-size:42px;fill:#142b28;text-anchor:middle}
+  svg .sub{font-size:.68em}
+  svg .w{fill:#fff}
+  svg .s{text-anchor:start} svg .e{text-anchor:end}
+  svg .ln{stroke:#56716a;stroke-width:4;fill:none}
+  svg .dash{stroke-dasharray:12 10}
+  svg .g{fill:#eaf6f1;stroke:#087d66;stroke-width:3}
+  svg .b{fill:#edf4fc;stroke:#1d5fae;stroke-width:3}
+  svg .a{fill:#fff7e6;stroke:#a85a00;stroke-width:3}
+  svg .r{fill:#fdf0f1;stroke:#b3364a;stroke-width:3}
+  svg .v{fill:#f4effc;stroke:#6a45b0;stroke-width:3}
+  svg .n{fill:#fff;stroke:#a9beb6;stroke-width:3}
+  svg .B{fill:#1d5fae;stroke:#1d5fae;stroke-width:3}
+  svg .L{fill:#9fc1e6;stroke:#1d5fae;stroke-width:3}
+  svg .R{fill:#b3364a;stroke:#b3364a;stroke-width:3}
+  svg .G{fill:#087d66;stroke:#087d66;stroke-width:3}
+  /* illustrations */
+  .ill .k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+  .ill .f{fill:none} .ill .h{stroke-width:4} .ill .eye{fill:#142b28}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Deep Generative Model 2026</p>
+  <h1>字元與像素的 Autoregressive Model</h1>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b><br>陽明交大</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#fff" d="M150 40H490V400H150Z"/>
+    <g font-weight="700" font-size="34" text-anchor="middle" style="font-family:var(--mono)"><g class="a-stagger"><g><rect class="k h" x="180" y="70" width="48" height="52" rx="9" fill="#edf4fc"/><text x="204" y="108" fill="#142b28">c</text></g><g><rect class="k h" x="238" y="70" width="48" height="52" rx="9" fill="#edf4fc"/><text x="262" y="108" fill="#142b28">h</text></g><g><rect class="k h" x="296" y="70" width="48" height="52" rx="9" fill="#edf4fc"/><text x="320" y="108" fill="#142b28">a</text></g><g><rect class="k h" x="354" y="70" width="48" height="52" rx="9" fill="#edf4fc"/><text x="378" y="108" fill="#142b28">i</text></g><g><rect class="k h" x="412" y="70" width="48" height="52" rx="9" fill="#ffd76a"/><text x="436" y="108" fill="#142b28">r</text></g></g></g>
+    <g class="a-stagger" style="--d:.7s"><g><rect x="236" y="146" width="24.5" height="24.5" fill="#b3364a"/><rect x="260" y="146" width="24.5" height="24.5" fill="#b3364a"/><rect x="356" y="146" width="24.5" height="24.5" fill="#b3364a"/><rect x="380" y="146" width="24.5" height="24.5" fill="#b3364a"/></g><g><rect x="212" y="170" width="24.5" height="24.5" fill="#b3364a"/><rect x="236" y="170" width="24.5" height="24.5" fill="#f2c9cf"/><rect x="260" y="170" width="24.5" height="24.5" fill="#b3364a"/><rect x="284" y="170" width="24.5" height="24.5" fill="#b3364a"/><rect x="332" y="170" width="24.5" height="24.5" fill="#b3364a"/><rect x="356" y="170" width="24.5" height="24.5" fill="#b3364a"/><rect x="380" y="170" width="24.5" height="24.5" fill="#b3364a"/><rect x="404" y="170" width="24.5" height="24.5" fill="#b3364a"/></g><g><rect x="212" y="194" width="24.5" height="24.5" fill="#b3364a"/><rect x="236" y="194" width="24.5" height="24.5" fill="#b3364a"/><rect x="260" y="194" width="24.5" height="24.5" fill="#b3364a"/><rect x="284" y="194" width="24.5" height="24.5" fill="#b3364a"/><rect x="308" y="194" width="24.5" height="24.5" fill="#b3364a"/><rect x="332" y="194" width="24.5" height="24.5" fill="#b3364a"/><rect x="356" y="194" width="24.5" height="24.5" fill="#b3364a"/><rect x="380" y="194" width="24.5" height="24.5" fill="#b3364a"/><rect x="404" y="194" width="24.5" height="24.5" fill="#b3364a"/></g><g><rect x="212" y="218" width="24.5" height="24.5" fill="#b3364a"/><rect x="236" y="218" width="24.5" height="24.5" fill="#b3364a"/><rect x="260" y="218" width="24.5" height="24.5" fill="#b3364a"/><rect x="284" y="218" width="24.5" height="24.5" fill="#b3364a"/><rect x="308" y="218" width="24.5" height="24.5" fill="#b3364a"/><rect x="332" y="218" width="24.5" height="24.5" fill="#b3364a"/><rect x="356" y="218" width="24.5" height="24.5" fill="#b3364a"/><rect x="380" y="218" width="24.5" height="24.5" fill="#b3364a"/><rect x="404" y="218" width="24.5" height="24.5" fill="#b3364a"/></g><g><rect x="236" y="242" width="24.5" height="24.5" fill="#b3364a"/><rect x="260" y="242" width="24.5" height="24.5" fill="#b3364a"/><rect x="284" y="242" width="24.5" height="24.5" fill="#b3364a"/><rect x="308" y="242" width="24.5" height="24.5" fill="#b3364a"/><rect x="332" y="242" width="24.5" height="24.5" fill="#b3364a"/><rect x="356" y="242" width="24.5" height="24.5" fill="#b3364a"/><rect x="380" y="242" width="24.5" height="24.5" fill="#b3364a"/></g><g><rect x="260" y="266" width="24.5" height="24.5" fill="#b3364a"/><rect x="284" y="266" width="24.5" height="24.5" fill="#b3364a"/><rect x="308" y="266" width="24.5" height="24.5" fill="#b3364a"/><rect x="332" y="266" width="24.5" height="24.5" fill="#b3364a"/><rect x="356" y="266" width="24.5" height="24.5" fill="#b3364a"/></g><g><rect x="284" y="290" width="24.5" height="24.5" fill="#b3364a"/><rect x="308" y="290" width="24.5" height="24.5" fill="#b3364a"/><rect x="332" y="290" width="24.5" height="24.5" fill="#b3364a"/></g></g>
+    <rect class="k" x="70" y="318" width="500" height="58" rx="26" fill="#bfe0d3"/><circle class="k" cx="58" cy="347" r="27" fill="#a85a00"/><circle class="k" cx="582" cy="347" r="27" fill="#a85a00"/>
+    <path class="k" fill="#2f9d80" d="M112 376H528L586 566Q592 594 562 594H78Q48 594 54 566Z"/>
+    <path class="k" fill="#eaf6f1" d="M146 396H494L508 448H132Z"/><circle class="eye" cx="262" cy="418" r="10"/><circle class="eye" cx="378" cy="418" r="10"/><path class="k f" d="M296 424Q320 444 344 424"/>
+    <circle class="k h" cx="140" cy="476" r="17" fill="#fff"/><circle class="k h" cx="200" cy="476" r="17" fill="#fff"/><circle class="k h" cx="260" cy="476" r="17" fill="#fff"/><circle class="k h" cx="320" cy="476" r="17" fill="#fff"/><circle class="k h" cx="380" cy="476" r="17" fill="#fff"/><circle class="k h" cx="440" cy="476" r="17" fill="#fff"/><circle class="k h" cx="500" cy="476" r="17" fill="#fff"/><circle class="k h" cx="122" cy="520" r="17" fill="#ffd76a"/><circle class="k h" cx="188" cy="520" r="17" fill="#ffd76a"/><circle class="k h" cx="254" cy="520" r="17" fill="#ffd76a"/><circle class="k h" cx="320" cy="520" r="17" fill="#ffd76a"/><circle class="k h" cx="386" cy="520" r="17" fill="#ffd76a"/><circle class="k h" cx="452" cy="520" r="17" fill="#ffd76a"/><circle class="k h" cx="518" cy="520" r="17" fill="#ffd76a"/>
+    <rect class="k" x="216" y="556" width="208" height="24" rx="12" fill="#fff"/>
+  </svg>
+</section>
+
+<section class="slide section">
+  <p class="no">1</p>
+  <h1><span style="white-space:nowrap">Character-level</span> 的生成語言模型</h1>
+  <p class="sub">數一數、查表、抽出下一個字元</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <g font-weight="700" font-size="66" text-anchor="middle" style="font-family:var(--mono)" fill="#142b28">
+      <rect class="k" x="16" y="484" width="112" height="112" rx="18" fill="#edf4fc"/><text x="72" y="560">c</text><rect class="k" x="136" y="484" width="112" height="112" rx="18" fill="#edf4fc"/><text x="192" y="560">h</text><rect class="k" x="256" y="484" width="112" height="112" rx="18" fill="#edf4fc"/><text x="312" y="560">a</text><rect class="k" x="376" y="484" width="112" height="112" rx="18" fill="#edf4fc"/><text x="432" y="560">i</text>
+      <rect x="506" y="484" width="112" height="112" rx="18" fill="#fff7e6" stroke="#d98200" stroke-width="6" stroke-dasharray="14 12"/>
+      <g class="a-bob"><path class="k f" d="M494 236C520 232 556 246 560 282"/><g transform="rotate(5 562 338)"><rect class="k" x="506" y="282" width="112" height="112" rx="18" fill="#ffd76a"/><text x="562" y="358">n</text></g></g></g>
+    <path class="k" fill="#b3364a" d="M196 400L92 470L118 420L58 424L190 330Z"/>
+    <path class="k f" stroke-width="9" d="M284 440V480M262 482H308M340 440V480M318 482H364"/>
+    <path class="k" fill="#2f9d80" d="M240 130C290 60 420 70 436 170C446 236 420 270 418 330C414 410 360 452 296 450C206 446 156 380 176 300C190 244 214 200 240 130Z"/>
+    <path class="k" fill="#bfe0d3" d="M424 262C424 300 418 316 418 330C414 410 360 452 312 449C370 400 340 320 424 262Z"/>
+    <path class="k" fill="#1d5fae" d="M196 270C250 240 330 286 318 360C308 410 236 420 176 410C196 390 180 372 164 372C186 344 176 304 196 270Z"/><path class="k f h" d="M222 384C262 384 290 368 296 340M214 352C246 350 266 334 270 314"/>
+    <path class="k" fill="#ffd76a" d="M424 150C470 146 512 178 506 240C492 226 474 224 446 226C428 210 418 180 424 150Z"/><path class="k f h" d="M440 208C462 200 484 204 506 236"/>
+    <circle class="k" cx="372" cy="158" r="36" fill="#fff"/><circle class="eye" cx="382" cy="162" r="12"/>
+    <path class="k f" d="M296 92C284 52 300 34 318 26M322 80C316 50 334 34 352 32"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">n-gram 模型</p>
+  <h2>Unigram 模型</h2>
+  <div class="body">
+    <p class="big">每個字都和其他字<em>獨立</em>。</p>
+    <svg viewBox="0 0 1696 100" style="--h:100px" role="img" aria-label="Unigram：每個字各自獨立">
+      <defs><marker id="uni-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="g" x="249" y="8" width="190" height="84" rx="14"/>
+      <text class="t" x="344" y="60">I</text>
+      <rect class="g" x="501" y="8" width="190" height="84" rx="14"/>
+      <text class="t" x="596" y="60">saw</text>
+      <rect class="g" x="753" y="8" width="190" height="84" rx="14"/>
+      <text class="t" x="848" y="60">the</text>
+      <rect class="g" x="1005" y="8" width="190" height="84" rx="14"/>
+      <text class="t" x="1100" y="60">red</text>
+      <rect class="g" x="1257" y="8" width="190" height="84" rx="14"/>
+      <text class="t" x="1352" y="60">house</text>
+    </svg>
+    <div class="card green center" style="font-size:46px">\[P_{\text{uni}}(t_1t_2t_3)=P(t_1)\,P(t_2)\,P(t_3)\]</div>
+    <p class="src">參考：<a href="https://en.wikipedia.org/wiki/Word_n-gram_language_model">Wikipedia, Word n-gram language model</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">n-gram 模型</p>
+  <h2>Unigram 模型：一張機率表</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:700px 1fr;gap:80px">
+      <table style="font-size:36px">
+        <tr><th>字</th><th>在文件裡的機率</th></tr>
+        <tr><td>a</td><td>0.1</td></tr>
+        <tr><td>world</td><td>0.2</td></tr>
+        <tr><td>likes</td><td>0.05</td></tr>
+        <tr><td>we</td><td>0.05</td></tr>
+        <tr><td>share</td><td>0.3</td></tr>
+        <tr><td>…</td><td>…</td></tr>
+      </table>
+      <div class="stack" style="gap:28px">
+        <div class="card green" data-step="1">
+          <p class="big">“we share a world”</p>
+          <p style="font-size:38px">\(0.05\times0.3\times0.1\times0.2=0.0003\)</p>
+        </div>
+        <div class="card amber" data-step="2">
+          <p class="big">“world a share we”</p>
+          <p style="font-size:38px">\(0.2\times0.1\times0.3\times0.05=0.0003\)</p>
+        </div>
+        <p data-step="2">同樣的字，機率就一樣：unigram 模型看不到<em>順序</em>。</p>
+      </div>
+    </div>
+    <p class="src">表格來自 <a href="https://en.wikipedia.org/wiki/Word_n-gram_language_model">Wikipedia, Word n-gram language model</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">n-gram 模型</p>
+  <h2>Bigram 模型</h2>
+  <div class="body">
+    <p class="big">每個字只看<em>前一個</em>字。</p>
+    <svg viewBox="0 0 1696 170" style="--h:170px" role="img" aria-label="Bigram：每個字只看前一個字">
+      <defs><marker id="bi-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="n" x="123" y="78" width="190" height="84" rx="14"/>
+      <text class="t" x="218" y="130">&lt;s&gt;</text>
+      <rect class="b" x="375" y="78" width="190" height="84" rx="14"/>
+      <text class="t" x="470" y="130">I</text>
+      <rect class="b" x="627" y="78" width="190" height="84" rx="14"/>
+      <text class="t" x="722" y="130">saw</text>
+      <rect class="b" x="879" y="78" width="190" height="84" rx="14"/>
+      <text class="t" x="974" y="130">the</text>
+      <rect class="b" x="1131" y="78" width="190" height="84" rx="14"/>
+      <text class="t" x="1226" y="130">red</text>
+      <rect class="b" x="1383" y="78" width="190" height="84" rx="14"/>
+      <text class="t" x="1478" y="130">house</text>
+      <path class="ln a-fade" style="--d:0.30s" d="M236 74C256 38 432 38 452 72" marker-end="url(#bi-tip)"/>
+      <path class="ln a-fade" style="--d:0.60s" d="M488 74C508 38 684 38 704 72" marker-end="url(#bi-tip)"/>
+      <path class="ln a-fade" style="--d:0.90s" d="M740 74C760 38 936 38 956 72" marker-end="url(#bi-tip)"/>
+      <path class="ln a-fade" style="--d:1.20s" d="M992 74C1012 38 1188 38 1208 72" marker-end="url(#bi-tip)"/>
+      <path class="ln a-fade" style="--d:1.50s" d="M1244 74C1264 38 1440 38 1460 72" marker-end="url(#bi-tip)"/>
+    </svg>
+    <div class="card blue center" style="font-size:36px">\[\begin{aligned}P(\text{I, saw, the, red, house})\approx{}&P(\text{I}\mid\langle s\rangle)\,P(\text{saw}\mid\text{I})\,P(\text{the}\mid\text{saw})\\&P(\text{red}\mid\text{the})\,P(\text{house}\mid\text{red})\,P(\langle/s\rangle\mid\text{house})\end{aligned}\]</div>
+    <p class="muted small">\(\langle s\rangle\) 和 \(\langle/s\rangle\) 標出句子的開頭和結尾。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">n-gram 模型</p>
+  <h2>Trigram 模型</h2>
+  <div class="body">
+    <p class="big">每個字看<em>前兩個</em>字。</p>
+    <svg viewBox="0 0 1696 240" style="--h:240px" role="img" aria-label="Trigram：每個字看前兩個字">
+      <defs><marker id="tri-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="n" x="3" y="140" width="170" height="84" rx="14"/>
+      <text class="t" x="88" y="192">&lt;s&gt;</text>
+      <rect class="n" x="256.3" y="140" width="170" height="84" rx="14"/>
+      <text class="t" x="341.3" y="192">&lt;s&gt;</text>
+      <rect class="b" x="509.7" y="140" width="170" height="84" rx="14"/>
+      <text class="t" x="594.7" y="192">I</text>
+      <rect class="b" x="763" y="140" width="170" height="84" rx="14"/>
+      <text class="t" x="848" y="192">saw</text>
+      <rect class="b" x="1016.3" y="140" width="170" height="84" rx="14"/>
+      <text class="t" x="1101.3" y="192">the</text>
+      <rect class="b" x="1269.7" y="140" width="170" height="84" rx="14"/>
+      <text class="t" x="1354.7" y="192">red</text>
+      <rect class="b" x="1523" y="140" width="170" height="84" rx="14"/>
+      <text class="t" x="1608" y="192">house</text>
+      <path class="ln a-fade" style="--d:0.30s" d="M359.3 136C379.3 100 556.7 100 576.7 134" marker-end="url(#tri-tip)"/>
+      <path class="ln a-fade" style="--d:0.48s;stroke:#a85a00" d="M106 136C126 22 530.7 22 550.7 134" marker-end="url(#tri-tip)"/>
+      <path class="ln a-fade" style="--d:0.66s" d="M612.7 136C632.7 100 810 100 830 134" marker-end="url(#tri-tip)"/>
+      <path class="ln a-fade" style="--d:0.84s;stroke:#a85a00" d="M359.3 136C379.3 22 784 22 804 134" marker-end="url(#tri-tip)"/>
+      <path class="ln a-fade" style="--d:1.02s" d="M866 136C886 100 1063.3 100 1083.3 134" marker-end="url(#tri-tip)"/>
+      <path class="ln a-fade" style="--d:1.20s;stroke:#a85a00" d="M612.7 136C632.7 22 1037.3 22 1057.3 134" marker-end="url(#tri-tip)"/>
+      <path class="ln a-fade" style="--d:1.38s" d="M1119.3 136C1139.3 100 1316.7 100 1336.7 134" marker-end="url(#tri-tip)"/>
+      <path class="ln a-fade" style="--d:1.56s;stroke:#a85a00" d="M866 136C886 22 1290.7 22 1310.7 134" marker-end="url(#tri-tip)"/>
+      <path class="ln a-fade" style="--d:1.74s" d="M1372.7 136C1392.7 100 1570 100 1590 134" marker-end="url(#tri-tip)"/>
+      <path class="ln a-fade" style="--d:1.92s;stroke:#a85a00" d="M1119.3 136C1139.3 22 1544 22 1564 134" marker-end="url(#tri-tip)"/>
+    </svg>
+    <div class="card amber center" style="font-size:36px">\[\begin{aligned}P(\text{I, saw, the, red, house})\approx{}&P(\text{I}\mid\langle s\rangle,\langle s\rangle)\,P(\text{saw}\mid\langle s\rangle,\text{I})\,P(\text{the}\mid\text{I, saw})\\&P(\text{red}\mid\text{saw, the})\,P(\text{house}\mid\text{the, red})\,P(\langle/s\rangle\mid\text{red, house})\end{aligned}\]</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">n-gram 模型</p>
+  <h2>用 <i>n</i> 階的 Markov chain 近似</h2>
+  <div class="body fill" style="gap:24px">
+    <p>只往回看最後幾個字：</p>
+    <div class="card green center" style="font-size:41px;padding:14px 24px">\[P(w_1,\ldots,w_m)=\prod_{i=1}^{m}P(w_i\mid w_1,\ldots,w_{i-1})\approx\prod_{i=2}^{m}P(w_i\mid w_{i-(n-1)},\ldots,w_{i-1})\]</div>
+    <p data-step="1">每一項都是訓練文字裡兩個次數的比值：</p>
+    <div class="card center" data-step="1" style="font-size:42px;padding:14px 38px">\[P(w_i\mid w_{i-(n-1)},\ldots,w_{i-1})=\frac{\operatorname{count}(w_{i-(n-1)},\ldots,w_{i-1},w_i)}{\operatorname{count}(w_{i-(n-1)},\ldots,w_{i-1})}\]</div>
+    <p class="muted small" data-step="1">Bigram：\(n=2\)，往回看一個字。Trigram：\(n=3\)，往回看兩個字。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-level 語言模型</p>
+  <h2>Character-level 的生成語言模型</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card amber stack"><span><span class="tag amber">2015 年 5 月</span></span><h3><a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy 的 blog 文章</a></h3><p>RNN 一個字元一個字元生成文字，效果好得沒道理。</p></div>
+      <div class="card blue stack"><span><span class="tag blue">2015</span></span><h3><a href="https://nbviewer.org/gist/yoavg/d76121dfde2618422139">Yoav Goldberg 的 notebook</a></h3><p>沒錯，但有個簡單得多的模型，<em class="blue">完全不用神經網路</em>，在英文文字上也差不多一樣好。</p></div>
+      <div class="card green stack"><span><span class="tag">2019 年，2024 年修訂</span></span><h3><a href="https://colab.research.google.com/github/norvig/pytudes/blob/main/ipynb/Goldberg.ipynb">Peter Norvig 的 notebook</a></h3><p>改自 Goldberg 的版本：整個模型只有幾行 Python。我們跟著這一份走。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-level 語言模型</p>
+  <h2>Dataset</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:620px">Repository</th><th>裡面有什麼</th></tr>
+      <tr><td><a href="https://github.com/Zjh-819/LLMDataHub">Zjh-819/LLMDataHub</a></td><td>訓練 LLM 的 dataset：alignment、特定領域、pretraining、multimodal</td></tr>
+      <tr><td><a href="https://github.com/lmmlzn/Awesome-LLMs-Datasets">lmmlzn/Awesome-LLMs-Datasets</a></td><td>文字 dataset 的 survey，從 pre-training 語料到評測用的都有</td></tr>
+      <tr><td><a href="https://github.com/dsdanielpark/open-llm-datasets">dsdanielpark/open-llm-datasets</a></td><td>開放 LLM 用過的 dataset</td></tr>
+      <tr><td><a href="https://github.com/Hannibal046/Awesome-LLM">Hannibal046/Awesome-LLM</a></td><td>精選的 LLM 論文、訓練框架、工具和課程</td></tr>
+      <tr class="hl"><td><a href="https://github.com/MiuLab/Taiwan-LLM">MiuLab/Taiwan-LLM</a></td><td>懂台灣文化的 LLM</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-level 語言模型</p>
+  <h2>訓練資料</h2>
+  <div class="body fill">
+    <p>語言模型怎麼學到這些機率？看一長串字元，這串字元就叫<em>訓練資料</em>。Karpathy 和 Goldberg 用的都是莎士比亞全集。</p>
+    <pre><code class="language-bash" style="font-size:25px">! [ -f shakespeare_input.txt ] || curl -O https://norvig.com/ngrams/shakespeare_input.txt
+! wc shakespeare_input.txt    # Print the number of lines, words, and characters
+! head shakespeare_input.txt  # First 10 lines</code></pre>
+    <div class="cols" style="grid-template-columns:600px 1fr;gap:40px">
+      <div class="card green" style="display:grid;align-content:center;gap:18px">
+        <p><b class="green" style="font-size:52px">167,204</b> 行</p>
+        <p><b class="green" style="font-size:52px">832,301</b> 個字</p>
+        <p><b class="green" style="font-size:52px">4,573,338</b> 個字元</p>
+      </div>
+      <div class="card"><p class="mono" style="font-size:26px;line-height:1.42">First Citizen:<br>Before we proceed any further, hear me speak.<br><br>All:<br>Speak, speak.<br><br>First Citizen:<br>You are all resolved rather to die than to famish?</p></div>
+    </div>
+    <p class="src">來自 <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a>（2024 年 1 月版）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-level 語言模型</p>
+  <h2>訓練就是數數</h2>
+  <div class="body fill">
+    <pre><code class="language-python" style="font-size:28px;line-height:1.5">import random
+from collections import defaultdict, Counter
+
+class LanguageModel(defaultdict): """A mapping of {history: Counter(characters)}."""
+
+def train_LM(data: str, order: int) -&gt; LanguageModel:
+    """Train a character-level language model of given `order` on the training `data`."""
+    LM = LanguageModel(Counter)
+    LM.order = order
+    history = ''
+    for c in data:
+        LM[history][c] += 1
+        history = (history + c)[-order:]  # add c to history; truncate history to length `order`
+    return LM</code></pre>
+    <p class="src">來自 <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a>（2024 年 1 月版）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-level 語言模型</p>
+  <h2>生成：看最後幾個字元</h2>
+  <div class="body fill">
+    <pre><code class="language-python" style="font-size:28px;line-height:1.5">def generate_text(LM: LanguageModel, length=1000, text='') -&gt; str:
+    """Generate a random text of `length` characters, with an optional start, from `LM`."""
+    while len(text) &lt; length:
+        history = text[-LM.order:]
+        text = text + random_sample(LM[history])
+    return text</code></pre>
+    <canvas data-demo="typing" width="1696" height="330" role="img" aria-label="Order 4：history 是最後四個字元，抽一個新字元接上去，一直重複"></canvas>
+    <p class="src">來自 <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a>（2024 年 1 月版）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-level 語言模型</p>
+  <h2>隨機抽一次</h2>
+  <div class="body fill">
+    <pre><code class="language-python" style="font-size:26px;line-height:1.42">def random_sample(counter: Counter) -&gt; str:
+    """Randomly sample from the counter, proportional to each entry's count."""
+    i = random.randint(1, sum(counter.values()))
+    cumulative = 0
+    for c in counter:
+        cumulative += counter[c]
+        if cumulative &gt;= i:
+            return c</code></pre>
+    <canvas data-demo="draw" width="1696" height="300" role="img" aria-label="1 到 113 的隨機數落在一條長條上：1 到 78 是 n，79 到 113 是 r"></canvas>
+    <p class="src">來自 <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a>（2024 年 1 月版）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-level 語言模型</p>
+  <h2>“chai” 後面接什麼？</h2>
+  <div class="body fill">
+    <pre style="padding:18px 34px"><code class="language-python" style="font-size:28px;line-height:1.45">def P(c, h, LM=LM):
+    """The probability that character c follows history h."""
+    return LM[h][c] / sum(LM[h].values())</code></pre>
+    <canvas data-demo="chai" width="1696" height="260" role="img" aria-label="history 是 chai 時，下一個字元有 78 次是 n，35 次是 r"></canvas>
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card center"><p class="mono small">P('s', 'the ')</p><p class="big"><b>0.093</b></p></div>
+      <div class="card green center"><p class="mono small">P('n', 'chai')</p><p class="big"><b class="green">0.690</b></p></div>
+      <div class="card blue center"><p class="mono small">P('r', 'chai')</p><p class="big"><b class="blue">0.310</b></p></div>
+      <div class="card rose center"><p class="mono small">P('s', 'chai')</p><p class="big"><b class="rose">0.0</b></p></div>
+    </div>
+    <p class="src">來自 <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a>（2024 年 1 月版）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-level 語言模型</p>
+  <h2>Order 4 寫莎士比亞</h2>
+  <div class="body fill">
+    <pre style="padding:16px 34px"><code class="language-python" style="font-size:28px">print(generate_text(LM, text='ROMEO:'))</code></pre>
+    <div class="cols" style="--n:2;gap:32px">
+      <div class="card green"><p class="mono" style="font-size:25px;line-height:1.45">ROMEO:<br>The kill not my come.<br><br>FALSTAFF:<br>No, good, sister, whereforeson, and strive merry Blance; and by the like a heart of mind;<br>And him sough they bodied;<br>The could thy made know are corona's and proved,<br>To fresh are did call'd Messenge you into<br>termity.<br>On they found<br>they.</p></div>
+      <div class="card green"><p class="mono" style="font-size:25px;line-height:1.45">SHALLOW:<br>'Swound and cry a bravel your land, crystally carry with than and present they display<br>Is no remembrass, each and monkey, thrive does wife countain,<br>We will we marry, I<br>shall have I never ask, the reason thes:<br>He's good for me: thou and me good to bedded:<br>Again, thee, death made best.</p></div>
+    </div>
+    <p>有劇本的樣子，大部分也是英文字，但<em>前後不連貫，也沒有劇情</em>。</p>
+    <p class="src">來自 <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a>（2024 年 1 月版）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-level 語言模型</p>
+  <h2>Linux kernel 的 C++ 程式碼</h2>
+  <div class="body fill">
+    <p class="big">Goldberg 的重點是：寫莎士比亞，簡單的 character-level 模型和複雜得多的 RNN 差不多好。不過 Karpathy 還用 <em>6 MB 的 Linux kernel 程式碼</em>訓練了一個 RNN。</p>
+    <pre><code class="language-bash" style="font-size:28px">! [ -f linux_input.txt ] || curl -O https://norvig.com/ngrams/linux_input.txt
+linux = open("linux_input.txt").read()
+! wc linux_input.txt</code></pre>
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green center"><p class="big"><b class="green">241,465</b></p><p>行</p></div>
+      <div class="card blue center"><p class="big"><b class="blue">759,639</b></p><p>個字</p></div>
+      <div class="card amber center"><p class="big"><b style="color:var(--amber)">6,206,997</b></p><p>個字元</p></div>
+    </div>
+    <p class="src">來自 <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a>（2024 年 1 月版）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Character-level 語言模型</p>
+  <h2>Order 10 寫 C++</h2>
+  <div class="body fill">
+    <pre style="padding:16px 34px;flex-shrink:0"><code class="language-python" style="font-size:28px">print(generate_text(train_LM(linux, order=10), length=3000))</code></pre>
+    <div class="cols" style="grid-template-columns:1fr 1.28fr;gap:30px">
+      <pre><code style="font-size:24px;line-height:1.42">/*
+ * linux/kernel.h&gt;
+#include &lt;linux/vmalloc.h&gt;
+#include &lt;linux/seq_file.h&gt;
+#include &lt;linux/hrtimer.h&gt;
+#include &lt;linux/string.h&gt;
+#include &lt;linux/stat.h&gt;
+#include &lt;linux/module.h&gt;
+#include &lt;linux/kthread.h&gt;
+#include &lt;linux/kallsyms.h&gt;
+#include &lt;linux/splice.h&gt;
+#include &lt;linux/list.h&gt;</code></pre>
+      <pre><code class="language-cpp" style="font-size:24px;line-height:1.42">/* initiate RCU priority unchanged. Otherwise just see
+ * if we get it wrong the load-balancer moves */
+update_sched_clock_stable()) {
+    *(char **)kp-&gt;arg));      \
+}                             \
+for ((cmd) = kdb_base_commands, list) {
+    for (i = 0; i &lt; length; i++)
+    seq_printf(m, "Per CPU device: %d\n", ret);
+    return error;
+}
+
+if (skip_equal &amp;&amp; f-&gt;op != Audit_equal)
+        return 0;</code></pre>
+    </div>
+    <p>Goldberg 的評語：“Order 10 is pretty much junk.”（Order 10 寫出來的大致是垃圾。）</p>
+    <p class="src">來自 <a href="https://github.com/norvig/pytudes/blob/d5d31f932d4a88a93362cdabc330242105582d22/ipynb/Goldberg.ipynb">Peter Norvig, Generative Character-Level Language Models</a>（2024 年 1 月版）</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">2</p>
+  <h1>The Unreasonable Effectiveness of Recurrent Neural Networks</h1>
+  <p class="sub"><a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy 的 blog</a>，2015 年 5 月 21 日</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <!-- desk -->
+    <path class="k" fill="#e3b983" d="M30 520H610V556H30Z"/>
+    <path class="k f" d="M80 556V620M560 556V620"/>
+    <!-- robot poet with a ruff -->
+    <path class="k" fill="#2f9d80" d="M112 520C112 420 150 366 230 366C310 366 348 420 348 520Z"/>
+    <circle class="k h" cx="230" cy="440" r="11" fill="#ffd76a"/><circle class="k h" cx="230" cy="484" r="11" fill="#ffd76a"/>
+    <g class="k" fill="#fff"><circle cx="138" cy="356" r="27"/><circle cx="322" cy="356" r="27"/><circle cx="172" cy="370" r="29"/><circle cx="288" cy="370" r="29"/><circle cx="230" cy="376" r="31"/></g>
+    <rect class="k" x="130" y="178" width="200" height="168" rx="44" fill="#bfe0d3"/>
+    <rect class="k h" x="158" y="214" width="144" height="84" rx="26" fill="#fff"/>
+    <circle class="eye" cx="200" cy="252" r="11"/><circle class="eye" cx="264" cy="252" r="11"/>
+    <path class="k f h" d="M216 272Q232 286 248 272"/>
+    <path class="k f h" d="M230 318V336M218 316H242"/>
+    <!-- beret -->
+    <path class="k" fill="#6a45b0" d="M118 186C112 128 180 104 244 112C318 120 352 152 340 186Z"/><path class="k f" d="M232 110C230 96 238 88 248 86"/>
+    <!-- the loop: its output goes back into its own ear -->
+    <path class="k f" style="stroke:#d98200" d="M330 236C430 214 470 130 400 78C330 28 120 20 74 104C46 156 66 208 116 236"/>
+    <path fill="#d98200" stroke="#d98200" stroke-width="6" stroke-linejoin="round" d="M126 242L94 240L110 214Z"/>
+    <circle class="k h" cx="336" cy="238" r="10" fill="#ffd76a"/>
+    <g class="a-bob"><rect class="k" x="196" y="4" width="68" height="68" rx="14" fill="#ffd76a"/><text x="230" y="54" text-anchor="middle" font-size="44" font-weight="700" fill="#142b28" style="font-family:var(--mono)">o</text></g>
+    <!-- parchment -->
+    <path class="k" fill="#fff7e6" d="M368 520L390 306H588L568 520Z"/>
+    <text x="470" y="374" text-anchor="middle" font-size="46" font-weight="700" fill="#142b28" style="font-family:var(--mono)">hello</text>
+    <path class="k f h" d="M412 410H508M408 442H480"/>
+    <!-- arm and quill -->
+    <path class="k f" stroke-width="10" d="M334 452C372 486 420 500 476 494" style="stroke-width:10"/>
+    <path class="k" fill="#edf4fc" d="M520 478C528 414 562 362 626 330C628 390 594 446 520 478Z"/><path class="k f h" d="M508 490C536 440 566 400 606 356"/>
+    <circle class="k" cx="484" cy="494" r="17" fill="#bfe0d3"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recurrent neural network</p>
+  <h2>輸入是序列，輸出也是序列</h2>
+  <div class="body fill">
+    <svg viewBox="-45 0 1741 590" style="--h:590px" role="img" aria-label="在序列上使用網路的五種方式：one to one、one to many、many to one、many to many，以及同步的 many to many">
+      <defs><marker id="sq-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="sq-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker><marker id="sq-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker></defs>
+      <g class="a-stagger">
+        <g>
+          <rect x="-45" y="54" width="250" height="474" rx="34" fill="#f6f9f8"/>
+          <text class="t" x="80" y="34" style="font-size:32px">one to one</text>
+          <rect class="g" x="57" y="240" width="46" height="96" rx="8"/>
+          <rect class="r" x="57" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M80 403V341" marker-end="url(#sq-r)"/>
+          <rect class="b" x="57" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M80 237V175" marker-end="url(#sq-b)"/>
+          <text class="c" x="80" y="572" style="font-size:27px;fill:#142b28">圖片分類</text>
+        </g>
+        <g>
+          <rect x="246" y="54" width="300" height="474" rx="34" fill="#f6f9f8"/>
+          <text class="t" x="396" y="34" style="font-size:32px">one to many</text>
+          <rect class="g" x="296" y="240" width="46" height="96" rx="8"/>
+          <rect class="g" x="374" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M344 288H370" marker-end="url(#sq-g)"/>
+          <rect class="g" x="452" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M422 288H448" marker-end="url(#sq-g)"/>
+          <rect class="r" x="296" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M318 403V341" marker-end="url(#sq-r)"/>
+          <rect class="b" x="296" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M318 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="374" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M396 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="452" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M474 237V175" marker-end="url(#sq-b)"/>
+          <text class="c" x="396" y="572" style="font-size:27px;fill:#142b28">幫圖片寫說明</text>
+        </g>
+        <g>
+          <rect x="583" y="54" width="300" height="474" rx="34" fill="#f6f9f8"/>
+          <text class="t" x="733" y="34" style="font-size:32px">many to one</text>
+          <rect class="g" x="632" y="240" width="46" height="96" rx="8"/>
+          <rect class="g" x="710" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M680 288H707" marker-end="url(#sq-g)"/>
+          <rect class="g" x="788" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M758 288H785" marker-end="url(#sq-g)"/>
+          <rect class="r" x="632" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M655 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="710" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M733 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="788" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M811 403V341" marker-end="url(#sq-r)"/>
+          <rect class="b" x="788" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M811 237V175" marker-end="url(#sq-b)"/>
+          <text class="c" x="733" y="572" style="font-size:27px;fill:#142b28">情緒分析</text>
+        </g>
+        <g>
+          <rect x="920" y="54" width="440" height="474" rx="34" fill="#f6f9f8"/>
+          <text class="t" x="1140" y="34" style="font-size:32px">many to many</text>
+          <rect class="g" x="960" y="240" width="46" height="96" rx="8"/>
+          <rect class="g" x="1038" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1008 288H1036" marker-end="url(#sq-g)"/>
+          <rect class="g" x="1116" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1086 288H1114" marker-end="url(#sq-g)"/>
+          <rect class="g" x="1194" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1164 288H1192" marker-end="url(#sq-g)"/>
+          <rect class="g" x="1272" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1242 288H1270" marker-end="url(#sq-g)"/>
+          <rect class="r" x="960" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M984 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="1038" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M1062 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="1116" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M1140 403V341" marker-end="url(#sq-r)"/>
+          <rect class="b" x="1116" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1140 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="1194" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1218 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="1272" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1296 237V175" marker-end="url(#sq-b)"/>
+          <text class="c" x="1140" y="572" style="font-size:27px;fill:#142b28">機器翻譯</text>
+        </g>
+        <g>
+          <rect x="1396" y="54" width="300" height="474" rx="34" fill="#f6f9f8"/>
+          <text class="t" x="1546" y="34" style="font-size:32px">many to many</text>
+          <rect class="g" x="1445" y="240" width="46" height="96" rx="8"/>
+          <rect class="g" x="1523" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1493 288H1520" marker-end="url(#sq-g)"/>
+          <rect class="g" x="1601" y="240" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#087d66" d="M1571 288H1598" marker-end="url(#sq-g)"/>
+          <rect class="r" x="1445" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M1468 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="1523" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M1546 403V341" marker-end="url(#sq-r)"/>
+          <rect class="r" x="1601" y="406" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#b3364a" d="M1624 403V341" marker-end="url(#sq-r)"/>
+          <rect class="b" x="1445" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1468 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="1523" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1546 237V175" marker-end="url(#sq-b)"/>
+          <rect class="b" x="1601" y="74" width="46" height="96" rx="8"/>
+          <path class="ln" style="stroke:#1d5fae" d="M1624 237V175" marker-end="url(#sq-b)"/>
+          <text class="c" x="1546" y="572" style="font-size:27px;fill:#142b28">影片逐格標記</text>
+        </g>
+      </g>
+    </svg>
+    <p class="center"><b class="rose">紅</b>：輸入向量。<b class="green">綠</b>：RNN 的 state。<b class="blue">藍</b>：輸出向量。</p>
+    <p class="src center">依 <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015</a> 重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recurrent neural network</p>
+  <h2>Character-level RNN 學 “hello”</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1050px 1fr;gap:56px">
+      <figure><svg viewBox="30 0 1050 736" style="--h:736px" role="img" aria-label="字元 RNN 讀進 h、e、l、l，訓練它預測 e、l、l、o">
+          <defs><marker id="ch-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker><marker id="ch-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker><marker id="ch-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker></defs>
+          <text class="t e" x="240" y="40" style="font-size:30px;fill:#087d66">目標字元</text>
+          <text class="t e" x="240" y="148" style="font-size:30px;fill:#1d5fae">輸出層</text>
+          <text class="t e" x="240" y="378" style="font-size:30px;fill:#087d66">hidden layer</text>
+          <text class="t e" x="240" y="600" style="font-size:30px;fill:#b3364a">輸入層</text>
+          <text class="t e" x="240" y="716" style="font-size:30px;fill:#142b28">輸入字元</text>
+          <g>
+            <text class="t" x="330" y="40" style="font-size:36px;fill:#087d66">“e”</text>
+            <rect class="b" x="274" y="58" width="112" height="170" rx="10"/>
+            <text class="t" x="330" y="94" style="font-size:30px;font-weight:500;fill:#b3364a">1.0</text>
+            <text class="t" x="330" y="133" style="font-size:30px;font-weight:800;fill:#087d66">2.2</text>
+            <text class="t" x="330" y="172" style="font-size:30px;font-weight:500;fill:#b3364a">−3.0</text>
+            <text class="t" x="330" y="211" style="font-size:30px;font-weight:500;fill:#b3364a">4.1</text>
+            <path class="ln" style="stroke:#1d5fae" d="M330 299V236" marker-end="url(#ch-b)"/>
+            <rect class="g" x="274" y="302" width="112" height="134" rx="10"/>
+            <text class="t" x="330" y="340" style="font-size:30px;font-weight:500">0.3</text>
+            <text class="t" x="330" y="379" style="font-size:30px;font-weight:500">−0.1</text>
+            <text class="t" x="330" y="418" style="font-size:30px;font-weight:500">0.9</text>
+            <path class="ln" style="stroke:#b3364a" d="M330 507V444" marker-end="url(#ch-r)"/>
+            <rect class="r" x="274" y="510" width="112" height="170" rx="10"/>
+            <text class="t" x="330" y="546" style="font-size:30px;font-weight:800">1</text>
+            <text class="t" x="330" y="585" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="330" y="624" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="330" y="663" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="330" y="716" style="font-size:36px">“h”</text>
+          </g>
+          <g data-step="1">
+            <text class="t" x="545" y="40" style="font-size:36px;fill:#087d66">“l”</text>
+            <rect class="b" x="489" y="58" width="112" height="170" rx="10"/>
+            <text class="t" x="545" y="94" style="font-size:30px;font-weight:500;fill:#b3364a">0.5</text>
+            <text class="t" x="545" y="133" style="font-size:30px;font-weight:500;fill:#b3364a">0.3</text>
+            <text class="t" x="545" y="172" style="font-size:30px;font-weight:800;fill:#087d66">−1.0</text>
+            <text class="t" x="545" y="211" style="font-size:30px;font-weight:500;fill:#b3364a">1.2</text>
+            <path class="ln" style="stroke:#1d5fae" d="M545 299V236" marker-end="url(#ch-b)"/>
+            <rect class="g" x="489" y="302" width="112" height="134" rx="10"/>
+            <text class="t" x="545" y="340" style="font-size:30px;font-weight:500">1.0</text>
+            <text class="t" x="545" y="379" style="font-size:30px;font-weight:500">0.3</text>
+            <text class="t" x="545" y="418" style="font-size:30px;font-weight:500">0.1</text>
+            <path class="ln" style="stroke:#b3364a" d="M545 507V444" marker-end="url(#ch-r)"/>
+            <rect class="r" x="489" y="510" width="112" height="170" rx="10"/>
+            <text class="t" x="545" y="546" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="545" y="585" style="font-size:30px;font-weight:800">1</text>
+            <text class="t" x="545" y="624" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="545" y="663" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="545" y="716" style="font-size:36px">“e”</text>
+            <path class="ln" style="stroke:#087d66" d="M389 369H485" marker-end="url(#ch-g)"/>
+          </g>
+          <g data-step="2">
+            <text class="t" x="760" y="40" style="font-size:36px;fill:#087d66">“l”</text>
+            <rect class="b" x="704" y="58" width="112" height="170" rx="10"/>
+            <text class="t" x="760" y="94" style="font-size:30px;font-weight:500;fill:#b3364a">0.1</text>
+            <text class="t" x="760" y="133" style="font-size:30px;font-weight:500;fill:#b3364a">0.5</text>
+            <text class="t" x="760" y="172" style="font-size:30px;font-weight:800;fill:#087d66">1.9</text>
+            <text class="t" x="760" y="211" style="font-size:30px;font-weight:500;fill:#b3364a">−1.1</text>
+            <path class="ln" style="stroke:#1d5fae" d="M760 299V236" marker-end="url(#ch-b)"/>
+            <rect class="g" x="704" y="302" width="112" height="134" rx="10"/>
+            <text class="t" x="760" y="340" style="font-size:30px;font-weight:500">0.1</text>
+            <text class="t" x="760" y="379" style="font-size:30px;font-weight:500">−0.5</text>
+            <text class="t" x="760" y="418" style="font-size:30px;font-weight:500">−0.3</text>
+            <path class="ln" style="stroke:#b3364a" d="M760 507V444" marker-end="url(#ch-r)"/>
+            <rect class="r" x="704" y="510" width="112" height="170" rx="10"/>
+            <text class="t" x="760" y="546" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="760" y="585" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="760" y="624" style="font-size:30px;font-weight:800">1</text>
+            <text class="t" x="760" y="663" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="760" y="716" style="font-size:36px">“l”</text>
+            <path class="ln" style="stroke:#087d66" d="M604 369H700" marker-end="url(#ch-g)"/>
+          </g>
+          <g data-step="3">
+            <text class="t" x="975" y="40" style="font-size:36px;fill:#087d66">“o”</text>
+            <rect class="b" x="919" y="58" width="112" height="170" rx="10"/>
+            <text class="t" x="975" y="94" style="font-size:30px;font-weight:500;fill:#b3364a">0.2</text>
+            <text class="t" x="975" y="133" style="font-size:30px;font-weight:500;fill:#b3364a">−1.5</text>
+            <text class="t" x="975" y="172" style="font-size:30px;font-weight:500;fill:#b3364a">−0.1</text>
+            <text class="t" x="975" y="211" style="font-size:30px;font-weight:800;fill:#087d66">2.2</text>
+            <path class="ln" style="stroke:#1d5fae" d="M975 299V236" marker-end="url(#ch-b)"/>
+            <rect class="g" x="919" y="302" width="112" height="134" rx="10"/>
+            <text class="t" x="975" y="340" style="font-size:30px;font-weight:500">−0.3</text>
+            <text class="t" x="975" y="379" style="font-size:30px;font-weight:500">0.9</text>
+            <text class="t" x="975" y="418" style="font-size:30px;font-weight:500">0.7</text>
+            <path class="ln" style="stroke:#b3364a" d="M975 507V444" marker-end="url(#ch-r)"/>
+            <rect class="r" x="919" y="510" width="112" height="170" rx="10"/>
+            <text class="t" x="975" y="546" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="975" y="585" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="975" y="624" style="font-size:30px;font-weight:800">1</text>
+            <text class="t" x="975" y="663" style="font-size:30px;font-weight:500">0</text>
+            <text class="t" x="975" y="716" style="font-size:36px">“l”</text>
+            <path class="ln" style="stroke:#087d66" d="M819 369H915" marker-end="url(#ch-g)"/>
+            <text class="t s" x="988" y="280" style="font-size:28px;fill:#1d5fae">W_hy</text>
+            <text class="t s" x="988" y="486" style="font-size:28px;fill:#b3364a">W_xh</text>
+            <text class="t" x="867" y="352" style="font-size:28px;fill:#087d66">W_hh</text>
+          </g>
+        </svg></figure>
+      <div class="stack">
+        <p>四個字母：<b>h, e, l, o</b>。每個輸入是一個 one-hot 向量。</p>
+        <div class="card green"><p>訓練就是把<b class="green">綠色</b>的分數往上推，<b class="rose">紅色</b>的往下壓。</p></div>
+        <p>State 帶著目前讀過的內容，每一步都用同樣的三個矩陣。</p>
+        <p class="small">換成機率的版本：<a href="../autoregressive-models/zh.html#22">Autoregressive Model</a>。更好的 cell：<a href="../understanding-lstm/zh.html">看懂 LSTM</a></p>
+        <p class="src">依 <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015</a> 重畫</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recurrent neural network</p>
+  <h2>RNN 寫莎士比亞</h2>
+  <div class="body fill">
+    <p><b class="green">3 層</b>的 RNN，每層 <b class="green">512</b> 個 hidden node，莎士比亞全集放在一個 <b class="blue">4.4 MB</b> 的檔案，訓練<b style="color:var(--amber)">幾個小時</b>：</p>
+    <div class="cols" style="--n:2;gap:28px">
+      <div class="card"><p class="mono" style="font-size:25px;line-height:1.42">PANDARUS:<br>Alas, I think he shall be come approached and the day<br>When little srain would be attain'd into being never fed,<br>And who is but a chain and subjects of his death,<br>I should not sleep.<br><br>Second Senator:<br>They are away this miseries, produced upon my soul,<br>Breaking and strongly should be buried, when I perish<br>The earth and thoughts of many states.</p></div>
+      <div class="card"><p class="mono" style="font-size:25px;line-height:1.42">DUKE VINCENTIO:<br>Well, your wit is in the care of side and that.<br><br>Second Lord:<br>They would be ruled after this chamber, and<br>my fair nues begun out of the fact, to be conveyed,<br>Whose noble souls I'll have the heart of the wars.<br><br>Clown:<br>Come, sir, I will make did behold your worship.<br><br>VIOLA:<br>I'll drink it.</p></div>
+    </div>
+    <p class="src">來自 <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recurrent neural network</p>
+  <h2>RNN 寫代數幾何</h2>
+  <div class="body fill">
+    <figure style="--h:665px"><img src="img/fake-math-1.webp" alt="一頁生成的數學，看起來像代數幾何：有證明、引理、公式、引用，但完全不通"><figcaption>用一本講 algebraic stack 的書的 LaTeX 原始碼（16 MB）訓練。取樣出來的 LaTeX 差一點就能 compile。</figcaption></figure>
+    <p class="src center">來自 <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Recurrent neural network</p>
+  <h2>“Proof. Omitted.”</h2>
+  <div class="body fill">
+    <figure style="--h:665px"><img src="img/fake-math-2.webp" alt="另一頁生成的數學：開頭是 Proof. Omitted.，右邊還想畫一個 commutative diagram"><figcaption>它學會了跳過證明（左上），甚至還想畫 commutative diagram（右）。</figcaption></figure>
+    <p class="src center">來自 <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">3</p>
+  <h1>PixelRNN 和 PixelCNN</h1>
+  <p class="sub">同樣的想法，一次一個像素</p>
+  <figure class="art"><canvas data-demo="painter" width="640" height="640" role="img" aria-label="機器人一個像素一個像素畫一張小圖，每個像素都是看著前面的像素抽出來的"></canvas></figure>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN 和 PixelCNN</p>
+  <h2>參考資料</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green stack"><span><span class="tag">2016 論文</span></span><h3><a href="https://arxiv.org/abs/1601.06759v3">Pixel Recurrent Neural Networks</a></h3><p class="muted small">van den Oord, Kalchbrenner, Kavukcuoglu</p></div>
+      <div class="card blue stack"><span><span class="tag blue">2016 論文</span></span><h3><a href="https://papers.nips.cc/paper/2016/file/b1301141feffabac455e1f90a7de2054-Paper.pdf">Conditional Image Generation with PixelCNN Decoders</a></h3><p class="muted small">van den Oord, Kalchbrenner, Vinyals, Espeholt, Graves, Kavukcuoglu</p></div>
+      <div class="card amber stack"><span><span class="tag amber">程式</span></span><h3><a href="https://www.tensorflow.org/probability/api_docs/python/tfp/distributions/PixelCNN">tfp.distributions<wbr>.PixelCNN</a></h3><p class="muted small">TensorFlow Probability</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN 和 PixelCNN</p>
+  <h2>一個像素一個像素生成</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:640px 1fr;gap:80px">
+      <canvas data-demo="raster" width="630" height="630" role="img" aria-label="7 乘 7 的格子：x i 上方和左邊的所有像素就是 context"></canvas>
+      <div class="stack">
+        <p class="big">一列一列讀圖片，每個像素都用<em class="blue">它前面所有的像素</em>來預測。</p>
+        <div class="card green center" style="font-size:44px">\[p(\mathbf{x})=\prod_{i=1}^{n^2}p(x_i\mid x_1,\ldots,x_{i-1})\]</div>
+        <p class="src">依 <a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 2 重畫</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN 和 PixelCNN</p>
+  <h2>PixelRNN 取樣出來的補圖</h2>
+  <div class="body fill">
+    <figure>
+      <div style="width:1660px;display:grid;grid-template-columns:1fr 6fr 1fr;font-size:30px;font-weight:700;color:var(--ink);text-align:center"><span>遮住</span><span>補完的結果</span><span>原圖</span></div>
+      <img src="img/pixelrnn-completions.webp" alt="三張下半部被遮住的圖，每張六種取樣補完的結果，還有原圖" style="width:1660px;image-rendering:pixelated">
+      <figcaption><a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 1</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN 和 PixelCNN</p>
+  <h2>Multi-scale context</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:640px 1fr;gap:80px">
+      <canvas data-demo="multiscale" width="630" height="630" role="img" aria-label="Multi-scale context：整張圖上，還多知道一組稀疏的像素"></canvas>
+      <div class="stack">
+        <p class="big">先生成一張小圖，再把它的像素當成大圖<em class="blue">額外的 context</em>。</p>
+        <p class="row"><svg viewBox="0 0 44 44" style="width:44px" aria-hidden="true"><rect class="B" x="2" y="2" width="40" height="40"/></svg> 已經生成的像素</p>
+        <p class="row"><svg viewBox="0 0 44 44" style="width:44px" aria-hidden="true"><rect class="L" x="2" y="2" width="40" height="40"/></svg> 小圖的像素</p>
+        <p class="src">依 <a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 2 重畫</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN 和 PixelCNN</p>
+  <h2>三個 channel，一個接一個</h2>
+  <div class="body fill">
+    <div class="card center" style="font-size:40px;padding:22px 30px">\(p(x_{i,R}\mid\mathbf{x}_{&lt;i})\;p(x_{i,G}\mid\mathbf{x}_{&lt;i},x_{i,R})\;p(x_{i,B}\mid\mathbf{x}_{&lt;i},x_{i,R},x_{i,G})\)</div>
+    <div class="cols mid" style="grid-template-columns:840px 1fr;gap:56px">
+      <svg viewBox="0 0 1000 680" style="--h:680px" role="img" aria-label="Mask A 只把 channel 接到 context 和前面的 channel；mask B 還會接到自己">
+          <defs><marker id="rgb-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+          <rect x="395" y="20" width="116" height="110" rx="8" fill="#c0392f"/>
+          <text class="t w" x="453" y="90" style="font-size:46px">R</text>
+          <rect x="515" y="20" width="116" height="110" rx="8" fill="#2f8f4e"/>
+          <text class="t w" x="573" y="90" style="font-size:46px">G</text>
+          <rect x="635" y="20" width="116" height="110" rx="8" fill="#2f5fd0"/>
+          <text class="t w" x="693" y="90" style="font-size:46px">B</text>
+          <rect class="b" x="20" y="280" width="370" height="110" rx="8"/>
+          <rect x="395" y="280" width="116" height="110" rx="8" fill="#c0392f"/>
+          <text class="t w" x="453" y="350" style="font-size:46px">R</text>
+          <rect x="515" y="280" width="116" height="110" rx="8" fill="#2f8f4e"/>
+          <text class="t w" x="573" y="350" style="font-size:46px">G</text>
+          <rect x="635" y="280" width="116" height="110" rx="8" fill="#2f5fd0"/>
+          <text class="t w" x="693" y="350" style="font-size:46px">B</text>
+          <text class="t" x="205" y="346">Context</text>
+          <rect class="b" x="20" y="540" width="370" height="110" rx="8"/>
+          <rect x="395" y="540" width="116" height="110" rx="8" fill="#c0392f"/>
+          <text class="t w" x="453" y="610" style="font-size:46px">R</text>
+          <rect x="515" y="540" width="116" height="110" rx="8" fill="#2f8f4e"/>
+          <text class="t w" x="573" y="610" style="font-size:46px">G</text>
+          <rect x="635" y="540" width="116" height="110" rx="8" fill="#2f5fd0"/>
+          <text class="t w" x="693" y="610" style="font-size:46px">B</text>
+          <text class="t" x="205" y="606">Context</text>
+          <g data-step="2">
+          <!-- mask B: context, earlier channels, and the same channel -->
+          <path class="ln" d="M205 277L443 136" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M453 277L453 136" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M205 277L563 136" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M453 277L583 136" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M573 277L573 136" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M205 277L683 136" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M453 277L703 136" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M573 277L703 136" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M693 277L693 136" marker-end="url(#rgb-tip)"/>
+          <text class="t" x="875" y="212" style="font-size:36px;fill:#6a45b0">Mask B</text>
+          <text class="c" x="875" y="250">後面的層</text>
+          </g>
+          <g data-step="1">
+          <!-- mask A: context and earlier channels only -->
+          <path class="ln" d="M205 537L443 396" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M205 537L563 396" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M453 537L583 396" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M205 537L683 396" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M453 537L703 396" marker-end="url(#rgb-tip)"/>
+          <path class="ln" d="M573 537L703 396" marker-end="url(#rgb-tip)"/>
+          <text class="t" x="875" y="472" style="font-size:36px;fill:#a85a00">Mask A</text>
+          <text class="c" x="875" y="510">第一層</text>
+        </g>
+        </svg>
+      <div class="stack">
+        <div class="card amber" data-step="1"><h4>Mask A</h4><p>每個 channel 看得到 context 和它<em>前面</em>的 channel。</p></div>
+        <div class="card violet" data-step="2"><h4>Mask B</h4><p>還看得到下面那層的<em>自己</em>。</p></div>
+        <p class="src">依 <a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 2 重畫</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN 和 PixelCNN</p>
+  <h2>把像素當成離散變數</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card"><h4 class="muted">以前的做法</h4><p class="big">用<b>連續</b>的分佈來描述圖片的像素值</p><svg viewBox="0 0 600 180" style="display:block;width:470px;margin-top:16px" aria-hidden="true"><path d="M20.0 167.6L27.0 166.8L34.0 165.9L41.0 164.8L48.0 163.4L55.0 161.8L62.0 159.8L69.0 157.5L76.0 154.8L83.0 151.6L90.0 148.0L97.0 144.0L104.0 139.5L111.0 134.5L118.0 129.1L125.0 123.4L132.0 117.3L139.0 110.9L146.0 104.4L153.0 97.8L160.0 91.4L167.0 85.1L174.0 79.2L181.0 73.7L188.0 68.9L195.0 64.8L202.0 61.5L209.0 59.2L216.0 57.8L223.0 57.5L230.0 58.2L237.0 60.0L244.0 62.6L251.0 66.2L258.0 70.6L265.0 75.6L272.0 81.1L279.0 86.9L286.0 92.9L293.0 99.0L300.0 104.9L307.0 110.4L314.0 115.4L321.0 119.7L328.0 123.3L335.0 125.8L342.0 127.4L349.0 127.8L356.0 127.2L363.0 125.4L370.0 122.8L377.0 119.3L384.0 115.2L391.0 110.7L398.0 106.2L405.0 102.0L412.0 98.4L419.0 95.6L426.0 93.8L433.0 93.4L440.0 94.2L447.0 96.4L454.0 99.8L461.0 104.2L468.0 109.6L475.0 115.5L482.0 121.8L489.0 128.2L496.0 134.4L503.0 140.2L510.0 145.6L517.0 150.4L524.0 154.5L531.0 158.0L538.0 160.9L545.0 163.2L552.0 165.1L559.0 166.5L566.0 167.5L573.0 168.3L580.0 168.8L580 170H20Z" fill="#e6eef8"/><path class="a-draw" pathLength="1" style="--d:.2s" d="M20.0 167.6L27.0 166.8L34.0 165.9L41.0 164.8L48.0 163.4L55.0 161.8L62.0 159.8L69.0 157.5L76.0 154.8L83.0 151.6L90.0 148.0L97.0 144.0L104.0 139.5L111.0 134.5L118.0 129.1L125.0 123.4L132.0 117.3L139.0 110.9L146.0 104.4L153.0 97.8L160.0 91.4L167.0 85.1L174.0 79.2L181.0 73.7L188.0 68.9L195.0 64.8L202.0 61.5L209.0 59.2L216.0 57.8L223.0 57.5L230.0 58.2L237.0 60.0L244.0 62.6L251.0 66.2L258.0 70.6L265.0 75.6L272.0 81.1L279.0 86.9L286.0 92.9L293.0 99.0L300.0 104.9L307.0 110.4L314.0 115.4L321.0 119.7L328.0 123.3L335.0 125.8L342.0 127.4L349.0 127.8L356.0 127.2L363.0 125.4L370.0 122.8L377.0 119.3L384.0 115.2L391.0 110.7L398.0 106.2L405.0 102.0L412.0 98.4L419.0 95.6L426.0 93.8L433.0 93.4L440.0 94.2L447.0 96.4L454.0 99.8L461.0 104.2L468.0 109.6L475.0 115.5L482.0 121.8L489.0 128.2L496.0 134.4L503.0 140.2L510.0 145.6L517.0 150.4L524.0 154.5L531.0 158.0L538.0 160.9L545.0 163.2L552.0 165.1L559.0 166.5L566.0 167.5L573.0 168.3L580.0 168.8" fill="none" stroke="#1d5fae" stroke-width="7" stroke-linecap="round"/><path d="M10 172H590" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></svg></div>
+      <div class="card green"><h4>PixelRNN</h4><p class="big"><em>離散</em>（multinomial）的分佈</p><svg viewBox="0 0 600 180" style="display:block;width:470px;margin-top:16px" aria-hidden="true"><rect class="a-rise" style="--d:0.30s" x="22" y="166.8" width="9" height="3.2" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.32s" x="36" y="164.8" width="9" height="5.2" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.34s" x="50" y="161.8" width="9" height="8.2" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.36s" x="64" y="157.5" width="9" height="12.5" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.38s" x="78" y="151.6" width="9" height="18.4" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.40s" x="92" y="144.0" width="9" height="26.0" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.42s" x="106" y="134.5" width="9" height="35.5" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.44s" x="120" y="123.4" width="9" height="46.6" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.46s" x="134" y="110.9" width="9" height="59.1" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.48s" x="148" y="97.8" width="9" height="72.2" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.50s" x="162" y="85.1" width="9" height="84.9" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.52s" x="176" y="73.7" width="9" height="96.3" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.54s" x="190" y="64.8" width="9" height="105.2" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.56s" x="204" y="59.2" width="9" height="110.8" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.58s" x="218" y="57.5" width="9" height="112.5" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.60s" x="232" y="60.0" width="9" height="110.0" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.62s" x="246" y="66.2" width="9" height="103.8" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.64s" x="260" y="75.6" width="9" height="94.4" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.66s" x="274" y="86.9" width="9" height="83.1" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.68s" x="288" y="99.0" width="9" height="71.0" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.70s" x="302" y="110.4" width="9" height="59.6" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.72s" x="316" y="119.7" width="9" height="50.3" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.74s" x="330" y="125.8" width="9" height="44.2" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.76s" x="344" y="127.8" width="9" height="42.2" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.78s" x="358" y="125.4" width="9" height="44.6" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.80s" x="372" y="119.3" width="9" height="50.7" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.82s" x="386" y="110.7" width="9" height="59.3" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.84s" x="400" y="102.0" width="9" height="68.0" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.86s" x="414" y="95.6" width="9" height="74.4" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.88s" x="428" y="93.4" width="9" height="76.6" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.90s" x="442" y="96.4" width="9" height="73.6" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.92s" x="456" y="104.2" width="9" height="65.8" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.94s" x="470" y="115.5" width="9" height="54.5" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.96s" x="484" y="128.2" width="9" height="41.8" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:0.98s" x="498" y="140.2" width="9" height="29.8" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:1.00s" x="512" y="150.4" width="9" height="19.6" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:1.02s" x="526" y="158.0" width="9" height="12.0" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:1.04s" x="540" y="163.2" width="9" height="6.8" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:1.06s" x="554" y="166.5" width="9" height="3.5" rx="2" fill="#087d66"/><rect class="a-rise" style="--d:1.08s" x="568" y="168.3" width="9" height="1.7" rx="2" fill="#087d66"/><path d="M10 172H590" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></svg></div>
+    </div>
+    <div class="callout">每個 channel 的變數 \(x_{i,*}\) 就是 <em>256</em> 個不同的值選一個。</div>
+    <p data-step="1">實驗發現，離散的分佈容易學，表現也更好。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN 和 PixelCNN</p>
+  <h2>256 類的 softmax 學到什麼</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:960px 1fr;gap:56px">
+      <figure style="--h:706px"><img src="img/softmax-histograms.webp" alt="0 到 255 上的四個 histogram，形狀很不一樣：兩端的尖峰、寬寬的山丘、窄的尖峰、寬的高原"></figure>
+      <div class="stack">
+        <p class="big">0 到 255 上任意形狀的分佈，可以有好幾個峰、很尖的峰，或是兩端的突起。</p>
+        <p>左上：第一個像素的紅色值。</p>
+        <p class="src"><a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 6</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN</p>
+  <h2>Row LSTM</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:600px 1fr;gap:110px">
+      <figure style="--h:735px"><svg viewBox="0 0 570 735" style="--h:735px" role="img" aria-label="Row LSTM：像素上方有一塊三角形的 context">
+          <defs><marker id="row-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+          <!-- state layer (top) and input layer (bottom) -->
+          <circle class="B" cx="166" cy="34" r="24"/>
+          <circle class="B" cx="258" cy="34" r="24"/>
+          <circle class="B" cx="350" cy="34" r="24"/>
+          <circle class="B" cx="442" cy="34" r="24"/>
+          <circle class="B" cx="534" cy="34" r="24"/>
+          <circle class="n" cx="120" cy="108" r="24"/>
+          <circle class="B" cx="212" cy="108" r="24"/>
+          <circle class="B" cx="304" cy="108" r="24"/>
+          <circle class="B" cx="396" cy="108" r="24"/>
+          <circle class="n" cx="488" cy="108" r="24"/>
+          <circle class="n" cx="74" cy="182" r="24"/>
+          <circle class="n" cx="166" cy="182" r="24"/>
+          <circle class="R" cx="258" cy="182" r="24"/>
+          <circle class="n" cx="350" cy="182" r="24"/>
+          <circle class="n" cx="442" cy="182" r="24"/>
+          <circle class="n" cx="28" cy="256" r="24"/>
+          <circle class="n" cx="120" cy="256" r="24"/>
+          <circle class="n" cx="212" cy="256" r="24"/>
+          <circle class="n" cx="304" cy="256" r="24"/>
+          <circle class="n" cx="396" cy="256" r="24"/>
+          <circle class="n" cx="166" cy="480" r="24"/>
+          <circle class="n" cx="258" cy="480" r="24"/>
+          <circle class="n" cx="350" cy="480" r="24"/>
+          <circle class="n" cx="442" cy="480" r="24"/>
+          <circle class="n" cx="534" cy="480" r="24"/>
+          <circle class="n" cx="120" cy="554" r="24"/>
+          <circle class="n" cx="212" cy="554" r="24"/>
+          <circle class="n" cx="304" cy="554" r="24"/>
+          <circle class="n" cx="396" cy="554" r="24"/>
+          <circle class="n" cx="488" cy="554" r="24"/>
+          <circle class="n" cx="74" cy="628" r="24"/>
+          <circle class="B" cx="166" cy="628" r="24"/>
+          <circle class="R" cx="258" cy="628" r="24"/>
+          <circle class="n" cx="350" cy="628" r="24"/>
+          <circle class="n" cx="442" cy="628" r="24"/>
+          <circle class="n" cx="28" cy="702" r="24"/>
+          <circle class="n" cx="120" cy="702" r="24"/>
+          <circle class="n" cx="212" cy="702" r="24"/>
+          <circle class="n" cx="304" cy="702" r="24"/>
+          <circle class="n" cx="396" cy="702" r="24"/>
+          <path class="ln" d="M179.7 56.1L195.1 80.8" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M244.3 56.1L228.9 80.8" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M327.1 46.3L240.2 92.9" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M225.7 130.1L241.1 154.8" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M271.7 56.1L287.1 80.8" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M336.3 56.1L320.9 80.8" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M419.1 46.3L332.2 92.9" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M290.3 130.1L274.9 154.8" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M363.7 56.1L379.1 80.8" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M428.3 56.1L412.9 80.8" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M511.1 46.3L424.2 92.9" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M373.1 120.3L286.2 166.9" marker-end="url(#row-tip)"/>
+          <path class="ln" d="M171.3 602.5L251.5 213.3" marker-end="url(#row-tip)"/>
+          <path class="ln dash" d="M258 602L258 214" marker-end="url(#row-tip)"/>
+        </svg></figure>
+      <div class="stack">
+        <ul class="big">
+          <li>由上到下，<em>一列一列</em>處理圖片</li>
+          <li><em>一次算完一整列</em>的 feature</li>
+          <li>用 <em>Conv1D</em></li>
+        </ul>
+        <div class="card blue" data-step="1"><p>像素上方的 context 大致是一個<em>三角形</em>。</p></div>
+        <p class="small muted">上：LSTM 的 state。下：輸入。紅：目前的像素。</p>
+        <p class="src">依 <a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 4 重畫</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN</p>
+  <h2>Row LSTM：公式</h2>
+  <div class="body fill">
+    <div class="card green center" style="font-size:42px;padding:10px 38px">\[\begin{aligned}[\mathbf{o}_i,\mathbf{f}_i,\mathbf{i}_i,\mathbf{g}_i]&=\sigma(\mathbf{K}^{ss}\circledast\mathbf{h}_{i-1}+\mathbf{K}^{is}\circledast\mathbf{x}_i)\\\mathbf{c}_i&=\mathbf{f}_i\odot\mathbf{c}_{i-1}+\mathbf{i}_i\odot\mathbf{g}_i\\\mathbf{h}_i&=\mathbf{o}_i\odot\tanh(\mathbf{c}_i)\end{aligned}\]</div>
+    <div class="cols" style="--n:3;gap:28px">
+      <div class="card"><h4>運算</h4><p class="small">\(\odot\) 逐元素相乘<br>\(\circledast\) convolution</p></div>
+      <div class="card"><h4>State</h4><p class="small">\(\mathbf{h}_i\) hidden state<br>\(\mathbf{c}_i\) cell state</p></div>
+      <div class="card"><h4>Gate</h4><p class="small">\(\mathbf{g}_i\) content、\(\mathbf{f}_i\) forget<br>\(\mathbf{i}_i\) input、\(\mathbf{o}_i\) output</p></div>
+    </div>
+    <p class="small">\(\mathbf{x}_i\)：大小是 \(h\times n\times1\) 的輸入，\(h\) 是 feature 的數量，\(n\) 是一列的長度。content gate \(\mathbf{g}_i\) 的 \(\sigma\) 是 tanh。</p>
+    <p class="src">來源：<a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN</p>
+  <h2>Diagonal BiLSTM</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:600px 1fr;gap:110px">
+      <figure style="--h:735px"><svg viewBox="0 0 570 735" style="--h:735px" role="img" aria-label="Diagonal BiLSTM：兩次掃描合起來，蓋滿整個 context">
+          <defs><marker id="diag-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+          <!-- state layer (top) and input layer (bottom) -->
+          <circle class="B" cx="166" cy="34" r="24"/>
+          <circle class="B" cx="258" cy="34" r="24"/>
+          <circle class="B" cx="350" cy="34" r="24"/>
+          <circle class="n" cx="442" cy="34" r="24"/><circle class="L" data-step="1" cx="442" cy="34" r="24"/>
+          <circle class="n" cx="534" cy="34" r="24"/><circle class="L" data-step="1" cx="534" cy="34" r="24"/>
+          <circle class="B" cx="120" cy="108" r="24"/>
+          <circle class="B" cx="212" cy="108" r="24"/>
+          <circle class="B" cx="304" cy="108" r="24"/>
+          <circle class="n" cx="396" cy="108" r="24"/><circle class="L" data-step="1" cx="396" cy="108" r="24"/>
+          <circle class="n" cx="488" cy="108" r="24"/><circle class="L" data-step="1" cx="488" cy="108" r="24"/>
+          <circle class="B" cx="74" cy="182" r="24"/>
+          <circle class="B" cx="166" cy="182" r="24"/>
+          <circle class="R" cx="258" cy="182" r="24"/>
+          <circle class="n" cx="350" cy="182" r="24"/>
+          <circle class="n" cx="442" cy="182" r="24"/>
+          <circle class="n" cx="28" cy="256" r="24"/>
+          <circle class="n" cx="120" cy="256" r="24"/>
+          <circle class="n" cx="212" cy="256" r="24"/>
+          <circle class="n" cx="304" cy="256" r="24"/>
+          <circle class="n" cx="396" cy="256" r="24"/>
+          <circle class="n" cx="166" cy="480" r="24"/>
+          <circle class="n" cx="258" cy="480" r="24"/>
+          <circle class="n" cx="350" cy="480" r="24"/>
+          <circle class="n" cx="442" cy="480" r="24"/>
+          <circle class="n" cx="534" cy="480" r="24"/>
+          <circle class="n" cx="120" cy="554" r="24"/>
+          <circle class="n" cx="212" cy="554" r="24"/>
+          <circle class="n" cx="304" cy="554" r="24"/>
+          <circle class="n" cx="396" cy="554" r="24"/>
+          <circle class="n" cx="488" cy="554" r="24"/>
+          <circle class="n" cx="74" cy="628" r="24"/>
+          <circle class="n" cx="166" cy="628" r="24"/>
+          <circle class="R" cx="258" cy="628" r="24"/>
+          <circle class="n" cx="350" cy="628" r="24"/>
+          <circle class="n" cx="442" cy="628" r="24"/>
+          <circle class="n" cx="28" cy="702" r="24"/>
+          <circle class="n" cx="120" cy="702" r="24"/>
+          <circle class="n" cx="212" cy="702" r="24"/>
+          <circle class="n" cx="304" cy="702" r="24"/>
+          <circle class="n" cx="396" cy="702" r="24"/>
+          <path class="ln" d="M192 34L226 34" marker-end="url(#diag-tip)"/>
+          <path class="ln" d="M284 34L318 34" marker-end="url(#diag-tip)"/>
+          <path class="ln" data-step="1" d="M508 34L474 34" marker-end="url(#diag-tip)"/>
+          <path class="ln" data-step="1" d="M416 34L382 34" marker-end="url(#diag-tip)"/>
+          <path class="ln" d="M146 108L180 108" marker-end="url(#diag-tip)"/>
+          <path class="ln" d="M238 108L272 108" marker-end="url(#diag-tip)"/>
+          <path class="ln" data-step="1" d="M462 108L428 108" marker-end="url(#diag-tip)"/>
+          <path class="ln" data-step="1" d="M370 108L336 108" marker-end="url(#diag-tip)"/>
+          <path class="ln" d="M152.3 56.1L136.9 80.8" marker-end="url(#diag-tip)"/>
+          <path class="ln" d="M244.3 56.1L228.9 80.8" marker-end="url(#diag-tip)"/>
+          <path class="ln" d="M336.3 56.1L320.9 80.8" marker-end="url(#diag-tip)"/>
+          <path class="ln" data-step="1" d="M428.3 56.1L412.9 80.8" marker-end="url(#diag-tip)"/>
+          <path class="ln" data-step="1" d="M520.3 56.1L504.9 80.8" marker-end="url(#diag-tip)"/>
+          <path class="ln" d="M106.3 130.1L90.9 154.8" marker-end="url(#diag-tip)"/>
+          <path class="ln" d="M198.3 130.1L182.9 154.8" marker-end="url(#diag-tip)"/>
+          <path class="ln" d="M290.3 130.1L274.9 154.8" marker-end="url(#diag-tip)"/>
+          <path class="ln" d="M100 182L134 182" marker-end="url(#diag-tip)"/>
+          <path class="ln" d="M192 182L226 182" marker-end="url(#diag-tip)"/>
+          <path class="ln dash" d="M258 602L258 214" marker-end="url(#diag-tip)"/>
+        </svg></figure>
+      <div class="stack">
+        <p class="big">沿著對角線掃兩次，左右兩邊各一次。</p>
+        <p class="row"><svg viewBox="0 0 48 48" style="width:48px" aria-hidden="true"><circle class="B" cx="24" cy="24" r="21"/></svg> 從左邊掃</p>
+        <p class="row" data-step="1"><svg viewBox="0 0 48 48" style="width:48px" aria-hidden="true"><circle class="L" cx="24" cy="24" r="21"/></svg> 從右邊掃</p>
+        <div class="card green" data-step="1"><p>合起來就蓋滿<em>所有</em>能用的 context。</p></div>
+        <p class="src">依 <a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 4 重畫</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN</p>
+  <h2>把 map 推斜，對角線就能平行算</h2>
+  <div class="body fill">
+    <canvas data-demo="skew" width="1696" height="520" style="width:1530px;margin:0 auto" role="img" aria-label="輸入的 map 每一列往右多移一格，變成斜的，算完再移回來"></canvas>
+    <div class="cols" style="--n:3;gap:28px">
+      <div class="card blue"><h4>推斜</h4><p class="small">每一列都比前一列多移一格。</p></div>
+      <div class="card green"><h4>計算</h4><p class="small">由左到右，一個 column 一個 column 算，kernel 是 \(2\times1\)。</p></div>
+      <div class="card violet"><h4>移回來</h4><p class="small">把輸出的 map 還原成原本的大小。</p></div>
+    </div>
+    <p class="src">依 <a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 3 重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN</p>
+  <h2>Residual connection</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:820px 1fr;gap:80px">
+      <figure style="--h:660px"><svg viewBox="0 0 820 660" style="--h:660px" role="img" aria-label="Residual block：2h 的輸入經過有 h 個 feature 的 LSTM，再用 1 乘 1 convolution 變回 2h，加到輸入上">
+          <defs><marker id="res-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+          <path class="ln" d="M150 650L150 198" marker-end="url(#res-tip)"/>
+          <circle class="g" cx="150" cy="150" r="46"/>
+          <text class="t" x="150" y="168" style="font-size:56px">+</text>
+          <path class="ln" d="M150 102L150 14" marker-end="url(#res-tip)"/>
+          <rect class="v" x="440" y="100" width="330" height="100" rx="14"/>
+          <text class="t" x="605" y="160">1 × 1 Conv</text>
+          <rect class="b" x="440" y="470" width="330" height="100" rx="14"/>
+          <text class="t" x="605" y="530">LSTM</text>
+          <path class="ln" d="M150 520L434 520" marker-end="url(#res-tip)"/>
+          <path class="ln" d="M605 470L605 206" marker-end="url(#res-tip)"/>
+          <path class="ln" d="M440 150L202 150" marker-end="url(#res-tip)"/>
+          <text class="m" x="290" y="498"><tspan style="font-family:KaTeX_Main;font-style:normal">2</tspan>h</text>
+          <text class="m" x="640" y="350">h</text>
+          <text class="m" x="320" y="128"><tspan style="font-family:KaTeX_Main;font-style:normal">2</tspan>h</text>
+        </svg></figure>
+      <div class="stack">
+        <div class="row" style="flex-wrap:nowrap"><span class="num">12</span><p class="big">PixelRNN 最深有十二層。</p></div>
+        <div class="card green"><p>它在 LSTM layer 之間加上 residual connection，為的是<em>收斂得更快</em>。</p></div>
+        <p class="src">依 <a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 5 重畫</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelCNN</p>
+  <h2>PixelCNN</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:600px 1fr;gap:100px">
+      <figure style="--h:735px"><svg viewBox="0 0 570 735" style="--h:735px" role="img" aria-label="PixelCNN：在輸入層只看有限的鄰近範圍">
+          <defs><marker id="cnn-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+          <!-- state layer (top) and input layer (bottom) -->
+          <circle class="n" cx="166" cy="34" r="24"/>
+          <circle class="n" cx="258" cy="34" r="24"/>
+          <circle class="n" cx="350" cy="34" r="24"/>
+          <circle class="n" cx="442" cy="34" r="24"/>
+          <circle class="n" cx="534" cy="34" r="24"/>
+          <circle class="n" cx="120" cy="108" r="24"/>
+          <circle class="n" cx="212" cy="108" r="24"/>
+          <circle class="n" cx="304" cy="108" r="24"/>
+          <circle class="n" cx="396" cy="108" r="24"/>
+          <circle class="n" cx="488" cy="108" r="24"/>
+          <circle class="n" cx="74" cy="182" r="24"/>
+          <circle class="n" cx="166" cy="182" r="24"/>
+          <circle class="R" cx="258" cy="182" r="24"/>
+          <circle class="n" cx="350" cy="182" r="24"/>
+          <circle class="n" cx="442" cy="182" r="24"/>
+          <circle class="n" cx="28" cy="256" r="24"/>
+          <circle class="n" cx="120" cy="256" r="24"/>
+          <circle class="n" cx="212" cy="256" r="24"/>
+          <circle class="n" cx="304" cy="256" r="24"/>
+          <circle class="n" cx="396" cy="256" r="24"/>
+          <circle class="n" cx="166" cy="480" r="24"/>
+          <circle class="n" cx="258" cy="480" r="24"/>
+          <circle class="n" cx="350" cy="480" r="24"/>
+          <circle class="n" cx="442" cy="480" r="24"/>
+          <circle class="n" cx="534" cy="480" r="24"/>
+          <circle class="n" cx="120" cy="554" r="24"/>
+          <circle class="B" cx="212" cy="554" r="24"/>
+          <circle class="B" cx="304" cy="554" r="24"/>
+          <circle class="B" cx="396" cy="554" r="24"/>
+          <circle class="n" cx="488" cy="554" r="24"/>
+          <circle class="n" cx="74" cy="628" r="24"/>
+          <circle class="B" cx="166" cy="628" r="24"/>
+          <circle class="R" cx="258" cy="628" r="24"/>
+          <circle class="n" cx="350" cy="628" r="24"/>
+          <circle class="n" cx="442" cy="628" r="24"/>
+          <circle class="n" cx="28" cy="702" r="24"/>
+          <circle class="n" cx="120" cy="702" r="24"/>
+          <circle class="n" cx="212" cy="702" r="24"/>
+          <circle class="n" cx="304" cy="702" r="24"/>
+          <circle class="n" cx="396" cy="702" r="24"/>
+          <path class="ln" d="M215.2 528.2L254.1 213.8" marker-end="url(#cnn-tip)"/>
+          <path class="ln" d="M300.8 528.2L261.9 213.8" marker-end="url(#cnn-tip)"/>
+          <path class="ln" d="M387 529.6L269.1 212" marker-end="url(#cnn-tip)"/>
+          <path class="ln" d="M171.3 602.5L251.5 213.3" marker-end="url(#cnn-tip)"/>
+          <path class="ln dash" d="M258 602L258 214" marker-end="url(#cnn-tip)"/>
+        </svg></figure>
+      <div class="stack">
+        <ul class="big">
+          <li>Convolution 加上 <em>mask</em></li>
+          <li><em>不用</em> pooling layer</li>
+        </ul>
+        <div class="row" style="gap:70px;flex-wrap:nowrap">
+          <figure style="--h:300px;width:300px">
+          <canvas data-demo="mask" data-kind="A" width="330" height="330" role="img" aria-label="Mask A：中心之前是 1，中心和之後是 0"></canvas>
+            <figcaption>Mask A（第一層）</figcaption>
+          </figure>
+          <figure style="--h:300px;width:300px">
+          <canvas data-demo="mask" data-kind="B" width="330" height="330" role="img" aria-label="Mask B：中心之前和中心都是 1"></canvas>
+            <figcaption>Mask B（後面的層）</figcaption>
+          </figure>
+        </div>
+        <p class="src">左圖：依 <a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 4 重畫</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN 和 PixelCNN</p>
+  <h2>三種架構放在一起看</h2>
+  <div class="body fill">
+    <figure>
+      <canvas data-demo="three" width="1696" height="625" role="img" aria-label="PixelCNN、Row LSTM、Diagonal BiLSTM 並排比較"></canvas>
+      <figcaption>Input-to-state 和 state-to-state 的連接方式。<br>依 <a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 4 重畫</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelCNN</p>
+  <h2>Gated convolutional layer</h2>
+  <div class="body">
+    <div class="card green center" style="font-size:52px">\[\mathbf{y}=\tanh(W_{k,f}*\mathbf{x})\odot\sigma(W_{k,g}*\mathbf{x})\]</div>
+    <svg viewBox="0 0 1696 420" style="--h:420px" role="img" aria-label="x 經過兩個 masked convolution；一個過 tanh，一個過 sigmoid，相乘得到 y">
+      <defs><marker id="gate-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56716a"/></marker></defs>
+      <rect class="b" x="20" y="160" width="110" height="100" rx="14"/>
+      <text class="mb" x="75" y="224">x</text>
+      <rect data-step="1" class="g" x="390" y="40" width="330" height="100" rx="14"/>
+      <text data-step="1" class="m" x="555" y="104"><tspan class="m">W<tspan class="sub" dy="10">k,f</tspan></tspan><tspan dy="-10"> ∗ </tspan><tspan class="mb">x</tspan></text>
+      <rect data-step="1" class="g" x="840" y="40" width="170" height="100" rx="14"/>
+      <text data-step="1" class="mb" style="font-weight:400" x="925" y="104">tanh</text>
+      <path data-step="1" class="ln" d="M722 90L834 90" marker-end="url(#gate-tip)"/>
+      <rect data-step="2" class="v" x="390" y="280" width="330" height="100" rx="14"/>
+      <text data-step="2" class="m" x="555" y="344"><tspan class="m">W<tspan class="sub" dy="10">k,g</tspan></tspan><tspan dy="-10"> ∗ </tspan><tspan class="mb">x</tspan></text>
+      <rect data-step="2" class="v" x="840" y="280" width="170" height="100" rx="14"/>
+      <text data-step="2" class="m" x="925" y="344">σ</text>
+      <path data-step="2" class="ln" d="M722 330L834 330" marker-end="url(#gate-tip)"/>
+      <path data-step="1" class="ln" d="M130 210H250V90H384" marker-end="url(#gate-tip)"/>
+      <path data-step="2" class="ln" d="M130 210H250V330H384" marker-end="url(#gate-tip)"/>
+      <circle data-step="3" class="a" cx="1200" cy="210" r="48"/>
+      <circle data-step="3" cx="1200" cy="210" r="7" fill="#142b28"/>
+      <path data-step="3" class="ln" d="M1012 90H1200V156" marker-end="url(#gate-tip)"/>
+      <path data-step="2" class="ln" d="M1012 330H1200V264" marker-end="url(#gate-tip)"/>
+      <path data-step="3" class="ln" d="M1250 210L1444 210" marker-end="url(#gate-tip)"/>
+      <rect data-step="3" class="b" x="1450" y="160" width="110" height="100" rx="14"/>
+      <text data-step="3" class="mb" x="1505" y="224">y</text>
+      <text data-step="1" class="c" x="555" y="30">masked convolution</text>
+      <text data-step="1" class="c" x="925" y="30">內容</text>
+      <text data-step="2" class="c" x="925" y="410">gate，0 到 1 之間</text>
+      <text data-step="3" class="c" x="1345" y="190">相乘</text>
+    </svg>
+    <p class="src">公式來自 <a href="https://papers.nips.cc/paper/2016/file/b1301141feffabac455e1f90a7de2054-Paper.pdf">van den Oord et al., Conditional Image Generation with PixelCNN Decoders, 2016</a>。\(k\) 是層，\(f\) 是 filter，\(g\) 是 gate。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">PixelRNN</p>
+  <h2>樣本：CIFAR-10 和 ImageNet 32×32</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:2;gap:60px">
+      <figure style="--h:560px"><img src="img/samples-cifar10.webp" alt="CIFAR-10 模型生成的 90 張小圖：一塊塊的顏色和紋理，看起來有點像動物和車子"><figcaption style="font-size:28px">用 <b>CIFAR-10</b> 訓練</figcaption></figure>
+      <figure style="--h:560px"><img src="img/samples-imagenet32.webp" alt="ImageNet 模型生成的 90 張小圖，整體結構比較清楚"><figcaption style="font-size:28px">用 <b>ImageNet 32×32</b> 訓練：模型更大，資料多很多</figcaption></figure>
+    </div>
+    <p class="center">局部的關係抓得很好。ImageNet 模型的<em>整體結構</em>看起來比較好。</p>
+    <p class="src center"><a href="https://arxiv.org/abs/1601.06759v3">van den Oord, Kalchbrenner, Kavukcuoglu, Pixel Recurrent Neural Networks, 2016</a> 的 Figure 7</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

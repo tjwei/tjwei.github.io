@@ -1,0 +1,1885 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stable Diffusion 3｜Deep Generative Model 2026</title>
+<meta name="deck" content="Deep Generative Model 2026 · Stable Diffusion 3">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* formulas */
+.slide .katex-display{margin:.3em 0}
+.eq{font-size:46px;text-align:center}
+.eq.l{font-size:58px}
+.card>.eq{margin-top:4px}
+.thm h4{margin-bottom:6px}
+.tightcard .card{padding:22px 34px}
+.tightcard .body{gap:24px}
+.compact{gap:20px;font-size:31px}.compact .card{padding:22px 32px}
+/* figures drawn in SVG: colour classes g b o r v n w, thin lines .ln */
+.d{font-size:26px}
+.d text{fill:#142b28;text-anchor:middle}
+.d .b7{font-weight:700}.d .mt{fill:#56716a}.d .gt{fill:#087d66;font-weight:700}
+.d .st,.d .lft{text-anchor:start}
+.d rect,.d circle{stroke-width:3}
+.d .g>*:first-child{fill:#eaf6f1;stroke:#087d66}
+.d .b>*:first-child{fill:#edf4fc;stroke:#1d5fae}
+.d .o>*:first-child{fill:#fff7e6;stroke:#a85a00}
+.d .r>*:first-child{fill:#fdf0f1;stroke:#b3364a}
+.d .v>*:first-child{fill:#f4effc;stroke:#6a45b0}
+.d .n>*:first-child{fill:#f6f9f8;stroke:#b9cbc4}
+.d .w>*:first-child{fill:#fff;stroke:#142b28}
+.d .pk>*:first-child{fill:#f7d3e4;stroke:#a63a75}
+.d .gs>*:first-child{fill:#bfe0d3;stroke:#087d66}
+.d .n2>*:first-child{fill:#e6ecea;stroke:#8b9a96}
+.d .n2w rect{fill:#f6f9f8;stroke:none}
+.d .gf circle{fill:#087d66;stroke:none}.d .bf circle{fill:#1d5fae;stroke:none}.d .af circle{fill:#d98200;stroke:none}
+.d .op{fill:#fff;stroke:#142b28;stroke-width:3}.d .op .dot{fill:#142b28;stroke:none}
+.d .ln{fill:none;stroke:#142b28;stroke-width:3}
+.d .halo{fill:none;stroke:#fff;stroke-width:12}
+.d .cb{stroke:#1d5fae}.d .cg,.d .cs{stroke:#087d66}.d .cv{stroke:#6a45b0}.d .co{stroke:#b3364a}.d .co2{stroke:#a85a00}
+.d .dsh{stroke-dasharray:9 7}.d .heavy{stroke-width:6}
+.d .sg{fill:none;stroke:#b3364a;stroke-width:3}
+/* pictures with their prompts */
+.pics{gap:22px 28px}
+.pics .card{display:flex;align-items:center;gap:26px;padding:16px}
+.pics img{width:var(--w);flex:none;border-radius:12px;display:block}
+.steps{display:grid;grid-template-columns:1fr 1fr 2fr;width:100%;gap:8px;text-align:center;font-size:28px;font-weight:700;color:var(--green)}
+.steps span{border-top:6px solid var(--green);padding-top:8px}
+.ico svg{display:block}
+.caps td{width:33%}.caps img{width:240px;border-radius:12px;display:block}
+.dsc .card{padding:22px 28px;font-size:25px;line-height:1.42}.dsc img{width:150px;border-radius:12px;display:block;margin-bottom:16px}
+.dsc{align-items:start}
+.mmmu{font-size:24px;line-height:1.3}.mmmu th,.mmmu td{padding:5px 14px!important}
+tr.hu td{background:var(--amber-bg)}
+/* algorithm */
+.alg{display:flex;flex-direction:column;gap:20px;font-size:32px}
+.algh{border-bottom:3px solid var(--line);padding-bottom:14px}
+.al{display:flex;justify-content:space-between;align-items:center;gap:30px;padding-left:40px}
+.al.in{padding-left:90px}
+.al>span:last-child{color:var(--muted);font-size:27px;white-space:nowrap}
+.strips{display:grid;grid-template-columns:300px 812px;gap:26px 40px;align-items:center;justify-content:center}
+.strips img{width:812px;display:block}
+.nfe td{border:0;padding:8px 10px;text-align:center;vertical-align:middle}.nfe img{width:96px;display:block;border-radius:8px;image-rendering:auto}
+tr.g th{border-bottom:2px solid var(--line)}
+.var td{padding:22px 18px;font-size:34px;vertical-align:middle}
+/* horizontal bars inside tables */
+.hbc{width:26%;vertical-align:middle}
+.hb{display:block;height:16px;border-radius:0 8px 8px 0;background:var(--green)}
+.hb.gy{background:#b9cbc4;margin-bottom:4px}
+.key{display:inline-block;width:26px;height:16px;border-radius:4px;background:var(--green);margin-right:12px}.key.gy{background:#b9cbc4}
+.rank{font-size:25px;line-height:1.3}.rank th,.rank td{padding:5.5px 14px;vertical-align:middle}
+.gen td{vertical-align:middle}
+.met td{padding-top:4px;padding-bottom:4px}
+.m1,.m2,.m3{border-radius:8px;padding:2px 12px;font-weight:700}
+.m1{background:var(--green);color:#fff}.m2{background:var(--green-line);color:var(--ink)}.m3{background:var(--green-bg);color:var(--green)}
+.t5{font-size:28px}.t5 td{vertical-align:middle;padding:10px 18px}.t5 img{width:206px;display:block;border-radius:8px}
+.t5 td:last-child img{width:196px}
+.t5 td:first-child{width:62%}
+.coverart{position:absolute!important;right:90px;bottom:120px;width:900px}
+  /* illustrations */
+  .ill .k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+  .ill .f{fill:none} .ill .h{stroke-width:4} .ill .eye{fill:#142b28}
+/* pictures with the prompt underneath, --t = side of one picture */
+.sheet{display:grid;grid-template-columns:repeat(var(--n),max-content);gap:12px 8px;justify-content:center;align-self:center}
+.sheet figure{justify-content:flex-start;gap:8px;width:var(--c,calc(var(--t) + 76px))}
+.sheet img{width:var(--t);height:var(--h,var(--t));object-fit:cover;border-radius:12px}
+.sheet figcaption{font-size:24px;line-height:1.25}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Deep Generative Model 2026</p>
+  <h1>Stable Diffusion 3</h1>
+  <p class="sub">Emu、DALL·E 3、flow matching、DiT 和 rectified flow transformer</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b><br>陽明交大 AI 學院</p>
+  <figure class="art"><canvas data-demo="cover" width="640" height="640" role="img" aria-label="雜訊的點沿著直線移動，排成一隻貓的圖"></canvas></figure>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>這份投影片會講到的論文</h2>
+  <div class="body">
+    <table>
+      <tr><th>部分</th><th>論文</th><th>我們要看什麼</th></tr>
+      <tr><td><b>Emu</b></td><td><a href="https://arxiv.org/abs/2309.15807">Dai et al., 2023</a></td><td>用很少量、但非常漂亮的圖做 quality-tuning；16 個 channel 的 autoencoder</td></tr>
+      <tr><td><b>DALL·E 3</b></td><td><a href="https://cdn.openai.com/papers/dall-e-3.pdf">Betker et al., 2023</a></td><td>用模型生成的詳細 caption 來訓練</td></tr>
+      <tr><td><b>Continuous normalizing flows</b></td><td><a href="https://arxiv.org/abs/1806.07366">Chen et al., 2018</a>、<a href="https://arxiv.org/abs/1810.01367">Grathwohl et al., 2018</a></td><td>把生成看成一個從雜訊到資料的 ODE</td></tr>
+      <tr><td><b>Flow Matching</b></td><td><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022</a></td><td>直接對向量場做迴歸，訓練時不用模擬</td></tr>
+      <tr><td><b>DiT</b></td><td><a href="https://arxiv.org/abs/2212.09748">Peebles &amp; Xie, 2022</a></td><td>用 transformer 取代 U-Net</td></tr>
+      <tr class="hl"><td><b>Stable Diffusion 3</b></td><td><a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024</a></td><td>Rectified flow、timestep 的取樣方式，加上 MM-DiT</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">第 1 部分 · Emu</p>
+  <h1 style="font-size:76px">Enhancing Image Generation Models Using Photogenic Needles in a Haystack</h1>
+  <div class="rule"></div>
+  <p class="sub">Xiaoliang Dai、Ji Hou、Chih-Yao Ma、Sam Tsai、Jialiang Wang 等。GenAI, Meta. <a href="https://arxiv.org/abs/2309.15807">arXiv:2309.15807</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#ffd76a" d="M112 604C120 470 220 296 370 288C520 296 624 470 632 604Z"/><path d="M256 418l29 -4M180 544l36 24M494 438l32 2M228 454l43 -18M523 545l28 12M289 493l42 14M546 487l40 6M378 369l28 -1M571 564l33 2M559 542l38 23M379 427l35 5M223 485l24 11M171 561l36 -11M362 410l23 19M336 382l32 6M310 514l37 -10M557 507l25 -18M494 505l31 -12M230 498l33 -25M553 567l45 15M158 560l45 -14M499 474l32 23M518 474l32 -15M211 506l27 20M154 560l24 -18M503 469l27 -8M592 560l30 -3M177 535l37 -18M217 461l31 -0M599 560l33 -19M498 473l28 23M259 468l28 -21M262 550l33 17M164 562l29 -11M254 548l24 -13M568 549l27 22M555 545l39 17M372 349l42 -18M555 564l39 -9M510 517l34 16M445 501l44 -15M580 549l37 29M451 366l24 15M586 566l24 -17M436 473l44 16M248 411l22 15" stroke="#d98200" stroke-width="6" stroke-linecap="round"/>
+    <path d="M300 300l-34 -28M340 286l-12 -38M470 330l36 -24M530 400l40 -14M210 400l-42 -16" stroke="#d98200" stroke-width="7" stroke-linecap="round"/>
+    <g class="a-bob"><g transform="rotate(14 410 230)"><path class="k" fill="#c9dbe6" d="M410 30C436 30 448 60 446 96L424 330H396L374 96C372 60 384 30 410 30Z"/><path class="k h" fill="#fff" d="M410 50C420 50 424 62 422 78C420 88 400 88 398 78C396 62 400 50 410 50Z"/><circle class="eye" cx="398" cy="128" r="7"/><circle class="eye" cx="424" cy="128" r="7"/><path class="k f h" d="M400 146Q411 158 422 146"/></g></g>
+    <path d="M352 330l70 22M470 340l-50 26M392 372l60 -8" stroke="#d98200" stroke-width="8" stroke-linecap="round"/>
+    <g class="a-pop" style="--d:.5s"><path d="M182 262l44 -22M186 292l50 4M172 236l24 -44" stroke="#d98200" stroke-width="8" stroke-linecap="round"/></g>
+    <path class="k" fill="#bfe0d3" d="M20.0 592V428.0C20.0 346 152.0 346 152.0 428.0V592Q152.0 612 132.0 612H40.0Q20.0 612 20.0 592Z"/><circle class="eye" cx="58" cy="470" r="9"/><path class="k f h" d="M50 494Q64 506 78 494"/>
+    <rect class="k" x="70" y="410" width="112" height="78" rx="14" fill="#142b28"/><rect class="k" x="96" y="392" width="40" height="22" rx="6" fill="#142b28"/><circle cx="138" cy="450" r="27" fill="#dbe8e2" stroke="#fff" stroke-width="5"/><circle cx="138" cy="450" r="13" fill="#1d5fae"/><circle cx="84" cy="426" r="6" fill="#ffd76a"/>
+    <path class="k f" stroke-width="9" d="M54 540C80 548 104 528 112 494"/><circle class="k" cx="113" cy="490" r="13" fill="#bfe0d3"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>經過 quality-tuning 的 Emu：圖很漂亮</h2>
+  <div class="body fill">
+    <div class="sheet" style="--n:3;--t:278px">
+      <figure><img src="img/emu-orange-juice.webp" alt="a glass of orange juice"><figcaption>a glass of orange juice</figcaption></figure>
+      <figure><img src="img/emu-bar.webp" alt="a woman in an apron works at a local bar"><figcaption>a woman in an apron works at a local bar</figcaption></figure>
+      <figure><img src="img/emu-coffee-mug.webp" alt="a coffee mug"><figcaption>a coffee mug</figcaption></figure>
+      <figure><img src="img/emu-bread-bird.webp" alt="an egg and a bird made of wheat bread"><figcaption>an egg and a bird made of wheat bread</figcaption></figure>
+      <figure><img src="img/emu-corgi.webp" alt="a corgi"><figcaption>a corgi</figcaption></figure>
+      <figure><img src="img/emu-shake.webp" alt="a shake is next to a cake"><figcaption>a shake is next to a cake</figcaption></figure>
+    </div>
+    <p class="src">圖下方是各自的 prompt。<a href="https://arxiv.org/abs/2309.15807">Dai et al., 2023, Emu</a> 的 Figure 1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>這篇論文做到什麼</h2>
+  <div class="body">
+    <div class="callout"><em>視覺吸引力</em>勝過 SDXLv1.0。</div>
+    <div class="cols">
+      <div class="card green"><h4>配方</h4><p class="big">一套好用的 fine-tuning 配方，讓 text-to-image 模型的圖更好看。</p></div>
+      <div class="card blue"><h4>通用</h4><p class="big">換成其他常見的模型架構也有效。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>更好的 autoencoder：增加 channel</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;gap:64px">
+      <table style="font-size:38px">
+        <tr><th>模型</th><th class="r">channel</th><th class="r">SSIM</th><th class="r">PSNR</th><th class="r">FID</th></tr>
+        <tr><td rowspan="3"><b>AE</b></td><td class="r"><b>4</b></td><td class="r">0.80</td><td class="r">28.64</td><td class="r">0.35</td></tr>
+        <tr><td class="r"><b>8</b></td><td class="r">0.86</td><td class="r">30.95</td><td class="r">0.19</td></tr>
+        <tr><td class="r"><b>16</b></td><td class="r">0.92</td><td class="r">34.00</td><td class="r">0.06</td></tr>
+        <tr class="hl"><td><b>Fourier-AE</b></td><td class="r"><b>16</b></td><td class="r">0.93</td><td class="r">34.19</td><td class="r">0.04</td></tr>
+      </table>
+      <div class="stack">
+        <div class="card green"><h4>Adversarial loss</h4><p>訓練 autoencoder 時加進來的 loss。</p></div>
+        <div class="card blue"><h4>Fourier Feature Transform</h4><p>對 RGB 圖片先做的一道前處理。</p></div>
+      </div>
+    </div>
+    <p class="src"><a href="https://arxiv.org/abs/2309.15807">Dai et al., 2023, Emu</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>Fine-tuning 的圖怎麼挑</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:.8fr 1.2fr;gap:56px">
+      <figure style="--h:640px">
+        <svg class="d" viewBox="0 0 760 640" role="img" aria-label="漏斗圖：從幾十億張圖篩到 2 萬張">
+          <path d="M20 20H740L600 190H160z" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <path d="M172 215H588L500 385H260z" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <path d="M272 410H488L440 560H320z" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="380" y="98.1" font-size="46" class="b7">幾十億張</text>
+          <text x="380" y="149.8" font-size="28">一開始的圖片</text>
+          <text x="380" y="287" font-size="34" class="b7">幾億張</text>
+          <text x="380" y="351.8" font-size="28">自動過濾</text>
+          <text x="380" y="477.4" font-size="44" class="b7">20K</text>
+          <text x="380" y="521.8" font-size="28">人工</text>
+          <text x="380" y="616.5" font-size="30" class="gt">非常漂亮的圖片</text>
+        </svg>
+      </figure>
+      <div class="stack compact">
+        <div class="card blue"><h4>自動過濾</h4><p>經過一連串的 filter，從幾十億張減到幾億張。</p></div>
+        <div data-step="1" class="card green"><h4>人工篩選，第 1 階段</h4><p>一般的標註人員把圖片篩到剩 20K 張。</p></div>
+        <div data-step="2" class="card amber"><h4>人工篩選，第 2 階段</h4><p>懂攝影原則的專業標註人員來挑，看的是：</p>
+          <p class="row" style="gap:12px;margin-top:16px"><span class="tag amber">構圖</span><span class="tag amber">光線</span><span class="tag amber">色彩與對比</span><span class="tag amber">主體與背景</span><span class="tag amber">其他主觀評估</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>更多成品和它們的 prompt</h2>
+  <div class="body fill">
+    <div class="sheet" style="--n:5;--t:236px">
+      <figure><img src="img/emu2-heart.webp" alt="A heart made of wood"><figcaption>A heart made of wood</figcaption></figure>
+      <figure><img src="img/emu2-old-man.webp" alt="an old man with green eyes and a long grey beard"><figcaption>an old man with green eyes and a long grey beard</figcaption></figure>
+      <figure><img src="img/emu2-rabbit.webp" alt="A painting of an adorable rabbit sitting on a colorful splash"><figcaption>A painting of an adorable rabbit sitting on a colorful splash</figcaption></figure>
+      <figure><img src="img/emu2-cow.webp" alt="The oil painting shows a cow standing near a tree with red leaves"><figcaption>The oil painting shows a cow standing near a tree with red leaves</figcaption></figure>
+      <figure><img src="img/emu2-tea-house.webp" alt="A traditional tea house in a tranquil garden with blooming cherry blossom trees"><figcaption>A traditional tea house in a tranquil garden with blooming cherry blossom trees</figcaption></figure>
+      <figure><img src="img/emu2-lake.webp" alt="a painting of trees near a peaceful lake"><figcaption>a painting of trees near a peaceful lake</figcaption></figure>
+      <figure><img src="img/emu2-afrofuturist.webp" alt="an afrofuturist lady wearing gold jewelry"><figcaption>an afrofuturist lady wearing gold jewelry</figcaption></figure>
+      <figure><img src="img/emu2-shoe.webp" alt="a black basketball shoe with a lightning bolt on it"><figcaption>a black basketball shoe with a lightning bolt on it</figcaption></figure>
+      <figure><img src="img/emu2-cat-bananas.webp" alt="A cool orange cat wearing sunglasses playing a guitar with a group of dancing bananas"><figcaption>A cool orange cat wearing sunglasses playing a guitar with a group of dancing bananas</figcaption></figure>
+    </div>
+    <p class="src"><a href="https://arxiv.org/abs/2309.15807">Dai et al., 2023, Emu</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Emu</p>
+  <h2>Imagine Flash：Emu 只要一到三步</h2>
+  <div class="body fill">
+    <figure style="width:1200px;align-self:center">
+      <img src="img/imagine-flash.webp" alt="八組圖，分別用一步、兩步、三步取樣：老虎、穿盔甲的貓、粉紅色頭髮的人、客廳、青蛙、鬆餅、香菇，還有在烤東西的機器人" style="width:1200px;max-height:none">
+      <div class="steps"><span>1 步</span><span>2 步</span><span>3 步</span></div>
+    </figure>
+    <p class="src center">Kohler, Pumarola, Schönfeld, Sanakoyeu, Sumbaly, Vajda, Thabet (GenAI, Meta), <a href="https://arxiv.org/abs/2405.05224">“Imagine Flash: Accelerating Emu Diffusion Models with Backward Distillation”, 2024</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">第 2 部分 · DALL·E 3</p>
+  <h1 style="font-size:76px">Improving Image Generation with Better Captions</h1>
+  <div class="rule"></div>
+  <p class="sub" style="font-size:34px">James Betker、Gabriel Goh、Li Jing、Tim Brooks、Jianfeng Wang、Linjie Li 等。<a href="https://cdn.openai.com/papers/dall-e-3.pdf">cdn.openai.com/papers/dall-e-3.pdf</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <g transform="rotate(-3 210 140)"><rect class="k" x="70" y="24" width="270" height="206" rx="12" fill="#e3b983"/><rect class="k h" x="90" y="44" width="230" height="166" fill="#dcebfa"/><circle cx="284" cy="78" r="18" fill="#ffd76a"/><path fill="#bfe0d3" d="M92 208V170Q200 140 318 172V208Z"/>
+      <path class="k h" fill="#f0b95a" d="M152 204C140 150 152 116 160 100L186 118H222L248 100C256 116 268 150 256 204Z"/><circle class="eye" cx="184" cy="148" r="7"/><circle class="eye" cx="224" cy="148" r="7"/><path class="k f h" d="M192 166Q204 176 216 166"/><path class="k h" fill="#b3364a" d="M168 190H240L236 204H172Z"/></g>
+    <path class="k" fill="#fff" d="M338 262H580V600C540 584 520 622 476 606C430 590 400 620 338 600Z"/><rect class="k" x="322" y="240" width="274" height="34" rx="17" fill="#e3b983"/>
+    <g class="a-stagger"><path d="M366 300H536" stroke="#1d5fae" stroke-width="9" stroke-linecap="round"/><path d="M366 328H516" stroke="#8aa39b" stroke-width="9" stroke-linecap="round"/><path d="M366 356H552" stroke="#8aa39b" stroke-width="9" stroke-linecap="round"/><path d="M366 384H486" stroke="#b3364a" stroke-width="9" stroke-linecap="round"/><path d="M366 412H544" stroke="#8aa39b" stroke-width="9" stroke-linecap="round"/><path d="M366 440H526" stroke="#8aa39b" stroke-width="9" stroke-linecap="round"/><path d="M366 468H552" stroke="#087d66" stroke-width="9" stroke-linecap="round"/><path d="M366 496H462" stroke="#8aa39b" stroke-width="9" stroke-linecap="round"/><path d="M366 524H516" stroke="#d98200" stroke-width="9" stroke-linecap="round"/></g>
+    <path class="k" fill="#dccff2" d="M105.0 592V397.0C105.0 292 275.0 292 275.0 397.0V592Q275.0 612 255.0 612H125.0Q105.0 612 105.0 592Z"/><circle class="k h" cx="166" cy="410" r="26" fill="#fff"/><circle class="k h" cx="232" cy="410" r="26" fill="#fff"/><path class="k f h" d="M192 410H206"/><circle class="eye" cx="174" cy="412" r="8"/><circle class="eye" cx="240" cy="412" r="8"/><path class="k f h" d="M184 454Q200 466 216 454"/>
+    <path class="k f" stroke-width="9" d="M272 520C310 520 326 500 338 470"/><g class="a-bob"><path class="k h" fill="#ffd76a" d="M330 478L372 396L390 406L348 488L328 498Z"/></g><circle class="k" cx="342" cy="474" r="15" fill="#dccff2"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>Caption 為什麼重要</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card rose"><h4>問題</h4><p>現有的 text-to-image 模型很難照著詳細的描述畫圖，常常漏掉幾個字，或是搞錯 prompt 的意思。</p></div>
+      <div data-step="1" class="card amber"><h4>可能的原因</h4><p>是不是因為訓練資料裡的<em>圖片 caption 又亂又不準</em>？</p></div>
+    </div>
+    <div data-step="2" class="callout">改用<em>模型生成、描述非常詳細的 caption</em> 來訓練，text-to-image 模型照 prompt 畫圖的能力可以大幅提升。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>Prompt 很長，也照著畫出來</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1090px 1fr;gap:40px">
+      <figure><img src="img/dalle3-street.webp" alt="圖像小說風格的夜市，有一位紅髮女子，和一個正在講老式電話的男人"></figure>
+      <div class="card" style="padding:22px 28px">
+        <h4>Prompt</h4>
+        <p style="font-size:26px;line-height:1.38">A illustration from a <b>graphic novel</b>. A bustling city street under the shine of a <b>full moon</b>. The sidewalks bustling with pedestrians enjoying the nightlife. At the corner stall, a young woman with <b>fiery red hair</b>, dressed in a signature <b>velvet cloak</b>, is haggling with the grumpy old vendor. the grumpy vendor, a tall, sophisticated man is wearing a <b>sharp suit</b>, sports a noteworthy <b>moustache</b> is animatedly conversing on his <b>steampunk telephone</b>.</p>
+      </div>
+    </div>
+    <p class="src"><a href="https://cdn.openai.com/papers/dall-e-3.pdf">Betker et al., 2023, Improving Image Generation with Better Captions</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>重寫資料集的 caption</h2>
+  <div class="body">
+    <p class="big">原本的 caption 常常漏掉的重要細節：</p>
+    <div class="cols">
+      <div class="card green row" style="flex-wrap:nowrap"><span class="green ico"><svg viewBox="0 0 100 100" width="96" height="96" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="44" width="72" height="34" rx="6"/><path d="M50 44V24h16v8"/></svg></span><p><b>有哪些東西</b>：像是廚房裡的水槽、人行道旁的停車標誌，還有它們的樣子。</p></div>
+      <div class="card blue row" style="flex-wrap:nowrap"><span class="blue ico"><svg viewBox="0 0 100 100" width="96" height="96" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="12" width="28" height="28" rx="5"/><rect x="62" y="12" width="28" height="28" rx="5"/><rect x="36" y="58" width="28" height="28" rx="5"/></svg></span><p>東西在畫面裡的<b>位置</b>和<b>數量</b>。</p></div>
+      <div class="card amber row" style="flex-wrap:nowrap"><span class="amber ico"><svg viewBox="0 0 100 100" width="96" height="96" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="34" cy="38" r="22"/><circle cx="64" cy="58" r="30"/></svg></span><p>常識性的細節，像是東西的<b>顏色和大小</b>。</p></div>
+      <div class="card violet row" style="flex-wrap:nowrap"><span class="violet ico"><svg viewBox="0 0 100 100" width="96" height="96" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="24" width="84" height="52" rx="8"/><path d="M34 62L50 36L66 62M40 53H60"/></svg></span><p>圖片裡出現的<b>文字</b>。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>Alt text 和簡短的合成 caption</h2>
+  <div class="body fill">
+    <table class="caps">
+      <tr><th style="width:190px">圖片</th><td><img src="img/caption-bathroom.webp" alt="木地板上的白色浴缸"></td><td><img src="img/caption-quilt.webp" alt="拼布被上的熨斗"></td><td><img src="img/caption-jar.webp" alt="碎石地上的玻璃罐，裝著切好的大黃"></td></tr>
+      <tr><th>Alt text</th><td>now at victorian plumbing.co.uk</td><td>is he finished...just about!</td><td>23 (19 of 30) 1200</td></tr>
+      <tr class="hl"><th>SSC</th><td>a white modern bathtub sits on a wooden floor.</td><td>a quilt with an iron on it.</td><td>a jar of rhubarb liqueur sitting on a pebble background.</td></tr>
+    </table>
+    <p class="small muted">SSC：short synthetic caption，簡短的合成 caption。DSC：descriptive synthetic caption，詳細的合成 caption，下一頁會看到。</p>
+    <p class="src"><a href="https://cdn.openai.com/papers/dall-e-3.pdf">Betker et al., 2023, Improving Image Generation with Better Captions</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>詳細的合成 caption（DSC）</h2>
+  <div class="body fill">
+    <div class="cols dsc" style="--n:3">
+      <div class="card"><img src="img/caption-bathroom.webp" alt="木地板上的白色浴缸"><p>this luxurious bathroom features a modern freestanding bathtub in a crisp white finish. the tub sits against a wooden accent wall with glass-like panels, creating a serene and relaxing ambiance. three pendant light fixtures hang above the tub, adding a touch of sophistication. a large window with a wooden panel provides natural light, while a potted plant adds a touch of greenery. the freestanding bathtub stands out as a statement piece in this contemporary bathroom.</p></div>
+      <div class="card"><img src="img/caption-quilt.webp" alt="拼布被上的熨斗"><p>a quilt is laid out on a ironing board with an iron resting on top. the quilt has a patchwork design with pastel-colored strips of fabric and floral patterns. the iron is turned on and the tip is resting on top of one of the strips. the quilt appears to be in the process of being pressed, as the steam from the iron is visible on the surface. the quilt has a vintage feel and the colors are yellow, blue, and white, giving it an antique look.</p></div>
+      <div class="card"><img src="img/caption-jar.webp" alt="碎石地上的玻璃罐，裝著切好的大黃"><p>rhubarb pieces in a glass jar, waiting to be pickled. the colors of the rhubarb range from bright red to pale green, creating a beautiful contrast. the jar is sitting on a gravel background, giving a rustic feel to the image.</p></div>
+    </div>
+    <p class="src"><a href="https://cdn.openai.com/papers/dall-e-3.pdf">Betker et al., 2023, Improving Image Generation with Better Captions</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>做一個幫圖片寫 caption 的模型</h2>
+  <div class="body fill">
+    <div class="eq">\[ L(t,i)=\sum_j \log P\left(t_j \mid t_{j-k},\dots,t_{j-1};\, z_j;\, F(i);\, \Theta\right) \]</div>
+    <div class="cols" style="--n:4;gap:26px">
+      <div class="card"><h4>\( t \)</h4><p>caption 的 token，一個接一個預測</p></div>
+      <div class="card"><h4>\( i \)</h4><p>圖片</p></div>
+      <div class="card"><h4>\( F(i) \)</h4><p>captioner 當作條件的 image embedding</p></div>
+      <div class="card"><h4>\( \Theta \)</h4><p>captioner 的參數</p></div>
+    </div>
+    <div class="callout blue"><b>CoCa: Contrastive Captioners are Image-Text Foundation Models</b><br><span class="small">Jiahui Yu, Zirui Wang, Vijay Vasudevan, Legg Yeung, Mojtaba Seyedhosseini, Yonghui Wu. Google Research. <a href="https://arxiv.org/abs/2205.01917">arXiv:2205.01917</a></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DALL·E 3</p>
+  <h2>現在的 captioner：多模態 LLM 在 MMMU 的表現</h2>
+  <div class="body fill">
+    <table class="tight mmmu">
+      <tr><th></th><th class="r">整體</th><th class="r">藝術設計</th><th class="r">商業</th><th class="r">科學</th><th class="r">健康醫學</th><th class="r">人文社會</th><th class="r">科技工程</th></tr>
+      <tr class="hu"><td><b>人類專家（最佳）</b></td><td class="r">88.6</td><td class="r">89.2</td><td class="r">90.7</td><td class="r">90.0</td><td class="r">87.3</td><td class="r">89.2</td><td class="r">86.2</td></tr>
+      <tr class="hu"><td><b>人類專家（中等）</b></td><td class="r">82.6</td><td class="r">84.2</td><td class="r">86.0</td><td class="r">84.7</td><td class="r">78.8</td><td class="r">85.0</td><td class="r">79.1</td></tr>
+      <tr class="hu"><td><b>人類專家（最差）</b></td><td class="r">76.2</td><td class="r">80.8</td><td class="r">78.0</td><td class="r">78.0</td><td class="r">73.3</td><td class="r">74.2</td><td class="r">74.3</td></tr>
+      <tr><td>Gemini Ultra*</td><td class="r"><b>59.4</b></td><td class="r">70.0</td><td class="r">56.7</td><td class="r">48.0</td><td class="r"><b>67.3</b></td><td class="r"><b>78.3</b></td><td class="r">47.1</td></tr>
+      <tr><td>Claude 3 Opus*</td><td class="r"><b>59.4</b></td><td class="r">67.5</td><td class="r"><b>67.2</b></td><td class="r">48.9</td><td class="r">61.1</td><td class="r">70.0</td><td class="r"><b>50.6</b></td></tr>
+      <tr><td>GPT-4V(ision) (Playground)</td><td class="r">56.8</td><td class="r">65.8</td><td class="r">59.3</td><td class="r"><b>54.7</b></td><td class="r">64.7</td><td class="r">72.5</td><td class="r">36.7</td></tr>
+      <tr><td>Reka Core*</td><td class="r">56.3</td><td class="r"><b>75.9</b></td><td class="r">47.3</td><td class="r">49.3</td><td class="r">58.0</td><td class="r">75.0</td><td class="r">44.2</td></tr>
+      <tr><td>SenseChat-Vision-0423-Preview*</td><td class="r">54.6</td><td class="r">66.7</td><td class="r">54.0</td><td class="r">45.3</td><td class="r">53.3</td><td class="r">75.0</td><td class="r">43.8</td></tr>
+      <tr><td>Reka Flash*</td><td class="r">53.3</td><td class="r">61.7</td><td class="r">42.7</td><td class="r">47.3</td><td class="r">59.3</td><td class="r">74.2</td><td class="r">44.3</td></tr>
+      <tr><td>Claude 3 Sonnet*</td><td class="r">53.1</td><td class="r">61.7</td><td class="r">58.2</td><td class="r">37.1</td><td class="r">57.1</td><td class="r">68.7</td><td class="r">45.0</td></tr>
+      <tr><td>HPT Pro*</td><td class="r">52.0</td><td class="r">66.7</td><td class="r">43.3</td><td class="r">42.7</td><td class="r">50.7</td><td class="r">72.5</td><td class="r">43.8</td></tr>
+      <tr><td>VILA1.5*</td><td class="r">51.9</td><td class="r">60.8</td><td class="r">43.3</td><td class="r">36.0</td><td class="r">57.3</td><td class="r">73.3</td><td class="r">48.1</td></tr>
+      <tr><td>InternVL-Chat-V1.2*</td><td class="r">51.6</td><td class="r">62.5</td><td class="r">40.7</td><td class="r">39.3</td><td class="r">58.7</td><td class="r">70.0</td><td class="r">46.2</td></tr>
+      <tr><td>Qwen-VL-MAX*</td><td class="r">51.4</td><td class="r">72.5</td><td class="r">43.3</td><td class="r">40.0</td><td class="r">58.0</td><td class="r">69.2</td><td class="r">38.6</td></tr>
+      <tr><td>LLaVA-1.6-34B*</td><td class="r">51.1</td><td class="r">67.5</td><td class="r">46.0</td><td class="r">39.3</td><td class="r">52.0</td><td class="r">67.5</td><td class="r">43.8</td></tr>
+    </table>
+    <p class="src">2024 年的 leaderboard，粗體是<b>表現最好的模型</b>。<a href="https://mmmu-benchmark.github.io">MMMU: A Massive Multi-discipline Multimodal Understanding and Reasoning Benchmark for Expert AGI</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">第 3 部分 · Flow</p>
+  <h1>Continuous normalizing flow</h1>
+  <div class="rule"></div>
+  <p class="sub">沿著一個 ODE，把簡單的分佈搬成複雜的分佈</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="82" stroke-linecap="round"><path d="M320 520C320 380 150 400 118 180"/><path d="M320 520C330 380 330 300 326 130"/><path d="M320 520C320 380 480 400 522 180"/></g>
+    <ellipse class="k" cx="320" cy="528" rx="190" ry="86" fill="#c6dcf3"/><ellipse class="k" cx="116" cy="148" rx="102" ry="54" fill="#c6dcf3"/><ellipse class="k" cx="324" cy="96" rx="86" ry="48" fill="#c6dcf3"/><ellipse class="k" cx="526" cy="148" rx="102" ry="54" fill="#c6dcf3"/>
+    <g fill="none" stroke="#c6dcf3" stroke-width="70" stroke-linecap="round"><path d="M320 520C320 380 150 400 118 180"/><path d="M320 520C330 380 330 300 326 130"/><path d="M320 520C320 380 480 400 522 180"/></g>
+    <g class="a-flow" fill="none" stroke="#5f93cf" stroke-width="6" stroke-linecap="round"><path d="M306 470C296 392 158 376 122 210"/><path d="M322 470C330 380 330 300 326 150"/><path d="M336 470C346 392 482 376 518 210"/></g>
+    <g class="a-bob"><g transform="translate(320 520) scale(1.15 1.15)"><path class="k" fill="#ffd76a" d="M-46 6C-58 -10 -64 -26 -60 -34C-46 -26 -30 -24 -14 -26C-18 -44 -12 -70 14 -72C40 -72 50 -48 40 -28C52 -6 44 26 6 28H-14C-34 28 -42 18 -46 6Z"/><path class="k" fill="#d98200" d="M40 -54C54 -58 66 -52 66 -46C62 -38 50 -36 40 -40Z"/><circle class="eye" cx="20" cy="-52" r="6"/><path class="k f h" d="M-28 -2C-16 10 2 8 8 -6"/></g></g><g transform="translate(200 360) scale(-0.72 0.72)"><path class="k" fill="#ffd76a" d="M-46 6C-58 -10 -64 -26 -60 -34C-46 -26 -30 -24 -14 -26C-18 -44 -12 -70 14 -72C40 -72 50 -48 40 -28C52 -6 44 26 6 28H-14C-34 28 -42 18 -46 6Z"/><path class="k" fill="#d98200" d="M40 -54C54 -58 66 -52 66 -46C62 -38 50 -36 40 -40Z"/><circle class="eye" cx="20" cy="-52" r="6"/><path class="k f h" d="M-28 -2C-16 10 2 8 8 -6"/></g><g transform="translate(330 280) scale(0.72 0.72)"><path class="k" fill="#ffd76a" d="M-46 6C-58 -10 -64 -26 -60 -34C-46 -26 -30 -24 -14 -26C-18 -44 -12 -70 14 -72C40 -72 50 -48 40 -28C52 -6 44 26 6 28H-14C-34 28 -42 18 -46 6Z"/><path class="k" fill="#d98200" d="M40 -54C54 -58 66 -52 66 -46C62 -38 50 -36 40 -40Z"/><circle class="eye" cx="20" cy="-52" r="6"/><path class="k f h" d="M-28 -2C-16 10 2 8 8 -6"/></g><g transform="translate(110 146) scale(0.8 0.8)"><path class="k" fill="#ffd76a" d="M-46 6C-58 -10 -64 -26 -60 -34C-46 -26 -30 -24 -14 -26C-18 -44 -12 -70 14 -72C40 -72 50 -48 40 -28C52 -6 44 26 6 28H-14C-34 28 -42 18 -46 6Z"/><path class="k" fill="#d98200" d="M40 -54C54 -58 66 -52 66 -46C62 -38 50 -36 40 -40Z"/><circle class="eye" cx="20" cy="-52" r="6"/><path class="k f h" d="M-28 -2C-16 10 2 8 8 -6"/></g><g transform="translate(530 146) scale(-0.8 0.8)"><path class="k" fill="#ffd76a" d="M-46 6C-58 -10 -64 -26 -60 -34C-46 -26 -30 -24 -14 -26C-18 -44 -12 -70 14 -72C40 -72 50 -48 40 -28C52 -6 44 26 6 28H-14C-34 28 -42 18 -46 6Z"/><path class="k" fill="#d98200" d="M40 -54C54 -58 66 -52 66 -46C62 -38 50 -36 40 -40Z"/><circle class="eye" cx="20" cy="-52" r="6"/><path class="k f h" d="M-28 -2C-16 10 2 8 8 -6"/></g><g transform="translate(322 94) scale(0.7 0.7)"><path class="k" fill="#ffd76a" d="M-46 6C-58 -10 -64 -26 -60 -34C-46 -26 -30 -24 -14 -26C-18 -44 -12 -70 14 -72C40 -72 50 -48 40 -28C52 -6 44 26 6 28H-14C-34 28 -42 18 -46 6Z"/><path class="k" fill="#d98200" d="M40 -54C54 -58 66 -52 66 -46C62 -38 50 -36 40 -40Z"/><circle class="eye" cx="20" cy="-52" r="6"/><path class="k f h" d="M-28 -2C-16 10 2 8 8 -6"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow</p>
+  <h2>Flow 把雜訊變成資料</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:70px">
+      <figure style="width:650px;justify-self:center"><canvas data-demo="flow1d" width="780" height="860" role="img" aria-label="時間 0 的一個高斯分佈，到了時間 1 流成三個峰"></canvas></figure>
+      <div class="stack compact">
+        <div class="card blue"><h4>\( t_0 \)：簡單的起始分佈</h4><p>一個高斯分佈，很容易取樣。</p></div>
+        <div class="card amber"><h4>中間</h4><p>每個點都照著學到的連續動態走。</p></div>
+        <div class="card green"><h4>\( t_1 \)：目標分佈</h4><p>沿著這個動態積分，就會走到這裡。</p></div>
+        <p class="src">版面和 <a href="https://arxiv.org/abs/1810.01367">Grathwohl et al., 2018, FFJORD</a> 的 Figure 1 相同，這裡用三個高斯的混合分佈算出來。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow</p>
+  <h2>Normalizing flow 和 continuous normalizing flow</h2>
+  <div class="body fill">
+    <figure><img src="img/cnf.webp" alt="目標密度、normalizing flow 和 continuous normalizing flow 的結果，以及 loss 曲線" style="width:1230px;max-height:none"></figure>
+    <div class="cols" style="--n:3;gap:24px">
+      <div class="card" style="padding:16px 28px"><p><b>NF</b>：normalizing flow，\( K=2, 8, 32 \)。</p></div>
+      <div class="card green" style="padding:16px 28px"><p><b>CNF</b>：continuous normalizing flow，\( M=2, 8, 32 \)。</p></div>
+      <div class="card blue" style="padding:16px 28px"><p><b>Loss 對 \( K/M \)</b>：三個目標上，CNF 的曲線（藍色）一開始就比較低。</p></div>
+    </div>
+    <p class="src"><a href="https://arxiv.org/abs/1806.07366">Chen et al., 2018, Neural Ordinary Differential Equations</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow</p>
+  <h2>Neural Ordinary Differential Equations</h2>
+  <div class="body">
+    <div class="card alg">
+      <p class="algh"><b>Algorithm 1</b>　ODE 初始值問題的反向微分（reverse-mode derivative）</p>
+      <p><b>輸入：</b>動態的參數 \( \theta \)、起始時間 \( t_0 \)、結束時間 \( t_1 \)、最後的狀態 \( \mathbf z(t_1) \)、loss 的梯度 \( \partial L/\partial \mathbf z(t_1) \)</p>
+      <p class="al"><span>\( s_0 = \left[\mathbf z(t_1),\ \frac{\partial L}{\partial \mathbf z(t_1)},\ \mathbf 0_{|\theta|}\right] \)</span><span>定義擴充後的初始狀態</span></p>
+      <p class="al"><span><b>def</b> aug_dynamics\( ([\mathbf z(t), \mathbf a(t), \cdot], t, \theta) \):</span><span>定義擴充狀態的動態</span></p>
+      <p class="al in"><span><b>return</b> \( \left[f(\mathbf z(t), t, \theta),\ -\mathbf a(t)^{\mathsf T}\frac{\partial f}{\partial \mathbf z},\ -\mathbf a(t)^{\mathsf T}\frac{\partial f}{\partial \theta}\right] \)</span><span>算 vector-Jacobian product</span></p>
+      <p class="al"><span>\( \left[\mathbf z(t_0),\ \frac{\partial L}{\partial \mathbf z(t_0)},\ \frac{\partial L}{\partial \theta}\right] = \mathrm{ODESolve}(s_0, \text{aug\_dynamics}, t_1, t_0, \theta) \)</span><span>倒著時間解 ODE</span></p>
+      <p class="al"><span><b>return</b> \( \frac{\partial L}{\partial \mathbf z(t_0)},\ \frac{\partial L}{\partial \theta} \)</span><span>回傳梯度</span></p>
+    </div>
+    <p class="src">Ricky T. Q. Chen, Yulia Rubanova, Jesse Bettencourt, David Duvenaud. University of Toronto, Vector Institute. <a href="https://arxiv.org/abs/1806.07366">arXiv:1806.07366</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">第 4 部分 · Flow Matching</p>
+  <h1>Flow Matching for Generative Modeling</h1>
+  <div class="rule"></div>
+  <p class="sub">Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, Matt Le. Meta AI (FAIR), Weizmann Institute of Science</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M70 250L440 104" stroke="#8aa39b" stroke-width="24" stroke-dasharray="34 26"/><path d="M414 46L560 58L464 168Z" fill="#eaf6f1" stroke="#087d66" stroke-width="7" stroke-linejoin="round" stroke-dasharray="18 14"/>
+    <g class="a-bob"><g transform="rotate(5 60 330)"><path class="k" fill="#6a45b0" d="M58 306L430 214L420 172L560 208L462 312L446 268L68 350Q42 352 40 332Q40 312 58 306Z"/></g></g>
+    <path d="M500 118C530 150 540 178 532 206" fill="none" stroke="#d98200" stroke-width="8" stroke-linecap="round" stroke-dasharray="4 18"/>
+    <path class="k f" stroke-width="10" d="M246 470C214 420 206 372 214 324"/><path class="k f" stroke-width="10" d="M394 470C436 420 440 340 420 282"/>
+    <path class="k" fill="#ffd76a" d="M230.0 586V446.0C230.0 334 410.0 334 410.0 446.0V586Q410.0 606 390.0 606H250.0Q230.0 606 230.0 586Z"/><circle class="eye" cx="292" cy="436" r="10"/><circle class="eye" cx="348" cy="436" r="10"/><path class="k f" d="M300 468Q320 480 344 464"/><circle class="k" cx="214" cy="318" r="17" fill="#ffd76a"/><circle class="k" cx="420" cy="278" r="17" fill="#ffd76a"/>
+    <path class="k f" d="M286 408L306 412M334 412L356 404"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>三篇論文，同一個想法</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card green stack"><h3>Flow Matching for Generative Modeling</h3><p>Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, Matt Le</p><p class="muted small">Meta AI (FAIR), Weizmann Institute of Science</p><p><a href="https://arxiv.org/abs/2210.02747">arXiv:2210.02747</a></p></div>
+      <div class="card blue stack"><h3>Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</h3><p>Xingchao Liu, Chengyue Gong, Qiang Liu</p><p class="muted small">University of Texas at Austin</p><p><a href="https://arxiv.org/abs/2209.03003">arXiv:2209.03003</a></p></div>
+      <div class="card amber stack"><h3>Building Normalizing Flows with Stochastic Interpolants</h3><p>Michael S. Albergo, Eric Vanden-Eijnden</p><p class="muted small">New York University</p><p><a href="https://arxiv.org/abs/2209.15571">arXiv:2209.15571</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>機率密度路徑（probability density path）</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr;gap:60px">
+      <div class="stack" style="gap:40px">
+        <div class="eq">\[ p:[0,1]\times\mathbb R^d\to\mathbb R_{>0} \]</div>
+        <div class="callout">一個<em>隨時間改變</em>的機率密度函數。</div>
+        <p class="big">固定任何一個 \( t \)，\( p_t \) 就是普通的機率密度：\( \int p_t(x)\,dx=1 \)。</p>
+      </div>
+      <figure style="--h:700px"><canvas data-demo="density" width="620" height="720" role="img" aria-label="隨時間改變的二維密度，從一個高斯分佈變成兩個彎月"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>兩條密度路徑，從 \( p_0 \) 到 \( p_1 \)</h2>
+  <div class="body fill">
+    <figure><img src="img/path-moons.webp" alt="高斯雜訊變成兩個彎月" style="max-height:310px"></figure>
+    <figure><img src="img/path-circles.webp" alt="高斯雜訊變成兩個圓環" style="max-height:310px"></figure>
+    <p class="src center">用 \( p_t(x)=\int p_t(x\mid x_1)\,q(x_1)\,dx_1 \) 和直線的條件路徑算出來，這個式子過幾頁就會講到。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>隨時間改變的向量場</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr;gap:60px">
+      <div class="stack" style="gap:40px">
+        <div class="eq">\[ v:[0,1]\times\mathbb R^d\to\mathbb R^d \]</div>
+        <div class="callout blue">每個時間、每個點都有一個箭頭：往哪裡走、走多快。</div>
+      </div>
+      <figure style="--h:700px"><canvas data-demo="field" width="620" height="720" role="img" aria-label="一格一格的箭頭隨時間改變，點跟著箭頭走"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>跟著箭頭走，就得到軌跡</h2>
+  <div class="body fill">
+    <div class="cols mid">
+      <figure style="--h:600px"><img src="img/field-ode1.svg" alt="向量場 (2y, -3)，和從 P0 出發的一條軌跡"><figcaption>\( v(x,y)=(2y,\,-3) \)，從 \( P_0 \) 出發的一條軌跡</figcaption></figure>
+      <figure style="--h:600px"><img src="img/field-ode2.svg" alt="向量場和一族拋物線軌跡"><figcaption>\( v(z)=\sqrt z,\ z=x+iy \)，一次畫很多條軌跡</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Continuous Normalizing Flow (CNF)</h2>
+  <div class="body">
+    <p class="big">把簡單的 prior 密度 \( p_0 \)（例如純雜訊）變形成比較複雜的 \( p_1 \)。</p>
+    <div class="cols" style="grid-template-columns:.8fr 1.2fr">
+      <div class="card blue"><h4>向量場的 flow</h4>\[ \begin{gathered}\frac{d}{dt}\phi_t(x)=v_t(\phi_t(x))\\ \phi_0(x)=x\end{gathered} \]</div>
+      <div class="card green"><h4>Push-forward 式子 \( \;p_t=[\phi_t]_*\,p_0 \)，定義是</h4>\[ [\phi_t]_*\,p_0(x)=p_0\!\left(\phi_t^{-1}(x)\right)\det\left[\frac{\partial \phi_t^{-1}}{\partial x}(x)\right] \]</div>
+    </div>
+    <div class="callout">向量場 \( v_t \) 的 flow \( \phi_t \) 如果滿足 push-forward 式子，就說這個向量場<em>生成</em>了機率密度路徑 \( p_t \)。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>訓練 flow 不必模擬</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card rose"><h4>Neural ODE</h4><p>用可以微分的 ODE solver 去解，可是<em>計算量很大</em>。</p></div>
+      <div class="card green"><h4>更有效率的做法</h4><p><em>直接對向量場做迴歸</em>，再由它生成機率路徑。</p></div>
+    </div>
+    <figure>
+      <svg class="d" viewBox="0 0 1696 250" role="img" aria-label="訓練 flow 的兩種方法">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+        </defs>
+        <g class="n"><rect x="0" y="20" width="250" height="80" rx="12"/><text x="125" y="69.1">資料</text></g>
+        <path class="ln" d="M250 60H330" marker-end="url(#a2)"/>
+        <g class="r"><rect x="334" y="20" width="420" height="80" rx="12"/><text x="544" y="69.1">解 ODE</text></g>
+        <path class="ln" d="M754 60H834" marker-end="url(#a2)"/>
+        <g class="r"><rect x="838" y="20" width="240" height="80" rx="12"/><text x="958" y="69.1">likelihood</text></g>
+        <path class="ln" d="M1078 60H1158" marker-end="url(#a2)"/>
+        <g class="r"><rect x="1162" y="20" width="534" height="80" rx="12"/><text x="1429" y="69.1">穿過 solver 做 back-propagation</text></g>
+        <g class="n"><rect x="0" y="150" width="250" height="80" rx="12"/><text x="125" y="199.1">雜訊和資料</text></g>
+        <path class="ln" d="M250 190H334" marker-end="url(#a2)"/>
+        <g class="g"><rect x="338" y="150" width="740" height="80" rx="12"/><text x="708" y="199.1">對向量場做迴歸</text></g>
+        <path class="ln" d="M1078 190H1158" marker-end="url(#a2)"/>
+        <g class="g"><rect x="1162" y="150" width="534" height="80" rx="12"/><text x="1429" y="199.1">由它生成機率路徑</text></g>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>條件機率路徑</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:50px">
+      <div class="stack" style="gap:34px">
+        <p class="big">給定一筆資料 \( x_1 \)，用 \( p_t(x\mid x_1) \) 表示一條<em>條件機率路徑</em>（conditional probability path）。</p>
+        <div class="card blue"><h4>起點：不管 \( x_1 \) 是哪一筆，都是同樣的雜訊</h4>\[ p_0(x\mid x_1)=p(x) \]</div>
+        <div class="card green"><h4>終點：集中在 \( x_1 \) 附近</h4>\[ p_1(x\mid x_1)=\mathcal N(x\mid x_1,\sigma^2 I) \]</div>
+      </div>
+      <figure style="--h:560px"><canvas data-demo="conditional" width="800" height="560" role="img" aria-label="一個高斯分佈往資料點 x1 移動，同時縮小"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>邊際機率路徑</h2>
+  <div class="body">
+    <p class="big">把條件路徑對資料分佈 \( q(x_1) \) 平均起來：</p>
+    <div class="eq l">\[ p_t(x)=\int p_t(x\mid x_1)\,q(x_1)\,dx_1 \]</div>
+    <div data-step="1" class="card green"><h4>在 \( t=1 \) 時，它很接近資料分佈</h4><div class="eq">\[ p_1(x)=\int p_1(x\mid x_1)\,q(x_1)\,dx_1\approx q(x) \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>邊際向量場</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 640px;gap:56px">
+      <div class="stack" style="gap:34px">
+        <p class="big">邊際向量場（marginal vector field）也可以這樣定義，就是條件向量場的加權平均：</p>
+        <div class="eq" style="font-size:42px">\[ u_t(x)=\int u_t(x\mid x_1)\,\frac{p_t(x\mid x_1)\,q(x_1)}{p_t(x)}\,dx_1 \]</div>
+        <div class="card violet thm" data-step="1"><h4>定理 1</h4><p class="big">邊際向量場生成的，就是邊際機率路徑。</p></div>
+    </div>
+      <figure><canvas data-demo="marginal" width="640" height="700" role="img" aria-label="在移動中的點 x，把指向五個資料點的箭頭按權重平均"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Flow Matching（FM）的目標函數</h2>
+  <div class="body">
+    <div class="eq l">\[ \mathcal L_{\mathrm{FM}}(\theta)=\mathbb E_{t,\,p_t(x)}\left\| v_t(x)-u_t(x)\right\|^2 \]</div>
+    <div class="cols">
+      <div data-step="1" class="card green"><h4>\( v_t \)</h4><p>神經網路，參數是 \( \theta \)</p></div>
+      <div data-step="2" class="card amber"><h4>\( u_t \)</h4><p>要學的目標，還是一個對所有資料的積分</p>\[ u_t(x)=\int u_t(x\mid x_1)\frac{p_t(x\mid x_1)q(x_1)}{p_t(x)}dx_1 \]</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Conditional Flow Matching（CFM）</h2>
+  <div class="body">
+    <div class="eq">\[ \begin{aligned} \mathcal L_{\mathrm{FM}}(\theta)&amp;=\mathbb E_{t,\,\textcolor{#a85a00}{p_t(x)}}\left\| v_t(x)-\textcolor{#a85a00}{u_t(x)}\right\|^2 \\[.5em] \mathcal L_{\mathrm{CFM}}(\theta)&amp;=\mathbb E_{t,\,\textcolor{#087d66}{q(x_1),\,p_t(x\mid x_1)}}\left\| v_t(x)-\textcolor{#087d66}{u_t(x\mid x_1)}\right\|^2 \end{aligned} \]</div>
+    <div data-step="1" class="card violet thm"><h4>定理 2</h4><div class="eq">\[ \nabla_\theta\mathcal L_{\mathrm{FM}}(\theta)=\nabla_\theta\mathcal L_{\mathrm{CFM}}(\theta) \]</div></div>
+    <p class="big center" data-step="2">梯度一樣，積分不見了。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>高斯條件路徑</h2>
+  <div class="body">
+    <div class="card"><h4>考慮</h4><div class="eq">\[ p_t(x\mid x_1)=\mathcal N\!\left(x\mid \mu_t(x_1),\,\sigma_t(x_1)^2 I\right) \]</div>
+      <div class="cols" style="margin-top:14px"><p class="center blue">\( \mu_0(x_1)=0,\quad \sigma_0(x_1)=1 \)</p><p class="center green">\( \mu_1(x_1)=x_1,\quad \sigma_1(x_1)=\sigma_{\min} \)</p></div></div>
+    <div class="cols">
+      <div class="card blue"><h4>並且令</h4><div class="eq">\[ \psi_t(x)=\sigma_t(x_1)\,x+\mu_t(x_1) \]</div></div>
+      <div class="card green"><h4>用我們的符號</h4><div class="eq">\[ [\psi_t]_*\,p(x)=p_t(x\mid x_1) \]</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide tightcard">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>條件向量場有 closed form</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:.8fr 1.2fr">
+      <div class="card blue"><h4>\( \psi_t \) 跟著向量場走</h4>\[ \frac{d}{dt}\psi_t(x)=u_t\big(\psi_t(x)\mid x_1\big) \]</div>
+      <div data-step="1" class="card green"><h4>所以 loss 變成</h4>\[ \mathcal L_{\mathrm{CFM}}(\theta)=\mathbb E_{t,\,q(x_1),\,p(x_0)}\left\| v_t(\psi_t(x_0))-\frac{d}{dt}\psi_t(x_0)\right\|^2 \]</div>
+    </div>
+    <div data-step="2" class="card violet thm"><h4>定理 3</h4><p>設 \( p_t(x\mid x_1) \) 是高斯機率路徑，\( \psi_t \) 是上一頁那個對應的 flow map。那麼，定義 \( \psi_t \) 的向量場只有一個，形式是：</p>
+      <div class="eq">\[ u_t(x\mid x_1)=\frac{\sigma_t'(x_1)}{\sigma_t(x_1)}\left(x-\mu_t(x_1)\right)+\mu_t'(x_1) \]</div>
+      <p>因此，\( u_t(x\mid x_1) \) 會生成高斯路徑 \( p_t(x\mid x_1) \)。</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>例一：diffusion 的條件向量場</h2>
+  <div class="body">
+    <div class="cols" style="--n:3">
+      <div class="card"><h4>Diffusion</h4><p>從資料點開始，慢慢加雜訊，直到幾乎變成純雜訊。</p></div>
+      <div class="card"><h4>看成隨機過程</h4><p>條件很嚴格，才能在任意時間 \( t \) 得到 closed form。</p></div>
+      <div class="card"><h4>結果</h4><p>就是高斯條件路徑，只是 \( \mu_t(x_1) \) 和 \( \sigma_t(x_1) \) 選了特定的形式。</p></div>
+    </div>
+    <div class="card green"><h4>反過來（雜訊 → 資料）的 Variance Exploding（VE）路徑</h4><div class="eq l">\[ p_t(x)=\mathcal N\!\left(x\mid x_1,\ \sigma_{1-t}^2\, I\right) \]</div></div>
+    <p class="src">Sohl-Dickstein et al., 2015; Ho et al., 2020; Song et al., 2020b. 引自 <a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>例一：Variance Preserving（VP）路徑</h2>
+  <div class="body">
+    <div class="card"><h4>反過來的 VP 路徑</h4><div class="eq">\[ p_t(x\mid x_1)=\mathcal N\!\left(x\mid \alpha_{1-t}x_1,\,(1-\alpha_{1-t}^2)I\right),\qquad \alpha_t=e^{-\frac12 T(t)} \]</div></div>
+    <div data-step="1" class="card green"><h4>由定理 3 得到它的條件向量場</h4><div class="eq" style="font-size:42px">\[ u_t(x\mid x_1)=\frac{\alpha_{1-t}'}{1-\alpha_{1-t}^2}\left(\alpha_{1-t}x-x_1\right)=-\frac{T'(1-t)}{2}\left[\frac{e^{-T(1-t)}x-e^{-\frac12T(1-t)}x_1}{1-e^{-T(1-t)}}\right] \]</div></div>
+    <p class="src"><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Flow Matching 對 diffusion 路徑也有幫助</h2>
+  <div class="body">
+    <p class="statement" style="font-size:60px">把 diffusion 的條件向量場配上 Flow Matching 的目標函數，是很吸引人的另一種訓練方式</p>
+    <div class="callout">作者在實驗中發現，它比現有的 score matching 做法<em>更穩定、更 robust</em>。</div>
+    <p class="src"><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>例二：Optimal Transport 條件向量場</h2>
+  <div class="body">
+    <p>也許更自然的選擇：讓平均值和標準差<em>隨時間線性改變</em>就好。</p>
+    <div class="cols">
+      <div data-step="1" class="card blue"><h4>路徑</h4>\[ \mu_t(x)=t\,x_1,\quad \sigma_t(x)=1-(1-\sigma_{\min})\,t \]</div>
+      <div data-step="2" class="card green"><h4>生成它的向量場（定理 3）</h4>\[ u_t(x\mid x_1)=\frac{x_1-(1-\sigma_{\min})\,x}{1-(1-\sigma_{\min})\,t} \]</div>
+    </div>
+    <div data-step="3" class="card violet thm"><h4>CFM loss</h4><div class="eq">\[ \mathcal L_{\mathrm{CFM}}(\theta)=\mathbb E_{t,\,q(x_1),\,p(x_0)}\left\| v_t(\psi_t(x_0))-\Big(x_1-(1-\sigma_{\min})\,x_0\Big)\right\|^2 \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>Diffusion 和 OT 的軌跡</h2>
+  <div class="body fill">
+    <div class="cols mid" style="gap:90px">
+      <figure style="--h:620px"><canvas data-demo="traj" data-kind="vp" width="620" height="620" role="img" aria-label="彎曲的條件軌跡，會先衝過頭再回到 x1"></canvas><figcaption><b>Diffusion</b>：彎的，有些會衝過 \( x_1 \)</figcaption></figure>
+      <figure style="--h:620px"><canvas data-demo="traj" data-kind="ot" width="620" height="620" role="img" aria-label="直直走向 x1 的條件軌跡"></canvas><figcaption><b>OT</b>：等速直線</figcaption></figure>
+    </div>
+    <p class="src">依 <a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a> 的 Figure 3，用 VP 和 OT 的公式重新計算</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>棋盤格：密度怎麼變化</h2>
+  <div class="body">
+    <div class="strips">
+      <p><b>Score matching</b><br>w/ Diffusion</p><img src="img/checker-path-1.webp" alt="密度路徑：score matching 配 diffusion" style="width:1070px;height:auto">
+      <p><b>Flow Matching</b><br>w/ Diffusion</p><img src="img/checker-path-2.webp" alt="密度路徑：flow matching 配 diffusion" style="width:1070px;height:auto">
+      <p class="green"><b class="green">Flow Matching</b><br>w/ OT</p><img src="img/checker-path-3.webp" alt="密度路徑：flow matching 配 OT" style="width:1070px;height:auto">
+    </div>
+    <div class="callout">用 OT 路徑，棋盤格<em>早很多</em>就出現了。</div>
+    <p class="src"><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>棋盤格：取樣步數很少的時候</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:auto 1fr;gap:50px">
+      <table class="nfe" style="width:auto">
+        <tr><td><b>SM w/ Dif</b></td><td><img src="img/nfe-11.webp" alt="" style="width:186px;height:186px"></td><td><img src="img/nfe-12.webp" alt="" style="width:186px;height:186px"></td><td><img src="img/nfe-13.webp" alt="" style="width:186px;height:186px"></td><td><img src="img/nfe-14.webp" alt="" style="width:186px;height:186px"></td></tr>
+        <tr><td><b>FM w/ Dif</b></td><td><img src="img/nfe-21.webp" alt="" style="width:186px;height:186px"></td><td><img src="img/nfe-22.webp" alt="" style="width:186px;height:186px"></td><td><img src="img/nfe-23.webp" alt="" style="width:186px;height:186px"></td><td><img src="img/nfe-24.webp" alt="" style="width:186px;height:186px"></td></tr>
+        <tr><td><b class="green">FM w/ OT</b></td><td><img src="img/nfe-31.webp" alt="" style="width:186px;height:186px"></td><td><img src="img/nfe-32.webp" alt="" style="width:186px;height:186px"></td><td><img src="img/nfe-33.webp" alt="" style="width:186px;height:186px"></td><td><img src="img/nfe-34.webp" alt="" style="width:186px;height:186px"></td></tr>
+        <tr><td></td><td>NFE=4</td><td>NFE=8</td><td>NFE=10</td><td>NFE=20</td></tr>
+      </table>
+      <div class="stack">
+        <div class="card"><h4>NFE</h4><p>ODE solver 計算函數的次數（number of function evaluations）</p></div>
+        <div class="card green"><h4>FM w/ OT</h4><p>在 <em>NFE=8</em> 就已經很像目標了</p></div>
+        <p class="src">SM：score matching。FM：Flow Matching。Dif：diffusion。<br><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>結果：likelihood、品質和速度</h2>
+  <div class="body">
+    <table style="font-size:32px">
+      <tr class="g"><th></th><th colspan="3" class="center">CIFAR-10</th><th colspan="3" class="center">ImageNet 32×32</th><th colspan="3" class="center">ImageNet 64×64</th></tr>
+      <tr><th>模型</th><th class="r">NLL↓</th><th class="r">FID↓</th><th class="r">NFE↓</th><th class="r">NLL↓</th><th class="r">FID↓</th><th class="r">NFE↓</th><th class="r">NLL↓</th><th class="r">FID↓</th><th class="r">NFE↓</th></tr>
+      <tr><td>DDPM</td><td class="r">3.12</td><td class="r">7.48</td><td class="r">274</td><td class="r">3.54</td><td class="r">6.99</td><td class="r">262</td><td class="r">3.32</td><td class="r">17.36</td><td class="r">264</td></tr>
+      <tr><td>Score Matching</td><td class="r">3.16</td><td class="r">19.94</td><td class="r">242</td><td class="r">3.56</td><td class="r">5.68</td><td class="r">178</td><td class="r">3.40</td><td class="r">19.74</td><td class="r">441</td></tr>
+      <tr><td>ScoreFlow</td><td class="r">3.09</td><td class="r">20.78</td><td class="r">428</td><td class="r">3.55</td><td class="r">14.14</td><td class="r">195</td><td class="r">3.36</td><td class="r">24.95</td><td class="r">601</td></tr>
+      <tr><td>FM w/ Diffusion</td><td class="r">3.10</td><td class="r">8.06</td><td class="r">183</td><td class="r">3.54</td><td class="r">6.37</td><td class="r">193</td><td class="r">3.33</td><td class="r">16.88</td><td class="r">187</td></tr>
+      <tr class="hl"><td><b>FM w/ OT</b></td><td class="r"><b>2.99</b></td><td class="r"><b>6.35</b></td><td class="r"><b>142</b></td><td class="r"><b>3.53</b></td><td class="r"><b>5.02</b></td><td class="r"><b>122</b></td><td class="r"><b>3.31</b></td><td class="r"><b>14.45</b></td><td class="r"><b>138</b></td></tr>
+    </table>
+    <p class="small muted">對照組：DDPM、Score Matching、ScoreFlow。論文自己的方法：兩列 FM。</p>
+    <p class="src"><a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Flow Matching</p>
+  <h2>取樣路徑：圖什麼時候出現？</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:920px 1fr;gap:26px 60px">
+      <figure><img src="img/samples-sm.webp" alt="三條取樣路徑，到後面幾步都還是雜訊" style="width:920px"></figure>
+      <div class="card"><h3>Score Matching w/ Diffusion</h3><p>幾乎都是雜訊，到最後幾步才有圖。</p></div>
+      <figure><img src="img/samples-fm.webp" alt="三條取樣路徑，中間就看得到圖" style="width:920px"></figure>
+      <div class="card green"><h3>Flow Matching w/ OT</h3><p>走到一半就看得到圖了。</p></div>
+    </div>
+    <p class="src">時間由左到右。<a href="https://arxiv.org/abs/2210.02747">Lipman et al., 2022, Flow Matching for Generative Modeling</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">第 5 部分 · Diffusion Transformer</p>
+  <h1 style="font-size:76px">Scalable Diffusion Models with Transformers</h1>
+  <div class="rule"></div>
+  <p class="sub">William Peebles (UC Berkeley), Saining Xie (New York University). <a href="https://arxiv.org/abs/2212.09748">arXiv:2212.09748</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <rect class="k" x="30" y="206" width="316" height="316" rx="26" fill="#e3b983"/><circle class="k h" cx="50" cy="226" r="0"/><g transform="translate(64 238) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><circle cx="24" cy="24" r="14" fill="#ffd76a"/></g><g transform="translate(126 238) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/></g><g transform="translate(188 238) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/></g><g transform="translate(250 238) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/></g><g transform="translate(64 300) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/></g><g transform="translate(126 300) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><path d="M46 46V22L12 6V46Z" fill="#f0b95a"/><circle cx="32" cy="36" r="5" fill="#142b28"/></g><g transform="translate(188 300) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><path d="M2 46V22L36 6V46Z" fill="#f0b95a"/><circle cx="16" cy="36" r="5" fill="#142b28"/></g><g transform="translate(250 300) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/></g><g transform="translate(64 362) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/></g><g transform="translate(126 362) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><path d="M46 2H12V20Q18 40 46 42Z" fill="#f0b95a"/><path d="M46 12Q38 20 30 12" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(188 362) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><path d="M2 2H36V20Q30 40 2 42Z" fill="#f0b95a"/><path d="M2 12Q10 20 18 12" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(250 362) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/></g><g transform="translate(64 424) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><rect x="3" y="3" width="42" height="42" fill="#7cc9b1"/></g><g transform="translate(126 424) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><rect x="3" y="3" width="42" height="42" fill="#7cc9b1"/></g><g transform="translate(188 424) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><rect x="3" y="3" width="42" height="42" fill="#7cc9b1"/></g><g transform="translate(250 424) scale(1.125)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><rect x="3" y="3" width="42" height="42" fill="#7cc9b1"/></g>
+    <path class="k" fill="#fff" d="M404 100C366 92 374 36 418 46C430 12 500 12 512 46C556 36 564 92 526 100V130H404Z"/><path class="k f h" d="M440 84V106M466 80V106M492 84V106"/>
+    <rect class="k" x="380" y="126" width="170" height="122" rx="36" fill="#fff"/><circle class="eye" cx="432" cy="182" r="10"/><circle class="eye" cx="498" cy="182" r="10"/><path class="k f" d="M448 206Q465 222 482 206"/>
+    <path class="k f" d="M430 500V566M500 500V566" stroke-width="9"/><path d="M404 570H436M494 570H526" stroke="#142b28" stroke-width="15" stroke-linecap="round"/>
+    <path class="k" fill="#bfe0d3" d="M392 284Q392 262 414 262H516Q538 262 538 284V486Q538 506 518 506H412Q392 506 392 486Z"/><path class="k h" fill="#fff" d="M420 330H510V470H420Z"/>
+    <path class="k f" stroke-width="9" d="M538 312C590 330 596 380 580 424"/><circle class="k" cx="578" cy="432" r="16" fill="#bfe0d3"/>
+    <g class="a-bob"><path class="k f" stroke-width="9" d="M394 310C366 316 344 290 336 262"/><path class="k" fill="#dbe8e2" d="M318 236L188 142C172 176 210 230 300 262Z"/><path class="k" fill="#a8743a" d="M306 236L362 278L346 300L290 258Z"/><circle class="k" cx="334" cy="270" r="17" fill="#bfe0d3"/></g>
+    <g class="a-stagger"><g transform="translate(30 556) scale(1.083)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><circle cx="24" cy="24" r="14" fill="#ffd76a"/></g><g transform="translate(94 556) scale(1.083)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><path d="M46 46V22L12 6V46Z" fill="#f0b95a"/><circle cx="32" cy="36" r="5" fill="#142b28"/></g><g transform="translate(158 556) scale(1.083)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><path d="M2 46V22L36 6V46Z" fill="#f0b95a"/><circle cx="16" cy="36" r="5" fill="#142b28"/></g><g transform="translate(222 556) scale(1.083)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><path d="M46 2H12V20Q18 40 46 42Z" fill="#f0b95a"/><path d="M46 12Q38 20 30 12" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(286 556) scale(1.083)"><rect class="k h" width="48" height="48" rx="5" fill="#dcebfa"/><path d="M2 2H36V20Q30 40 2 42Z" fill="#f0b95a"/><path d="M2 12Q10 20 18 12" fill="none" stroke="#142b28" stroke-width="5" stroke-linecap="round"/></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>用 Diffusion Transformer（DiT）生成 ImageNet</h2>
+  <div class="body fill">
+    <figure style="--h:560px"><img src="img/dit-bubbles.svg" alt="FID 對模型大小：DiT-S、B、L、XL，以及和 ADM、LDM 的比較"></figure>
+    <div class="cols" style="gap:60px">
+      <p class="small">DiT 模型訓練 400K 次 iteration。模型的 flops 越大，FID（越低越好）就穩定變好。</p>
+      <p class="small">最好的模型 DiT-XL/2 計算效率高，勝過之前所有以 U-Net 為基礎的 diffusion model，像是 ADM 和 LDM。</p>
+    </div>
+    <p class="src">圓的面積和 diffusion model 的 flops 成正比。重畫自 <a href="https://arxiv.org/abs/2212.09748">Peebles &amp; Xie, 2022, Scalable Diffusion Models with Transformers</a> 的 Figure 2</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>DiT 之前：Attention U-Net</h2>
+  <div class="body fill">
+    <figure>
+      <svg class="d" viewBox="0 0 1696 640" role="img" aria-label="Attention U-Net 的架構">
+        <defs>
+          <marker id="a3g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker>
+          <marker id="a3b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker>
+          <marker id="a3o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a85a00"/></marker>
+          <marker id="a3v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6a45b0"/></marker>
+          <marker id="a3r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3364a"/></marker>
+        </defs>
+        <g class="b"><rect x="50" y="16" width="54" height="214" rx="8"/><text x="77" y="131.1" font-size="23" transform="rotate(-90 77 123)">1 × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">1</tspan></text></g>
+        <g class="b"><rect x="142" y="16" width="54" height="214" rx="8"/><text x="169" y="131.1" font-size="23" transform="rotate(-90 169 123)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">1</tspan></text></g>
+        <g class="b"><rect x="234" y="140" width="54" height="214" rx="8"/><text x="261" y="255.1" font-size="23" transform="rotate(-90 261 247)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">2</tspan></text></g>
+        <g class="b"><rect x="326" y="140" width="54" height="214" rx="8"/><text x="353" y="255.1" font-size="23" transform="rotate(-90 353 247)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">2</tspan></text></g>
+        <g class="b"><rect x="418" y="264" width="54" height="214" rx="8"/><text x="445" y="379.1" font-size="23" transform="rotate(-90 445 371)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">3</tspan></text></g>
+        <g class="b"><rect x="510" y="264" width="54" height="214" rx="8"/><text x="537" y="379.1" font-size="23" transform="rotate(-90 537 371)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">3</tspan></text></g>
+        <g class="b"><rect x="602" y="388" width="54" height="214" rx="8"/><text x="629" y="503.1" font-size="23" transform="rotate(-90 629 495)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">4</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">4</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">4</tspan></text></g>
+        <g class="b"><rect x="694" y="388" width="54" height="214" rx="8"/><text x="721" y="503.1" font-size="23" transform="rotate(-90 721 495)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">4</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">4</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">4</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">4</tspan></text></g>
+        <text x="22" y="131.4" font-size="24" class="b7" transform="rotate(-90 22 123)">輸入圖片</text>
+        <g class="w"><rect x="840" y="264" width="54" height="214" rx="8" stroke-dasharray="9 7"/><text x="867" y="379.1" font-size="23" transform="rotate(-90 867 371)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">3</tspan></text></g>
+        <g class="b"><rect x="898" y="264" width="54" height="214" rx="8"/><text x="925" y="379.1" font-size="23" transform="rotate(-90 925 371)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">3</tspan></text></g>
+        <g class="b"><rect x="990" y="264" width="54" height="214" rx="8"/><text x="1017" y="379.1" font-size="23" transform="rotate(-90 1017 371)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">3</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">3</tspan></text></g>
+        <g class="w"><rect x="1070" y="140" width="54" height="214" rx="8" stroke-dasharray="9 7"/><text x="1097" y="255.1" font-size="23" transform="rotate(-90 1097 247)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">2</tspan></text></g>
+        <g class="b"><rect x="1128" y="140" width="54" height="214" rx="8"/><text x="1155" y="255.1" font-size="23" transform="rotate(-90 1155 247)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">2</tspan></text></g>
+        <g class="b"><rect x="1220" y="140" width="54" height="214" rx="8"/><text x="1247" y="255.1" font-size="23" transform="rotate(-90 1247 247)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">2</tspan></text></g>
+        <g class="w"><rect x="1300" y="16" width="54" height="214" rx="8" stroke-dasharray="9 7"/><text x="1327" y="131.1" font-size="23" transform="rotate(-90 1327 123)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">1</tspan></text></g>
+        <g class="b"><rect x="1358" y="16" width="54" height="214" rx="8"/><text x="1385" y="131.1" font-size="23" transform="rotate(-90 1385 123)"><tspan font-style="italic">F</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">1</tspan></text></g>
+        <g class="b"><rect x="1450" y="16" width="54" height="214" rx="8"/><text x="1477" y="131.1" font-size="23" transform="rotate(-90 1477 123)"><tspan font-style="italic">N</tspan><tspan dy="6" font-size="85%">c</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">H</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">W</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan> × <tspan font-style="italic">D</tspan><tspan dy="6" font-size="85%">1</tspan></text></g>
+        <text x="1534" y="131.4" font-size="24" class="b7" transform="rotate(-90 1534 123)">分割結果</text>
+        <path class="ln cb" d="M104 123.0H139" marker-end="url(#a3b)"/>
+        <path class="ln co2" d="M196 198H231" marker-end="url(#a3o)"/>
+        <path class="ln cb" d="M288 247.0H323" marker-end="url(#a3b)"/>
+        <path class="ln co2" d="M380 322H415" marker-end="url(#a3o)"/>
+        <path class="ln cb" d="M472 371.0H507" marker-end="url(#a3b)"/>
+        <path class="ln co2" d="M564 446H599" marker-end="url(#a3o)"/>
+        <path class="ln cb" d="M656 495.0H691" marker-end="url(#a3b)"/>
+        <path class="ln cv dsh" d="M564 314H695"/>
+        <path class="ln cv" d="M745 314H837" marker-end="url(#a3v)"/>
+        <path class="ln cg" d="M721 388V341" marker-end="url(#a3g)"/>
+        <g class="r"><circle cx="721" cy="314" r="24"/><path class="sg" d="M708 325C724 325 718 303 734 303"/></g>
+        <path class="ln co" d="M748 518H925V481" marker-end="url(#a3r)"/>
+        <path class="ln cb" d="M952 371.0H987" marker-end="url(#a3b)"/>
+        <path class="ln cv dsh" d="M380 190H991"/>
+        <path class="ln cv" d="M1041 190H1067" marker-end="url(#a3v)"/>
+        <path class="ln cg" d="M1017 264V217" marker-end="url(#a3g)"/>
+        <g class="r"><circle cx="1017" cy="190" r="24"/><path class="sg" d="M1004 201C1020 201 1014 179 1030 179"/></g>
+        <path class="ln co" d="M1044 394H1155V357" marker-end="url(#a3r)"/>
+        <path class="ln cb" d="M1182 247.0H1217" marker-end="url(#a3b)"/>
+        <path class="ln cv dsh" d="M196 66H1221"/>
+        <path class="ln cv" d="M1271 66H1297" marker-end="url(#a3v)"/>
+        <path class="ln cg" d="M1247 140V93" marker-end="url(#a3g)"/>
+        <g class="r"><circle cx="1247" cy="66" r="24"/><path class="sg" d="M1234 77C1250 77 1244 55 1260 55"/></g>
+        <path class="ln co" d="M1274 270H1385V233" marker-end="url(#a3r)"/>
+        <path class="ln cb" d="M1412 123.0H1447" marker-end="url(#a3b)"/>
+        <g class="n"><rect x="1290" y="300" width="406" height="330" rx="18"/></g>
+        <path class="ln cb" d="M1308 332H1346" marker-end="url(#a3b)"/>
+        <text x="1360" y="340.1" font-size="23" class="st">(Conv 3×3×3 + ReLU) (×2)</text>
+        <path class="ln co" d="M1308 375H1346" marker-end="url(#a3r)"/>
+        <text x="1360" y="383.1" font-size="23" class="st">Upsampling (by 2)</text>
+        <path class="ln co2" d="M1308 418H1346" marker-end="url(#a3o)"/>
+        <text x="1360" y="426.1" font-size="23" class="st">Max-pooling (by 2)</text>
+        <path class="ln cv" d="M1308 461H1346" marker-end="url(#a3v)"/>
+        <text x="1360" y="469.1" font-size="23" class="st">Skip Connection</text>
+        <path class="ln cg" d="M1308 504H1346" marker-end="url(#a3g)"/>
+        <text x="1360" y="512" font-size="23" class="st">Gating Signal (Query)</text>
+        <rect x="1314" y="532" width="26" height="30" rx="4" fill="#fff" stroke="#142b28" stroke-width="3" stroke-dasharray="6 5"/>
+        <text x="1360" y="555" font-size="23" class="st">Concatenation</text>
+        <g class="r"><circle cx="1327" cy="594" r="17"/><path class="sg" d="M1318 602C1330 602 1324 586 1336 586"/></g>
+        <text x="1360" y="602" font-size="23" class="st">Attention Gate</text>
+      </svg>
+    </figure>
+    <p class="src">重畫自 <a href="https://arxiv.org/abs/1804.03999">Oktay et al., 2018, Attention U-Net: Learning Where to Look for the Pancreas</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>DiT 的架構</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 740" role="img" aria-label="Latent diffusion transformer，以及用 adaLN-Zero 的 DiT block">
+        <defs>
+          <marker id="a4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+        </defs>
+        <g class="n"><rect x="904" y="2" width="600" height="736" rx="30"/></g>
+        <g class="n"><rect x="250" y="60" width="150" height="92" rx="12"/><text x="325" y="100.2" font-size="24">Noise</text><text x="325" y="128.6" font-size="24">32 × 32 × 4</text></g>
+        <g class="n"><rect x="430" y="60" width="150" height="92" rx="12"/><text x="505" y="100.2" font-size="24">Σ</text><text x="505" y="128.6" font-size="24">32 × 32 × 4</text></g>
+        <g class="g"><rect x="250" y="190" width="330" height="64" rx="12"/><text x="415" y="232.5" font-size="30">Linear and Reshape</text></g>
+        <g class="b"><rect x="250" y="290" width="330" height="64" rx="12"/><text x="415" y="332.5" font-size="30">Layer Norm</text></g>
+        <g class="w"><rect x="250" y="392" width="330" height="96" rx="12"/><text x="415" y="451.2" font-size="32">DiT Block</text></g>
+        <text x="190" y="452.6" font-size="36"><tspan font-style="italic">N</tspan> ×</text>
+        <g class="n"><rect x="250" y="530" width="150" height="60" rx="12"/><text x="325" y="569.8" font-size="28">Patchify</text></g>
+        <g class="b"><rect x="430" y="530" width="150" height="60" rx="12"/><text x="505" y="569.8" font-size="28">Embed</text></g>
+        <g class="n"><rect x="250" y="630" width="150" height="92" rx="12"/><text x="325" y="657.7" font-size="22">Noised</text><text x="325" y="683.7" font-size="22">Latent</text><text x="325" y="709.7" font-size="22">32 × 32 × 4</text></g>
+        <g class="b"><rect x="430" y="622" width="150" height="44" rx="12"/><text x="505" y="652" font-size="23">Timestep <tspan font-style="italic">t</tspan></text></g>
+        <g class="b"><rect x="430" y="682" width="150" height="44" rx="12"/><text x="505" y="712" font-size="23">Label <tspan font-style="italic">y</tspan></text></g>
+        <path class="ln" d="M325 190V155" marker-end="url(#a4)"/>
+        <path class="ln" d="M505 190V155" marker-end="url(#a4)"/>
+        <path class="ln" d="M415 290V257" marker-end="url(#a4)"/>
+        <path class="ln" d="M415 392V357" marker-end="url(#a4)"/>
+        <path class="ln" d="M325 530V491" marker-end="url(#a4)"/>
+        <path class="ln" d="M505 530V491" marker-end="url(#a4)"/>
+        <path class="ln" d="M325 630V593" marker-end="url(#a4)"/>
+        <path class="ln" d="M505 622V593" marker-end="url(#a4)"/>
+        <path class="ln" d="M505 682V666"/>
+        <path d="M580 396L904 20M580 484L904 722" fill="none" stroke="#56716a" stroke-width="3" stroke-dasharray="12 10"/>
+        <path class="ln" d="M1110 62V18" marker-end="url(#a4)"/>
+        <path class="ln" d="M1110 357H963V82H1086" marker-end="url(#a4)"/>
+        <path class="ln" d="M1110 659H963V384H1086" marker-end="url(#a4)"/>
+        <g class="b"><rect x="1315" y="666" width="170" height="42" rx="12"/><text x="1400" y="695" font-size="23">Conditioning</text></g>
+        <g class="b"><rect x="1340" y="602" width="120" height="42" rx="12"/><text x="1400" y="631" font-size="23">MLP</text></g>
+        <path class="ln" d="M1400.0 666V644"/>
+        <path class="ln" d="M1400.0 602V137H1219" marker-end="url(#a4)"/>
+        <text x="1303" y="127.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">2</tspan></text>
+        <path class="ln" d="M1400.0 273H1219" marker-end="url(#a4)"/>
+        <text x="1303" y="263.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan>, <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">2</tspan></text>
+        <path class="ln" d="M1400.0 439H1219" marker-end="url(#a4)"/>
+        <text x="1303" y="429.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">1</tspan></text>
+        <path class="ln" d="M1400.0 575H1219" marker-end="url(#a4)"/>
+        <text x="1303" y="565.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan>, <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">1</tspan></text>
+        <path class="ln" d="M1110 116V102"/>
+        <path class="ln" d="M1110 172V158"/>
+        <path class="ln" d="M1110 252V238"/>
+        <path class="ln" d="M1110 308V294"/>
+        <path class="ln" d="M1110 364V350"/>
+        <path class="ln" d="M1110 418V404"/>
+        <path class="ln" d="M1110 474V460"/>
+        <path class="ln" d="M1110 554V540"/>
+        <path class="ln" d="M1110 610V596"/>
+        <path class="ln" d="M1110 666V652"/>
+        <g class="op"><circle cx="1110" cy="82" r="20"/><path d="M1100 82H1120M1110 72V92"/></g>
+        <g class="b"><rect x="1005" y="116" width="210" height="42" rx="12"/><text x="1110" y="145.1" font-size="23">Scale</text></g>
+        <g class="g"><rect x="1005" y="172" width="210" height="66" rx="12"/><text x="1110" y="199.5" font-size="23">Pointwise</text><text x="1110" y="226.6" font-size="23">Feedforward</text></g>
+        <g class="b"><rect x="1005" y="252" width="210" height="42" rx="12"/><text x="1110" y="281.1" font-size="23">Scale, Shift</text></g>
+        <g class="b"><rect x="1005" y="308" width="210" height="42" rx="12"/><text x="1110" y="337.1" font-size="23">Layer Norm</text></g>
+        <g class="op"><circle cx="1110" cy="384" r="20"/><path d="M1100 384H1120M1110 374V394"/></g>
+        <g class="b"><rect x="1005" y="418" width="210" height="42" rx="12"/><text x="1110" y="447.1" font-size="23">Scale</text></g>
+        <g class="o"><rect x="1005" y="474" width="210" height="66" rx="12"/><text x="1110" y="501.5" font-size="23">Multi-Head</text><text x="1110" y="528.6" font-size="23">Self-Attention</text></g>
+        <g class="b"><rect x="1005" y="554" width="210" height="42" rx="12"/><text x="1110" y="583" font-size="23">Scale, Shift</text></g>
+        <g class="b"><rect x="1005" y="610" width="210" height="42" rx="12"/><text x="1110" y="639" font-size="23">Layer Norm</text></g>
+        <g class="n"><rect x="1005" y="666" width="210" height="42" rx="12"/><text x="1110" y="695" font-size="23">Input Tokens</text></g>
+      </svg>
+    </figure>
+    <p class="src">左：Latent Diffusion Transformer。右：用 adaLN-Zero 的 DiT block。重畫自 <a href="https://arxiv.org/abs/2212.09748">Peebles &amp; Xie, 2022, Scalable Diffusion Models with Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>ViT: An Image is Worth 16×16 Words</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 745" role="img" aria-label="Vision Transformer">
+        <defs>
+          <marker id="a5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+        </defs>
+        <defs><symbol id="scene" viewBox="0 0 300 300"><rect width="300" height="300" fill="#bfe0f5"/><circle cx="225" cy="68" r="34" fill="#f3cf6b"/><path d="M0 190L90 80L160 170L215 110L300 210V300H0z" fill="#7cc9b1"/><path d="M0 235C80 190 160 250 300 205V300H0z" fill="#087d66"/><rect x="60" y="180" width="66" height="60" fill="#fff7e6"/><path d="M48 184L93 142L138 184z" fill="#b3364a"/><rect x="84" y="206" width="20" height="34" fill="#a85a00"/></symbol></defs>
+        <svg x="10" y="560" width="58" height="56" viewBox="0 0 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="330" y="640" width="64" height="64" viewBox="0 0 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M362 638V592"/>
+        <path class="ln" d="M362 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="328" y="430" width="34" height="48" rx="10"/><text x="345" y="461.7" font-size="22">1</text></g>
+        <g class="r"><rect x="362" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M362 430V385" marker-end="url(#a5)"/>
+        <svg x="74" y="560" width="58" height="56" viewBox="100 0 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="414" y="640" width="64" height="64" viewBox="100 0 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M446 638V592"/>
+        <path class="ln" d="M446 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="412" y="430" width="34" height="48" rx="10"/><text x="429" y="461.7" font-size="22">2</text></g>
+        <g class="r"><rect x="446" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M446 430V385" marker-end="url(#a5)"/>
+        <svg x="138" y="560" width="58" height="56" viewBox="200 0 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="498" y="640" width="64" height="64" viewBox="200 0 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M530 638V592"/>
+        <path class="ln" d="M530 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="496" y="430" width="34" height="48" rx="10"/><text x="513" y="461.7" font-size="22">3</text></g>
+        <g class="r"><rect x="530" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M530 430V385" marker-end="url(#a5)"/>
+        <svg x="10" y="622" width="58" height="56" viewBox="0 100 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="582" y="640" width="64" height="64" viewBox="0 100 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M614 638V592"/>
+        <path class="ln" d="M614 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="580" y="430" width="34" height="48" rx="10"/><text x="597" y="461.7" font-size="22">4</text></g>
+        <g class="r"><rect x="614" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M614 430V385" marker-end="url(#a5)"/>
+        <svg x="74" y="622" width="58" height="56" viewBox="100 100 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="666" y="640" width="64" height="64" viewBox="100 100 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M698 638V592"/>
+        <path class="ln" d="M698 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="664" y="430" width="34" height="48" rx="10"/><text x="681" y="461.7" font-size="22">5</text></g>
+        <g class="r"><rect x="698" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M698 430V385" marker-end="url(#a5)"/>
+        <svg x="138" y="622" width="58" height="56" viewBox="200 100 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="750" y="640" width="64" height="64" viewBox="200 100 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M782 638V592"/>
+        <path class="ln" d="M782 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="748" y="430" width="34" height="48" rx="10"/><text x="765" y="461.7" font-size="22">6</text></g>
+        <g class="r"><rect x="782" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M782 430V385" marker-end="url(#a5)"/>
+        <svg x="10" y="684" width="58" height="56" viewBox="0 200 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="834" y="640" width="64" height="64" viewBox="0 200 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M866 638V592"/>
+        <path class="ln" d="M866 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="832" y="430" width="34" height="48" rx="10"/><text x="849" y="461.7" font-size="22">7</text></g>
+        <g class="r"><rect x="866" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M866 430V385" marker-end="url(#a5)"/>
+        <svg x="74" y="684" width="58" height="56" viewBox="100 200 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="918" y="640" width="64" height="64" viewBox="100 200 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M950 638V592"/>
+        <path class="ln" d="M950 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="916" y="430" width="34" height="48" rx="10"/><text x="933" y="461.7" font-size="22">8</text></g>
+        <g class="r"><rect x="950" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M950 430V385" marker-end="url(#a5)"/>
+        <svg x="138" y="684" width="58" height="56" viewBox="200 200 100 100" preserveAspectRatio="none"><use href="#scene" width="300" height="300"/></svg>
+        <svg x="1002" y="640" width="64" height="64" viewBox="200 200 100 100"><use href="#scene" width="300" height="300"/></svg>
+        <path class="ln" d="M1034 638V592"/>
+        <path class="ln" d="M1034 524V480" marker-end="url(#a5)"/>
+        <g class="v"><rect x="1000" y="430" width="34" height="48" rx="10"/><text x="1017" y="461.7" font-size="22">9</text></g>
+        <g class="r"><rect x="1034" y="430" width="34" height="48" rx="10"/></g>
+        <path class="ln" d="M1034 430V385" marker-end="url(#a5)"/>
+        <path class="ln" d="M208 672H318" marker-end="url(#a5)"/>
+        <g class="r"><rect x="320" y="526" width="756" height="64" rx="12"/><text x="698" y="567.8" font-size="28">Linear Projection of Flattened Patches</text></g>
+        <g class="v"><rect x="236" y="430" width="34" height="48" rx="10"/><text x="253" y="461.7" font-size="22">0</text></g>
+        <g class="r"><rect x="270" y="430" width="34" height="48" rx="10"/><text x="287" y="461.7" font-size="22">*</text></g>
+        <path class="ln" d="M270 430V385" marker-end="url(#a5)"/>
+        <text x="118" y="430" font-size="25" class="b7">Patch + Position</text><text x="118" y="459.5" font-size="25" class="b7">Embedding</text>
+        <text x="118" y="503" font-size="21" class="mt">* Extra learnable</text><text x="118" y="527.7" font-size="21" class="mt">[class] embedding</text>
+        <g class="n"><rect x="220" y="310" width="856" height="72" rx="12"/><text x="648" y="356.5" font-size="30">Transformer Encoder</text></g>
+        <path class="ln" d="M270 310V236" marker-end="url(#a5)"/>
+        <g class="o"><rect x="200" y="160" width="140" height="74" rx="12"/><text x="270" y="190.8">MLP</text><text x="270" y="221.4">Head</text></g>
+        <path class="ln" d="M200 197H144" marker-end="url(#a5)"/>
+        <g class="o"><rect x="20" y="110" width="122" height="176" rx="40"/><text x="81" y="147.8" font-size="25">Class</text><text x="81" y="177.2" font-size="25">Bird</text><text x="81" y="206.8" font-size="25">Ball</text><text x="81" y="236.2" font-size="25">Car</text><text x="81" y="265.8" font-size="25">…</text></g>
+        <path d="M1150 10V740" stroke="#56716a" stroke-width="3" stroke-dasharray="12 10"/>
+        <g class="n"><rect x="1220" y="34" width="360" height="622" rx="24"/></g>
+        <text x="1262" y="81.8" font-size="28"><tspan font-style="italic">L</tspan> ×</text>
+        <text x="1400" y="23.4" font-size="27" class="b7">Transformer Encoder</text>
+        <text x="640" y="70.5" font-size="30" class="b7">Vision Transformer (ViT)</text>
+        <path class="ln" d="M1400 78V34" marker-end="url(#a5)"/>
+        <path class="ln" d="M1400 344H1567V98H1424" marker-end="url(#a5)"/>
+        <path class="ln" d="M1400 642H1567V386H1424" marker-end="url(#a5)"/>
+        <path class="ln" d="M1400 162V118"/>
+        <path class="ln" d="M1400 268V224"/>
+        <path class="ln" d="M1400 366V322"/>
+        <path class="ln" d="M1400 450V406"/>
+        <path class="ln" d="M1400 566V522"/>
+        <path class="ln" d="M1400 664V620"/>
+        <g class="op"><circle cx="1400" cy="98" r="20"/><path d="M1390 98H1410M1400 88V108"/></g>
+        <g class="b"><rect x="1275" y="162" width="250" height="62" rx="12"/><text x="1400" y="202.1">MLP</text></g>
+        <g class="o"><rect x="1275" y="268" width="250" height="54" rx="12"/><text x="1400" y="304.1">Norm</text></g>
+        <g class="op"><circle cx="1400" cy="386" r="20"/><path d="M1390 386H1410M1400 376V396"/></g>
+        <g class="g"><rect x="1275" y="450" width="250" height="72" rx="12"/><text x="1400" y="479.8">Multi-Head</text><text x="1400" y="510.4">Attention</text></g>
+        <g class="o"><rect x="1275" y="566" width="250" height="54" rx="12"/><text x="1400" y="602.1">Norm</text></g>
+        <g class="r"><rect x="1275" y="664" width="250" height="70" rx="12"/><text x="1400" y="692.8">Embedded</text><text x="1400" y="723.4">Patches</text></g>
+      </svg>
+    </figure>
+    <p class="src">重畫自 <a href="https://arxiv.org/abs/2010.11929">Dosovitskiy et al., 2020, Transformers for Image Recognition at Scale</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>DiT block 和 ViT encoder 放在一起看</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 740" role="img" aria-label="DiT block 和 ViT encoder 放在一起看">
+        <defs>
+          <marker id="a6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+        </defs>
+        <g class="n"><rect x="94" y="2" width="602" height="736" rx="30"/></g>
+        <g class="n"><rect x="1200" y="2" width="390" height="736" rx="30"/></g>
+        <path class="ln" d="M300 62V18" marker-end="url(#a6)"/>
+        <path class="ln" d="M300 357H153V82H276" marker-end="url(#a6)"/>
+        <path class="ln" d="M300 659H153V384H276" marker-end="url(#a6)"/>
+        <g class="b"><rect x="505" y="666" width="170" height="42" rx="12"/><text x="590" y="695" font-size="23">Conditioning</text></g>
+        <g class="b"><rect x="530" y="602" width="120" height="42" rx="12"/><text x="590" y="631" font-size="23">MLP</text></g>
+        <path class="ln" d="M590.0 666V644"/>
+        <path class="ln" d="M590.0 602V137H409" marker-end="url(#a6)"/>
+        <text x="493" y="127.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">2</tspan></text>
+        <path class="ln" d="M590.0 273H409" marker-end="url(#a6)"/>
+        <text x="493" y="263.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">2</tspan><tspan dy="-6">&#8203;</tspan>, <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">2</tspan></text>
+        <path class="ln" d="M590.0 439H409" marker-end="url(#a6)"/>
+        <text x="493" y="429.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">1</tspan></text>
+        <path class="ln" d="M590.0 575H409" marker-end="url(#a6)"/>
+        <text x="493" y="565.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">1</tspan><tspan dy="-6">&#8203;</tspan>, <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">1</tspan></text>
+        <path class="ln" d="M300 116V102"/>
+        <path class="ln" d="M300 172V158"/>
+        <path class="ln" d="M300 252V238"/>
+        <path class="ln" d="M300 308V294"/>
+        <path class="ln" d="M300 364V350"/>
+        <path class="ln" d="M300 418V404"/>
+        <path class="ln" d="M300 474V460"/>
+        <path class="ln" d="M300 554V540"/>
+        <path class="ln" d="M300 610V596"/>
+        <path class="ln" d="M300 666V652"/>
+        <g class="op"><circle cx="300" cy="82" r="20"/><path d="M290 82H310M300 72V92"/></g>
+        <g class="b"><rect x="195" y="116" width="210" height="42" rx="12"/><text x="300" y="145.1" font-size="23">Scale</text></g>
+        <g class="g"><rect x="195" y="172" width="210" height="66" rx="12"/><text x="300" y="199.5" font-size="23">Pointwise</text><text x="300" y="226.6" font-size="23">Feedforward</text></g>
+        <g class="b"><rect x="195" y="252" width="210" height="42" rx="12"/><text x="300" y="281.1" font-size="23">Scale, Shift</text></g>
+        <g class="b"><rect x="195" y="308" width="210" height="42" rx="12"/><text x="300" y="337.1" font-size="23">Layer Norm</text></g>
+        <g class="op"><circle cx="300" cy="384" r="20"/><path d="M290 384H310M300 374V394"/></g>
+        <g class="b"><rect x="195" y="418" width="210" height="42" rx="12"/><text x="300" y="447.1" font-size="23">Scale</text></g>
+        <g class="o"><rect x="195" y="474" width="210" height="66" rx="12"/><text x="300" y="501.5" font-size="23">Multi-Head</text><text x="300" y="528.6" font-size="23">Self-Attention</text></g>
+        <g class="b"><rect x="195" y="554" width="210" height="42" rx="12"/><text x="300" y="583" font-size="23">Scale, Shift</text></g>
+        <g class="b"><rect x="195" y="610" width="210" height="42" rx="12"/><text x="300" y="639" font-size="23">Layer Norm</text></g>
+        <g class="n"><rect x="195" y="666" width="210" height="42" rx="12"/><text x="300" y="695" font-size="23">Input Tokens</text></g>
+        <path class="ln" d="M1390 62V18" marker-end="url(#a6)"/>
+        <path class="ln" d="M1390 328H1557V82H1414" marker-end="url(#a6)"/>
+        <path class="ln" d="M1390 626H1557V370H1414" marker-end="url(#a6)"/>
+        <path class="ln" d="M1390 146V102"/>
+        <path class="ln" d="M1390 252V208"/>
+        <path class="ln" d="M1390 350V306"/>
+        <path class="ln" d="M1390 434V390"/>
+        <path class="ln" d="M1390 550V506"/>
+        <path class="ln" d="M1390 648V604"/>
+        <g class="op"><circle cx="1390" cy="82" r="20"/><path d="M1380 82H1400M1390 72V92"/></g>
+        <g class="b"><rect x="1265" y="146" width="250" height="62" rx="12"/><text x="1390" y="186.1">MLP</text></g>
+        <g class="o"><rect x="1265" y="252" width="250" height="54" rx="12"/><text x="1390" y="288.1">Norm</text></g>
+        <g class="op"><circle cx="1390" cy="370" r="20"/><path d="M1380 370H1400M1390 360V380"/></g>
+        <g class="g"><rect x="1265" y="434" width="250" height="72" rx="12"/><text x="1390" y="463.8">Multi-Head</text><text x="1390" y="494.4">Attention</text></g>
+        <g class="o"><rect x="1265" y="550" width="250" height="54" rx="12"/><text x="1390" y="586.1">Norm</text></g>
+        <g class="r"><rect x="1265" y="648" width="250" height="70" rx="12"/><text x="1390" y="676.8">Embedded</text><text x="1390" y="707.4">Patches</text></g>
+        <g class="g"><rect x="760" y="190" width="350" height="74" rx="12"/><text x="935" y="235.8" font-size="25">DiT Block with adaLN-Zero</text></g>
+        <g class="o"><rect x="760" y="480" width="350" height="74" rx="12"/><text x="935" y="525.8" font-size="25">ViT Transformer Encoder</text></g>
+        <path d="M756 227H702" class="ln" marker-end="url(#a6)"/>
+        <path d="M1114 517H1194" class="ln" marker-end="url(#a6)"/>
+        <text x="935" y="301.2" font-size="25" class="mt">一樣是兩條 residual branch，</text><text x="935" y="330.8" font-size="25" class="mt">再加上由 conditioning</text><text x="935" y="360.2" font-size="25" class="mt">算出來的 scale 和 shift</text>
+        <text x="935" y="596" font-size="25" class="mt">pre-norm 的 attention</text><text x="935" y="625.5" font-size="25" class="mt">和 MLP</text>
+      </svg>
+    </figure>
+    <p class="src">重畫自 <a href="https://arxiv.org/abs/2212.09748">Peebles &amp; Xie, 2022, Scalable Diffusion Models with Transformers</a> 和 <a href="https://arxiv.org/abs/2010.11929">Dosovitskiy et al., 2020</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Diffusion Transformer</p>
+  <h2>DiT block 加條件的另外兩種方式</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 740" role="img" aria-label="另外兩種 DiT block">
+        <defs>
+          <marker id="a7" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+        </defs>
+        <g class="n"><rect x="144" y="2" width="570" height="736" rx="30"/></g>
+        <g class="n"><rect x="970" y="2" width="600" height="736" rx="30"/></g>
+        <path class="ln" d="M330 62V18" marker-end="url(#a7)"/>
+        <path class="ln" d="M330 260H183V82H306" marker-end="url(#a7)"/>
+        <path class="ln" d="M330 468H183V290H306" marker-end="url(#a7)"/>
+        <path class="ln" d="M330 676H183V498H306" marker-end="url(#a7)"/>
+        <g class="b"><rect x="485" y="686" width="170" height="42" rx="12"/><text x="570" y="715" font-size="23">Conditioning</text></g>
+        <path class="ln" d="M570.0 686V363H439" marker-end="url(#a7)"/>
+        <path class="ln" d="M330 122V102"/>
+        <path class="ln" d="M330 208V188"/>
+        <path class="ln" d="M330 270V250"/>
+        <path class="ln" d="M330 330V310"/>
+        <path class="ln" d="M330 416V396"/>
+        <path class="ln" d="M330 478V458"/>
+        <path class="ln" d="M330 538V518"/>
+        <path class="ln" d="M330 624V604"/>
+        <path class="ln" d="M330 686V666"/>
+        <g class="op"><circle cx="330" cy="82" r="20"/><path d="M320 82H340M330 72V92"/></g>
+        <g class="g"><rect x="225" y="122" width="210" height="66" rx="12"/><text x="330" y="149.5" font-size="23">Pointwise</text><text x="330" y="176.6" font-size="23">Feedforward</text></g>
+        <g class="b"><rect x="225" y="208" width="210" height="42" rx="12"/><text x="330" y="237.1" font-size="23">Layer Norm</text></g>
+        <g class="op"><circle cx="330" cy="290" r="20"/><path d="M320 290H340M330 280V300"/></g>
+        <g class="r"><rect x="225" y="330" width="210" height="66" rx="12"/><text x="330" y="357.5" font-size="23">Multi-Head</text><text x="330" y="384.6" font-size="23">Cross-Attention</text></g>
+        <g class="b"><rect x="225" y="416" width="210" height="42" rx="12"/><text x="330" y="445.1" font-size="23">Layer Norm</text></g>
+        <g class="op"><circle cx="330" cy="498" r="20"/><path d="M320 498H340M330 488V508"/></g>
+        <g class="o"><rect x="225" y="538" width="210" height="66" rx="12"/><text x="330" y="565.5" font-size="23">Multi-Head</text><text x="330" y="592.6" font-size="23">Self-Attention</text></g>
+        <g class="b"><rect x="225" y="624" width="210" height="42" rx="12"/><text x="330" y="653" font-size="23">Layer Norm</text></g>
+        <g class="n"><rect x="225" y="686" width="210" height="42" rx="12"/><text x="330" y="715" font-size="23">Input Tokens</text></g>
+        <path class="ln" d="M1170 62V18" marker-end="url(#a7)"/>
+        <path class="ln" d="M1170 304H1008V82H1146" marker-end="url(#a7)"/>
+        <path class="ln" d="M1170 564H1008V342H1146" marker-end="url(#a7)"/>
+        <g class="b"><rect x="1340" y="684" width="170" height="46" rx="12"/><text x="1425" y="715" font-size="23">Conditioning</text></g>
+        <path class="ln" d="M1425.0 684V615H1294" marker-end="url(#a7)"/>
+        <path class="ln" d="M1170 138V102"/>
+        <path class="ln" d="M1170 240V204"/>
+        <path class="ln" d="M1170 322V286"/>
+        <path class="ln" d="M1170 398V362"/>
+        <path class="ln" d="M1170 500V464"/>
+        <path class="ln" d="M1170 582V546"/>
+        <path class="ln" d="M1170 684V648"/>
+        <g class="op"><circle cx="1170" cy="82" r="20"/><path d="M1160 82H1180M1170 72V92"/></g>
+        <g class="g"><rect x="1050" y="138" width="240" height="66" rx="12"/><text x="1170" y="165.5" font-size="23">Pointwise</text><text x="1170" y="192.6" font-size="23">Feedforward</text></g>
+        <g class="b"><rect x="1050" y="240" width="240" height="46" rx="12"/><text x="1170" y="271.1" font-size="23">Layer Norm</text></g>
+        <g class="op"><circle cx="1170" cy="342" r="20"/><path d="M1160 342H1180M1170 332V352"/></g>
+        <g class="o"><rect x="1050" y="398" width="240" height="66" rx="12"/><text x="1170" y="425.5" font-size="23">Multi-Head</text><text x="1170" y="452.6" font-size="23">Self-Attention</text></g>
+        <g class="b"><rect x="1050" y="500" width="240" height="46" rx="12"/><text x="1170" y="531" font-size="23">Layer Norm</text></g>
+        <g class="b"><rect x="1050" y="582" width="240" height="66" rx="12"/><text x="1170" y="609.5" font-size="23">Concatenate on</text><text x="1170" y="636.6" font-size="23">Sequence Dimension</text></g>
+        <g class="n"><rect x="1050" y="684" width="240" height="46" rx="12"/><text x="1170" y="715" font-size="23">Input Tokens</text></g>
+        <text x="576" y="159.4" font-size="27" class="b7">Cross-Attention</text>
+        <text x="1420" y="143.5" font-size="27" class="b7">In-Context</text><text x="1420" y="175.4" font-size="27" class="b7">Conditioning</text>
+      </svg>
+    </figure>
+    <p class="src">重畫自 <a href="https://arxiv.org/abs/2212.09748">Peebles &amp; Xie, 2022, Scalable Diffusion Models with Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">第 6 部分 · Stable Diffusion 3</p>
+  <h1 style="font-size:76px">Scaling Rectified Flow Transformers for High-Resolution Image Synthesis</h1>
+  <div class="rule"></div>
+  <p class="sub" style="font-size:34px">Patrick Esser, Sumith Kulal, Andreas Blattmann, Rahim Entezari, Jonas Müller, Harry Saini, Yam Levi, Dominik Lorenz, Axel Sauer, Frederic Boesel, Dustin Podell, Tim Dockhorn, Zion English, Kyle Lacey, Alex Goodwin, Yannik Marek, Robin Rombach. <a href="https://arxiv.org/abs/2403.03206">arXiv:2403.03206</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <g transform="translate(0 -26) scale(1 .86)"><path d="M44 262C140 60 200 60 214 170C228 290 320 290 330 170C342 44 440 60 452 158C462 240 520 250 566 228" fill="none" stroke="#142b28" stroke-width="58" stroke-linecap="round"/><path d="M44 262C140 60 200 60 214 170C228 290 320 290 330 170C342 44 440 60 452 158C462 240 520 250 566 228" fill="none" stroke="#f2c9cf" stroke-width="46" stroke-linecap="round"/></g>
+    <path d="M44 540H566" stroke="#142b28" stroke-width="66" stroke-linecap="round"/><path d="M44 540H566" stroke="#bfe0d3" stroke-width="54" stroke-linecap="round"/><path class="a-flow" d="M60 540H550" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <path class="k" fill="#fff" d="M572 200V560" stroke-width="10"/><path class="k" fill="#b3364a" d="M574 178H632V232H574Z"/><path fill="#fff" d="M577 181H602V205H577ZM602 205H629V229H602Z"/>
+    <g transform="translate(-14 -24)"><path class="k" fill="#ffe9bd" d="M96 118C82 128 82 152 104 152H196C216 152 214 126 200 118C200 96 192 92 188 80M196 118C206 100 208 90 214 80"/><path class="k" fill="#a8743a" d="M100 124C92 76 124 54 148 58C182 62 190 100 178 126C168 144 108 146 100 124Z"/><path class="k f h" d="M124 118C116 92 142 78 156 92C166 106 150 122 140 110"/><circle class="k h" cx="188" cy="74" r="8" fill="#fff"/><circle class="k h" cx="215" cy="74" r="8" fill="#fff"/><circle class="eye" cx="189" cy="74" r="3"/><circle class="eye" cx="216" cy="74" r="3"/></g>
+    <g class="a-bob"><path d="M196 420H128M210 456H110M190 490H140" stroke="#8aa39b" stroke-width="8" stroke-linecap="round"/>
+      <path class="k" fill="#fff" d="M316 336C292 270 304 232 320 232C338 234 344 290 340 334M346 334C346 272 368 242 382 250C396 262 372 320 364 344"/>
+      <path class="k" fill="#fff" d="M236 470C222 420 262 392 306 400C296 356 326 326 358 330C402 336 412 384 384 408C372 418 362 420 358 426C366 460 356 500 326 504H262C244 502 238 486 236 470Z"/><circle class="k" cx="232" cy="452" r="17" fill="#fff"/><circle class="eye" cx="364" cy="368" r="9"/><circle cx="396" cy="382" r="8" fill="#b3364a"/><path class="k f h" d="M370 396Q380 400 388 394"/>
+      <path class="k f" d="M338 440C356 448 376 446 392 436"/><path class="k f" stroke-width="9" d="M392 436L402 500H246"/><path class="k f" stroke-width="9" d="M374 430L408 424"/><circle class="k" cx="262" cy="514" r="19" fill="#ffd76a"/><circle class="k" cx="394" cy="514" r="19" fill="#ffd76a"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>用 SD3 的符號寫 Flow Matching</h2>
+  <div class="body">
+    <p class="big">用直線連接資料和雜訊：\( p_0 \) 和 \( p_1=\mathcal N(0,1) \) 之間的機率路徑 \( p_t \)。</p>
+    <div class="eq l">\[ z_t=a_t\,x_0+b_t\,\epsilon\qquad\text{where } \epsilon\sim\mathcal N(0,I) \]</div>
+    <div class="cols">
+      <div class="card green"><h4>\( t=0 \)：資料</h4><p class="big">\( a_0=1,\quad b_0=0 \)</p></div>
+      <div class="card blue"><h4>\( t=1 \)：雜訊</h4><p class="big">\( a_1=0,\quad b_1=1 \)</p></div>
+    </div>
+    <p class="row"><span class="tag amber">符號</span> 時間的方向和前面 Flow Matching 的投影片相反，那裡的 \( t=0 \) 是雜訊。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>條件向量場</h2>
+  <div class="body">
+    <div class="card"><h4>Loss</h4><div class="eq">\[ \mathcal L_{CFM}=\mathbb E_{t,\,p_t(z\mid\epsilon),\,p(\epsilon)}\left\| v_\Theta(z,t)-u_t(z\mid\epsilon)\right\|_2^2 \]</div></div>
+    <div data-step="1" class="card green"><h4>目標：把 \( z_t=a_tx_0+b_t\epsilon \) 微分，再消去 \( x_0 \)</h4><div class="eq">\[ z_t'=u_t(z_t\mid\epsilon)=\frac{a_t'}{a_t}\,z_t-\epsilon\, b_t\left(\frac{a_t'}{a_t}-\frac{b_t'}{b_t}\right) \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>用訊噪比改寫</h2>
+  <div class="body">
+    <div class="card blue"><h4>考慮<em>訊噪比（signal-to-noise ratio，SNR）</em></h4><div class="eq">\[ \lambda_t:=\log\frac{a_t^2}{b_t^2}\qquad\Rightarrow\qquad \lambda_t'=2\left(\frac{a_t'}{a_t}-\frac{b_t'}{b_t}\right) \]</div></div>
+    <div data-step="1" class="card green"><h4>那麼</h4><div class="eq l">\[ u_t(z_t\mid\epsilon)=\frac{a_t'}{a_t}\,z_t-\frac{b_t}{2}\,\lambda_t'\,\epsilon \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>從預測速度到預測雜訊</h2>
+  <div class="body">
+    <div class="eq">\[ \begin{aligned} \mathcal L_{CFM}&amp;=\mathbb E_{t,\,p_t(z\mid\epsilon),\,p(\epsilon)}\left\| v_\Theta(z,t)-\frac{a_t'}{a_t}z+\frac{b_t}{2}\lambda_t'\,\epsilon\right\|_2^2 \\[.4em] &amp;=\mathbb E_{t,\,p_t(z\mid\epsilon),\,p(\epsilon)}\left(-\frac{b_t}{2}\lambda_t'\right)^{\!2}\left\|\epsilon_\Theta(z,t)-\epsilon\right\|_2^2 \end{aligned} \]</div>
+    <div data-step="1" class="card green"><h4>其中我們定義</h4><div class="eq">\[ \epsilon_\Theta:=\frac{-2}{\lambda_t'\,b_t}\left(v_\Theta-\frac{a_t'}{a_t}z\right) \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>統一的公式</h2>
+  <div class="body">
+    <div class="eq l">\[ \mathcal L_w(x_0)=-\frac12\,\mathbb E_{t\sim\mathcal U(t),\,\epsilon\sim\mathcal N(0,I)}\left[w_t\,\lambda_t'\left\|\epsilon_\Theta(z_t,t)-\epsilon\right\|^2\right] \]</div>
+    <div data-step="1" class="callout">每種方法現在都只是選一條<em>路徑</em> \( (a_t, b_t) \)，和一個<em>權重</em> \( w_t \)。</div>
+    <p class="big center" data-step="2">\( \mathcal L_{CFM} \) 對應到 \( \;w_t=-\tfrac12\,\lambda_t'\,b_t^2 \)。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>各種變形</h2>
+  <div class="body">
+    <table class="var">
+      <tr><th>變形</th><th>Forward process</th><th>權重</th></tr>
+      <tr class="hl"><td><b>Rectified Flow</b></td><td>\( z_t=(1-t)\,x_0+t\,\epsilon \)</td><td>\( w_t^{\mathrm{RF}}=\dfrac{t}{1-t} \)</td></tr>
+      <tr><td><b>EDM</b></td><td>\( z_t=x_0+b_t\,\epsilon \)</td><td>\( w_t^{\mathrm{EDM}}=\mathcal N\!\left(\lambda_t\mid -2P_m,(2P_s)^2\right)\left(e^{-\lambda_t}+0.5^2\right) \)</td></tr>
+      <tr><td><b>Cosine</b></td><td>\( z_t=\cos\!\left(\tfrac{\pi}{2}t\right)x_0+\sin\!\left(\tfrac{\pi}{2}t\right)\epsilon \)</td><td>\( w_t=\operatorname{sech}(\lambda_t/2) \) 或 \( w_t=e^{-\lambda_t/2} \)</td></tr>
+      <tr><td><b>(LDM-)Linear</b></td><td>variance preserving，\( b_t=\sqrt{1-a_t^2} \)</td><td>schedule 由係數 \( \beta_t \) 決定</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Rectified Flow</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:56px">
+      <div class="stack compact">
+        <p>資料分佈和標準常態分佈之間走直線：</p>
+        <div class="card green"><div class="eq">\[ z_t=(1-t)\,x_0+t\,\epsilon \]</div></div>
+        <p>用的是 \( \mathcal L_{CFM} \)，這時對應到</p>
+        <div class="card green"><div class="eq">\[ w_t^{\mathrm{RF}}=\frac{t}{1-t} \]</div></div>
+        <p>神經網路的輸出直接就是<span style="white-space:nowrap"><em>速度</em> \( v_\Theta \)。</span></p>
+      </div>
+      <figure>
+        <canvas data-demo="rf" width="760" height="620" role="img" aria-label="資料和雜訊之間的一條直線；一張小圖沿路和雜訊混合"></canvas>
+      </figure>
+    </div>
+    <p class="src">Liu et al., 2022; Albergo &amp; Vanden-Eijnden, 2022; Lipman et al., 2023. 引自 <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide tightcard">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>EDM</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green"><h4>Forward process（Karras et al., 2022）</h4><div class="eq">\[ z_t=x_0+b_t\,\epsilon \]</div></div>
+      <div class="card"><h4>Schedule（Kingma &amp; Gao, 2023）</h4><div class="eq">\[ b_t=\exp F_{\mathcal N}^{-1}(t\mid P_m,P_s^2) \]</div></div>
+    </div>
+    <p>\( F_{\mathcal N}^{-1} \) 是常態分佈的 quantile function，平均值 \( P_m \)、變異數 \( P_s^2 \)。這樣選會得到</p>
+    <div class="eq">\[ \lambda_t\sim\mathcal N\!\left(-2P_m,(2P_s)^2\right)\quad\text{for } t\sim\mathcal U(0,1) \]</div>
+    <div class="card green"><h4>神經網路用 F-prediction 參數化時的權重</h4><div class="eq">\[ w_t^{\mathrm{EDM}}=\mathcal N\!\left(\lambda_t\mid -2P_m,(2P_s)^2\right)\left(e^{-\lambda_t}+0.5^2\right) \]</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Cosine</h2>
+  <div class="body">
+    <div class="card green"><h4>Forward process（Nichol &amp; Dhariwal, 2021）</h4><div class="eq l">\[ z_t=\cos\!\left(\frac{\pi}{2}t\right)x_0+\sin\!\left(\frac{\pi}{2}t\right)\epsilon \]</div></div>
+    <div class="cols">
+      <div class="card blue"><h4>\( \epsilon \)-parameterization 和 loss</h4><div class="eq">\[ w_t=\operatorname{sech}(\lambda_t/2) \]</div></div>
+      <div class="card amber"><h4>\( \mathbf v \)-prediction loss（Kingma &amp; Gao, 2023）</h4><div class="eq">\[ w_t=e^{-\lambda_t/2} \]</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>(LDM-)Linear</h2>
+  <div class="body fill">
+    <p>LDM（Rombach et al., 2022）把 DDPM 的 schedule（Ho et al., 2020）改了一下。兩個都是 <em>variance preserving</em>：</p>
+    <div class="card"><h4>離散的 timestep \( t=0,\dots,T-1 \)，diffusion 係數 \( \beta_t \)</h4><div class="eq">\[ b_t=\sqrt{1-a_t^2}\,,\qquad a_t=\left(\prod_{s=0}^{t}(1-\beta_s)\right)^{\!\frac12} \]</div></div>
+    <div class="cols">
+      <div class="card blue"><h4>DDPM</h4>\[ \beta_t=\beta_0+\frac{t}{T-1}\left(\beta_{T-1}-\beta_0\right) \]</div>
+      <div class="card green"><h4>LDM</h4>\[ \beta_t=\left(\sqrt{\beta_0}+\frac{t}{T-1}\left(\sqrt{\beta_{T-1}}-\sqrt{\beta_0}\right)\right)^{\!2} \]</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>為 RF 模型設計的 SNR 取樣方式</h2>
+  <div class="body fill" style="gap:20px">
+    <div class="callout amber" style="font-size:36px;padding:18px 34px">\( t \) 在 \( [0,1] \) <b>中間</b>的時候，預測目標 \( \epsilon-x_0 \) 比較難。</div>
+    <div class="eq" style="font-size:46px">\[ w_t^{\pi}=\frac{t}{1-t}\,\pi(t) \]</div>
+    <canvas data-demo="timesteps" width="1696" height="296" role="img" aria-label="均勻抽 480 個 timestep，以及從 logit-normal 分佈抽 480 個，後者集中在中間"></canvas>
+    <div class="callout" style="font-size:36px;padding:18px 34px" data-step="1">所以多抽<em>中間的 timestep</em>，讓它們的權重高一點。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Logit-normal 取樣</h2>
+  <div class="body">
+    <div class="eq l">\[ \pi_{\ln}(t;m,s)=\frac{1}{s\sqrt{2\pi}}\,\frac{1}{t(1-t)}\,\exp\left(-\frac{\left(\operatorname{logit}(t)-m\right)^2}{2s^2}\right) \]</div>
+    <div class="cols" style="--n:3">
+      <div class="card"><h4>其中</h4><p class="big">\( \operatorname{logit}(t)=\log\dfrac{t}{1-t} \)</p></div>
+      <div class="card blue"><h4>\( m \)：位置</h4><p>把高峰移向資料（\( m \) 是負的）或雜訊（\( m \) 是正的）</p></div>
+      <div class="card green"><h4>\( s \)：尺度</h4><p>決定分佈有多寬</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>Logit-normal 長什麼樣子</h2>
+  <div class="body fill">
+    <div class="cols mid" style="gap:70px">
+      <figure style="--h:640px"><img src="img/logitnormal-m0.svg" alt="m = 0 的 logit-normal 密度，五種 s"><figcaption>\( m=0 \)</figcaption></figure>
+      <figure style="--h:640px"><img src="img/logitnormal-m1.svg" alt="m = 1 的 logit-normal 密度，五種 s"><figcaption>\( m=1 \)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>尾巴比較重的 mode sampling</h2>
+  <div class="body">
+    <p class="big">先抽 \( u\sim\mathcal U(0,1) \)，再令 \( t=f_{\mathrm{mode}}(u;s) \)：</p>
+    <div class="eq l">\[ f_{\mathrm{mode}}(u;s)=1-u-s\cdot\left(\cos^2\!\left(\frac{\pi}{2}u\right)-1+u\right) \]</div>
+    <div class="cols" style="--n:3">
+      <div data-step="1" class="card amber"><h4>\( s=0 \)</h4><p>\( f=1-u \)，均勻取樣</p></div>
+      <div data-step="2" class="card green"><h4>\( s&gt;0 \)</h4><p>中間抽得比較多</p></div>
+      <div data-step="3" class="card blue"><h4>\( s&lt;0 \)</h4><p>兩端抽得比較多</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>讓訓練的 timestep 有所偏重的兩種方法</h2>
+  <div class="body fill">
+    <div class="cols mid" style="gap:70px">
+      <figure style="--h:620px"><img src="img/mode.svg" alt="Mode sampling 的密度，四種 s"><figcaption><b>Mode</b>：在 \( t=0 \) 和 \( t=1 \) 還是有一些密度</figcaption></figure>
+      <figure style="--h:620px"><img src="img/lognorm.svg" alt="Logit-normal 的密度，四組參數"><figcaption><b>Logit-normal</b>：在兩端都是零</figcaption></figure>
+    </div>
+    <p class="src">密度由兩個公式算出，參數和 <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a> 的 Figure 11 相同</p>
+  </div>
+</section>
+
+<section class="slide tightcard">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>CosMap</h2>
+  <div class="body fill">
+    <p>在 RF 裡用 <em>cosine</em> schedule：找 \( f:u\mapsto f(u)=t,\ u\in[0,1] \)，讓 log-SNR 對得起來。</p>
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:50px">
+      <div class="stack compact">
+        <div class="card">\[ 2\log\frac{\cos(\frac{\pi}{2}u)}{\sin(\frac{\pi}{2}u)}=2\log\frac{1-f(u)}{f(u)} \]</div>
+        <div class="card blue"><h4>解出 \( f \)，其中 \( u\sim\mathcal U(u) \)</h4>\[ t=f(u)=1-\frac{1}{\tan(\frac{\pi}{2}u)+1} \]</div>
+        <div class="card green"><h4>得到的密度</h4>\[ \pi_{\mathrm{CosMap}}(t)=\left|\frac{d}{dt}f^{-1}(t)\right|=\frac{2}{\pi-2\pi t+2\pi t^2} \]</div>
+      </div>
+      <figure style="--h:560px"><img src="img/cosmap.svg" alt="CosMap 的密度，和均勻取樣比較"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>MM-DiT：整體架構</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 745" role="img" aria-label="SD3 模型的總覽圖">
+        <defs>
+          <marker id="a9" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+          <marker id="a9g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker>
+          <marker id="a9b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fae"/></marker>
+          <marker id="a9o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a85a00"/></marker>
+        </defs>
+        <g class="n"><rect x="960" y="150" width="452" height="590" rx="20"/></g>
+        <g class="r"><rect x="0" y="60" width="180" height="64" rx="12"/><text x="90" y="101.1">Timestep</text></g>
+        <path class="ln" d="M180 92H203" marker-end="url(#a9)"/>
+        <g class="g"><rect x="206" y="60" width="256" height="64" rx="12"/><text x="334" y="100.4" font-size="24">Sinusoidal Encoding</text></g>
+        <path class="ln" d="M460 92H487" marker-end="url(#a9)"/>
+        <g class="v"><rect x="490" y="60" width="100" height="64" rx="12"/><text x="540" y="101.1">MLP</text></g>
+        <path class="ln" d="M590 92H616" marker-end="url(#a9)"/>
+        <g class="op"><circle cx="640" cy="92" r="22"/><path d="M629 92H651M640 81V103"/></g>
+        <path class="ln" d="M662 92H714" marker-end="url(#a9)"/>
+        <g class="pk"><circle cx="740" cy="92" r="24"/><text x="740" y="101.8" font-size="28"><tspan font-style="italic">y</tspan></text></g>
+        <g class="r"><rect x="0" y="358" width="150" height="64" rx="12"/><text x="75" y="399.1">Caption</text></g>
+        <path class="ln" d="M150 390C185 390 165 285 212 285" marker-end="url(#a9)"/>
+        <path class="ln" d="M150 390H212" marker-end="url(#a9)"/>
+        <path class="ln" d="M150 390C185 390 165 495 212 495" marker-end="url(#a9)"/>
+        <g class="b"><rect x="215" y="253" width="190" height="64" rx="12"/><text x="310" y="294.1">CLIP-L/14</text></g>
+        <g class="g"><rect x="215" y="358" width="190" height="64" rx="12"/><text x="310" y="399.1">CLIP-G/14</text></g>
+        <g class="o"><rect x="215" y="463" width="190" height="64" rx="12"/><text x="310" y="504.1">T5 XXL</text></g>
+        <g class="b"><rect x="478" y="196" width="50" height="40"/></g>
+        <g class="gs"><rect x="528" y="196" width="72" height="40"/></g>
+        <text x="440" y="186.4" font-size="24" class="b7">Pooled</text>
+        <path class="ln cb" d="M405 275C435 275 435 216 475 216" marker-end="url(#a9b)"/>
+        <path class="ln cg" d="M405 370C500 370 420 262 562 262V239" marker-end="url(#a9g)"/>
+        <path class="ln" d="M600 216H619"/>
+        <g class="v"><rect x="620" y="186" width="90" height="60" rx="12"/><text x="665" y="224.8" font-size="25">MLP</text></g>
+        <path class="ln" d="M665 186V160H640V117" marker-end="url(#a9)"/>
+        <g class="n2"><rect x="468" y="306" width="110" height="180"/></g>
+        <g class="b"><rect x="468" y="306" width="110" height="34"/></g>
+        <g class="gs"><rect x="468" y="340" width="110" height="56"/></g>
+        <g class="o"><rect x="578" y="306" width="110" height="180"/></g>
+        <text x="596" y="294.4" font-size="24">77 + 77 tokens</text>
+        <path class="ln cb" d="M405 300C440 300 440 323 465 323" marker-end="url(#a9b)"/>
+        <path class="ln cg" d="M405 390C440 390 440 368 465 368" marker-end="url(#a9g)"/>
+        <path class="ln co2" d="M405 505H633V489" marker-end="url(#a9o)"/>
+        <text x="523" y="451.7" font-size="22" class="mt">補 0</text>
+        <path class="ln" d="M688 396H784" marker-end="url(#a9)"/>
+        <text x="734" y="379.7" font-size="22">4096</text>
+        <text x="734" y="429.7" font-size="22">channels</text>
+        <g class="v"><rect x="787" y="364" width="88" height="64" rx="12"/><text x="831" y="404.8" font-size="25">Linear</text></g>
+        <path class="ln" d="M875 396H893" marker-end="url(#a9)"/>
+        <g class="pk"><circle cx="920" cy="396" r="24"/><text x="920" y="405.8" font-size="28"><tspan font-style="italic">c</tspan></text></g>
+        <g class="r"><rect x="0" y="630" width="190" height="64" rx="12"/><text x="95" y="671.1">Noised Latent</text></g>
+        <path class="ln" d="M190 662H217" marker-end="url(#a9)"/>
+        <g class="g"><rect x="220" y="630" width="140" height="64" rx="12"/><text x="290" y="671.1">Patching</text></g>
+        <path class="ln" d="M360 662H387" marker-end="url(#a9)"/>
+        <g class="v"><rect x="390" y="630" width="110" height="64" rx="12"/><text x="445" y="671.1">Linear</text></g>
+        <path class="ln" d="M500 662H536" marker-end="url(#a9)"/>
+        <g class="op"><circle cx="560" cy="662" r="22"/><path d="M549 662H571M560 651V673"/></g>
+        <g class="v"><rect x="425" y="545" width="270" height="50" rx="12"/><text x="560" y="578.4" font-size="24">Positional Embedding</text></g>
+        <path class="ln" d="M560 595V637" marker-end="url(#a9)"/>
+        <path class="ln" d="M582 662H893" marker-end="url(#a9)"/>
+        <g class="pk"><circle cx="920" cy="662" r="24"/><text x="920" y="671.8" font-size="28"><tspan font-style="italic">x</tspan></text></g>
+        <path class="ln" d="M944 396H1340"/>
+        <path class="ln" d="M944 662H1660"/>
+        <path class="ln" d="M764 92H1472"/>
+        <path class="ln" d="M1044 92V197" marker-end="url(#a9)"/>
+        <g class="v"><rect x="1012" y="200" width="64" height="510" rx="12"/><text x="1044" y="464.8" font-size="28" transform="rotate(-90 1044 455)"><tspan font-style="italic">MM-DiT</tspan>-Block 1</text></g>
+        <path class="ln" d="M1148 92V197" marker-end="url(#a9)"/>
+        <g class="v"><rect x="1116" y="200" width="64" height="510" rx="12"/><text x="1148" y="464.8" font-size="28" transform="rotate(-90 1148 455)"><tspan font-style="italic">MM-DiT</tspan>-Block 2</text></g>
+        <path class="ln" d="M1348 92V197" marker-end="url(#a9)"/>
+        <g class="v"><rect x="1316" y="200" width="64" height="510" rx="12"/><text x="1348" y="464.8" font-size="28" transform="rotate(-90 1348 455)"><tspan font-style="italic">MM-DiT</tspan>-Block <tspan font-style="italic">d</tspan></text></g>
+        <g class="n2w"><rect x="1220" y="376" width="56" height="40"/><rect x="1220" y="642" width="56" height="40"/></g>
+        <text x="1248" y="408.6" font-size="36">…</text>
+        <text x="1248" y="674.6" font-size="36">…</text>
+        <path class="ln" d="M1472 92V557" marker-end="url(#a9)"/>
+        <g class="v"><rect x="1444" y="560" width="56" height="180" rx="12"/><text x="1472" y="658.8" font-size="25" transform="rotate(-90 1472 650)">Modulation</text></g>
+        <g class="v"><rect x="1510" y="560" width="50" height="180" rx="12"/><text x="1535" y="658.8" font-size="25" transform="rotate(-90 1535 650)">Linear</text></g>
+        <g class="g"><rect x="1570" y="560" width="50" height="180" rx="12"/><text x="1595" y="658.8" font-size="25" transform="rotate(-90 1595 650)">Unpatching</text></g>
+        <g class="r"><rect x="1642" y="560" width="54" height="180" rx="12"/><text x="1669" y="658.8" font-size="25" transform="rotate(-90 1669 650)">Output</text></g>
+        <path class="ln" d="M1620 662H1639" marker-end="url(#a9)"/>
+        <text x="1090" y="74.4" font-size="24" class="mt">timestep + pooled text</text>
+      </svg>
+    </figure>
+    <p class="src">重畫自 <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a> 的 Figure 2(a)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Stable Diffusion 3</p>
+  <h2>一個 MM-DiT block：兩條 stream，共用 attention</h2>
+  <div class="body fill">
+    <figure style="--h:760px">
+      <svg class="d" viewBox="0 0 1696 700" role="img" aria-label="一個 MM-DiT block">
+        <defs>
+          <marker id="a10" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#142b28"/></marker>
+          <marker id="a10g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087d66"/></marker>
+        </defs>
+        <g transform="translate(0 -30)">
+          <path class="ln" d="M30 356V56H72" marker-end="url(#a10)"/>
+          <g class="g"><rect x="75" y="32" width="90" height="48" rx="12"/><text x="120" y="64" font-size="23">SiLU</text></g>
+          <path class="ln" d="M165 56H187" marker-end="url(#a10)"/>
+          <g class="v"><rect x="190" y="32" width="100" height="48" rx="12"/><text x="240" y="64" font-size="23">Linear</text></g>
+          <path class="ln" d="M290 56H1602"/>
+          <path class="ln cs" d="M90 210V124H1144V187" marker-end="url(#a10g)"/>
+          <path class="ln cs" d="M1174 210V124H1658V187" marker-end="url(#a10g)"/>
+          <path class="ln" d="M112 210H137" marker-end="url(#a10)"/>
+          <g class="g"><rect x="140" y="176" width="134" height="68" rx="12"/><text x="207" y="218.4" font-size="24">Layernorm</text></g>
+          <path class="ln" d="M274 210H292" marker-end="url(#a10)"/>
+          <g class="g"><rect x="295" y="176" width="180" height="68" rx="12"/><text x="385" y="204.4" font-size="23.5">Mod</text><text x="385" y="232.1" font-size="23.5"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">c</tspan><tspan dy="-6">&#8203;</tspan> · • + <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="ln" d="M475 210H491" marker-end="url(#a10)"/>
+          <g class="v"><rect x="494" y="132" width="84" height="156" rx="12"/><text x="536" y="218.4" font-size="24">Linear</text></g>
+          <path class="halo" d="M340 93V165"/>
+          <path class="ln" d="M340 56V173" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="340" cy="93" r="21"/><text x="340" y="101.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="halo" d="M430 93V165"/>
+          <path class="ln" d="M430 56V173" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="430" cy="93" r="21"/><text x="430" y="101.8" font-size="25"><tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="halo" d="M1086 93V179"/>
+          <path class="ln" d="M1086 56V187" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1086" cy="93" r="21"/><text x="1086" y="101.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="halo" d="M1370 93V165"/>
+          <path class="ln" d="M1370 56V173" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1370" cy="93" r="21"/><text x="1370" y="101.8" font-size="25"><tspan font-style="italic">δ</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="halo" d="M1452 93V165"/>
+          <path class="ln" d="M1452 56V173" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1452" cy="93" r="21"/><text x="1452" y="101.8" font-size="25"><tspan font-style="italic">ε</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="halo" d="M1602 93V179"/>
+          <path class="ln" d="M1602 56V187" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1602" cy="93" r="21"/><text x="1602" y="101.8" font-size="25"><tspan font-style="italic">ζ</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="ln" d="M578 156H605" marker-end="url(#a10)"/>
+          <g class="v"><rect x="608" y="134" width="134" height="44" rx="12" stroke-dasharray="9 7"/><text x="675" y="163.7" font-size="22">RMS-Norm</text></g>
+          <path class="ln" d="M578 210H605" marker-end="url(#a10)"/>
+          <g class="v"><rect x="608" y="188" width="134" height="44" rx="12" stroke-dasharray="9 7"/><text x="675" y="217.7" font-size="22">RMS-Norm</text></g>
+          <g class="v"><rect x="972" y="176" width="86" height="68" rx="12"/><text x="1015" y="218.4" font-size="24">Linear</text></g>
+          <path class="ln" d="M1058 210H1066"/>
+          <g class="op"><circle cx="1086" cy="210" r="20"/><circle class="dot" cx="1086" cy="210" r="5"/></g>
+          <path class="ln" d="M1106 210H1121" marker-end="url(#a10)"/>
+          <g class="op"><circle cx="1144" cy="210" r="20"/><path d="M1134 210H1154M1144 200V220"/></g>
+          <path class="ln" d="M1164 210H1189" marker-end="url(#a10)"/>
+          <g class="g"><rect x="1192" y="176" width="130" height="68" rx="12"/><text x="1257" y="218.1" font-size="23">Layernorm</text></g>
+          <path class="ln" d="M1322 210H1332"/>
+          <g class="g"><rect x="1332" y="176" width="164" height="68" rx="12"/><text x="1414" y="204.4" font-size="23.5">Mod</text><text x="1414" y="232.1" font-size="23.5"><tspan font-style="italic">δ</tspan><tspan dy="6" font-size="85%">c</tspan><tspan dy="-6">&#8203;</tspan> · • + <tspan font-style="italic">ε</tspan><tspan dy="6" font-size="85%">c</tspan></text></g>
+          <path class="ln" d="M1496 210H1506"/>
+          <g class="v"><rect x="1506" y="176" width="66" height="68" rx="12"/><text x="1539" y="218.1" font-size="23">MLP</text></g>
+          <path class="ln" d="M1572 210H1582"/>
+          <g class="op"><circle cx="1602" cy="210" r="20"/><circle class="dot" cx="1602" cy="210" r="5"/></g>
+          <path class="ln" d="M1622 210H1635" marker-end="url(#a10)"/>
+          <g class="op"><circle cx="1658" cy="210" r="20"/><path d="M1648 210H1668M1658 200V220"/></g>
+          <path class="ln" d="M1678 210H1696" marker-end="url(#a10)"/>
+          <path class="ln" d="M30 404V704H72" marker-end="url(#a10)"/>
+          <g class="g"><rect x="75" y="680" width="90" height="48" rx="12"/><text x="120" y="712" font-size="23">SiLU</text></g>
+          <path class="ln" d="M165 704H187" marker-end="url(#a10)"/>
+          <g class="v"><rect x="190" y="680" width="100" height="48" rx="12"/><text x="240" y="712" font-size="23">Linear</text></g>
+          <path class="ln" d="M290 704H1602"/>
+          <path class="ln cs" d="M90 550V636H1144V573" marker-end="url(#a10g)"/>
+          <path class="ln cs" d="M1174 550V636H1658V573" marker-end="url(#a10g)"/>
+          <path class="ln" d="M112 550H137" marker-end="url(#a10)"/>
+          <g class="g"><rect x="140" y="516" width="134" height="68" rx="12"/><text x="207" y="558.4" font-size="24">Layernorm</text></g>
+          <path class="ln" d="M274 550H292" marker-end="url(#a10)"/>
+          <g class="g"><rect x="295" y="516" width="180" height="68" rx="12"/><text x="385" y="544.4" font-size="23.5">Mod</text><text x="385" y="572.1" font-size="23.5"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">x</tspan><tspan dy="-6">&#8203;</tspan> · • + <tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="ln" d="M475 550H491" marker-end="url(#a10)"/>
+          <g class="v"><rect x="494" y="472" width="84" height="156" rx="12"/><text x="536" y="558.4" font-size="24">Linear</text></g>
+          <path class="halo" d="M340 667V595"/>
+          <path class="ln" d="M340 704V587" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="340" cy="667" r="21"/><text x="340" y="675.8" font-size="25"><tspan font-style="italic">α</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="halo" d="M430 667V595"/>
+          <path class="ln" d="M430 704V587" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="430" cy="667" r="21"/><text x="430" y="675.8" font-size="25"><tspan font-style="italic">β</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="halo" d="M1086 667V581"/>
+          <path class="ln" d="M1086 704V573" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1086" cy="667" r="21"/><text x="1086" y="675.8" font-size="25"><tspan font-style="italic">γ</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="halo" d="M1370 667V595"/>
+          <path class="ln" d="M1370 704V587" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1370" cy="667" r="21"/><text x="1370" y="675.8" font-size="25"><tspan font-style="italic">δ</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="halo" d="M1452 667V595"/>
+          <path class="ln" d="M1452 704V587" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1452" cy="667" r="21"/><text x="1452" y="675.8" font-size="25"><tspan font-style="italic">ε</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="halo" d="M1602 667V581"/>
+          <path class="ln" d="M1602 704V573" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="1602" cy="667" r="21"/><text x="1602" y="675.8" font-size="25"><tspan font-style="italic">ζ</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="ln" d="M578 604H605" marker-end="url(#a10)"/>
+          <g class="v"><rect x="608" y="582" width="134" height="44" rx="12" stroke-dasharray="9 7"/><text x="675" y="611.7" font-size="22">RMS-Norm</text></g>
+          <path class="ln" d="M578 550H605" marker-end="url(#a10)"/>
+          <g class="v"><rect x="608" y="528" width="134" height="44" rx="12" stroke-dasharray="9 7"/><text x="675" y="557.7" font-size="22">RMS-Norm</text></g>
+          <g class="v"><rect x="972" y="516" width="86" height="68" rx="12"/><text x="1015" y="558.4" font-size="24">Linear</text></g>
+          <path class="ln" d="M1058 550H1066"/>
+          <g class="op"><circle cx="1086" cy="550" r="20"/><circle class="dot" cx="1086" cy="550" r="5"/></g>
+          <path class="ln" d="M1106 550H1121" marker-end="url(#a10)"/>
+          <g class="op"><circle cx="1144" cy="550" r="20"/><path d="M1134 550H1154M1144 540V560"/></g>
+          <path class="ln" d="M1164 550H1189" marker-end="url(#a10)"/>
+          <g class="g"><rect x="1192" y="516" width="130" height="68" rx="12"/><text x="1257" y="558" font-size="23">Layernorm</text></g>
+          <path class="ln" d="M1322 550H1332"/>
+          <g class="g"><rect x="1332" y="516" width="164" height="68" rx="12"/><text x="1414" y="544.4" font-size="23.5">Mod</text><text x="1414" y="572.1" font-size="23.5"><tspan font-style="italic">δ</tspan><tspan dy="6" font-size="85%">x</tspan><tspan dy="-6">&#8203;</tspan> · • + <tspan font-style="italic">ε</tspan><tspan dy="6" font-size="85%">x</tspan></text></g>
+          <path class="ln" d="M1496 550H1506"/>
+          <g class="v"><rect x="1506" y="516" width="66" height="68" rx="12"/><text x="1539" y="558" font-size="23">MLP</text></g>
+          <path class="ln" d="M1572 550H1582"/>
+          <g class="op"><circle cx="1602" cy="550" r="20"/><circle class="dot" cx="1602" cy="550" r="5"/></g>
+          <path class="ln" d="M1622 550H1635" marker-end="url(#a10)"/>
+          <g class="op"><circle cx="1658" cy="550" r="20"/><path d="M1648 550H1668M1658 540V560"/></g>
+          <path class="ln" d="M1678 550H1696" marker-end="url(#a10)"/>
+          <path class="ln" d="M742 156H862V303" marker-end="url(#a10)"/>
+          <path class="halo" d="M742 604H862V347"/><path class="ln" d="M742 604H862V347" marker-end="url(#a10)"/>
+          <path class="halo" d="M742 210H818V359"/><path class="ln" d="M742 210H818V359" marker-end="url(#a10)"/>
+          <path class="halo" d="M742 550H818V403"/><path class="ln" d="M742 550H818V403" marker-end="url(#a10)"/>
+          <path class="halo" d="M578 264H774V415"/><path class="ln" d="M578 264H774V415" marker-end="url(#a10)"/>
+          <path class="halo" d="M578 496H774V459"/><path class="ln" d="M578 496H774V459" marker-end="url(#a10)"/>
+          <path class="halo" d="M882 325H905"/><path class="ln" d="M882 325H905" marker-end="url(#a10)"/>
+          <path class="halo" d="M838 381H905"/><path class="ln" d="M838 381H905" marker-end="url(#a10)"/>
+          <path class="halo" d="M794 437H905"/><path class="ln" d="M794 437H905" marker-end="url(#a10)"/>
+          <g class="op"><circle cx="862" cy="325" r="20"/><circle cx="862" cy="325" r="7"/></g>
+          <g class="op"><circle cx="818" cy="381" r="20"/><circle cx="818" cy="381" r="7"/></g>
+          <g class="op"><circle cx="774" cy="437" r="20"/><circle cx="774" cy="437" r="7"/></g>
+          <g class="g"><rect x="908" y="270" width="84" height="222" rx="12"/></g>
+          <text x="926" y="334.1" class="b7"><tspan font-style="italic">Q</tspan></text>
+          <text x="926" y="390.1" class="b7"><tspan font-style="italic">K</tspan></text>
+          <text x="926" y="446.1" class="b7"><tspan font-style="italic">V</tspan></text>
+          <text x="966" y="390.1" class="b7" transform="rotate(-90 966 381)">Attention</text>
+          <path class="ln" d="M992 381H1015V247" marker-end="url(#a10)"/>
+          <path class="ln" d="M1015 381V513" marker-end="url(#a10)"/>
+          <g class="pk"><circle cx="30" cy="380" r="24"/><text x="30" y="389.8" font-size="28"><tspan font-style="italic">y</tspan></text></g>
+          <g class="pk"><circle cx="90" cy="210" r="24"/><text x="90" y="219.8" font-size="28"><tspan font-style="italic">c</tspan></text></g>
+          <g class="pk"><circle cx="90" cy="550" r="24"/><text x="90" y="559.8" font-size="28"><tspan font-style="italic">x</tspan></text></g>
+          <text x="150" y="338.4" font-size="24" class="st"><tspan font-style="italic">c</tspan>：文字 token</text>
+          <text x="150" y="388.4" font-size="24" class="st"><tspan font-style="italic">x</tspan>：圖片 token</text>
+          <text x="150" y="438.4" font-size="24" class="st"><tspan font-style="italic">y</tspan>：timestep 和 pooled text</text>
+        </g>
+      </svg>
+    </figure>
+    <p class="src">雙圈：concatenation。RMS-Norm 可有可無。綠色：residual connection。依 <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a> 的 Figure 2(b) 重畫</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">第 7 部分</p>
+  <h1>實驗</h1>
+  <div class="rule"></div>
+  <p class="sub">哪一種公式效果最好？還有什麼能讓模型更好？</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#c6dcf3" d="M40 420H226V604H40Z"/><path class="k" fill="#bfe0d3" d="M226 340H414V604H226Z"/><path class="k" fill="#ffe9bd" d="M414 470H600V604H414Z"/>
+    <g font-size="80" font-weight="800" text-anchor="middle" fill="#142b28"><text x="133" y="540">2</text><text x="320" y="500">1</text><text x="507" y="564">3</text></g>
+    <path class="k" fill="#edf4fc" d="M77.0 397V303.0C77.0 234 189.0 234 189.0 303.0V397Q189.0 417 169.0 417H97.0Q77.0 417 77.0 397Z"/><circle class="eye" cx="113" cy="318" r="8"/><circle class="eye" cx="153" cy="318" r="8"/><path class="k f h" d="M119 338Q133 352 147 338"/>
+    <path class="k" fill="#fdf0f1" d="M451.0 447V373.0C451.0 304 563.0 304 563.0 373.0V447Q563.0 467 543.0 467H471.0Q451.0 467 451.0 447Z"/><circle class="eye" cx="487" cy="388" r="8"/><circle class="eye" cx="527" cy="388" r="8"/><path class="k f h" d="M493 416Q507 406 521 416"/>
+    <path class="k f" stroke-width="9" d="M264 250C236 226 226 190 232 158M376 250C404 226 414 190 408 158"/><path class="k" fill="#ffd76a" d="M256.0 317V211.0C256.0 132 384.0 132 384.0 211.0V317Q384.0 337 364.0 337H276.0Q256.0 337 256.0 317Z"/><circle class="eye" cx="297" cy="222" r="9"/><circle class="eye" cx="343" cy="222" r="9"/><path class="k f h" d="M306 242Q320 256 334 242"/>
+    <g class="a-bob"><path class="k" fill="#d98200" d="M262 50H378V84C378 122 350 138 320 138C290 138 262 122 262 84Z"/><path class="k f" d="M262 64H236C234 98 250 108 270 110M378 64H404C406 98 390 108 370 110"/><path d="M288 66V92" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path class="k" fill="#d98200" d="M308 138H332V158H308Z"/><path class="k" fill="#a85a00" d="M284 158H356V176H284Z"/></g><circle class="k" cx="234" cy="150" r="14" fill="#ffd76a"/><circle class="k" cx="406" cy="150" r="14" fill="#ffd76a"/>
+    <g class="a-stagger"><rect x="70" y="150" width="18" height="18" rx="4" fill="#b3364a" transform="rotate(20 79 159)"/><rect x="170" y="70" width="18" height="18" rx="4" fill="#1d5fae" transform="rotate(-18 179 79)"/><rect x="470" y="80" width="18" height="18" rx="4" fill="#2f9d80" transform="rotate(30 479 89)"/><rect x="560" y="180" width="18" height="18" rx="4" fill="#6a45b0" transform="rotate(12 569 189)"/><rect x="120" y="210" width="16" height="16" rx="8" fill="#ffd76a"/><rect x="530" y="250" width="16" height="16" rx="8" fill="#d98200"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>改進 rectified flow</h2>
+  <div class="body">
+    <div class="cols mid" style="--n:2">
+      <div class="card green center"><div class="num" style="font-size:190px">61</div><h3>種不同的公式</h3><p class="muted">每一種都在兩個資料集上訓練</p></div>
+      <div class="card blue center"><div class="num blue" style="font-size:190px">2</div><h3>個資料集</h3><p class="muted">ImageNet 和 CC12M</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>這 61 種公式</h2>
+  <div class="body fill">
+    <table class="tight" style="font-size:27px">
+      <tr><th style="width:27%">Loss</th><th style="width:22%">名稱</th><th>設定</th></tr>
+      <tr><td>\( \epsilon \)- 和 \( \mathbf v \)-prediction</td><td><code>eps/linear</code> <code>v/linear</code> <code>eps/cos</code> <code>v/cos</code></td><td>linear 和 cosine schedule</td></tr>
+      <tr class="hl"><td>RF，用 \( \pi_{\mathrm{mode}}(t;s) \)</td><td><code>rf/mode(s)</code></td><td>\( s \) 在 −1 到 1.75 之間均勻選 7 個值，再加上 \( s=1.0 \) 和 \( s=0 \)（均勻取樣，<code>rf/mode</code>）</td></tr>
+      <tr class="hl"><td>RF，用 \( \pi_{\ln}(t;m,s) \)</td><td><code>rf/lognorm(m, s)</code></td><td>\( (m,s) \) 在網格上選 30 組，\( m \) 在 −1 到 1 之間均勻，\( s \) 在 0.2 到 2.2 之間均勻</td></tr>
+      <tr class="hl"><td>RF，用 \( \pi_{\mathrm{CosMap}}(t) \)</td><td><code>rf/cosmap</code></td><td></td></tr>
+      <tr><td>EDM</td><td><code>edm(P_m, P_s)</code></td><td>15 組，\( P_m \) 在 −1.2 到 1.2 之間均勻，\( P_s \) 在 0.6 到 1.8 之間均勻。\( (-1.2, 1.2) \) 是 Karras et al., 2022 用的參數</td></tr>
+      <tr><td>EDM，配合別的 schedule</td><td><code>edm/rf</code> <code>edm/cos</code></td><td>log-SNR 的權重和 <code>rf</code>、<code>v/cos</code> 一致</td></tr>
+    </table>
+    <p class="small">每次訓練都用 EMA 權重算 validation loss，挑最低的那個 step。再用 6 種 sampler 設定，分別在有、沒有 EMA 權重的情況下計算 CLIP score 和 FID。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>這些變形怎麼排名</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.05fr 1fr;gap:50px">
+      <div class="stack">
+        <p>Sampler 設定、EMA 權重、資料集共有 <b>24 種組合</b>，各用一次 <em>non-dominated sorting 演算法</em>，把所有公式排出名次：</p>
+        <ol style="font-size:34px">
+          <li>依 CLIP 和 FID 分數，找出 <b>Pareto optimal</b> 的變形。</li>
+          <li>這一輪是第幾輪，它們就是第幾名。</li>
+          <li>把它們拿掉，剩下的繼續做，直到全部排完。</li>
+        </ol>
+        <div class="callout" style="font-size:34px">最後，把 24 種設定下的名次平均。</div>
+      </div>
+      <figure>
+        <canvas data-demo="pareto" width="800" height="520" role="img" aria-label="一層一層的 Pareto front"></canvas>
+        <figcaption>示意圖：每一輪剝掉一層 Pareto front</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>排名：rf/lognorm(0.00, 1.00) 第一</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.9fr 1fr;gap:60px">
+      <table class="rank">
+        <tr><th>變形</th><th class="r">全部</th><th></th><th class="r">5 步</th><th class="r">50 步</th></tr>
+        <tr class="hl"><td><b>rf/lognorm(0.00, 1.00)</b></td><td class="r">1.54</td><td class="hbc"><span class="hb" style="width:10%"></span></td><td class="r">1.25</td><td class="r">1.50</td></tr>
+        <tr><td><b>rf/lognorm(1.00, 0.60)</b></td><td class="r">2.08</td><td class="hbc"><span class="hb" style="width:13%"></span></td><td class="r">3.50</td><td class="r">2.00</td></tr>
+        <tr><td><b>rf/lognorm(0.50, 0.60)</b></td><td class="r">2.71</td><td class="hbc"><span class="hb" style="width:17%"></span></td><td class="r">8.50</td><td class="r">1.00</td></tr>
+        <tr><td><b>rf/mode(1.29)</b></td><td class="r">2.75</td><td class="hbc"><span class="hb" style="width:17%"></span></td><td class="r">3.25</td><td class="r">3.00</td></tr>
+        <tr><td><b>rf/lognorm(0.50, 1.00)</b></td><td class="r">2.83</td><td class="hbc"><span class="hb" style="width:18%"></span></td><td class="r">1.50</td><td class="r">2.50</td></tr>
+        <tr><td><b>eps/linear</b></td><td class="r">2.88</td><td class="hbc"><span class="hb" style="width:18%"></span></td><td class="r">4.25</td><td class="r">2.75</td></tr>
+        <tr><td><b>rf/mode(1.75)</b></td><td class="r">3.33</td><td class="hbc"><span class="hb" style="width:21%"></span></td><td class="r">2.75</td><td class="r">2.75</td></tr>
+        <tr><td><b>rf/cosmap</b></td><td class="r">4.13</td><td class="hbc"><span class="hb" style="width:26%"></span></td><td class="r">3.75</td><td class="r">4.00</td></tr>
+        <tr><td><b>edm(0.00, 0.60)</b></td><td class="r">5.63</td><td class="hbc"><span class="hb" style="width:35%"></span></td><td class="r">13.25</td><td class="r">3.25</td></tr>
+        <tr><td><b>rf</b></td><td class="r">5.67</td><td class="hbc"><span class="hb" style="width:35%"></span></td><td class="r">6.50</td><td class="r">5.75</td></tr>
+        <tr><td><b>v/linear</b></td><td class="r">6.83</td><td class="hbc"><span class="hb" style="width:43%"></span></td><td class="r">5.75</td><td class="r">7.75</td></tr>
+        <tr><td><b>edm(0.60, 1.20)</b></td><td class="r">9.00</td><td class="hbc"><span class="hb" style="width:56%"></span></td><td class="r">13.00</td><td class="r">9.00</td></tr>
+        <tr><td><b>v/cos</b></td><td class="r">9.17</td><td class="hbc"><span class="hb" style="width:57%"></span></td><td class="r">12.25</td><td class="r">8.75</td></tr>
+        <tr><td><b>edm/cos</b></td><td class="r">11.04</td><td class="hbc"><span class="hb" style="width:69%"></span></td><td class="r">14.25</td><td class="r">11.25</td></tr>
+        <tr><td><b>edm/rf</b></td><td class="r">13.04</td><td class="hbc"><span class="hb" style="width:82%"></span></td><td class="r">15.25</td><td class="r">13.25</td></tr>
+        <tr><td><b>edm(-1.20, 1.20)</b></td><td class="r">15.58</td><td class="hbc"><span class="hb" style="width:97%"></span></td><td class="r">20.25</td><td class="r">15.00</td></tr>
+      </table>
+      <div class="stack">
+        <div class="card green"><h4>整體最好</h4><p>\( m=0 \)、\( s=1 \) 的 logit-normal，5 步的時候也最好。</p></div>
+        <div class="card"><h4>單純的 rf</h4><p>均勻抽 timestep，名次輸給 <code>eps/linear</code>。可見取樣方式很重要。</p></div>
+        <p class="src">所有設定、5 步、50 步各自的平均名次，越低越好。<br><a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>兩個資料集上的 CLIP 和 FID</h2>
+  <div class="body fill" style="gap:12px">
+    <table style="font-size:28px" class="tight met">
+      <tr class="g"><th></th><th colspan="2" class="center">ImageNet</th><th colspan="2" class="center">CC12M</th></tr>
+      <tr><th>變形</th><th class="r">CLIP ↑</th><th class="r">FID ↓</th><th class="r">CLIP ↑</th><th class="r">FID ↓</th></tr>
+      <tr><td><b>rf</b></td><td class="r">0.247</td><td class="r">49.70</td><td class="r">0.217</td><td class="r">94.90</td></tr>
+      <tr><td><b>edm(-1.20, 1.20)</b></td><td class="r">0.236</td><td class="r">63.12</td><td class="r">0.200</td><td class="r">116.60</td></tr>
+      <tr><td><b>eps/linear</b></td><td class="r">0.245</td><td class="r">48.42</td><td class="r">0.222</td><td class="r"><span class="m3">90.34</span></td></tr>
+      <tr><td><b>v/cos</b></td><td class="r">0.244</td><td class="r">50.74</td><td class="r">0.209</td><td class="r">97.87</td></tr>
+      <tr><td><b>v/linear</b></td><td class="r">0.246</td><td class="r">51.68</td><td class="r">0.217</td><td class="r">100.76</td></tr>
+      <tr><td><b>rf/lognorm(0.50, 0.60)</b></td><td class="r"><span class="m1">0.256</span></td><td class="r">80.41</td><td class="r"><span class="m2">0.233</span></td><td class="r">120.84</td></tr>
+      <tr><td><b>rf/mode(1.75)</b></td><td class="r"><span class="m3">0.253</span></td><td class="r"><span class="m1">44.39</span></td><td class="r">0.218</td><td class="r">94.06</td></tr>
+      <tr><td><b>rf/lognorm(1.00, 0.60)</b></td><td class="r"><span class="m2">0.254</span></td><td class="r">114.26</td><td class="r"><span class="m1">0.234</span></td><td class="r">147.69</td></tr>
+      <tr><td><b>rf/lognorm(-0.50, 1.00)</b></td><td class="r">0.248</td><td class="r"><span class="m2">45.64</span></td><td class="r">0.219</td><td class="r"><span class="m1">89.70</span></td></tr>
+      <tr class="hl"><td><b>rf/lognorm(0.00, 1.00)</b></td><td class="r">0.250</td><td class="r"><span class="m3">45.78</span></td><td class="r"><span class="m3">0.224</span></td><td class="r"><span class="m2">89.91</span></td></tr>
+    </table>
+    <p class="small row" style="gap:16px"><span class="m1">第一</span><span class="m2">第二</span><span class="m3">第三</span> <code>rf/lognorm(0.00, 1.00)</code> 在四欄裡有三欄進前三名。</p>
+    <p class="src">取樣 25 步。<a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>Rectified flow 取樣很有效率</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;gap:50px">
+      <figure style="--h:720px"><img src="img/sampling-steps.svg" alt="六種公式的 FID 對取樣步數"></figure>
+      <div class="stack">
+        <div class="card green"><h4>步數少</h4><p>取樣步數少的時候，rectified flow 比其他公式好。</p></div>
+        <div class="card blue"><h4>25 步以上</h4><p>只有 <code>rf/lognorm(0.00, 1.00)</code> 還能和 <code>eps/linear</code> 比。</p></div>
+        <p class="src">25 步的數字來自上一頁的表，其他從 <a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a> 的 Figure 3 讀出</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>改進 autoencoder</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.4fr 1fr;gap:64px">
+      <table style="font-size:36px">
+        <tr><th>指標</th><th class="r">4 chn</th><th class="r">8 chn</th><th class="r">16 chn</th></tr>
+        <tr><td>FID（↓）</td><td class="r">2.41</td><td class="r">1.56</td><td class="r"><b>1.06</b></td></tr>
+        <tr><td>Perceptual Similarity（↓）</td><td class="r">0.85</td><td class="r">0.68</td><td class="r"><b>0.45</b></td></tr>
+        <tr><td>SSIM（↑）</td><td class="r">0.75</td><td class="r">0.79</td><td class="r"><b>0.86</b></td></tr>
+        <tr><td>PSNR（↑）</td><td class="r">25.12</td><td class="r">26.40</td><td class="r"><b>28.62</b></td></tr>
+      </table>
+      <div class="card green center"><h4>和 Dai et al.（2023）類似，選擇</h4><p class="num" style="font-size:110px">\( d=16 \)</p></div>
+    </div>
+    <p class="src">不同 channel 數的重建表現。所有模型的 downsampling 倍率都是 \( f=8 \)。<a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>改進 caption：混入合成的 caption</h2>
+  <div class="body fill">
+    <table style="font-size:32px" class="gen">
+      <tr><th>GenEval 成功率 [%]</th><th class="r"><span class="key gy"></span>原始 caption</th><th class="r"><span class="key"></span>50/50 混合</th><th style="width:38%"></th></tr>
+      <tr><td><b>顏色歸屬</b></td><td class="r">11.75</td><td class="r">24.75</td><td class="hbc"><span class="hb gy" style="width:12%"></span><span class="hb" style="width:25%"></span></td></tr>
+      <tr><td><b>顏色</b></td><td class="r">71.54</td><td class="r">68.09</td><td class="hbc"><span class="hb gy" style="width:72%"></span><span class="hb" style="width:68%"></span></td></tr>
+      <tr><td><b>位置</b></td><td class="r">6.50</td><td class="r">18.00</td><td class="hbc"><span class="hb gy" style="width:6%"></span><span class="hb" style="width:18%"></span></td></tr>
+      <tr><td><b>計數</b></td><td class="r">33.44</td><td class="r">41.56</td><td class="hbc"><span class="hb gy" style="width:33%"></span><span class="hb" style="width:42%"></span></td></tr>
+      <tr><td><b>單一物體</b></td><td class="r">95.00</td><td class="r">93.75</td><td class="hbc"><span class="hb gy" style="width:95%"></span><span class="hb" style="width:94%"></span></td></tr>
+      <tr><td><b>兩個物體</b></td><td class="r">41.41</td><td class="r">52.53</td><td class="hbc"><span class="hb gy" style="width:41%"></span><span class="hb" style="width:53%"></span></td></tr>
+      <tr class="hl"><td><b>總分</b></td><td class="r">43.27</td><td class="r">49.78</td><td class="hbc"><span class="hb gy" style="width:43%"></span><span class="hb" style="width:50%"></span></td></tr>
+    </table>
+    <p class="small">合成 caption（用 CogVLM 生成，Wang et al., 2023）和原始 caption 各一半，text-to-image 的表現更好。</p>
+    <p class="src">用 GenEval benchmark（Ghosh et al., 2023）評估。<a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>改進 text-to-image backbone：T5 的影響</h2>
+  <div class="body fill">
+    <div style="display:grid;grid-template-columns:330px 640px 640px;gap:14px 28px;align-items:center">
+      <span></span><b class="center">全部的 text encoder</b><b class="center">沒有 T5（Raffel et al., 2019）</b>
+      <p style="font-size:22px;line-height:1.28">A burger patty, with the bottom bun and lettuce and tomatoes. "COFFEE" written on it in mustard</p><img src="img/t5-with-1.webp" alt="用全部 text encoder 的三張圖" style="width:640px;height:200px"><img src="img/t5-without-1.webp" alt="沒有 T5 的三張圖" style="width:640px;height:200px">
+      <p style="font-size:22px;line-height:1.28">A monkey holding a sign reading "Scaling transformer models is awesome!"</p><img src="img/t5-with-2.webp" alt="用全部 text encoder 的三張圖" style="width:640px;height:200px"><img src="img/t5-without-2.webp" alt="沒有 T5 的三張圖" style="width:640px;height:200px">
+      <p style="font-size:22px;line-height:1.28">A mischievous ferret with a playful grin squeezes itself into a large glass jar, surrounded by colorful candy. The jar sits on a wooden table in a cozy kitchen, and warm sunlight filters through a nearby window</p><img src="img/t5-with-3.webp" alt="用全部 text encoder 的三張圖" style="width:640px;height:200px"><img src="img/t5-without-3.webp" alt="沒有 T5 的三張圖" style="width:640px;height:200px">
+    </div>
+    <p class="src"><a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a> 的 Figure 9</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>改進 text-to-image backbone：什麼時候需要 T5</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green"><p class="big"><b>Prompt 複雜</b>的時候 T5 很重要，例如細節很多，或要寫出比較長的文字（第 2、3 列）。</p></div>
+      <div class="card"><p class="big">大部分的 prompt，<b>inference 時</b>拿掉 T5，表現還是不錯。</p></div>
+    </div>
+    <p class="src"><a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>其他改進</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card amber"><h3>資料前處理</h3>
+        <ul class="big">
+          <li>預訓練階段的風險控管</li>
+          <li>預先算好圖片和文字的 embedding</li>
+        </ul></div>
+      <div class="card green"><h3>高解析度訓練</h3>
+        <ul class="big">
+          <li>QK-Normalization</li>
+          <li>不同長寬比的 positional encoding</li>
+          <li>依解析度平移 timestep schedule</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">實驗</p>
+  <h2>Stable Diffusion 3 生成的圖</h2>
+  <div class="body fill">
+    <div class="sheet" style="--n:2;--t:430px;--c:840px;--h:246px">
+      <figure><img src="img/sd3-cheese-crab.webp" alt="A crab made of cheese on a plate"><figcaption>A crab made of cheese on a plate</figcaption></figure>
+      <figure><img src="img/sd3-cherry-machine.webp" alt="Dystopia of thousand of workers picking cherries and feeding them into a machine that runs on steam and is as large as a skyscraper. Written on the side of the machine: &quot;SD3 Paper&quot;"><figcaption>Dystopia of thousand of workers picking cherries and feeding them into a machine that runs on steam and is as large as a skyscraper. Written on the side of the machine: "SD3 Paper"</figcaption></figure>
+      <figure><img src="img/sd3-glass-pig.webp" alt="translucent pig, inside is a smaller pig."><figcaption>translucent pig, inside is a smaller pig.</figcaption></figure>
+      <figure><img src="img/sd3-burger-sofa.webp" alt="Film still of a long-legged cute big-eye anthropomorphic cheeseburger wearing sneakers relaxing on the couch in a sparsely decorated living room."><figcaption>Film still of a long-legged cute big-eye anthropomorphic cheeseburger wearing sneakers relaxing on the couch in a sparsely decorated living room.</figcaption></figure>
+    </div>
+    <p class="src"><a href="https://arxiv.org/abs/2403.03206">Esser et al., 2024, Scaling Rectified Flow Transformers</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

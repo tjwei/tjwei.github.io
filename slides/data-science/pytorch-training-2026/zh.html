@@ -1,0 +1,1821 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>現代的訓練迴圈｜Data Science 2026</title>
+<meta name="deck" content="Data Science 2026 · 現代的訓練迴圈">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* this deck only */
+.body>pre,.stack>pre{flex:none}
+
+.cifar{display:grid;grid-template-columns:repeat(10,1fr);gap:12px}
+.cifar img{width:150px;image-rendering:pixelated}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;align-items:start}
+.strip img,.strip .nums{width:224px;height:224px;image-rendering:pixelated}
+.strip .nums{display:grid;place-items:center;border-radius:14px;background:var(--gray-bg);border:2px solid var(--line);font:600 28px var(--mono);color:var(--blue)}
+.tta{display:grid;grid-template-columns:256px 620px;grid-template-rows:1fr 1fr;gap:20px 10px;align-items:center}
+.tta figure img{width:236px;image-rendering:pixelated}
+.tta svg{grid-column:2;grid-row:1 / span 2;width:620px}
+pre.out{border-left-color:var(--blue);background:var(--blue-bg)}
+pre.out code{white-space:pre-wrap}
+.src code{font-size:1em}
+h2 .tag{font-size:34px;padding:2px 24px;margin-right:14px;vertical-align:.14em}
+@media screen and (prefers-reduced-motion:no-preference){
+  .slide.on:not(.all) .ride{animation:ride .9s cubic-bezier(.2,.8,.3,1) both var(--d,0s)}
+  .slide.on:not(.all) .hand{transform-origin:110px 130px;animation:turn 6s linear infinite}
+}
+@keyframes ride{from{opacity:0;transform:translateX(-160px)}to{opacity:1;transform:none}}
+@keyframes turn{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <div class="art">
+    <svg viewBox="0 0 800 560" role="img" aria-label="一張張圖卡搭著輸送帶，送進微笑的顯示卡">
+      <g class="belt">
+        <g transform="translate(30 268)"><g class="ride" style="--d:0s">
+          <rect x="-6" y="-4" width="112" height="108" rx="12" fill="#fff" stroke="#142b28" stroke-width="4"/>
+          <path d="M22 24 L38 36 H62 L78 24 V60 a28 26 0 0 1 -56 0 Z" fill="#a85a00"/><circle cx="40" cy="54" r="4.5" fill="#fff"/><circle cx="60" cy="54" r="4.5" fill="#fff"/><path d="M44 68 q6 7 12 0" fill="none" stroke="#fff" stroke-width="4"/>
+        </g></g>
+        <g transform="translate(170 268)"><g class="ride" style="--d:0.15s">
+          <rect x="-6" y="-4" width="112" height="108" rx="12" fill="#fff" stroke="#142b28" stroke-width="4"/>
+          <path d="M18 62 H82 L70 82 H30 Z" fill="#b3364a"/><path d="M50 20 V58 H76 Z" fill="#1d5fae"/><path d="M8 88 q10 -8 21 0 t21 0 t21 0 t21 0" fill="none" stroke="#1d5fae" stroke-width="5"/>
+        </g></g>
+        <g transform="translate(310 268)"><g class="ride" style="--d:0.3s">
+          <rect x="-6" y="-4" width="112" height="108" rx="12" fill="#fff" stroke="#142b28" stroke-width="4"/>
+          <circle cx="34" cy="34" r="13" fill="#2f9d63"/><circle cx="66" cy="34" r="13" fill="#2f9d63"/><ellipse cx="50" cy="58" rx="36" ry="25" fill="#2f9d63"/><circle cx="34" cy="33" r="5" fill="#142b28"/><circle cx="66" cy="33" r="5" fill="#142b28"/><path d="M32 62 q18 14 36 0" fill="none" stroke="#142b28" stroke-width="4"/>
+        </g></g>
+      </g>
+      <rect x="6" y="382" width="500" height="46" rx="23" fill="#dbe8e2" stroke="#142b28" stroke-width="5"/>
+      <circle cx="34" cy="405" r="12" fill="#56716a"/>
+      <circle cx="106" cy="405" r="12" fill="#56716a"/>
+      <circle cx="178" cy="405" r="12" fill="#56716a"/>
+      <circle cx="250" cy="405" r="12" fill="#56716a"/>
+      <circle cx="322" cy="405" r="12" fill="#56716a"/>
+      <circle cx="394" cy="405" r="12" fill="#56716a"/>
+      <circle cx="466" cy="405" r="12" fill="#56716a"/>
+      <path d="M60 430 V520 M440 430 V520" stroke="#142b28" stroke-width="10" stroke-linecap="round"/>
+      <rect x="470" y="150" width="310" height="300" rx="34" fill="#eaf6f1" stroke="#142b28" stroke-width="7"/>
+      <circle cx="552" cy="248" r="62" fill="#fff" stroke="#142b28" stroke-width="6"/>
+      <g class="spin"><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(0 552 248)"/><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(60 552 248)"/><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(120 552 248)"/><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(180 552 248)"/><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(240 552 248)"/><path d="M552 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(300 552 248)"/></g>
+      <circle cx="552" cy="248" r="17" fill="#142b28"/><circle cx="557" cy="242" r="5" fill="#fff"/>
+      <circle cx="698" cy="248" r="62" fill="#fff" stroke="#142b28" stroke-width="6"/>
+      <g class="spin"><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(0 698 248)"/><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(60 698 248)"/><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(120 698 248)"/><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(180 698 248)"/><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(240 698 248)"/><path d="M698 248 q20 -36 6 -52 q-26 8 -6 52" fill="#bfe0d3" transform="rotate(300 698 248)"/></g>
+      <circle cx="698" cy="248" r="17" fill="#142b28"/><circle cx="703" cy="242" r="5" fill="#fff"/>
+      <path d="M575 366 q50 44 100 0" fill="none" stroke="#142b28" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="520" cy="348" r="14" fill="#f2c9cf"/><circle cx="730" cy="348" r="14" fill="#f2c9cf"/>
+      <rect x="512" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="546" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="580" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="614" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="648" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="682" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <rect x="716" y="450" width="20" height="36" rx="4" fill="#d9a53a" stroke="#142b28" stroke-width="3"/>
+      <g class="a-bob"><path d="M590 120 q-14 -22 6 -40 q18 -18 4 -40 M650 120 q-14 -22 6 -40 q18 -18 4 -40" fill="none" stroke="#bfe0d3" stroke-width="8" stroke-linecap="round"/></g>
+    </svg>
+  </div>
+  <p class="eyebrow">Data Science 2026</p>
+  <h1>現代的<br>訓練迴圈</h1>
+  <p class="sub">用 PyTorch 處理 dataset、<br>mixed precision 和遷移學習</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b></p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">大綱</p>
+  <h2>打開 notebook</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card green stack">
+        <span><span class="tag">第 1、2 部分</span></span>
+        <h3>03 Modern Training Loop</h3>
+        <ul class="small">
+          <li>Map-style 和 iterable-style dataset</li>
+          <li>打亂、分 batch、worker</li>
+          <li>CIFAR10、在 GPU 上做資料增強、ResNet9</li>
+          <li>Mixed precision 和 <code>torch.compile</code></li>
+        </ul>
+        <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">GitHub 上的 notebook</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">在 Colab 開啟</a></p>
+      </div>
+      <div class="card blue stack">
+        <span><span class="tag blue">第 3 部分</span></span>
+        <h3>04 Transfer Learning</h3>
+        <ul class="small">
+          <li>torchvision 和 timm 裡的 pretrained weights</li>
+          <li>只訓練最後一層，還是全部都訓練</li>
+          <li>Self-supervised 的特徵：DINOv2</li>
+        </ul>
+        <p class="small"><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/04-Transfer-Learning.ipynb">GitHub 上的 notebook</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/04-Transfer-Learning.ipynb">在 Colab 開啟</a></p>
+      </div>
+    </div>
+    <p class="row"><span class="tag">執行環境</span> Google Colab，用 T4 GPU：<code>Runtime → Change runtime type → T4 GPU</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>從頭到尾看一個訓練 step</h2>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 1696 410" role="img" aria-label="Dataset、DataLoader、資料增強、模型、loss 和 optimizer 串成一個迴圈">
+        <g class="a-pop" style="--d:0.0s;">
+          <rect x="0" y="130" width="236" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="118.0" y="186.6" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">Dataset</text>
+          <text x="118.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">一筆資料</text>
+        </g>
+        <g class="a-pop" style="--d:0.2s;">
+          <rect x="290" y="130" width="236" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="408.0" y="186.6" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">DataLoader</text>
+          <text x="408.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">排順序、分 batch</text>
+        </g>
+        <g class="a-fade" style="--d:0.2s;">
+          <path d="M242 195 L273.0 195.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="284,195 267.6,187.7 267.6,202.3" fill="#56716a"/>
+        </g>
+        <g class="a-pop" style="--d:0.4s;">
+          <rect x="580" y="130" width="236" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="698.0" y="186.6" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">資料增強</text>
+          <text x="698.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">裁切、翻轉</text>
+        </g>
+        <g class="a-fade" style="--d:0.4s;">
+          <path d="M532 195 L563.0 195.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="574,195 557.6,187.7 557.6,202.3" fill="#56716a"/>
+        </g>
+        <g class="a-pop" style="--d:0.6000000000000001s;">
+          <rect x="870" y="130" width="236" height="130" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="988.0" y="186.6" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">模型</text>
+          <text x="988.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">ResNet9</text>
+        </g>
+        <g class="a-fade" style="--d:0.6000000000000001s;">
+          <path d="M822 195 L853.0 195.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="864,195 847.6,187.7 847.6,202.3" fill="#56716a"/>
+        </g>
+        <g class="a-pop" style="--d:0.8s;">
+          <rect x="1160" y="130" width="236" height="130" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+          <text x="1278.0" y="186.6" font-size="28" fill="#6a45b0" text-anchor="middle" font-weight="700">Loss</text>
+          <text x="1278.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">cross entropy</text>
+        </g>
+        <g class="a-fade" style="--d:0.8s;">
+          <path d="M1112 195 L1143.0 195.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1154,195 1137.6,187.7 1137.6,202.3" fill="#56716a"/>
+        </g>
+        <g class="a-pop" style="--d:1.0s;">
+          <rect x="1450" y="130" width="236" height="130" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1568.0" y="186.6" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">Optimizer</text>
+          <text x="1568.0" y="223.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">AdamW</text>
+        </g>
+        <g class="a-fade" style="--d:1.0s;">
+          <path d="M1402 195 L1433.0 195.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1444,195 1427.6,187.7 1427.6,202.3" fill="#56716a"/>
+        </g>
+        <path class="a-draw" style="--d:1.4s;--t:1.2s" pathLength="1" d="M1568 268 V350 H988 V280" fill="none" stroke="#a85a00" stroke-width="5"/>
+        <polygon class="a-fade" style="--d:2.5s" points="988,268 979,288 997,288" fill="#a85a00"/>
+        <text class="a-fade" style="--d:2.3s;" x="1278" y="392" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="600">更新權重，換下一個 batch</text>
+        <path d="M0 90 V74 H816 V90" fill="none" stroke="#087d66" stroke-width="4"/>
+        <text x="408" y="50" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">CPU worker，或全部放 GPU</text>
+        <path d="M870 90 V74 H1686 V90" fill="none" stroke="#1d5fae" stroke-width="4"/>
+        <text x="1278" y="50" font-size="28" fill="#1d5fae" text-anchor="middle" font-weight="700">GPU，mixed precision</text>
+      </svg>
+    </figure>
+    <div class="callout">迴圈跑得慢，通常是在等最慢的那一格。我們一格一格看，而且要<em>實際量</em>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>CIFAR10：十個類別，32×32 的彩色圖片</h2>
+  <div class="body">
+    <div class="cifar">
+      <figure class="a-pop" style="--d:0.00s"><img src="img/cifar-airplane.webp" alt="兩張飛機的圖片"><figcaption>airplane</figcaption></figure>
+      <figure class="a-pop" style="--d:0.07s"><img src="img/cifar-automobile.webp" alt="兩張汽車的圖片"><figcaption>automobile</figcaption></figure>
+      <figure class="a-pop" style="--d:0.14s"><img src="img/cifar-bird.webp" alt="兩張鳥的圖片"><figcaption>bird</figcaption></figure>
+      <figure class="a-pop" style="--d:0.21s"><img src="img/cifar-cat.webp" alt="兩張貓的圖片"><figcaption>cat</figcaption></figure>
+      <figure class="a-pop" style="--d:0.28s"><img src="img/cifar-deer.webp" alt="兩張鹿的圖片"><figcaption>deer</figcaption></figure>
+      <figure class="a-pop" style="--d:0.35s"><img src="img/cifar-dog.webp" alt="兩張狗的圖片"><figcaption>dog</figcaption></figure>
+      <figure class="a-pop" style="--d:0.42s"><img src="img/cifar-frog.webp" alt="兩張青蛙的圖片"><figcaption>frog</figcaption></figure>
+      <figure class="a-pop" style="--d:0.49s"><img src="img/cifar-horse.webp" alt="兩張馬的圖片"><figcaption>horse</figcaption></figure>
+      <figure class="a-pop" style="--d:0.56s"><img src="img/cifar-ship.webp" alt="兩張船的圖片"><figcaption>ship</figcaption></figure>
+      <figure class="a-pop" style="--d:0.63s"><img src="img/cifar-truck.webp" alt="兩張卡車的圖片"><figcaption>truck</figcaption></figure>
+    </div>
+    <div class="cols" style="--n:3;">
+      <div class="card green"><h4>訓練</h4><p>50,000 張圖片</p></div>
+      <div class="card blue"><h4>測試</h4><p>10,000 張圖片</p></div>
+      <div class="card "><h4>存成</h4><p>一個 <code>uint8</code> 陣列<br><code>(50000, 32, 32, 3)</code></p></div>
+    </div>
+    <p class="src">CIFAR-10，Alex Krizhevsky，2009。Notebook 從 Hugging Face Hub 載入，名稱是 <a href="https://huggingface.co/datasets/uoft-cs/cifar10">uoft-cs/cifar10</a>。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">第 1 部分</p>
+  <h1>Dataset 和 DataLoader</h1>
+  <p class="sub">下一筆資料誰來挑、誰來載入，GPU 又為什麼要等</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">03-Modern-Training-Loop.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">在 Colab 開啟</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="320" cy="586" rx="250" ry="16" fill="#eaf6f1" stroke="none"/>
+      <rect x="170" y="170" width="160" height="150" rx="34" fill="#eaf6f1"/><path d="M250 170v-44"/><circle cx="250" cy="112" r="14" fill="#f3dba8"/>
+      <path d="M190 340h120q20 0 20 20v130H170V360q0-20 20-20z" fill="#bfe0d3"/><path d="M212 490v76M288 490v76" stroke-width="14"/>
+      <path d="M250 350l-26-14v28zM250 350l26-14v28z" fill="#b3364a"/>
+      <path d="M330 390q90 10 100-70"/>
+      <g class="a-bob"><path d="M350 316h210" stroke-width="12"/><rect x="368" y="238" width="54" height="72" rx="8" fill="#edf4fc"/><rect x="428" y="238" width="54" height="72" rx="8" fill="#fff7e6"/><rect x="488" y="238" width="54" height="72" rx="8" fill="#f4effc"/></g>
+      <path d="M170 390q-60 20-64 80"/>
+    </g>
+    <circle cx="222.7" cy="238" r="7.35" fill="#142b28"/><circle cx="277.3" cy="238" r="7.35" fill="#142b28"/><path d="M231.1 259q18.9 18.9 37.8 0" fill="none" stroke="#142b28" stroke-width="5.25" stroke-linecap="round"/><circle cx="199.6" cy="256.9" r="9.45" fill="#f2c9cf"/><circle cx="300.4" cy="256.9" r="9.45" fill="#f2c9cf"/>
+    <g class="a-bob"><text x="395" y="286" font-size="36" font-weight="700" text-anchor="middle" fill="#1d5fae" style="font-family:var(--mono)">7</text><text x="455" y="286" font-size="36" font-weight="700" text-anchor="middle" fill="#a85a00" style="font-family:var(--mono)">1</text><text x="515" y="286" font-size="36" font-weight="700" text-anchor="middle" fill="#6a45b0" style="font-family:var(--mono)">5</text></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2>兩件工作，兩個 class</h2>
+  <div class="body">
+    <div class="cols" style="gap:60px">
+      <div class="stack">
+        <figure>
+          <svg viewBox="0 0 760 250" role="img" aria-label="小機器人拿著一張卡片">
+            <g transform="translate(200 120)"><rect x="-52" y="-46" width="104" height="84" rx="22" fill="#fff" stroke="#087d66" stroke-width="6"/><circle cx="-20" cy="-8" r="8" fill="#087d66"/><circle cx="20" cy="-8" r="8" fill="#087d66"/><path d="M-16 14 q16 14 32 0" fill="none" stroke="#087d66" stroke-width="5" stroke-linecap="round"/><path d="M0 -46 V-66" stroke="#087d66" stroke-width="6"/><circle cx="0" cy="-74" r="9" fill="#087d66"/><rect x="-40" y="46" width="80" height="58" rx="16" fill="#eaf6f1" stroke="#087d66" stroke-width="6"/></g>
+            <g class="a-bob"><rect x="300" y="86" width="92" height="112" rx="12" fill="#fff" stroke="#087d66" stroke-width="5"/><text x="346" y="158" font-size="46" fill="#087d66" text-anchor="middle" font-weight="700">7</text></g>
+            <text style="font-family:var(--mono);" x="480" y="152" font-size="32" fill="#087d66" text-anchor="start" font-weight="700">dataset[7]</text>
+          </svg>
+        </figure>
+        <div class="card green"><h3><code>Dataset</code></h3><p>知道怎麼做出<em>一筆資料</em></p></div>
+      </div>
+      <div class="stack">
+        <figure>
+          <svg viewBox="0 0 760 250" role="img" aria-label="小機器人推著一疊疊卡片">
+            <g transform="translate(110 120)"><rect x="-52" y="-46" width="104" height="84" rx="22" fill="#fff" stroke="#1d5fae" stroke-width="6"/><circle cx="-20" cy="-8" r="8" fill="#1d5fae"/><circle cx="20" cy="-8" r="8" fill="#1d5fae"/><path d="M-16 14 q16 14 32 0" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"/><path d="M0 -46 V-66" stroke="#1d5fae" stroke-width="6"/><circle cx="0" cy="-74" r="9" fill="#1d5fae"/><rect x="-40" y="46" width="80" height="58" rx="16" fill="#edf4fc" stroke="#1d5fae" stroke-width="6"/></g>
+            <g class="a-up" style="--d:0.30s"><rect x="220" y="108" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="250" y="100" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="280" y="92" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/></g>
+            <g class="a-up" style="--d:0.65s"><rect x="395" y="108" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="425" y="100" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="455" y="92" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/></g>
+            <g class="a-up" style="--d:1.00s"><rect x="570" y="108" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="600" y="100" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/><rect x="630" y="92" width="58" height="72" rx="8" fill="#fff" stroke="#1d5fae" stroke-width="4"/></g>
+            <text x="280" y="226" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">batch 0</text>
+            <text x="455" y="226" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">batch 1</text>
+            <text x="630" y="226" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">batch 2</text>
+          </svg>
+        </figure>
+        <div class="card blue"><h3><code>DataLoader</code></h3><p>決定順序，把一筆筆資料組成 <em>batch</em>，還可以交給背景的 process 先準備好，這些就是 <em>worker</em></p></div>
+      </div>
+    </div>
+    <p class="center muted">訓練時讀的是一個個 mini-batch，順序打亂，而且每個 epoch 都不一樣。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2>Map-style dataset：跟它要第 <code>i</code> 筆</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr;">
+      <pre class="s"><code class="language-python">class Numbers(Dataset):
+    def __init__(self, n=10):
+        self.n = n
+    def __len__(self):
+        return self.n
+    def __getitem__(self, i):
+        return i, worker_id()
+
+loader = DataLoader(Numbers(), batch_size=4,
+                    shuffle=True)
+for epoch in range(2):
+    print([batch[0].tolist() for batch in loader])</code></pre>
+      <div class="stack">
+        <p class="big">可以隨機存取，而且知道長度：<code>__getitem__</code> 和 <code>__len__</code>。</p>
+        <pre class="s out"><code>[[4, 2, 0, 6], [8, 7, 9, 1], [5, 3]]
+[[4, 8, 1, 5], [0, 2, 3, 6], [9, 7]]</code></pre>
+        <ul><li><em>每個 epoch</em> 順序都不同</li><li>每個 epoch，每個數字剛好出現一次</li><li>最後一個 batch 比較小</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2>從 index 到 batch</h2>
+  <div class="body fill">
+    <canvas data-demo="deal" width="1696" height="600"></canvas>
+    <p class="center"><code>DataLoader(Numbers(), batch_size=4, shuffle=True)</code> 的一個 epoch</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2>三個可以換掉的零件</h2>
+  <div class="body">
+    <table class="tight">
+      <tr><th>零件</th><th>做什麼</th><th>怎麼換</th></tr>
+      <tr><td><b>Sampler</b></td><td>每個 epoch 把所有 index 重新隨機排列；不 shuffle 就是 0, 1, 2, …</td><td><code>shuffle=True</code></td></tr>
+      <tr><td><b>Batch sampler</b></td><td>把 index 序列切成一組一組，每組 <code>batch_size</code> 個</td><td><code>drop_last=True</code></td></tr>
+      <tr><td><b>Collate</b></td><td>把資料疊起來：<code>(3, 32, 32)</code> 的圖片變成 <code>(batch, 3, 32, 32)</code></td><td><code>collate_fn=</code></td></tr>
+    </table>
+    <div class="cols" style="grid-template-columns:1fr 1.35fr;">
+      <div class="stack">
+        <p>印出 index 的 batch 來看：</p>
+        <pre class="s"><code class="language-python">list(loader.batch_sampler)</code></pre>
+        <pre class="s out"><code>[[5, 6, 3, 9], [2, 8, 4, 7], [1, 0]]</code></pre>
+      </div>
+      <div class="stack">
+        <p>設了 <code>drop_last=True</code>，這個 epoch 就有兩筆坐冷板凳：</p>
+        <pre class="s"><code class="language-python">DataLoader(Numbers(), batch_size=4,
+           shuffle=True, drop_last=True)</code></pre>
+        <pre class="s out"><code>[[3, 8, 7, 4], [5, 9, 1, 6]]</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2>Worker：一次分到一整個 batch 的 index</h2>
+  <div class="body fill">
+    <canvas data-demo="workers" width="1696" height="580"></canvas>
+    <p class="center">Sampler 還是在主 process 裡跑。每個 index 剛好用<em>一次</em>，batch 也會照 sampler 的順序回來。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2>Iterable-style dataset：資料自己一筆筆來</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.12fr 1fr;">
+      <pre class="s"><code class="language-python">class NumberStream(IterableDataset):
+    def __init__(self, n=10):
+        self.n = n
+    def __iter__(self):
+        for i in range(self.n):
+            yield i, worker_id()
+
+loader = DataLoader(NumberStream(), batch_size=4)
+print([batch[0].tolist() for batch in loader])</code></pre>
+      <div class="stack">
+        <p class="big">只有 <code>__iter__</code>。沒有 <code>len()</code>，也沒有 <code>dataset[i]</code>。</p>
+        <pre class="s out"><code>[[0, 1, 2, 3], [4, 5, 6, 7], [8, 9]]</code></pre>
+        <div class="card blue"><h4>適合沒辦法用 index 取的資料</h4><ul><li>從網路進來的 stream</li><li>一個超大檔案的每一行</li><li>即時產生的資料</li><li>比記憶體還大的資料</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2>照樣能分 batch，但不能 shuffle</h2>
+  <div class="body">
+    <pre class="l"><code class="language-python">DataLoader(NumberStream(), batch_size=4, shuffle=True)</code></pre>
+    <pre class="s out"><code>ValueError: DataLoader with IterableDataset: expected unspecified shuffle option, but got shuffle=True</code></pre>
+    <div class="cols">
+      <div class="card green"><h4>分 batch</h4><p>DataLoader 從 iterator 一直拿，每 <code>batch_size</code> 筆湊成一組。</p></div>
+      <div class="card rose"><h4>Shuffle</h4><p>沒有 index，就沒有 sampler 可以打亂。</p></div>
+    </div>
+    <div class="callout">常見的解法放在 dataset <em>裡面</em>：shuffle buffer。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2>Shuffle buffer：手上有多少，就打亂多少</h2>
+  <div class="body fill">
+    <canvas data-demo="buffer" width="1720" height="580"></canvas>
+    <p class="center">拿進一筆，隨機送出一筆。同一個顏色，代表在 stream 裡是鄰居。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2>Buffer 太小，只能打亂附近的</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr .86fr;gap:30px">
+      <figure style="--h:490px">
+        <svg viewBox="0 0 620 590" role="img" aria-label="buffer 是 3：點都貼在對角線附近">
+          <rect x="90" y="20" width="510" height="510" rx="0" fill="#ffffff" stroke="#56716a" stroke-width="2"/>
+          <circle class="a-pop" style="--d:0.00s" cx="98.5" cy="521.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.03s" cx="115.5" cy="470.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.06s" cx="132.5" cy="487.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.09s" cx="149.5" cy="504.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.12s" cx="166.5" cy="453.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.15s" cx="183.5" cy="436.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.18s" cx="200.5" cy="402.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.21s" cx="217.5" cy="385.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.24s" cx="234.5" cy="351.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.27s" cx="251.5" cy="368.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.30s" cx="268.5" cy="419.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.33s" cx="285.5" cy="317.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.36s" cx="302.5" cy="334.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.39s" cx="319.5" cy="300.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.42s" cx="336.5" cy="283.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.45s" cx="353.5" cy="249.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.48s" cx="370.5" cy="215.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.51s" cx="387.5" cy="266.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.54s" cx="404.5" cy="181.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.57s" cx="421.5" cy="232.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.60s" cx="438.5" cy="164.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.63s" cx="455.5" cy="130.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.66s" cx="472.5" cy="198.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.69s" cx="489.5" cy="96.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.72s" cx="506.5" cy="113.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.75s" cx="523.5" cy="147.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.78s" cx="540.5" cy="79.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.81s" cx="557.5" cy="45.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.84s" cx="574.5" cy="62.5" r="7" fill="#a85a00"/>
+          <circle class="a-pop" style="--d:0.87s" cx="591.5" cy="28.5" r="7" fill="#a85a00"/>
+          <text x="345" y="572" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">在輸出中的位置</text>
+          <text transform="translate(66 275) rotate(-90)" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">數字</text>
+        </svg>
+      </figure>
+      <figure style="--h:490px">
+        <svg viewBox="0 0 620 590" role="img" aria-label="buffer 是 30：點散滿整個方塊">
+          <rect x="90" y="20" width="510" height="510" rx="0" fill="#ffffff" stroke="#56716a" stroke-width="2"/>
+          <circle class="a-pop" style="--d:0.00s" cx="98.5" cy="181.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.03s" cx="115.5" cy="79.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.06s" cx="132.5" cy="385.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.09s" cx="149.5" cy="130.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.12s" cx="166.5" cy="368.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.15s" cx="183.5" cy="487.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.18s" cx="200.5" cy="436.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.21s" cx="217.5" cy="215.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.24s" cx="234.5" cy="504.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.27s" cx="251.5" cy="113.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.30s" cx="268.5" cy="147.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.33s" cx="285.5" cy="453.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.36s" cx="302.5" cy="96.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.39s" cx="319.5" cy="198.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.42s" cx="336.5" cy="351.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.45s" cx="353.5" cy="470.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.48s" cx="370.5" cy="334.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.51s" cx="387.5" cy="28.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.54s" cx="404.5" cy="45.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.57s" cx="421.5" cy="266.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.60s" cx="438.5" cy="283.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.63s" cx="455.5" cy="402.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.66s" cx="472.5" cy="249.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.69s" cx="489.5" cy="62.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.72s" cx="506.5" cy="300.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.75s" cx="523.5" cy="419.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.78s" cx="540.5" cy="164.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.81s" cx="557.5" cy="317.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.84s" cx="574.5" cy="521.5" r="7" fill="#087d66"/>
+          <circle class="a-pop" style="--d:0.87s" cx="591.5" cy="232.5" r="7" fill="#087d66"/>
+          <text x="345" y="572" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">在輸出中的位置</text>
+          <text transform="translate(66 275) rotate(-90)" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">數字</text>
+        </svg>
+      </figure>
+      <div class="stack">
+        <div class="card amber"><h4>buffer_size = 3</h4><p>還看得出 stream 原本的順序。</p></div>
+        <div class="card green"><h4>buffer_size = 30</h4><p>30 個數字全裝得下，這才是真的 shuffle。</p></div>
+        <p>Stream 原本<em>排得越整齊</em>，buffer 就要開得越大。</p>
+      </div>
+    </div>
+    <p class="src"><code>ShuffledStream(30, buffer_size)</code> 的輸出。🤗 datasets 在 streaming 模式也這樣做：<code>.shuffle(buffer_size=…)</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2>陷阱：兩個 worker，全部都來兩次</h2>
+  <div class="body fill">
+    <canvas data-demo="twice" width="1696" height="580"></canvas>
+    <p class="center">每個 worker 都拿到一份 dataset，而且都從頭跑 <code>__iter__</code>。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2><span class="tag amber">Q</span> 讓每個 worker 各拿一個 shard</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;gap:60px">
+      <div class="stack">
+        <p>寫一個 <code>ShardedStream</code>，繼承 <code>IterableDataset</code>。Worker 再多，<code>0 … n-1</code> 合起來也剛好各出現一次。</p>
+        <div class="card amber"><h4>提示</h4><p><code>W</code> 個 worker 裡的第 <code>k</code> 個，可以拿 <code>k, k+W, k+2W, …</code></p></div>
+        <ul><li>用 <code>num_workers=2</code> 檢查。</li><li>Batch 會照什麼順序出來？</li></ul>
+      </div>
+      <div class="stack">
+        <p>Worker 用 <code>get_worker_info()</code> 就知道自己是第幾個：</p>
+        <pre class=""><code class="language-python">info = get_worker_info()
+info is None       # in the main process
+info.id            # 0, 1, ...
+info.num_workers   # how many there are</code></pre>
+        <figure>
+          <svg viewBox="0 0 760 150" role="img" aria-label="數字 0 到 9 等著分給兩個 worker">
+            <g class="a-pop" style="--d:0.00s"><rect x="10" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="41" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">0</text></g>
+            <g class="a-pop" style="--d:0.06s"><rect x="84" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="115" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">1</text></g>
+            <g class="a-pop" style="--d:0.12s"><rect x="158" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="189" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">2</text></g>
+            <g class="a-pop" style="--d:0.18s"><rect x="232" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="263" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">3</text></g>
+            <g class="a-pop" style="--d:0.24s"><rect x="306" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="337" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">4</text></g>
+            <g class="a-pop" style="--d:0.30s"><rect x="380" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="411" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">5</text></g>
+            <g class="a-pop" style="--d:0.36s"><rect x="454" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="485" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">6</text></g>
+            <g class="a-pop" style="--d:0.42s"><rect x="528" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="559" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">7</text></g>
+            <g class="a-pop" style="--d:0.48s"><rect x="602" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="633" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">8</text></g>
+            <g class="a-pop" style="--d:0.54s"><rect x="676" y="20" width="62" height="76" rx="10" fill="#ffffff" stroke="#56716a" stroke-width="3"/><text x="707" y="69" font-size="30" fill="#56716a" text-anchor="middle" font-weight="700">9</text></g>
+            <text x="380" y="138" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="600">誰拿哪些？</text>
+          </svg>
+        </figure>
+      </div>
+    </div>
+    <p class="src">參考解答：notebook 資料夾裡的 <code>q_iterable_shard.py</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Dataset 和 DataLoader</p>
+  <h2>該用 map-style 還是 iterable-style？</h2>
+  <div class="body">
+    <table class="tight">
+      <tr><th></th><th>Map-style：<code>__getitem__</code>、<code>__len__</code></th><th>Iterable-style：<code>__iter__</code></th></tr>
+      <tr><td><b>典型的資料</b></td><td>在記憶體裡，或可以用 index 取的檔案</td><td>stream、超大檔案、即時產生的資料</td></tr>
+      <tr><td><b>Shuffle</b></td><td><code>shuffle=True</code>：每個 epoch 把所有 index 重排，<em>完全打亂</em></td><td>dataset 裡放一個 shuffle buffer，<em>近似打亂</em></td></tr>
+      <tr><td><b>Batch</b></td><td>batch sampler 把 index 分組，再由 <code>collate_fn</code> 疊起來</td><td>連續的幾筆湊成一組，再由 <code>collate_fn</code> 疊起來</td></tr>
+      <tr><td><b><code>len(loader)</code></b></td><td>已知</td><td>不知道，除非你自己定義</td></tr>
+      <tr class="hl"><td><b>Workers</b></td><td>主 process 把一批批 index 發下去，不會重複</td><td>每個 worker 各跑各的 <code>__iter__</code>，要用 <code>get_worker_info()</code> 分 shard</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Worker 與速度</p>
+  <h2>有了 worker，差在哪裡？</h2>
+  <div class="body fill">
+    <figure style="--h:560px">
+      <svg viewBox="0 0 1700 575" role="img" aria-label="沒有 worker 和兩個 worker 的時間軸">
+        <text style="font-family:var(--mono);" x="0" y="30" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">num_workers=0</text>
+        <text x="0" y="86" font-size="25" fill="#56716a" text-anchor="start" font-weight="600">主 process</text>
+        <text x="0" y="162" font-size="25" fill="#56716a" text-anchor="start" font-weight="600">GPU</text>
+        <g class="a-grow" style="--d:0.00s;--t:.4s"><rect x="230" y="50" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="371.0" y="88" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">載入 0</text></g>
+        <g class="a-grow" style="--d:0.54s;--t:.4s"><rect x="518" y="126" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="611.0" y="164" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">訓練 0</text></g>
+        <g class="a-grow" style="--d:0.90s;--t:.4s"><rect x="710" y="50" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="851.0" y="88" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">載入 1</text></g>
+        <g class="a-grow" style="--d:1.44s;--t:.4s"><rect x="998" y="126" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1091.0" y="164" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">訓練 1</text></g>
+        <g class="a-grow" style="--d:1.80s;--t:.4s"><rect x="1190" y="50" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="1331.0" y="88" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">載入 2</text></g>
+        <g class="a-grow" style="--d:2.34s;--t:.4s"><rect x="1478" y="126" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1571.0" y="164" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">訓練 2</text></g>
+        <g class="a-fade" style="--d:0.00s"><rect x="230" y="126" width="282" height="58" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3" stroke-dasharray="10 8"/><text x="377" y="164" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="600">等待</text></g>
+        <g class="a-fade" style="--d:0.90s"><rect x="710" y="126" width="282" height="58" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3" stroke-dasharray="10 8"/><text x="857" y="164" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="600">等待</text></g>
+        <g class="a-fade" style="--d:1.80s"><rect x="1190" y="126" width="282" height="58" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3" stroke-dasharray="10 8"/><text x="1337" y="164" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="600">等待</text></g>
+        <text style="font-family:var(--mono);" x="0" y="270" font-size="28" fill="#142b28" text-anchor="start" font-weight="700">num_workers=2</text>
+        <text x="0" y="326" font-size="25" fill="#56716a" text-anchor="start" font-weight="600">worker 0</text>
+        <text x="0" y="402" font-size="25" fill="#56716a" text-anchor="start" font-weight="600">worker 1</text>
+        <text x="0" y="478" font-size="25" fill="#56716a" text-anchor="start" font-weight="600">GPU</text>
+        <g class="a-grow" style="--d:0.00s;--t:.4s"><rect x="230" y="290" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="371.0" y="328" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">載入 0</text></g>
+        <g class="a-grow" style="--d:0.00s;--t:.4s"><rect x="230" y="366" width="282" height="58" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="371.0" y="404" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="600">載入 1</text></g>
+        <g class="a-grow" style="--d:0.54s;--t:.4s"><rect x="518" y="290" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="659.0" y="328" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">載入 2</text></g>
+        <g class="a-grow" style="--d:0.54s;--t:.4s"><rect x="518" y="366" width="282" height="58" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="659.0" y="404" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="600">載入 3</text></g>
+        <g class="a-grow" style="--d:1.08s;--t:.4s"><rect x="806" y="290" width="282" height="58" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/><text x="947.0" y="328" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">載入 4</text></g>
+        <g class="a-fade"><rect x="230" y="442" width="282" height="58" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3" stroke-dasharray="10 8"/><text x="377" y="480" font-size="24" fill="#b3364a" text-anchor="middle" font-weight="600">等待</text></g>
+        <g class="a-grow" style="--d:0.54s;--t:.4s"><rect x="518" y="442" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="611.0" y="480" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">訓練 0</text></g>
+        <g class="a-grow" style="--d:0.90s;--t:.4s"><rect x="710" y="442" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="803.0" y="480" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">訓練 1</text></g>
+        <g class="a-grow" style="--d:1.26s;--t:.4s"><rect x="902" y="442" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="995.0" y="480" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">訓練 2</text></g>
+        <g class="a-grow" style="--d:1.62s;--t:.4s"><rect x="1094" y="442" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1187.0" y="480" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">訓練 3</text></g>
+        <g class="a-grow" style="--d:1.98s;--t:.4s"><rect x="1286" y="442" width="186" height="58" rx="10" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="1379.0" y="480" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">訓練 4</text></g>
+        <g>
+          <path d="M230 530 L1669.0 530.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1680,530 1663.6,522.7 1663.6,537.3" fill="#56716a"/>
+        </g>
+        <text x="1670" y="564" font-size="24" fill="#56716a" text-anchor="end" font-weight="600">時間</text>
+      </svg>
+      <figcaption>示意圖：一個 batch 載入要 3 單位時間，訓練要 2 單位</figcaption>
+    </figure>
+    <p class="center">沒有 worker，GPU 每個 batch 都要等。有了 worker，就能<em>平行</em>載入，而且<em>提早</em>準備好。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Worker 與速度</p>
+  <h2>值得認識的 worker 設定</h2>
+  <div class="body">
+    <table>
+      <tr><th>設定</th><th>做什麼</th></tr>
+      <tr><td><code>num_workers=k</code></td><td>先設成 CPU 核心數 <code>os.cpu_count()</code>，再實際量。Colab 有 2 核；worker 比核心多，只會多吃記憶體、互搶資源</td></tr>
+      <tr><td><code>prefetch_factor=2</code></td><td>每個 worker 先備好幾個 batch；預設是 2</td></tr>
+      <tr><td><code>persistent_workers=True</code></td><td>epoch 之間不關掉 worker，省得每個 epoch 重新啟動</td></tr>
+      <tr><td><code>pin_memory=True</code></td><td>page-locked memory：這樣 <code>.to("cuda", non_blocking=True)</code> 就能在背景複製</td></tr>
+    </table>
+    <div class="callout amber">每個 worker 都有<em class="amber">自己的一份</em> dataset 物件。Linux 的 fork 先共用記憶體，寫入才複製。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Worker 與速度</p>
+  <h2>兩個 worker，「亂數」卻一模一樣</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.15fr 1fr;">
+      <pre class="s"><code class="language-python">class Noisy(Dataset):
+    def __init__(self):
+        self.rng = np.random.default_rng(0)
+    def __len__(self):
+        return 4
+    def __getitem__(self, i):
+        w = get_worker_info().id
+        return w, self.rng.integers(100)</code></pre>
+      <figure>
+        <svg viewBox="0 0 700 330" role="img" aria-label="兩個機器人擲出一模一樣的骰子">
+          <g transform="translate(130 110)"><rect x="-52" y="-46" width="104" height="84" rx="22" fill="#fff" stroke="#1d5fae" stroke-width="6"/><circle cx="-20" cy="-8" r="8" fill="#1d5fae"/><circle cx="20" cy="-8" r="8" fill="#1d5fae"/><path d="M-16 14 q16 14 32 0" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"/><path d="M0 -46 V-66" stroke="#1d5fae" stroke-width="6"/><circle cx="0" cy="-74" r="9" fill="#1d5fae"/><rect x="-40" y="46" width="80" height="58" rx="16" fill="#edf4fc" stroke="#1d5fae" stroke-width="6"/></g>
+          <g transform="translate(500 110)"><rect x="-52" y="-46" width="104" height="84" rx="22" fill="#fff" stroke="#a85a00" stroke-width="6"/><circle cx="-20" cy="-8" r="8" fill="#a85a00"/><circle cx="20" cy="-8" r="8" fill="#a85a00"/><path d="M-16 14 q16 14 32 0" fill="none" stroke="#a85a00" stroke-width="5" stroke-linecap="round"/><path d="M0 -46 V-66" stroke="#a85a00" stroke-width="6"/><circle cx="0" cy="-74" r="9" fill="#a85a00"/><rect x="-40" y="46" width="80" height="58" rx="16" fill="#fff7e6" stroke="#a85a00" stroke-width="6"/></g>
+          <g class="a-pop" style="--d:.4s"><rect x="210" y="70" width="110" height="84" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="265" y="125" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="700">85</text></g>
+          <g class="a-pop" style="--d:.4s"><rect x="580" y="70" width="110" height="84" rx="12" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="635" y="125" font-size="40" fill="#a85a00" text-anchor="middle" font-weight="700">85</text></g>
+          <g class="a-pop" style="--d:1s"><rect x="210" y="170" width="110" height="84" rx="12" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/><text x="265" y="225" font-size="40" fill="#1d5fae" text-anchor="middle" font-weight="700">63</text></g>
+          <g class="a-pop" style="--d:1s"><rect x="580" y="170" width="110" height="84" rx="12" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/><text x="635" y="225" font-size="40" fill="#a85a00" text-anchor="middle" font-weight="700">63</text></g>
+          <text x="200" y="310" font-size="26" fill="#1d5fae" text-anchor="middle" font-weight="600">worker 0</text>
+          <text x="570" y="310" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="600">worker 1</text>
+        </svg>
+        <figcaption>兩個 worker 的輸出</figcaption>
+      </figure>
+    </div>
+    <div class="cols">
+      <div class="card green"><h4>安全</h4><p><code>torch</code>、<code>random</code>、<code>np.random</code> 在每個 worker 裡的 seed 都不同，所以用 <code>transforms.v2</code> 沒問題。</p></div>
+      <div class="card rose"><h4>陷阱</h4><p>放在 dataset <b>裡面</b>的 generator，會連同狀態一起被複製。請在 <code>worker_init_fn</code> 裡重新設 seed。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Worker 與速度</p>
+  <h2>Worker 怎麼拿到你的 dataset？</h2>
+  <div class="body fill">
+    <figure style="--h:620px">
+      <svg viewBox="0 0 1700 590" role="img" aria-label="fork 複製整個 process，spawn 啟動新的 interpreter 並用 pickle 傳，forkserver 從乾淨的 server 做 fork">
+        <text style="font-family:var(--mono);" x="250" y="34" font-size="34" fill="#1d5fae" text-anchor="middle" font-weight="700">fork</text>
+        <text style="font-family:var(--mono);" x="850" y="34" font-size="34" fill="#6a45b0" text-anchor="middle" font-weight="700">spawn</text>
+        <text style="font-family:var(--mono);" x="1450" y="34" font-size="34" fill="#a85a00" text-anchor="middle" font-weight="700">forkserver</text>
+        <g><rect x="0" y="60" width="500" height="190" rx="18" fill="#fff" stroke="#1d5fae" stroke-width="3"/><text x="250.0" y="98" font-size="25" fill="#1d5fae" text-anchor="middle" font-weight="700">notebook process</text></g>
+        <g>
+          <rect x="40" y="115" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="135.0" y="149.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g>
+          <rect x="270" y="115" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="365.0" y="149.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">你寫的 class</text>
+        </g>
+        <g>
+          <rect x="40" y="182" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="135.0" y="216.1" font-size="23" fill="#b3364a" text-anchor="middle" font-weight="700">thread、lock</text>
+        </g>
+        <g>
+          <rect x="270" y="182" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="365.0" y="216.1" font-size="23" fill="#b3364a" text-anchor="middle" font-weight="700">CUDA 狀態</text>
+        </g>
+        <g class="a-fade" style="--d:0.5s;">
+          <path d="M250 258 L250.0 375.0" fill="none" stroke="#1d5fae" stroke-width="4"/>
+          <polygon points="250,386 257.3,369.6 242.7,369.6" fill="#1d5fae"/>
+        </g>
+        <text class="a-fade" style="--d:0.5s;" x="270" y="330" font-size="24" fill="#1d5fae" text-anchor="start" font-weight="600">全部複製一份</text>
+        <g class="a-up" style="--d:0.8s;"><rect x="0" y="390" width="500" height="190" rx="18" fill="#fff" stroke="#1d5fae" stroke-width="3"/><text x="250.0" y="428" font-size="25" fill="#1d5fae" text-anchor="middle" font-weight="700">worker</text></g>
+        <g class="a-up" style="--d:0.8s;">
+          <rect x="40" y="445" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="135.0" y="479.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g class="a-up" style="--d:0.8s;">
+          <rect x="270" y="445" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="365.0" y="479.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">你寫的 class</text>
+        </g>
+        <g class="a-up" style="--d:0.8s;">
+          <rect x="40" y="512" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="135.0" y="546.0" font-size="23" fill="#b3364a" text-anchor="middle" font-weight="700">thread、lock</text>
+        </g>
+        <g class="a-up" style="--d:0.8s;">
+          <rect x="270" y="512" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="365.0" y="546.0" font-size="23" fill="#b3364a" text-anchor="middle" font-weight="700">CUDA 狀態</text>
+        </g>
+        <g><rect x="600" y="60" width="500" height="190" rx="18" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="850.0" y="98" font-size="25" fill="#6a45b0" text-anchor="middle" font-weight="700">notebook process</text></g>
+        <g>
+          <rect x="640" y="145" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="735.0" y="179.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g>
+          <rect x="870" y="145" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="965.0" y="179.1" font-size="23" fill="#b3364a" text-anchor="middle" font-weight="700">你寫的 class</text>
+        </g>
+        <g class="a-fade" style="--d:0.9s;">
+          <path d="M735 204 L735.0 375.0" fill="none" stroke="#6a45b0" stroke-width="4"/>
+          <polygon points="735,386 742.3,369.6 727.7,369.6" fill="#6a45b0"/>
+        </g>
+        <g class="a-pop" style="--d:1.1s;">
+          <rect x="620" y="270" width="230" height="64" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+          <text x="735.0" y="310.8" font-size="25" fill="#6a45b0" text-anchor="middle" font-weight="700">pickle</text>
+        </g>
+        <text class="a-fade" style="--d:1.2s;" x="870" y="312" font-size="24" fill="#56716a" text-anchor="start" font-weight="600">import 主模組</text>
+        <g class="a-up" style="--d:0.6s;"><rect x="600" y="390" width="500" height="190" rx="18" fill="#fff" stroke="#6a45b0" stroke-width="3"/><text x="850.0" y="428" font-size="25" fill="#6a45b0" text-anchor="middle" font-weight="700">新的 Python interpreter</text></g>
+        <g class="a-pop" style="--d:1.7s;">
+          <rect x="640" y="475" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="735.0" y="509.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g class="a-pop" style="--d:1.7s;">
+          <rect x="870" y="475" width="190" height="52" rx="10" fill="#fdf0f1" stroke="#b3364a" stroke-width="3"/>
+          <text x="965.0" y="508.7" font-size="22" fill="#b3364a" text-anchor="middle" font-weight="700">要能 import</text>
+        </g>
+        <g><rect x="1200" y="60" width="250" height="150" rx="18" fill="#fff" stroke="#a85a00" stroke-width="3"/><text x="1325.0" y="98" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="700">notebook</text></g>
+        <g>
+          <rect x="1230" y="125" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1325.0" y="159.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g class="a-up" style="--d:1.2s;"><rect x="1490" y="60" width="210" height="150" rx="18" fill="#fff" stroke="#a85a00" stroke-width="3"/><text x="1595.0" y="98" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="700">server</text></g>
+        <text class="a-fade" style="--d:1.2s;" x="1595" y="150" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">又小又乾淨</text>
+        <g class="a-fade" style="--d:1.8s;">
+          <path d="M1595 216 L1595.0 375.0" fill="none" stroke="#a85a00" stroke-width="4"/>
+          <polygon points="1595,386 1602.3,369.6 1587.7,369.6" fill="#a85a00"/>
+        </g>
+        <text class="a-fade" style="--d:1.8s;" x="1578" y="310" font-size="25" fill="#a85a00" text-anchor="end" font-weight="600">fork</text>
+        <g class="a-fade" style="--d:2.2s;">
+          <path d="M1310 216 L1310.0 375.0" fill="none" stroke="#a85a00" stroke-width="4"/>
+          <polygon points="1310,386 1317.3,369.6 1302.7,369.6" fill="#a85a00"/>
+        </g>
+        <g class="a-pop" style="--d:2.3s;">
+          <rect x="1210" y="270" width="200" height="64" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1310.0" y="310.8" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="700">pickle</text>
+        </g>
+        <g class="a-up" style="--d:2s;"><rect x="1200" y="390" width="500" height="190" rx="18" fill="#fff" stroke="#a85a00" stroke-width="3"/><text x="1450.0" y="428" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="700">worker</text></g>
+        <g class="a-pop" style="--d:2.6s;">
+          <rect x="1240" y="475" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1335.0" y="509.1" font-size="23" fill="#087d66" text-anchor="middle" font-weight="700">dataset</text>
+        </g>
+        <g class="a-pop" style="--d:2.6s;">
+          <rect x="1470" y="475" width="190" height="52" rx="10" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1565.0" y="508.7" font-size="22" fill="#087d66" text-anchor="middle" font-weight="700">沒有舊的 lock</text>
+        </g>
+      </svg>
+    </figure>
+    <p class="center">每個 worker 都是獨立的作業系統 process，你的程式和資料總要有辦法傳進去。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Worker 與速度</p>
+  <h2>fork, spawn, forkserver</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>在哪裡是預設</th><th>Dataset 怎麼傳</th><th>在 notebook 裡定義的 class</th></tr>
+      <tr><td><code>fork</code></td><td>Linux，Python ≤ 3.13</td><td>複製記憶體</td><td class="green"><b class="green">可以用</b></td></tr>
+      <tr><td><code>spawn</code></td><td>Windows、macOS</td><td>pickle</td><td><b class="rose">會出錯</b>：要放進 <code>.py</code> 檔</td></tr>
+      <tr><td><code>forkserver</code></td><td>Linux，Python ≥ 3.14</td><td>pickle</td><td><b class="rose">會出錯</b>：要放進 <code>.py</code> 檔</td></tr>
+    </table>
+    <div class="cols">
+      <div class="card blue"><h4>Fork：只做 CPU 的工作</h4><p>父 process 用過 CUDA 之後，fork 出來的子 process 就不能用了。載入、解碼、資料增強都可以，回傳 CPU tensor。</p></div>
+      <div class="card violet"><h4>Spawn：啟動慢</h4><p>每個 worker 都要重新 import PyTorch，所以 <code>persistent_workers=True</code> 更重要。</p></div>
+    </div>
+    <pre class="s"><code class="language-python" style="font-size:26px">torch.multiprocessing.set_start_method("fork", force=True)   # what the notebook does on Linux</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">在 GPU 上跑 CIFAR10</p>
+  <h2>CIFAR10 的 map-style dataset</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;">
+      <pre class="s"><code class="language-python">class CIFAR10Dataset(Dataset):
+    def __init__(self, data, targets, transform=None):
+        self.data = data          # (N, 32, 32, 3) uint8
+        self.targets = targets
+        self.transform = transform
+    def __len__(self):
+        return len(self.data)
+    def __getitem__(self, i):
+        x = self.data[i]
+        if self.transform is not None:
+            x = self.transform(x)
+        return x, self.targets[i]</code></pre>
+      <div class="stack">
+        <pre class="s"><code class="language-python">train_loader = DataLoader(
+    train_ds, batch_size=512,
+    shuffle=True,
+    num_workers=2,
+    pin_memory=True,
+    persistent_workers=True)</code></pre>
+        <div class="card green"><h4>一個 batch</h4><p><code>(512, 3, 32, 32)</code> float32</p><p>50,000 / 512，無條件進位：每個 epoch <em>98 個 batch</em></p></div>
+      </div>
+    </div>
+    <p class="center">Transform 在 <code>__getitem__</code> 裡執行，一次一張，用一個 CPU 核心。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">在 GPU 上跑 CIFAR10</p>
+  <h2>資料增強：每個 epoch 看到的都不一樣</h2>
+  <div class="body fill">
+    <div class="strip">
+      <figure class="a-up" style="--d:0.0s"><img src="img/t0.webp" alt=""><figcaption><b>ToImage</b><br>CHW uint8</figcaption></figure>
+      <figure class="a-up" style="--d:0.3s"><img src="img/t1.webp" alt=""><figcaption><b>RandomCrop</b><br>用鏡射往外補 4，裁 32×32</figcaption></figure>
+      <figure class="a-up" style="--d:0.6s"><img src="img/t2.webp" alt=""><figcaption><b>RandomHorizontalFlip</b><br>機率 ½</figcaption></figure>
+      <figure class="a-up" style="--d:0.9s"><div class="nums">0.0 … 0.8</div><figcaption><b>ToDtype</b><br>[0, 255] 變成 [0, 1]</figcaption></figure>
+      <figure class="a-up" style="--d:1.2s"><div class="nums">−2.0 … 1.3</div><figcaption><b>Normalize</b><br>減平均，除以標準差</figcaption></figure>
+    </div>
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;">
+      <pre class="s"><code class="language-python" style="line-height:1.42">train_tf = T.Compose([
+    T.ToImage(),
+    T.RandomCrop(32, padding=4, padding_mode="reflect"),
+    T.RandomHorizontalFlip(),
+    T.ToDtype(torch.float32, scale=True),
+    T.Normalize(mean, std),
+])</code></pre>
+      <div class="stack">
+        <p><code>T</code> 是 <code>torchvision.transforms.v2</code>，新版的圖片 transform API。</p>
+        <div class="card blue"><h4>測試圖片</h4><p>不裁切、不翻轉，只做 <code>ToImage</code>、<code>ToDtype</code>、<code>Normalize</code>。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">在 GPU 上跑 CIFAR10</p>
+  <h2>CIFAR10 很小，整個搬到 GPU 上</h2>
+  <div class="body fill">
+    <figure style="--h:430px">
+      <svg viewBox="0 0 1700 400" role="img" aria-label="整個 dataset 只複製到 GPU 一次，shuffle、分 batch、資料增強都在 GPU 上做">
+        <rect x="0" y="60" width="520" height="300" rx="26" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="260" y="104" font-size="28" fill="#142b28" text-anchor="middle" font-weight="700">CPU，Colab 有 2 核</text>
+        <g>
+          <rect x="60" y="150" width="400" height="130" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+          <text x="260.0" y="206.6" font-size="28" fill="#56716a" text-anchor="middle" font-weight="700">50,000 張圖片</text>
+          <text x="260.0" y="243.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">uint8 陣列</text>
+        </g>
+        <g class="a-fade" style="--d:0.3s;">
+          <path d="M530 215 L939.0 215.0" fill="none" stroke="#087d66" stroke-width="7"/>
+          <polygon points="950,215 933.6,207.7 933.6,222.3" fill="#087d66"/>
+        </g>
+        <text class="a-fade" style="--d:0.3s;" x="740" y="192" font-size="30" fill="#087d66" text-anchor="middle" font-weight="700">一次</text>
+        <text class="a-fade" style="--d:0.3s;" x="740" y="256" font-size="24" fill="#56716a" text-anchor="middle" font-weight="600">float32 約 600 MB</text>
+        <rect x="960" y="60" width="700" height="300" rx="26" fill="#eaf6f1" stroke="#087d66" stroke-width="4"/>
+        <text x="1310" y="104" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">T4，15 GB</text>
+        <g class="a-pop" style="--d:0.9s;">
+          <rect x="990" y="150" width="150" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1065.0" y="207.8" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">shuffle</text>
+          <text x="1065.0" y="239.0" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">randperm</text>
+        </g>
+        <g class="a-pop" style="--d:1.2s;">
+          <rect x="1155" y="150" width="150" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1230.0" y="207.8" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">batch</text>
+          <text x="1230.0" y="239.0" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">X[j]</text>
+        </g>
+        <g class="a-pop" style="--d:1.5s;">
+          <rect x="1320" y="150" width="150" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1395.0" y="207.8" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">增強</text>
+          <text x="1395.0" y="239.0" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">裁切、翻轉</text>
+        </g>
+        <g class="a-pop" style="--d:1.7999999999999998s;">
+          <rect x="1485" y="150" width="150" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="1560.0" y="207.8" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">訓練</text>
+          <text x="1560.0" y="239.0" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">ResNet9</text>
+        </g>
+        <text x="1310" y="328" font-size="25" fill="#087d66" text-anchor="middle" font-weight="600">一次處理整個 batch，不用 worker</text>
+      </svg>
+    </figure>
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;">
+      <pre class="s"><code class="language-python">idx = torch.randperm(len(X), device=X.device)
+for i in range(0, len(X), batch_size):
+    j = idx[i:i + batch_size]
+    yield gpu_augment(X[j]), y[j]</code></pre>
+      <div class="callout"><code>GPULoader</code> 把這些包起來，用法和 <code>DataLoader</code> 一樣：用迴圈拿 batch，用 <code>len()</code> 看有幾個。訓練程式兩種都能吃。</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">在 GPU 上跑 CIFAR10</p>
+  <h2>整個 batch 一次裁切、翻轉</h2>
+  <div class="body fill">
+    <canvas data-demo="augment" width="1696" height="585"></canvas>
+    <p class="center">一次 indexing 就切好所有圖片。點一下圖，換一組隨機位移。</p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">第 2 部分</p>
+  <h1>用 fp16 訓練<br>小 ResNet</h1>
+  <p class="sub">模型、mixed precision，還有現代 <code>fit()</code> 的細節</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">03-Modern-Training-Loop.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/03-Modern-Training-Loop.ipynb">在 Colab 開啟</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="320" cy="586" rx="250" ry="16" fill="#eaf6f1" stroke="none"/>
+      <path d="M140 570V170M220 570V170" stroke-width="10"/><path d="M140 250h80M140 330h80M140 410h80M140 490h80" stroke-width="8"/>
+      <rect x="230" y="190" width="130" height="80" rx="12" fill="#edf4fc"/><rect x="230" y="300" width="130" height="80" rx="12" fill="#edf4fc"/><rect x="230" y="410" width="130" height="80" rx="12" fill="#edf4fc"/>
+      <path d="M130 170h230q110 20 130 220q10 150 100 170" stroke="#087d66" stroke-width="18"/>
+      <g class="a-bob"><circle cx="478" cy="236" r="52" fill="#f3dba8"/><path d="M438 200q-26-10-40-36M520 204q20-20 22-46"/></g>
+    </g>
+    <g class="a-bob"><circle cx="455.9" cy="230" r="5.95" fill="#142b28"/><circle cx="500.1" cy="230" r="5.95" fill="#142b28"/><path d="M462.7 247q15.3 15.3 30.6 0" fill="none" stroke="#142b28" stroke-width="4.25" stroke-linecap="round"/><circle cx="437.2" cy="245.3" r="7.65" fill="#f2c9cf"/><circle cx="518.8" cy="245.3" r="7.65" fill="#f2c9cf"/></g>
+    <text x="295" y="242" font-size="34" font-weight="700" text-anchor="middle" fill="#1d5fae" style="font-family:var(--mono)">conv</text>
+    <text x="295" y="352" font-size="34" font-weight="700" text-anchor="middle" fill="#1d5fae" style="font-family:var(--mono)">conv</text>
+    <text x="295" y="462" font-size="34" font-weight="700" text-anchor="middle" fill="#1d5fae" style="font-family:var(--mono)">conv</text>
+    <text x="440" y="120" font-size="38" font-weight="700" text-anchor="middle" fill="#087d66" style="font-family:var(--mono)">skip!</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ResNet9</p>
+  <h2>ResNet9：圖越來越小，channel 越來越多</h2>
+  <div class="body fill">
+    <figure>
+      <svg viewBox="0 0 1700 495" role="img" aria-label="ResNet9 各層與 tensor 的 shape">
+        <rect class="a-pop" style="--d:0.0s;" x="55" y="95" width="26" height="270" rx="8" fill="#ffffff" stroke="#56716a" stroke-width="3"/>
+        <text x="68" y="410" font-size="24" fill="#142b28" text-anchor="middle" font-weight="700">輸入</text>
+        <text x="68" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">3×32×32</text>
+        <text x="68" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600"></text>
+        <g class="a-fade" style="--d:0.12s;">
+          <path d="M86.0 230 L172.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="183.0,230 166.6,222.7 166.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.12s;" x="188" y="95" width="44" height="270" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="210" y="410" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">conv</text>
+        <text x="210" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">64×32×32</text>
+        <text x="210" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">1.9K</text>
+        <g class="a-fade" style="--d:0.24s;">
+          <path d="M237.0 230 L307.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="318.0,230 301.6,222.7 301.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.24s;" x="323" y="95" width="58" height="270" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="352" y="410" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">conv</text>
+        <text x="352" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">128×32×32</text>
+        <text x="352" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">74K</text>
+        <g class="a-fade" style="--d:0.36s;">
+          <path d="M386.0 230 L449.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="460.0,230 443.6,222.7 443.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.36s;" x="465" y="140" width="58" height="180" rx="8" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="494" y="410" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700">pool</text>
+        <text x="494" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">128×16×16</text>
+        <text x="494" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600"></text>
+        <g class="a-fade" style="--d:0.48s;">
+          <path d="M528.0 230 L591.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="602.0,230 585.6,222.7 585.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.48s;" x="607" y="140" width="58" height="180" rx="8" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <path class="a-draw" style="--d:1.1s" pathLength="1" d="M585 230 V96 H687 V222" fill="none" stroke="#087d66" stroke-width="5"/>
+        <text x="636" y="84" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">+ x</text>
+        <text x="636" y="410" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">Residual</text>
+        <text x="636" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">128×16×16</text>
+        <text x="636" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">295K</text>
+        <g class="a-fade" style="--d:0.6s;">
+          <path d="M670.0 230 L723.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="734.0,230 717.6,222.7 717.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.6s;" x="739" y="140" width="78" height="180" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="778" y="410" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">conv</text>
+        <text x="778" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">256×16×16</text>
+        <text x="778" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">295K</text>
+        <g class="a-fade" style="--d:0.72s;">
+          <path d="M822.0 230 L865.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="876.0,230 859.6,222.7 859.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.72s;" x="881" y="172" width="78" height="115" rx="8" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="920" y="410" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700">pool</text>
+        <text x="920" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">256×8×8</text>
+        <text x="920" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600"></text>
+        <g class="a-fade" style="--d:0.84s;">
+          <path d="M964.0 230 L994.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1005.0,230 988.6,222.7 988.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.84s;" x="1010" y="172" width="104" height="115" rx="8" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+        <text x="1062" y="410" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">conv</text>
+        <text x="1062" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">512×8×8</text>
+        <text x="1062" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">1.18M</text>
+        <g class="a-fade" style="--d:0.96s;">
+          <path d="M1119.0 230 L1136.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1147.0,230 1130.6,222.7 1130.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:0.96s;" x="1152" y="193" width="104" height="74" rx="8" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="1204" y="410" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700">pool</text>
+        <text x="1204" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">512×4×4</text>
+        <text x="1204" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600"></text>
+        <g class="a-fade" style="--d:1.08s;">
+          <path d="M1261.0 230 L1278.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1289.0,230 1272.6,222.7 1272.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:1.08s;" x="1294" y="193" width="104" height="74" rx="8" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <path class="a-draw" style="--d:1.7s" pathLength="1" d="M1272 230 V149 H1420 V222" fill="none" stroke="#087d66" stroke-width="5"/>
+        <text x="1346" y="137" font-size="26" fill="#087d66" text-anchor="middle" font-weight="700">+ x</text>
+        <text x="1346" y="410" font-size="24" fill="#087d66" text-anchor="middle" font-weight="700">Residual</text>
+        <text x="1346" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">512×4×4</text>
+        <text x="1346" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">4.72M</text>
+        <g class="a-fade" style="--d:1.2s;">
+          <path d="M1403.0 230 L1420.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1431.0,230 1414.6,222.7 1414.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:1.2s;" x="1436" y="212" width="104" height="36" rx="8" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+        <text x="1488" y="410" font-size="24" fill="#56716a" text-anchor="middle" font-weight="700">max pool</text>
+        <text x="1488" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">512×1×1</text>
+        <text x="1488" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600"></text>
+        <g class="a-fade" style="--d:1.3199999999999998s;">
+          <path d="M1545.0 230 L1592.0 230.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1603.0,230 1586.6,222.7 1586.6,237.3" fill="#56716a"/>
+        </g>
+        <rect class="a-pop" style="--d:1.3199999999999998s;" x="1608" y="170" width="44" height="120" rx="8" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <text x="1630" y="410" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="700">Linear</text>
+        <text x="1630" y="444" font-size="22" fill="#142b28" text-anchor="middle" font-weight="500">10 類</text>
+        <text x="1630" y="480" font-size="22" fill="#56716a" text-anchor="middle" font-weight="600">5.1K</text>
+      </svg>
+      <figcaption>每一層之後的 channel × 高 × 寬，下面是參數量。方塊的高度代表圖片大小，寬度代表 channel 數。</figcaption>
+    </figure>
+    <div class="cols">
+      <div class="card blue"><h4>Shape</h4><p>每過一個 <code>MaxPool2d</code>，大小減半：32、16、8、4。Channel 從 64 增加到 512。</p></div>
+      <div class="card green"><h4>大小</h4><p>共 6.6M 個參數，其中 72% 在最後一個 residual block。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ResNet9</p>
+  <h2>讓深的網路訓練得起來的兩個想法</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.45fr;">
+      <figure style="--h:580px">
+        <svg viewBox="0 0 700 560" role="img" aria-label="Residual block：輸入經過兩個 conv block，再加回來">
+          <text style="font-family:var(--mono);" x="350" y="34" font-size="34" fill="#142b28" text-anchor="middle" font-weight="700">x</text>
+          <g class="a-fade">
+            <path d="M350 50 L350.0 105.0" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="350,116 357.3,99.6 342.7,99.6" fill="#56716a"/>
+          </g>
+          <g class="a-up" style="--d:0.2s;">
+            <rect x="165" y="120" width="370" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="350.0" y="161.9" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700">conv_bn</text>
+            <text x="350.0" y="197.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">Conv 3×3, BatchNorm, GELU</text>
+          </g>
+          <g class="a-up" style="--d:0.5s;">
+            <rect x="165" y="270" width="370" height="100" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="350.0" y="311.9" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700">conv_bn</text>
+            <text x="350.0" y="347.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">Conv 3×3, BatchNorm, GELU</text>
+          </g>
+          <g class="a-fade" style="--d:0.4s;">
+            <path d="M350 226 L350.0 253.0" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="350,264 357.3,247.6 342.7,247.6" fill="#56716a"/>
+          </g>
+          <g class="a-fade" style="--d:0.7s;">
+            <path d="M350 376 L350.0 425.0" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="350,436 357.3,419.6 342.7,419.6" fill="#56716a"/>
+          </g>
+          <circle class="a-pop" style="--d:.9s" cx="350" cy="466" r="28" fill="#eaf6f1" stroke="#087d66" stroke-width="5"/>
+          <text x="350" y="478" font-size="38" fill="#087d66" text-anchor="middle" font-weight="700">+</text>
+          <path class="a-draw" style="--d:1.1s;--t:1.2s" pathLength="1" d="M350 78 H610 V466 H394" fill="none" stroke="#087d66" stroke-width="7"/>
+          <polygon class="a-fade" style="--d:2.2s" points="382,466 402,456 402,476" fill="#087d66"/>
+          <text x="632" y="280" font-size="28" fill="#087d66" text-anchor="start" font-weight="700">skip</text>
+          <g class="a-fade" style="--d:1s;">
+            <path d="M350 496 L350.0 539.0" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="350,550 357.3,533.6 342.7,533.6" fill="#56716a"/>
+          </g>
+        </svg>
+      </figure>
+      <div class="stack">
+        <pre class="s"><code class="language-python">class Residual(nn.Module):
+    def __init__(self, c):
+        super().__init__()
+        self.block = nn.Sequential(
+            conv_bn(c, c), conv_bn(c, c))
+    def forward(self, x):
+        return x + self.block(x)</code></pre>
+        <div class="card blue"><h4>BatchNorm</h4><p>讓訓練穩定</p></div>
+        <div class="card green"><h4>Residual connection</h4><p>這個 block 只要學 <code>x</code> 該修正多少</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">ResNet9</p>
+  <h2>讓電腦幫你畫：torchview</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;">
+      <pre class=""><code class="language-python">from torchview import draw_graph
+
+draw_graph(resnet9(),
+           input_size=(1, 3, 32, 32),
+           depth=2,
+           expand_nested=True).visual_graph</code></pre>
+      <div class="stack">
+        <p><code>print(model)</code> 只列出各層。<a href="https://github.com/mert-kurttutan/torchview">torchview</a> 會丟一筆假輸入跑一次，畫出資料怎麼流動，還標出每個 tensor 的 shape。</p>
+        <div class="card blue"><h4><code>depth</code></h4><p>巢狀的 module 要展開幾層</p></div>
+        <div class="card green"><h4>找找看</h4><p>32 → 16 → 8 → 4，還有每個 <code>Residual</code> 框裡的 <code>add</code> 節點</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mixed precision</p>
+  <h2>位元的三種花法</h2>
+  <div class="body fill">
+    <figure style="--h:450px">
+      <svg viewBox="0 0 1696 440" role="img" aria-label="float32、bfloat16、float16 的位元配置">
+        <text style="font-family:var(--mono);" x="0" y="42" font-size="30" fill="#142b28" text-anchor="start" font-weight="700">float32</text>
+        <rect class="a-pop" style="--d:0.0s;" x="230" y="0" width="33" height="60" rx="6" fill="#fdf0f1" stroke="#b3364a" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.02s;" x="268" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.04s;" x="306" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.06s;" x="344" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.08s;" x="382" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.1s;" x="420" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.12s;" x="458" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.14s;" x="496" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.16s;" x="534" y="0" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.18s;" x="572" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.2s;" x="610" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.22s;" x="648" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.24s;" x="686" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.26s;" x="724" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.28s;" x="762" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.3s;" x="800" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.32s;" x="838" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.34s;" x="876" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.36s;" x="914" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.38s;" x="952" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.4s;" x="990" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.42s;" x="1028" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.44s;" x="1066" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.46s;" x="1104" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.48s;" x="1142" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.5s;" x="1180" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.52s;" x="1218" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.54s;" x="1256" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.56s;" x="1294" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.58s;" x="1332" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.6s;" x="1370" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.62s;" x="1408" y="0" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <text x="420.0" y="98" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">exponent 8</text>
+        <text x="1009.0" y="98" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">fraction 23</text>
+        <text style="font-family:var(--mono);" x="0" y="197" font-size="30" fill="#142b28" text-anchor="start" font-weight="700">bfloat16</text>
+        <rect class="a-pop" style="--d:0.6s;" x="230" y="155" width="33" height="60" rx="6" fill="#fdf0f1" stroke="#b3364a" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.62s;" x="268" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.64s;" x="306" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.66s;" x="344" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.68s;" x="382" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.7s;" x="420" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.72s;" x="458" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.74s;" x="496" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.76s;" x="534" y="155" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.78s;" x="572" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.8s;" x="610" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.82s;" x="648" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.84s;" x="686" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.86s;" x="724" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.88s;" x="762" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:0.9s;" x="800" y="155" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <text x="420.0" y="253" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">exponent 8</text>
+        <text x="705.0" y="253" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">fraction 7</text>
+        <text style="font-family:var(--mono);" x="0" y="352" font-size="30" fill="#142b28" text-anchor="start" font-weight="700">float16</text>
+        <rect class="a-pop" style="--d:1.0s;" x="230" y="310" width="33" height="60" rx="6" fill="#fdf0f1" stroke="#b3364a" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.02s;" x="268" y="310" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.04s;" x="306" y="310" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.06s;" x="344" y="310" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.08s;" x="382" y="310" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.1s;" x="420" y="310" width="33" height="60" rx="6" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.12s;" x="458" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.14s;" x="496" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.16s;" x="534" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.18s;" x="572" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.2s;" x="610" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.22s;" x="648" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.24s;" x="686" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.26s;" x="724" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.28s;" x="762" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <rect class="a-pop" style="--d:1.3s;" x="800" y="310" width="33" height="60" rx="6" fill="#eaf6f1" stroke="#087d66" stroke-width="2"/>
+        <text x="363.0" y="408" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="600">exponent 5</text>
+        <text x="648.0" y="408" font-size="24" fill="#087d66" text-anchor="middle" font-weight="600">fraction 10</text>
+        <text x="900" y="180" font-size="28" fill="#142b28" text-anchor="start" font-weight="600">範圍和 float32 一樣，</text>
+        <text x="900" y="220" font-size="28" fill="#142b28" text-anchor="start" font-weight="600">有效位數較少</text>
+        <text x="900" y="335" font-size="28" fill="#142b28" text-anchor="start" font-weight="600">有效位數比 bf16 多，</text>
+        <text x="900" y="375" font-size="28" fill="#b3364a" text-anchor="start" font-weight="700">範圍小：會 overflow、underflow</text>
+      </svg>
+    </figure>
+    <table class="tight">
+      <tr><th></th><th class="r">最大的數</th><th class="r">最小的 normal number</th><th>在哪些 GPU 上快</th></tr>
+      <tr><td><code>float32</code></td><td class="r">3.4 × 10<sup>38</sup></td><td class="r">1.2 × 10<sup>−38</sup></td><td>全部</td></tr>
+      <tr><td><code>bfloat16</code></td><td class="r">3.4 × 10<sup>38</sup></td><td class="r">1.2 × 10<sup>−38</sup></td><td>A100、H100、RTX 30 系列以後</td></tr>
+      <tr class="hl"><td><code>float16</code></td><td class="r">65,504</td><td class="r">6.1 × 10<sup>−5</sup></td><td><b>T4</b> 也快，它沒有原生的 bf16</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mixed precision</p>
+  <h2>太小的梯度在 fp16 會消失，所以把 loss 放大</h2>
+  <div class="body fill">
+    <canvas data-demo="underflow" width="1696" height="600"></canvas>
+    <p class="center">小於約 3 × 10<sup>−8</sup>，fp16 就變成 0。先放大，更新之前再用 fp32 除回來。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mixed precision</p>
+  <h2>自動 mixed precision，五行搞定</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;">
+      <pre class="s"><code class="language-python">scaler = torch.amp.GradScaler(device)
+
+for xb, yb in train_loader:
+    with torch.autocast(device, dtype=torch.float16):
+        loss = F.cross_entropy(model(xb), yb)
+    optimizer.zero_grad(set_to_none=True)
+    scaler.scale(loss).backward()
+    scaler.step(optimizer)
+    scaler.update()</code></pre>
+      <div class="stack">
+        <div class="card green" data-step="1"><h4><code>autocast</code></h4><p>matmul、conv 用 fp16；softmax、loss 用 fp32</p></div>
+        <div class="card violet" data-step="2"><h4><code>scaler.step</code></h4><p>除回原大小，遇 inf、NaN 就跳過</p></div>
+        <div class="card amber" data-step="3"><h4><code>scaler.update</code></h4><p>調整下一步的放大倍率</p></div>
+      </div>
+    </div>
+    <div class="callout blue">在 A100、H100 或 RTX 30 系列以後：用 bf16，不需要 scaler。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練迴圈</p>
+  <h2><code>fit()</code> 裡還有什麼？</h2>
+  <div class="body">
+    <table>
+      <tr><th>這一行</th><th>為什麼</th></tr>
+      <tr><td><code>memory_format=torch.channels_last</code></td><td>Tensor Core 做 convolution 比較喜歡的記憶體排列</td></tr>
+      <tr><td><code>AdamW(…, weight_decay=5e-4, fused=True)</code></td><td>用 fused 的 GPU kernel 一次更新所有參數</td></tr>
+      <tr><td><code>OneCycleLR(…)</code></td><td>先 warm up 再下降；<code>scheduler.step()</code> 是每個 <em>batch</em> 呼叫一次</td></tr>
+      <tr><td><code>label_smoothing=0.1</code></td><td>目標不要 100% 肯定，留一點餘地</td></tr>
+      <tr><td><code>zero_grad(set_to_none=True)</code></td><td>直接釋放梯度，不用填 0</td></tr>
+      <tr><td><code>.to(device, non_blocking=True)</code></td><td>在背景複製 pinned 的 batch，CPU 繼續做別的</td></tr>
+      <tr><td><code>model.train()</code>, <code>model.eval()</code></td><td>BatchNorm 和 dropout 在兩種模式下行為不同</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練迴圈</p>
+  <h2>One-cycle learning rate</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1.75fr 1fr;">
+      <canvas data-demo="onecycle" data-steps="980" data-max="0.002" data-pct="0.3" data-epochs="10" width="1080" height="560"></canvas>
+      <div class="stack">
+        <pre class="s"><code class="language-python">OneCycleLR(optimizer,
+  max_lr=2e-3,
+  total_steps=10 * 98)</code></pre>
+        <div class="card green"><h4>Warm up</h4><p>用 30% 的 step，從最高值的 1/25 升上去。</p></div>
+        <div class="card blue"><h4>Cool down</h4><p>沿著 cosine 慢慢降到接近 0。</p></div>
+      </div>
+    </div>
+    <p class="src">依 <code>torch.optim.lr_scheduler.OneCycleLR</code> 的公式與預設值畫出，10 個 epoch，每個 98 個 batch</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練迴圈</p>
+  <h2>同一個模型、同一份程式，換兩種 loader</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1.35fr;">
+      <div class="card rose stack">
+        <h3><code>DataLoader</code></h3>
+        <p>由 CPU worker 做資料增強，先跑 2 個 epoch 試試。</p>
+        <p>Colab 只有 2 個 CPU 核心，準備圖片的速度趕不上 T4 訓練：<em>GPU 在等</em>。</p>
+      </div>
+      <div class="card green stack">
+        <h3><code>GPULoader</code></h3>
+        <p>資料和增強都在 GPU 上，跑 10 個 epoch。</p>
+        <div class="cols" style="--n:3;gap:16px">
+          <div><div class="num" style="font-size:78px">91%</div><p class="small muted">測試準確率</p></div>
+          <div><div class="num" style="font-size:78px">90 s</div><p class="small muted">10 個 epoch</p></div>
+          <div><div class="num" style="font-size:78px">5,500</div><p class="small muted">每秒處理的圖片</p></div>
+        </div>
+      </div>
+    </div>
+    <p class="src">數字大約如此：ResNet9，Colab T4，fp16 mixed precision</p>
+    <div class="callout">資料大到 GPU 記憶體放不下時，標準做法還是 <code>DataLoader</code> 加 worker。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練迴圈</p>
+  <h2><span class="tag amber">Q</span> 這裡哪一種最佳化划算？</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:4fr 1fr;">
+      <div class="stack">
+        <p>每種設定跑 2 個 epoch，比較每秒處理幾張圖：</p>
+        <table>
+          <tr><th>設定</th><th>測的是什麼</th></tr>
+          <tr><td><code>amp=False</code></td><td>純 fp32</td></tr>
+          <tr><td><code>amp=True</code></td><td>fp16 mixed precision</td></tr>
+          <tr><td><code>amp=True, compile=True</code></td><td>再加 <code>torch.compile</code>；要看第二個 epoch，第一個包含編譯時間</td></tr>
+        </table>
+      </div>
+      <figure style="--h:330px">
+        <svg viewBox="0 0 220 230" role="img" aria-label="碼錶">
+          <g><circle cx="110" cy="130" r="82" fill="#fff" stroke="#a85a00" stroke-width="9"/><rect x="94" y="16" width="32" height="26" rx="6" fill="#a85a00"/><path d="M168 60 L186 42" stroke="#a85a00" stroke-width="12" stroke-linecap="round"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(0 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(30 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(60 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(90 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(120 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(150 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(180 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(210 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(240 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(270 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(300 110 130)"/><path d="M110 60 V72" stroke="#a85a00" stroke-width="6" transform="rotate(330 110 130)"/><path class="hand" d="M110 130 V76" stroke="#142b28" stroke-width="8" stroke-linecap="round"/><circle cx="110" cy="130" r="10" fill="#142b28"/></g>
+        </svg>
+      </figure>
+    </div>
+    <div class="callout amber"><b>一定要實際量。</b>在 T4 上，fp16 讓這個模型快 3 到 4 倍。<code>torch.compile</code> 就沒有：cuDNN 的 convolution 已經很快，編譯對大模型，或有很多 elementwise 小運算的模型比較有幫助。</div>
+    <p class="src">參考解答：notebook 資料夾裡的 <code>q_amp_benchmark.py</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練迴圈</p>
+  <h2>存 checkpoint</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.2fr 1fr;">
+      <pre class="s"><code class="language-python">torch.save(model.state_dict(), "resnet9_cifar10.pt")
+
+model2 = resnet9().to(device,
+             memory_format=torch.channels_last)
+model2.load_state_dict(
+    torch.load("resnet9_cifar10.pt"))
+evaluate(model2)</code></pre>
+      <figure>
+        <svg viewBox="0 0 640 400" role="img" aria-label="Checkpoint 裡要放什麼">
+          <rect x="20" y="40" width="600" height="340" rx="24" fill="#fff" stroke="#087d66" stroke-width="3"/>
+          <text x="320" y="88" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">checkpoint</text>
+          <g class="a-pop" style="--d:0.1s;">
+            <rect x="60" y="115" width="240" height="105" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <text x="180.0" y="159.4" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">model</text>
+            <text x="180.0" y="194.5" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">state_dict()</text>
+          </g>
+          <g class="a-pop" style="--d:0.3s;">
+            <rect x="340" y="115" width="240" height="105" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+            <text x="460.0" y="159.4" font-size="27" fill="#56716a" text-anchor="middle" font-weight="700">optimizer</text>
+            <text x="460.0" y="194.5" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">state_dict()</text>
+          </g>
+          <g class="a-pop" style="--d:0.44999999999999996s;">
+            <rect x="60" y="245" width="240" height="105" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+            <text x="180.0" y="289.4" font-size="27" fill="#56716a" text-anchor="middle" font-weight="700">scheduler</text>
+            <text x="180.0" y="324.5" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">state_dict()</text>
+          </g>
+          <g class="a-pop" style="--d:0.6s;">
+            <rect x="340" y="245" width="240" height="105" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+            <text x="460.0" y="289.4" font-size="27" fill="#56716a" text-anchor="middle" font-weight="700">scaler</text>
+            <text x="460.0" y="324.5" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">state_dict()</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+    <div class="cols">
+      <div class="card green"><h4>只是要用模型</h4><p>存參數就好。</p></div>
+      <div class="card "><h4>之後要接著訓練</h4><p>Optimizer、scheduler、scaler 也要存。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">訓練迴圈</p>
+  <h2><span class="tag amber">Q</span> Test time augmentation</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 1.35fr;gap:60px">
+      <div class="stack">
+        <p class="big">預測時，把圖片<em>和</em>它的鏡像都給模型看，再把兩個輸出平均。</p>
+        <p>測試準確率有變好嗎？</p>
+        <p class="muted">可以平均 logits，也可以平均機率。</p>
+      </div>
+      <div class="tta">
+        <figure class="a-up"><img src="img/horse.webp" alt="一匹馬"><figcaption>圖片</figcaption></figure>
+        <figure class="a-up" style="--d:.3s"><img src="img/horse-flip.webp" alt="同一匹馬，左右相反"><figcaption>翻轉</figcaption></figure>
+        <svg viewBox="0 0 620 560" role="img" aria-label="兩張圖都經過同一個模型，再把輸出平均">
+          <g>
+            <rect x="140" y="205" width="180" height="150" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+            <text x="230.0" y="291.2" font-size="32" fill="#1d5fae" text-anchor="middle" font-weight="700">model</text>
+          </g>
+          <g class="a-fade" style="--d:0.4s;">
+            <path d="M4 130 L136.0 191.4" fill="none" stroke="#1d5fae" stroke-width="4"/>
+            <polygon points="146,196 134.2,182.4 128.0,195.7" fill="#1d5fae"/>
+          </g>
+          <g class="a-fade" style="--d:0.6s;">
+            <path d="M4 430 L136.0 368.6" fill="none" stroke="#1d5fae" stroke-width="4"/>
+            <polygon points="146,364 128.0,364.3 134.2,377.6" fill="#1d5fae"/>
+          </g>
+          <g class="a-up" style="--d:.8s"><rect x="372" y="120" width="30" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/><rect x="372" y="146" width="90" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/><rect x="372" y="172" width="46" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/></g>
+          <g class="a-up" style="--d:.8s"><rect x="372" y="362" width="44" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/><rect x="372" y="388" width="72" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/><rect x="372" y="414" width="30" height="18" rx="5" fill="#edf4fc" stroke="#1d5fae" stroke-width="2"/></g>
+          <g class="a-fade" style="--d:0.8s;">
+            <path d="M326 240 L358.4 185.5" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="364,176 349.3,186.4 361.9,193.9" fill="#56716a"/>
+          </g>
+          <g class="a-fade" style="--d:0.8s;">
+            <path d="M326 320 L358.4 374.5" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="364,384 361.9,366.1 349.3,373.6" fill="#56716a"/>
+          </g>
+          <g class="a-fade" style="--d:1s;">
+            <path d="M470 170 L505.4 217.2" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="512,226 508.0,208.4 496.3,217.3" fill="#56716a"/>
+          </g>
+          <g class="a-fade" style="--d:1s;">
+            <path d="M470 390 L505.4 342.8" fill="none" stroke="#56716a" stroke-width="4"/>
+            <polygon points="512,334 496.3,342.7 508.0,351.6" fill="#56716a"/>
+          </g>
+          <g class="a-pop" style="--d:1.2s;">
+            <rect x="470" y="234" width="146" height="92" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+            <text x="543.0" y="289.8" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">平均</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <p class="src">參考解答：notebook 資料夾裡的 <code>q_tta.py</code></p>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="no">第 3 部分</p>
+  <h1>遷移學習</h1>
+  <p class="sub">站在 pretrained model 的肩膀上</p>
+  <div class="rule"></div>
+  <p><a href="https://github.com/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/04-Transfer-Learning.ipynb">04-Transfer-Learning.ipynb</a> &nbsp;·&nbsp; <a href="https://colab.research.google.com/github/tjwei/DataScienceSoftware2026/blob/main/05-pytorch/04-Transfer-Learning.ipynb">在 Colab 開啟</a></p>
+  <svg class="art" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#142b28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="320" cy="586" rx="250" ry="16" fill="#eaf6f1" stroke="none"/>
+      <path d="M280 576q20-120 0-250h90q-20 130 0 250z" fill="#f3dba8"/>
+      <path d="M300 340q-60-60-130-60M320 330q0-80 0-130" stroke-width="16" stroke="#a85a00"/>
+      <circle cx="150" cy="250" r="80" fill="#bfe0d3"/><circle cx="300" cy="160" r="104" fill="#bfe0d3"/>
+      <path d="M352 380q80-10 120-80" stroke-width="16" stroke="#a85a00"/>
+      <path d="M352 356l26 48M374 344l26 48" stroke="#b3364a" stroke-width="10"/>
+      <g class="a-bob"><path d="M430 300q0-66 66-66t66 66q0 58-66 58t-66-58z" fill="#fff7e6"/><path d="M440 262l-6-50l40 28M552 262l6-50l-40 28" fill="#fff7e6"/></g>
+    </g>
+    <circle cx="306.8" cy="470" r="4.9" fill="#142b28"/><circle cx="343.2" cy="470" r="4.9" fill="#142b28"/><path d="M312.4 484q12.6 12.6 25.2 0" fill="none" stroke="#142b28" stroke-width="3.5" stroke-linecap="round"/><circle cx="291.4" cy="482.6" r="6.3" fill="#f2c9cf"/><circle cx="358.6" cy="482.6" r="6.3" fill="#f2c9cf"/>
+    <g class="a-bob"><circle cx="475.2" cy="296" r="5.6" fill="#142b28"/><circle cx="516.8" cy="296" r="5.6" fill="#142b28"/><path d="M481.6 312q14.4 14.4 28.8 0" fill="none" stroke="#142b28" stroke-width="4" stroke-linecap="round"/><circle cx="457.6" cy="310.4" r="7.2" fill="#f2c9cf"/><circle cx="534.4" cy="310.4" r="7.2" fill="#f2c9cf"/><path d="M488 312l8 8l8-8z" fill="#b3364a"/></g>
+    <text x="300" y="150" font-size="42" font-weight="700" text-anchor="middle" fill="#087d66" style="">1.2M</text>
+    <text x="300" y="190" font-size="30" font-weight="700" text-anchor="middle" fill="#087d66" style="">照片</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">遷移學習</p>
+  <h2>圖片不多？那就借別人學到的</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.15fr;">
+      <figure style="--h:700px">
+        <svg viewBox="0 0 760 640" role="img" aria-label="小機器人站在大機器人的肩膀上，拿望遠鏡往外看">
+          <path d="M20 620 H740" stroke="#dbe8e2" stroke-width="8" stroke-linecap="round"/>
+          <g transform="translate(320 430) scale(1.42)">
+            <rect x="-60" y="-150" width="120" height="92" rx="26" fill="#fff" stroke="#087d66" stroke-width="8"/>
+            <circle cx="-24" cy="-108" r="10" fill="#087d66"/><circle cx="24" cy="-108" r="10" fill="#087d66"/>
+            <path d="M-18 -84 q18 16 36 0" fill="none" stroke="#087d66" stroke-width="6" stroke-linecap="round"/>
+            <rect x="-118" y="-54" width="236" height="130" rx="30" fill="#eaf6f1" stroke="#087d66" stroke-width="8"/>
+            <path d="M-38 78 V130 M38 78 V130" stroke="#087d66" stroke-width="16" stroke-linecap="round"/>
+          </g>
+          <text x="320" y="470" font-size="40" fill="#087d66" text-anchor="middle" font-weight="700">1.2M</text>
+          <text x="320" y="508" font-size="26" fill="#087d66" text-anchor="middle" font-weight="600">照片</text>
+          <g>
+            <g transform="translate(452 266) scale(0.62)">
+              <rect x="-60" y="-150" width="120" height="92" rx="26" fill="#fff" stroke="#a85a00" stroke-width="8"/>
+              <circle cx="-24" cy="-108" r="10" fill="#a85a00"/><circle cx="24" cy="-108" r="10" fill="#a85a00"/>
+              <path d="M-18 -84 q18 16 36 0" fill="none" stroke="#a85a00" stroke-width="6" stroke-linecap="round"/>
+              <rect x="-74" y="-54" width="148" height="130" rx="30" fill="#fff7e6" stroke="#a85a00" stroke-width="8"/>
+              <path d="M-38 78 V130 M38 78 V130" stroke="#a85a00" stroke-width="16" stroke-linecap="round"/>
+            </g>
+            <path d="M490 194 L568 158" stroke="#142b28" stroke-width="20" stroke-linecap="round"/><path d="M568 158 L610 139" stroke="#142b28" stroke-width="30" stroke-linecap="butt"/>
+          </g>
+          <path class="a-pop" style="--d:.6s" d="M694 60 l9 22 24 2 -18 15 6 23 -21 -13 -20 13 5 -23 -18 -15 24 -2z" fill="#f3b63c"/>
+        </svg>
+      </figure>
+      <div class="stack">
+        <p class="big">在 ImageNet 上訓練過的模型，早就認得邊緣、紋理、眼睛和毛了。</p>
+        <div class="card green"><h4>巨人</h4><p>在 ImageNet 上 pretrain 過：1,000 個類別，約 120 萬張訓練照片。</p></div>
+        <div class="card amber"><h4>你</h4><p>你自己的類別，每類也許只有 100 張照片。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">遷移學習</p>
+  <h2>torchvision：權重知道自己要怎麼前處理</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.35fr 1fr;">
+      <pre class="s"><code class="language-python">from torchvision.models import (
+    resnet50, ResNet50_Weights)
+
+weights = ResNet50_Weights.DEFAULT
+model = resnet50(weights=weights).to(device).eval()
+preprocess = weights.transforms()
+
+with torch.no_grad():
+    logits = model(preprocess(img)[None].to(device))
+probs = logits.softmax(1)[0]
+idx = probs.argmax().item()
+weights.meta["categories"][idx], probs[idx].item()</code></pre>
+      <div class="stack">
+        <div class="card green" data-step="1"><h4><code>weights.transforms()</code></h4><p>縮放、裁切、normalize，都和訓練時一模一樣</p></div>
+        <div class="card blue" data-step="2"><h4><code>[None]</code></h4><p>補上 batch 維度</p></div>
+        <div class="card violet" data-step="3"><h4><code>weights.meta</code></h4><p>類別名稱等資訊也在裡面</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">遷移學習</p>
+  <h2><span class="tag amber">Q</span> 最有可能的五個類別</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.1fr 1fr;gap:70px">
+      <div class="stack">
+        <p class="big">印出最有可能的 5 個類別和它們的機率。</p>
+        <div class="card amber"><h4>提示</h4><p><code>torch.topk</code></p></div>
+        <p>再試試別的圖片。模型答錯時，正確答案在這五個裡面嗎？</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 640 420" role="img" aria-label="五條空白的長條，等著填上類別名稱">
+          <g class="a-up" style="--d:0.00s"><rect x="0" y="6" width="220" height="56" rx="10" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/><text x="110" y="43" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">?</text><rect x="240" y="6" width="380" height="56" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+          <g class="a-up" style="--d:0.12s"><rect x="0" y="88" width="220" height="56" rx="10" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/><text x="110" y="125" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">?</text><rect x="240" y="88" width="210" height="56" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+          <g class="a-up" style="--d:0.24s"><rect x="0" y="170" width="220" height="56" rx="10" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/><text x="110" y="207" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">?</text><rect x="240" y="170" width="130" height="56" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+          <g class="a-up" style="--d:0.36s"><rect x="0" y="252" width="220" height="56" rx="10" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/><text x="110" y="289" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">?</text><rect x="240" y="252" width="80" height="56" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+          <g class="a-up" style="--d:0.48s"><rect x="0" y="334" width="220" height="56" rx="10" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/><text x="110" y="371" font-size="30" fill="#56716a" text-anchor="middle" font-weight="600">?</text><rect x="240" y="334" width="46" height="56" rx="10" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/></g>
+        </svg>
+        <figcaption>答案的示意圖：左邊是名稱，右邊是機率</figcaption>
+      </figure>
+    </div>
+    <p class="src">參考解答：notebook 資料夾裡的 <code>q_top5.py</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">遷移學習</p>
+  <h2>Oxford-IIIT Pet：37 個品種，照片不多</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 1.35fr;">
+      <figure style="--h:560px">
+        <svg viewBox="0 0 760 500" role="img" aria-label="一隻貓和一隻狗的插圖">
+          <ellipse cx="380" cy="470" rx="350" ry="20" fill="#eef4f2"/>
+          <g class="a-bob"><path d="M120 450 q-20 -170 90 -190 q110 20 90 190 z" fill="#f3c98b" stroke="#142b28" stroke-width="7"/><path d="M118 132 L136 48 L192 96 H232 L288 48 L304 132 q14 130 -94 134 q-108 -4 -92 -134z" fill="#f3c98b" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><circle cx="172" cy="162" r="11" fill="#142b28"/><circle cx="248" cy="162" r="11" fill="#142b28"/><path d="M200 188 h20 l-10 12 z" fill="#b3364a"/><path d="M210 200 q-14 22 -30 8 M210 200 q14 22 30 8" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/><path d="M96 180 L146 188 M96 214 L146 206 M324 180 L274 188 M324 214 L274 206" stroke="#142b28" stroke-width="5" stroke-linecap="round"/><path d="M300 440 q80 -10 60 -100" fill="none" stroke="#142b28" stroke-width="7" stroke-linecap="round"/><path d="M160 80 l12 26 M248 80 l-12 26" stroke="#a85a00" stroke-width="7" stroke-linecap="round"/></g>
+          <g class="a-bob" style="--d:-1.5s"><path d="M446 450 q-16 -160 100 -180 q116 20 100 180 z" fill="#fff" stroke="#142b28" stroke-width="7"/><path d="M452 150 q-6 -88 94 -92 q100 4 94 92 q-2 126 -94 130 q-92 -4 -94 -130z" fill="#fff" stroke="#142b28" stroke-width="7"/><path d="M462 88 q-62 -4 -58 84 q4 50 40 38 q22 -60 30 -112z" fill="#a85a00" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><path d="M630 88 q62 -4 58 84 q-4 50 -40 38 q-22 -60 -30 -112z" fill="#a85a00" stroke="#142b28" stroke-width="7" stroke-linejoin="round"/><circle cx="510" cy="152" r="11" fill="#142b28"/><circle cx="582" cy="152" r="11" fill="#142b28"/><ellipse cx="546" cy="196" rx="20" ry="14" fill="#142b28"/><path d="M546 210 q-16 28 -38 10 M546 210 q16 28 38 10" fill="none" stroke="#142b28" stroke-width="6" stroke-linecap="round"/><path d="M536 232 q10 40 22 2" fill="#e88a98" stroke="#142b28" stroke-width="5"/></g>
+        </svg>
+      </figure>
+      <div class="stack">
+        <div class="cols" style="--n:3;gap:24px">
+          <div><div class="num">37</div><p>貓狗品種</p></div>
+          <div><div class="num blue">3680</div><p>訓練照片</p></div>
+          <div><div class="num amber">≈100</div><p>每個品種的照片</p></div>
+        </div>
+        <pre class="s"><code class="language-python">from datasets import load_dataset
+pets = load_dataset("timm/oxford-iiit-pet")
+class_names = pets["train"].features["label"].names</code></pre>
+        <p>從零訓練很難，有 pretrained model 就簡單了。</p>
+      </div>
+    </div>
+    <p class="src">Dataset：O. M. Parkhi, A. Vedaldi, A. Zisserman, C. V. Jawahar, Cats and Dogs, CVPR 2012</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">遷移學習</p>
+  <h2>timm：留下 backbone，換掉 head</h2>
+  <div class="body fill">
+    <figure style="--h:360px">
+      <svg viewBox="0 0 1700 330" role="img" aria-label="ConvNeXt 的 backbone 保留 pretrained weights；1000 類的 head 換成 37 類的 head">
+        <g>
+          <rect x="0" y="95" width="170" height="130" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+          <text x="85.0" y="151.9" font-size="27" fill="#56716a" text-anchor="middle" font-weight="700">照片</text>
+          <text x="85.0" y="187.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">224×224</text>
+        </g>
+        <g class="a-fade">
+          <path d="M176 160 L221.0 160.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="232,160 215.6,152.7 215.6,167.3" fill="#56716a"/>
+        </g>
+        <g class="a-pop" style="--d:0.0s;">
+          <rect x="240" y="95" width="190" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="335.0" y="151.9" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">stage 1</text>
+          <text x="335.0" y="187.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">96 channels</text>
+        </g>
+        <g class="a-pop" style="--d:0.15s;">
+          <rect x="445" y="95" width="190" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="540.0" y="151.9" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">stage 2</text>
+          <text x="540.0" y="187.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">192 channels</text>
+        </g>
+        <g class="a-pop" style="--d:0.3s;">
+          <rect x="650" y="95" width="190" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="745.0" y="151.9" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">stage 3</text>
+          <text x="745.0" y="187.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">384 channels</text>
+        </g>
+        <g class="a-pop" style="--d:0.44999999999999996s;">
+          <rect x="855" y="95" width="190" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="950.0" y="151.9" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">stage 4</text>
+          <text x="950.0" y="187.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">768 channels</text>
+        </g>
+        <path d="M240 66 V50 H1045 V66" fill="none" stroke="#087d66" stroke-width="4"/>
+        <text x="642" y="34" font-size="28" fill="#087d66" text-anchor="middle" font-weight="700">backbone，pretrained</text>
+        <g class="a-fade">
+          <path d="M1051 160 L1101.0 160.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1112,160 1095.6,152.7 1095.6,167.3" fill="#56716a"/>
+        </g>
+        <g class="a-fade" opacity=".55"><rect x="1120" y="20" width="250" height="110" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3" stroke-dasharray="10 8"/><text x="1245" y="68" font-size="27" fill="#56716a" text-anchor="middle" font-weight="600">1000 類</text><text x="1245" y="102" font-size="23" fill="#56716a" text-anchor="middle" font-weight="500">ImageNet head</text><path d="M1132 118 L1358 32" stroke="#b3364a" stroke-width="7"/></g>
+        <g class="a-pop" style="--d:0.9s;">
+          <rect x="1120" y="185" width="250" height="120" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1245.0" y="236.6" font-size="28" fill="#a85a00" text-anchor="middle" font-weight="700">37 類</text>
+          <text x="1245.0" y="273.0" font-size="26" fill="#142b28" text-anchor="middle" font-weight="500">全新，隨機初始化</text>
+        </g>
+        <text class="a-fade" style="font-family:var(--mono);--d:1.1s;" x="1400" y="238" font-size="26" fill="#a85a00" text-anchor="start" font-weight="700">768 × 37 + 37</text>
+        <text class="a-fade" style="--d:1.1s;" x="1400" y="274" font-size="26" fill="#a85a00" text-anchor="start" font-weight="600">= 28,453 個權重</text>
+      </svg>
+    </figure>
+    <div class="cols mid" style="grid-template-columns:1fr 1fr;">
+      <pre class="s"><code class="language-python">model = timm.create_model(
+    "convnext_tiny.fb_in22k_ft_in1k",
+    pretrained=True, num_classes=37)</code></pre>
+      <div class="stack">
+        <p><a href="https://github.com/huggingface/pytorch-image-models">timm</a> 收集了一千多個有 pretrained weights 的影像模型。</p>
+        <pre class="s"><code class="language-python">timm.list_models("convnext*", pretrained=True)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">遷移學習</p>
+  <h2>資料：讓模型自己說要什麼輸入</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1.25fr 1fr;">
+      <pre class="s"><code class="language-python">data_cfg = timm.data.resolve_model_data_config(model)
+train_tf = timm.data.create_transform(
+    **data_cfg, is_training=True)
+test_tf  = timm.data.create_transform(
+    **data_cfg, is_training=False)
+
+train_ds = pets["train"].with_transform(
+    make_transform(train_tf))
+train_loader = DataLoader(
+    train_ds, batch_size=64, shuffle=True,
+    num_workers=NUM_WORKERS,
+    collate_fn=collate, drop_last=True)</code></pre>
+      <div class="stack">
+        <div class="card green"><h4><code>with_transform</code></h4><p>每次讀取都執行，裁切每次不同</p></div>
+        <div class="card blue"><h4><code>collate_fn</code></h4><p>把 🤗 的 dict 裡的圖片和 label 疊起來</p></div>
+        <div class="card violet"><h4>又用回 <code>DataLoader</code></h4><p>照片的解碼和縮放交給 worker</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">遷移學習</p>
+  <h2>兩種訓練方式</h2>
+  <div class="body fill">
+    <figure style="--h:400px">
+      <svg viewBox="0 0 1700 380" role="img" aria-label="Linear probing 只訓練 head，fine-tuning 全部都訓練">
+        <text x="395" y="34" font-size="30" fill="#1d5fae" text-anchor="middle" font-weight="700">1. Linear probing</text>
+        <g class="a-pop" style="--d:0.0s;">
+          <rect x="0" y="80" width="136" height="190" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="68.0" y="183.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">stage 1</text>
+        </g>
+        <g class="a-pop" style="--d:0.5s" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"><path d="M68 200 V244" transform="rotate(0 68 222)"/><path d="M68 200 V244" transform="rotate(60 68 222)"/><path d="M68 200 V244" transform="rotate(120 68 222)"/></g>
+        <g class="a-pop" style="--d:0.1s;">
+          <rect x="150" y="80" width="136" height="190" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="218.0" y="183.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">stage 2</text>
+        </g>
+        <g class="a-pop" style="--d:0.6s" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"><path d="M218 200 V244" transform="rotate(0 218 222)"/><path d="M218 200 V244" transform="rotate(60 218 222)"/><path d="M218 200 V244" transform="rotate(120 218 222)"/></g>
+        <g class="a-pop" style="--d:0.2s;">
+          <rect x="300" y="80" width="136" height="190" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="368.0" y="183.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">stage 3</text>
+        </g>
+        <g class="a-pop" style="--d:0.7s" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"><path d="M368 200 V244" transform="rotate(0 368 222)"/><path d="M368 200 V244" transform="rotate(60 368 222)"/><path d="M368 200 V244" transform="rotate(120 368 222)"/></g>
+        <g class="a-pop" style="--d:0.30000000000000004s;">
+          <rect x="450" y="80" width="136" height="190" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="518.0" y="183.4" font-size="24" fill="#1d5fae" text-anchor="middle" font-weight="700">stage 4</text>
+        </g>
+        <g class="a-pop" style="--d:0.8s" stroke="#1d5fae" stroke-width="5" stroke-linecap="round"><path d="M518 200 V244" transform="rotate(0 518 222)"/><path d="M518 200 V244" transform="rotate(60 518 222)"/><path d="M518 200 V244" transform="rotate(120 518 222)"/></g>
+        <g class="a-pop" style="--d:0.5s;">
+          <rect x="620" y="80" width="170" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="705.0" y="167.2" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="700">head</text>
+          <text x="705.0" y="201.0" font-size="24" fill="#142b28" text-anchor="middle" font-weight="500">37 類</text>
+        </g>
+        <g class="a-fade" style="--d:1s;">
+          <path d="M784 320 L637.0 320.0" fill="none" stroke="#a85a00" stroke-width="7"/>
+          <polygon points="626,320 642.4,327.3 642.4,312.7" fill="#a85a00"/>
+        </g>
+        <text class="a-fade" style="--d:1s;" x="705" y="362" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="600">梯度</text>
+        <text x="1295" y="34" font-size="30" fill="#a85a00" text-anchor="middle" font-weight="700">2. Fine-tuning</text>
+        <g class="a-pop" style="--d:0.0s;">
+          <rect x="900" y="80" width="136" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="968.0" y="183.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="700">stage 1</text>
+        </g>
+        <g class="a-pop" style="--d:0.1s;">
+          <rect x="1050" y="80" width="136" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1118.0" y="183.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="700">stage 2</text>
+        </g>
+        <g class="a-pop" style="--d:0.2s;">
+          <rect x="1200" y="80" width="136" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1268.0" y="183.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="700">stage 3</text>
+        </g>
+        <g class="a-pop" style="--d:0.30000000000000004s;">
+          <rect x="1350" y="80" width="136" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1418.0" y="183.4" font-size="24" fill="#a85a00" text-anchor="middle" font-weight="700">stage 4</text>
+        </g>
+        <g class="a-pop" style="--d:0.5s;">
+          <rect x="1520" y="80" width="170" height="190" rx="14" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+          <text x="1605.0" y="167.2" font-size="26" fill="#a85a00" text-anchor="middle" font-weight="700">head</text>
+          <text x="1605.0" y="201.0" font-size="24" fill="#142b28" text-anchor="middle" font-weight="500">37 類</text>
+        </g>
+        <g class="a-fade" style="--d:1s;">
+          <path d="M1684 320 L917.0 320.0" fill="none" stroke="#a85a00" stroke-width="7"/>
+          <polygon points="906,320 922.4,327.3 922.4,312.7" fill="#a85a00"/>
+        </g>
+        <text class="a-fade" style="--d:1s;" x="1295" y="362" font-size="25" fill="#a85a00" text-anchor="middle" font-weight="600">梯度</text>
+      </svg>
+    </figure>
+    <div class="cols">
+      <div class="stack">
+        <pre class="s"><code class="language-python">for p in model.parameters():
+    p.requires_grad = False
+head = model.get_classifier()
+for p in head.parameters():
+    p.requires_grad = True</code></pre>
+        <p>快，而且比較不會 overfitting。</p>
+      </div>
+      <div class="stack">
+        <pre class="s"><code class="language-python">for p in model.parameters():
+    p.requires_grad = True
+fit(model, model.parameters(),
+    epochs=3, lr=1e-4)</code></pre>
+        <p>Learning rate 要<em>小一點</em>，結果通常好一些。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">遷移學習</p>
+  <h2>同一個 <code>fit()</code>，設定不同</h2>
+  <div class="body">
+    <table>
+      <tr><th></th><th>ResNet9 從零訓練</th><th>Linear probing</th><th>Fine-tuning</th></tr>
+      <tr><td>訓練的參數</td><td>6.6M</td><td>28,453</td><td>整個 ConvNeXt-Tiny</td></tr>
+      <tr><td>Epoch 數</td><td>10</td><td>2</td><td>3</td></tr>
+      <tr class="hl"><td>Learning rate 最高值</td><td>2 × 10<sup>−3</sup></td><td>1 × 10<sup>−3</sup></td><td><b>1 × 10<sup>−4</sup></b></td></tr>
+      <tr><td>Weight decay</td><td>5 × 10<sup>−4</sup></td><td>0.05</td><td>0.05</td></tr>
+      <tr><td>Warm-up</td><td>30% 的 step</td><td>10%</td><td>10%</td></tr>
+      <tr><td>Batch size</td><td>512</td><td>64</td><td>64</td></tr>
+    </table>
+    <div class="callout">Pretrained weights 本來就很好了。步伐太大，反而會<em>毀掉</em>已經學會的東西。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">遷移學習</p>
+  <h2><span class="tag amber">Q</span> DINOv2 的特徵，加上傳統的分類器</h2>
+  <div class="body fill">
+    <figure style="--h:260px">
+      <svg viewBox="0 0 1700 240" role="img" aria-label="照片經過凍結的 DINOv2，特徵再送進邏輯斯迴歸">
+        <g class="a-pop" style="--d:0.0s;">
+          <rect x="0" y="50" width="230" height="130" rx="14" fill="#f6f9f8" stroke="#56716a" stroke-width="3"/>
+          <text x="115.0" y="106.9" font-size="27" fill="#56716a" text-anchor="middle" font-weight="700">照片</text>
+          <text x="115.0" y="142.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">不需要 label</text>
+        </g>
+        <g class="a-pop" style="--d:0.25s;">
+          <rect x="320" y="50" width="380" height="130" rx="14" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+          <text x="510.0" y="106.9" font-size="27" fill="#6a45b0" text-anchor="middle" font-weight="700">DINOv2-small</text>
+          <text x="510.0" y="142.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">凍結的 Vision Transformer</text>
+        </g>
+        <g class="a-pop" style="--d:0.5s;">
+          <rect x="790" y="50" width="340" height="130" rx="14" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+          <text x="960.0" y="106.9" font-size="27" fill="#087d66" text-anchor="middle" font-weight="700">pooler_output</text>
+          <text x="960.0" y="142.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">每張照片一個向量</text>
+        </g>
+        <g class="a-pop" style="--d:0.75s;">
+          <rect x="1220" y="50" width="460" height="130" rx="14" fill="#edf4fc" stroke="#1d5fae" stroke-width="3"/>
+          <text x="1450.0" y="106.9" font-size="27" fill="#1d5fae" text-anchor="middle" font-weight="700">LogisticRegression</text>
+          <text x="1450.0" y="142.0" font-size="25" fill="#142b28" text-anchor="middle" font-weight="500">scikit-learn，需要 label</text>
+        </g>
+        <g class="a-fade" style="--d:0.2s;">
+          <path d="M236 115 L303.0 115.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="314,115 297.6,107.7 297.6,122.3" fill="#56716a"/>
+        </g>
+        <g class="a-fade" style="--d:0.45s;">
+          <path d="M706 115 L773.0 115.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="784,115 767.6,107.7 767.6,122.3" fill="#56716a"/>
+        </g>
+        <g class="a-fade" style="--d:0.7s;">
+          <path d="M1136 115 L1203.0 115.0" fill="none" stroke="#56716a" stroke-width="4"/>
+          <polygon points="1214,115 1197.6,107.7 1197.6,122.3" fill="#56716a"/>
+        </g>
+      </svg>
+    </figure>
+    <div class="cols mid" style="grid-template-columns:1fr 1.5fr;gap:60px">
+      <div class="stack">
+        <p><a href="https://huggingface.co/facebook/dinov2-small">DINOv2</a> 是用 self-supervised learning 訓練的：<em>從來沒看過 label</em>，特徵卻非常好用。</p>
+      </div>
+      <ol>
+        <li>用 <code>transformers</code> 的 <code>AutoImageProcessor</code> 和 <code>AutoModel</code> 載入 <code>facebook/dinov2-small</code>。</li>
+        <li>取出每張圖片的 <code>pooler_output</code>（CLS token 的特徵）。</li>
+        <li>訓練 scikit-learn 的 <code>LogisticRegression</code>，看看測試準確率。</li>
+      </ol>
+    </div>
+    <p class="src">參考解答：notebook 資料夾裡的 <code>q_dinov2.py</code></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總結</p>
+  <h2>訓練下一個模型之前</h2>
+  <div class="body">
+    <div class="cols" style="--n:3;">
+      <div class="card green"><h3>資料</h3><ul>
+        <li>能用 index？Map-style。</li>
+        <li>是 stream？分 shard，用 buffer 來 shuffle。</li>
+        <li>GPU 放得下？就一直放在上面。</li>
+      </ul></div>
+      <div class="card blue"><h3>迴圈</h3><ul>
+        <li>T4：fp16 加 <code>GradScaler</code>。</li>
+        <li>比較新的 GPU：bf16，不用 scaler。</li>
+        <li>每個 batch 走一步 scheduler。</li>
+      </ul></div>
+      <div class="card amber"><h3>模型</h3><ul>
+        <li>圖片不多？從 pretrained 開始。</li>
+        <li>先訓練 head。</li>
+        <li>再用小的 learning rate 訓練全部。</li>
+      </ul></div>
+    </div>
+    <div class="callout">算每秒幾張圖，只要一行程式。印出來，改一個地方，再看一次。</div>
+    <p class="src">延伸閱讀：<a href="https://docs.pytorch.org/docs/stable/data.html">torch.utils.data</a> · <a href="https://docs.pytorch.org/tutorials/beginner/basics/data_tutorial.html">Datasets and DataLoaders tutorial</a> · <a href="https://docs.python.org/3/library/multiprocessing.html#contexts-and-start-methods">multiprocessing start methods</a> · <a href="https://huggingface.co/docs/datasets/stream">🤗 datasets streaming</a></p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>

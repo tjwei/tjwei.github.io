@@ -1,0 +1,1707 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusion Model 的蒸餾｜Deep Generative Model 2026</title>
+<meta name="deck" content="Diffusion Model 的蒸餾">
+<link rel="up" href="../">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="../../assets/deck.css">
+<style>
+/* .stage: a figure drawn at slide pixels, with KaTeX labels (.m) placed on top of the SVG */
+.stage{position:relative;margin:0 auto;flex:none}
+.stage svg{display:block}
+.stage .m{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1}
+/* .algo: pseudo-code with math; .i1 and .i2 indent */
+.algo{border-top:5px solid var(--ink);border-bottom:3px solid var(--ink);padding:0 0 14px;font-size:28px;line-height:1.62}
+.algo h4{color:var(--ink);border-bottom:2px solid var(--line);padding:10px 0;margin-bottom:12px}
+.algo .i1{padding-left:1.4em} .algo .i2{padding-left:2.8em}
+.eq{text-align:center;color:var(--ink);font-size:40px}
+.eq .katex-display{margin:0}
+/* .grid: picture grid with captions */
+.grid{display:grid;grid-template-columns:repeat(var(--n),max-content);gap:14px 18px;align-items:center;justify-content:center;font-size:26px;text-align:center}
+.grid img{display:block;width:var(--w);height:var(--w);object-fit:cover;border-radius:8px}
+  /* illustrations */
+  .ill .k{stroke:#142b28;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+  .ill .f{fill:none} .ill .h{stroke-width:4} .ill .eye{fill:#142b28}
+  .slide.section:has(>.art)>p{max-width:1010px!important}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <p class="eyebrow">Deep Generative Model 2026 Spring</p>
+  <h1>Diffusion Model 的蒸餾</h1>
+  <p class="sub">Consistency model、對抗式蒸餾和 distribution matching</p>
+  <div class="rule"></div>
+  <p class="by"><b>魏澤人</b><br>陽明交大 AI 學院</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#d98200" d="M120 560C112 536 134 528 132 506C152 518 156 534 154 546C166 536 168 526 166 512C190 532 200 556 186 580H128Z"/><path class="k" fill="#d98200" d="M196 566C190 546 206 540 206 522C222 532 228 548 224 562C234 556 236 548 236 536C252 552 258 570 246 584H204Z"/><path d="M90 600H286" stroke="#142b28" stroke-width="14" stroke-linecap="round"/>
+    <path class="k" fill="#edf4fc" d="M146 96H226V232C300 254 330 310 330 372C330 450 268 500 186 500C104 500 42 450 42 372C42 310 72 254 146 232Z"/>
+    <path fill="#9fc1e6" d="M50 340C90 320 130 356 186 338C240 320 290 352 323 336C338 424 276 494 186 494C96 494 36 430 50 340Z"/><circle cx="281" cy="434" r="6" fill="#fff"/><circle cx="98" cy="422" r="10" fill="#c6dcf3"/><circle cx="207" cy="397" r="8" fill="#f2c9cf"/><circle cx="214" cy="418" r="10" fill="#f2c9cf"/><circle cx="185" cy="429" r="6" fill="#c6dcf3"/><circle cx="178" cy="365" r="13" fill="#f2c9cf"/><circle cx="267" cy="388" r="8" fill="#dccff2"/><circle cx="128" cy="349" r="8" fill="#dccff2"/><circle cx="187" cy="370" r="8" fill="#f2c9cf"/><circle cx="247" cy="411" r="10" fill="#c6dcf3"/><circle cx="156" cy="424" r="13" fill="#dccff2"/><circle cx="281" cy="374" r="13" fill="#dccff2"/><circle cx="183" cy="432" r="10" fill="#f2c9cf"/><circle cx="269" cy="381" r="13" fill="#f2c9cf"/><circle cx="218" cy="433" r="8" fill="#c6dcf3"/><circle cx="242" cy="383" r="10" fill="#f2c9cf"/><circle cx="145" cy="353" r="10" fill="#fff"/><circle cx="245" cy="368" r="6" fill="#dccff2"/><circle cx="289" cy="342" r="6" fill="#c6dcf3"/><circle cx="204" cy="405" r="6" fill="#dccff2"/><circle cx="259" cy="357" r="8" fill="#fff"/><circle cx="169" cy="409" r="6" fill="#fff"/><circle cx="156" cy="349" r="6" fill="#fff"/><circle cx="104" cy="337" r="6" fill="#fff"/><circle cx="158" cy="344" r="8" fill="#dccff2"/><circle cx="190" cy="330" r="6" fill="#dccff2"/><path class="k f" d="M146 96H226V232C300 254 330 310 330 372C330 450 268 500 186 500C104 500 42 450 42 372C42 310 72 254 146 232Z"/>
+    <circle class="eye" cx="156" cy="282" r="10"/><circle class="eye" cx="216" cy="282" r="10"/><path class="k f" d="M170 300Q186 314 202 300"/>
+    <rect class="k" x="136" y="60" width="100" height="40" rx="12" fill="#a8743a"/>
+    <path d="M226 150C330 60 420 70 460 150C480 196 420 214 430 250C440 286 520 262 516 306C512 346 466 336 468 380" fill="none" stroke="#142b28" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 150C330 60 420 70 460 150C480 196 420 214 430 250C440 286 520 262 516 306C512 346 466 336 468 380" fill="none" stroke="#edf4fc" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path class="a-flow" d="M250 132C340 66 420 80 450 154C470 200 414 214 430 250C440 286 516 262 510 306C506 340 466 336 468 376" fill="none" stroke="#5f93cf" stroke-width="7" stroke-linecap="round"/>
+    <g class="a-bob"><path d="M468 408C480 424 486 432 486 442A18 18 0 0 1 450 442C450 432 456 424 468 408Z" fill="#2f9d80" stroke="#142b28" stroke-width="5" stroke-linejoin="round"/></g>
+    <path class="k" fill="#edf4fc" d="M438 476H498V510L548 586Q556 604 538 604H398Q380 604 388 586L438 510Z"/><path fill="#2f9d80" d="M416 552H520L542 588Q546 598 536 598H400Q390 598 394 588Z"/><circle class="eye" cx="450" cy="572" r="7"/><circle class="eye" cx="486" cy="572" r="7"/><path class="k f h" d="M458 582Q468 590 478 582"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">總覽</p>
+  <h2>三條路，只要幾步就能生成</h2>
+  <div class="body">
+    <div class="cols a-stagger" style="--n:3">
+      <div class="card green stack">
+        <h3>Consistency</h3>
+        <p class="muted">把 ODE 軌跡上的任何一點對應回起點</p>
+        <ul>
+          <li>Consistency Models</li>
+          <li>LCM 和 LCM-LoRA</li>
+          <li>CTM</li>
+          <li>連續時間的 CM（TrigFlow、sCM）</li>
+        </ul>
+      </div>
+      <div class="card blue stack">
+        <h3>Adversarial</h3>
+        <p class="muted">在蒸餾的 loss 之外，再加一個 discriminator</p>
+        <ul>
+          <li>ADD</li>
+          <li>LADD</li>
+        </ul>
+      </div>
+      <div class="card amber stack">
+        <h3>Distribution matching</h3>
+        <p class="muted">用兩個 score 的差當作梯度</p>
+        <ul>
+          <li>DMD</li>
+          <li>DMD2</li>
+          <li>Decoupled DMD</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Latent Consistency Models ==================== -->
+<section class="slide section">
+  <p class="no">1 · Latent Consistency Models</p>
+  <h1 style="font-size:72px">Latent Consistency Models: Synthesizing High-Resolution Images with Few-Step Inference</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">Simian Luo, Yiqin Tan, Longbo Huang, Jian Li, Hang Zhao<br><span class="muted">Institute for Interdisciplinary Information Sciences, Tsinghua University · 2023</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://arxiv.org/abs/2310.04378">arXiv:2310.04378</a> · <a href="https://github.com/luosiallen/latent-consistency-model">github.com/luosiallen/latent-consistency-model</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#c6dcf3" d="M30 470C120 440 520 440 610 470V590Q610 610 590 610H50Q30 610 30 590Z"/><path d="M70 560H150M260 580H380M480 556H570" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+    <path d="M92 440C120 250 230 250 250 430M270 430C300 220 410 230 426 420" fill="none" stroke="#8aa39b" stroke-width="7" stroke-dasharray="3 17" stroke-linecap="round"/><path d="M446 420C460 330 490 270 512 250" fill="none" stroke="#8aa39b" stroke-width="7" stroke-dasharray="3 17" stroke-linecap="round"/>
+    <path class="k" fill="#2f9d80" d="M86 494L147 486A64 22 0 1 1 132 479Z"/><path class="k" fill="#2f9d80" d="M254 490L315 482A64 22 0 1 1 300 475Z"/><path class="k" fill="#2f9d80" d="M434 486L495 478A64 22 0 1 1 480 471Z"/>
+    <g font-size="40" font-weight="800" text-anchor="middle" fill="#fff"><text x="72" y="508">1</text><text x="240" y="504">2</text><text x="420" y="500">3</text></g>
+    <g class="a-bob"><g transform="translate(520 178) rotate(-10) scale(1.05)"><path class="k" fill="#7cc9b1" d="M-60 30C-96 34 -110 58 -92 66H-40M60 30C96 34 110 58 92 66H40"/><path class="k" fill="#7cc9b1" d="M-66 30C-72 -20 -40 -44 0 -44C40 -44 72 -20 66 30C62 62 -62 62 -66 30Z"/><circle class="k" cx="-32" cy="-48" r="22" fill="#7cc9b1"/><circle class="k" cx="32" cy="-48" r="22" fill="#7cc9b1"/><circle cx="-32" cy="-50" r="12" fill="#fff"/><circle cx="32" cy="-50" r="12" fill="#fff"/><circle class="eye" cx="-29" cy="-50" r="7"/><circle class="eye" cx="35" cy="-50" r="7"/><path class="k f" d="M-34 -8Q0 22 34 -8"/></g></g>
+    <path d="M438 128L410 108M424 178H390M446 232L420 252" stroke="#d98200" stroke-width="9" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Consistency Models</p>
+  <h2>品質一樣，時間只要幾分之一</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1130px 1fr">
+      <div class="stage" style="width:1130px;height:690px">
+      <svg viewBox="0 0 1130 690" width="1130" height="690" role="img" aria-label="DPM-Solver++ 和 LCM 的 FID 對推論時間">
+        <defs>
+        <marker id="s1-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d5fae"/></marker>
+        </defs>
+        <line x1="90" y1="580" x2="1090" y2="580" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="588.4" font-size="24" text-anchor="end" fill="#56716a">0</text>
+        <line x1="90" y1="456.2" x2="1090" y2="456.2" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="464.6" font-size="24" text-anchor="end" fill="#56716a">50</text>
+        <line x1="90" y1="332.4" x2="1090" y2="332.4" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="340.8" font-size="24" text-anchor="end" fill="#56716a">100</text>
+        <line x1="90" y1="208.6" x2="1090" y2="208.6" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="217" font-size="24" text-anchor="end" fill="#56716a">150</text>
+        <line x1="90" y1="84.8" x2="1090" y2="84.8" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="76" y="93.2" font-size="24" text-anchor="end" fill="#56716a">200</text>
+        <line x1="90" y1="580" x2="1090" y2="580" stroke="#8aa39b" stroke-width="3"/>
+        <line x1="90" y1="580" x2="90" y2="588" stroke="#8aa39b" stroke-width="3"/>
+        <text x="90" y="614.4" font-size="24" text-anchor="middle" fill="#56716a">0</text>
+        <line x1="290" y1="580" x2="290" y2="588" stroke="#8aa39b" stroke-width="3"/>
+        <text x="290" y="614.4" font-size="24" text-anchor="middle" fill="#56716a">2</text>
+        <line x1="490" y1="580" x2="490" y2="588" stroke="#8aa39b" stroke-width="3"/>
+        <text x="490" y="614.4" font-size="24" text-anchor="middle" fill="#56716a">4</text>
+        <line x1="690" y1="580" x2="690" y2="588" stroke="#8aa39b" stroke-width="3"/>
+        <text x="690" y="614.4" font-size="24" text-anchor="middle" fill="#56716a">6</text>
+        <line x1="890" y1="580" x2="890" y2="588" stroke="#8aa39b" stroke-width="3"/>
+        <text x="890" y="614.4" font-size="24" text-anchor="middle" fill="#56716a">8</text>
+        <line x1="1090" y1="580" x2="1090" y2="588" stroke="#8aa39b" stroke-width="3"/>
+        <text x="1090" y="614.4" font-size="24" text-anchor="middle" fill="#56716a">10</text>
+        <text x="590" y="649.1" font-size="26" text-anchor="middle" fill="#2b423e">推論時間（秒）</text>
+        <text x="90" y="41.1" font-size="26" text-anchor="start" font-weight="600" fill="#2b423e">FID ↓</text>
+        <polyline points="203,112.2 311,413.7 532,530.3 977,545.1" fill="none" stroke="#1d5fae" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="203" cy="112.2" r="11" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="311" cy="413.7" r="11" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="532" cy="530.3" r="11" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <circle cx="977" cy="545.1" r="11" fill="#1d5fae" stroke="#fff" stroke-width="2"/>
+        <polyline points="146.5,495.3 203,539.6 317,546.5" fill="none" stroke="#087d66" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="146.5" cy="495.3" r="11" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="203" cy="539.6" r="11" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <circle cx="317" cy="546.5" r="11" fill="#087d66" stroke="#fff" stroke-width="2"/>
+        <text x="223" y="121.3" font-size="26" text-anchor="start" font-weight="600" fill="#1d5fae">1 步</text>
+        <text x="331" y="404.8" font-size="26" text-anchor="start" font-weight="600" fill="#1d5fae">2 步</text>
+        <text x="532" y="505.4" font-size="26" text-anchor="middle" font-weight="600" fill="#1d5fae">4 步</text>
+        <text x="977" y="520.2" font-size="26" text-anchor="middle" font-weight="600" fill="#1d5fae">8 步</text>
+        <text x="146.5" y="474.4" font-size="26" text-anchor="middle" font-weight="700" fill="#087d66">1</text>
+        <text x="199" y="520.7" font-size="26" text-anchor="middle" font-weight="700" fill="#087d66">2</text>
+        <text x="337" y="557.6" font-size="26" text-anchor="start" font-weight="700" fill="#087d66">LCM，4 步</text>
+        <text x="560" y="294.1" font-size="32" text-anchor="start" font-weight="700" fill="#1d5fae">DPM-Solver++</text>
+        <path d="M550 287.8 L290 332.4" fill="none" stroke="#1d5fae" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s1-blue)"/>
+      </svg>
+    </div>
+      <div class="stack">
+        <div class="card green"><h4>LCM，4 步</h4><div class="num" style="font-size:84px">13.53</div><p>FID，大約 2.3 秒</p></div>
+        <div class="card blue"><h4>DPM-Solver++，8 步</h4><div class="num blue" style="font-size:84px">14.11</div><p>FID，大約 8.9 秒</p></div>
+      </div>
+    </div>
+    <p class="src">重畫自 Luo et al., 2023（<a href="https://github.com/luosiallen/latent-consistency-model">GitHub</a>）的圖。時間是從圖上讀出來的。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Consistency Models</p>
+  <h2>4 步推論</h2>
+  <div class="body fill">
+    <figure style="--h:690px"><img src="img/lcm-4step.webp" alt="LCM 用四步生成的十二張圖"><figcaption>Luo et al., 2023 生成的圖（<a href="https://github.com/luosiallen/latent-consistency-model">GitHub</a>）</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Consistency Models</p>
+  <h2>2 步和 1 步</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:60px">
+      <figure style="--h:620px"><img src="img/lcm-2step.webp" alt="用兩步生成的四張圖"><figcaption style="font-size:30px;color:var(--ink)"><b>2 步</b></figcaption></figure>
+      <figure style="--h:620px"><img src="img/lcm-1step.webp" alt="用一步生成的四張圖"><figcaption style="font-size:30px;color:var(--ink)"><b>1 步</b></figcaption></figure>
+    </div>
+    <p class="src center">Luo et al., 2023 生成的圖（<a href="https://github.com/luosiallen/latent-consistency-model">GitHub</a>）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Consistency Models</p>
+  <h2>讓 diffusion model 變快</h2>
+  <div class="body fill">
+    <div class="callout">Diffusion model 的瓶頸就是<em>生成太慢</em>。</div>
+    <div class="cols" style="--n:3;font-size:30px">
+      <div class="card blue"><h3>不用重新訓練</h3>
+        <ul>
+          <li><b>ODE solver</b><br><span class="muted">Song et al., 2020a; Lu et al., 2022a;b</span></li>
+          <li><b>自動調整步長的 solver</b><br><span class="muted">Jolicoeur-Martineau et al., 2021</span></li>
+          <li><b>Predictor-corrector 方法</b><br><span class="muted">Song et al., 2020b</span></li>
+        </ul></div>
+      <div class="card green"><h3>需要訓練</h3>
+        <ul>
+          <li><b>最佳化離散化的方式</b> <span class="muted">Watson et al., 2021</span></li>
+          <li><b>Truncated diffusion</b> <span class="muted">Lyu et al., 2022; Zheng et al., 2022</span></li>
+          <li><b>Neural operator</b> <span class="muted">Zheng et al., 2023</span></li>
+          <li><b>蒸餾</b> <span class="muted">Salimans &amp; Ho, 2022; Meng et al., 2023</span></li>
+        </ul></div>
+      <div class="card amber"><h3>新的生成模型</h3>
+        <p>設計時就考慮要取樣得快</p>
+        <p class="muted">Liu et al., 2022; 2023</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Consistency Models ==================== -->
+<section class="slide section">
+  <p class="no">2 · Consistency Models</p>
+  <h1>Consistency Models</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">Yang Song, Prafulla Dhariwal, Mark Chen, Ilya Sutskever<br><span class="muted">OpenAI · 2023</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://arxiv.org/abs/2303.01469">arXiv:2303.01469</a> · <a href="https://github.com/openai/consistency_models">github.com/openai/consistency_models</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#a8743a" d="M480 330H512V610H480Z"/><path d="M430 612H562" stroke="#142b28" stroke-width="14" stroke-linecap="round"/>
+    <path class="k" fill="#ffe9bd" d="M410 190H584V346H410Z"/><path class="k" fill="#b3364a" d="M380 200L497 96L614 200Z"/><circle class="k" cx="497" cy="262" r="34" fill="#142b28"/><path class="k" fill="#d98200" d="M484 312H510V326H484Z"/>
+    <g fill="none" stroke="#087d66" stroke-width="6" stroke-dasharray="4 16" stroke-linecap="round"><path d="M186 116C280 90 360 130 440 246"/><path d="M286 300C340 270 390 262 446 262"/><path d="M160 500C280 500 380 420 450 286"/></g>
+    <g class="a-bob"><g transform="translate(110 126) scale(1.05 1.05)"><path class="k" fill="#c6dcf3" d="M-70 -8L-34 0C-34 -30 0 -44 30 -34C40 -52 70 -48 72 -24C70 24 10 44 -26 22L-66 28Z"/><path class="k" fill="#fff" d="M-14 -6C-30 -50 -62 -58 -76 -56C-70 -28 -46 2 10 6C16 2 4 -8 -14 -6Z"/><path class="k h" fill="#d98200" d="M70 -28L92 -18L70 -10Z"/><circle class="eye" cx="52" cy="-26" r="6"/></g></g><g class="a-bob" style="--d:.5s"><g transform="translate(214 306) scale(1.05 1.05)"><path class="k" fill="#f2c9cf" d="M-70 -8L-34 0C-34 -30 0 -44 30 -34C40 -52 70 -48 72 -24C70 24 10 44 -26 22L-66 28Z"/><path class="k" fill="#fff" d="M-14 -6C-30 -50 -62 -58 -76 -56C-70 -28 -46 2 10 6C16 2 4 -8 -14 -6Z"/><path class="k h" fill="#d98200" d="M70 -28L92 -18L70 -10Z"/><circle class="eye" cx="52" cy="-26" r="6"/></g></g><g class="a-bob" style="--d:1s"><g transform="translate(84 500) scale(1.05 1.05)"><path class="k" fill="#dccff2" d="M-70 -8L-34 0C-34 -30 0 -44 30 -34C40 -52 70 -48 72 -24C70 24 10 44 -26 22L-66 28Z"/><path class="k" fill="#fff" d="M-14 -6C-30 -50 -62 -58 -76 -56C-70 -28 -46 2 10 6C16 2 4 -8 -14 -6Z"/><path class="k h" fill="#d98200" d="M70 -28L92 -18L70 -10Z"/><circle class="eye" cx="52" cy="-26" r="6"/></g></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Consistency Models</p>
+  <h2>把軌跡上任何一點對應回起點</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:524px">
+      <svg viewBox="0 0 1696 524" width="1696" height="524" role="img" aria-label="probability flow ODE 軌跡上的點，全都對應回起點">
+        <defs>
+        <marker id="s2-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        <marker id="s2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b3364a"/></marker>
+        <marker id="s2-xbfe0d3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#bfe0d3"/></marker>
+        </defs>
+        <text x="20" y="40.6" font-size="36" text-anchor="start" font-weight="700" fill="#142b28">資料</text>
+        <text x="1676" y="40.6" font-size="36" text-anchor="end" font-weight="700" fill="#142b28">雜訊</text>
+        <path d="M120 28 L1550 28" fill="none" stroke="#087d66" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-green)"/>
+        <rect x="660" y="4" width="376" height="48" rx="0" fill="#fff" stroke="#fff" stroke-width="0"/>
+        <text x="848" y="39.2" font-size="32" text-anchor="middle" font-weight="700" fill="#087d66">Probability Flow ODE</text>
+        <image href="img/flow-0.webp" x="0" y="64" width="210" height="210" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="0" y="64" width="210" height="210" fill="none" stroke="#087d66" stroke-width="2"/>
+        <image href="img/flow-1.webp" x="212" y="64" width="210" height="210" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="212" y="64" width="210" height="210" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <image href="img/flow-2.webp" x="424" y="64" width="210" height="210" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="424" y="64" width="210" height="210" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <image href="img/flow-3.webp" x="636" y="64" width="210" height="210" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="636" y="64" width="210" height="210" fill="none" stroke="#b3364a" stroke-width="2"/>
+        <image href="img/flow-4.webp" x="848" y="64" width="210" height="210" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="848" y="64" width="210" height="210" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <image href="img/flow-5.webp" x="1060" y="64" width="210" height="210" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1060" y="64" width="210" height="210" fill="none" stroke="#b3364a" stroke-width="2"/>
+        <image href="img/flow-6.webp" x="1272" y="64" width="210" height="210" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1272" y="64" width="210" height="210" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <image href="img/flow-7.webp" x="1484" y="64" width="210" height="210" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1484" y="64" width="210" height="210" fill="none" stroke="#b3364a" stroke-width="2"/>
+        <path d="M105 346 L1589 346" fill="none" stroke="#bfe0d3" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="741" cy="346" r="8" fill="#b3364a" stroke="#b3364a" stroke-width="3"/>
+        <path d="M741 346 C681 420.48, 165 420.48, 111 356" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-rose)"/>
+        <rect x="335" y="378" width="176" height="48" rx="0" fill="#fff" stroke="#fff" stroke-width="0"/>
+        <circle cx="1165" cy="346" r="8" fill="#b3364a" stroke="#b3364a" stroke-width="3"/>
+        <path d="M1165 346 C1105 494.96000000000004, 165 494.96000000000004, 111 356" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-rose)"/>
+        <rect x="547" y="434" width="176" height="48" rx="0" fill="#fff" stroke="#fff" stroke-width="0"/>
+        <circle cx="1589" cy="346" r="8" fill="#b3364a" stroke="#b3364a" stroke-width="3"/>
+        <path d="M1589 346 C1529 572.1, 165 572.1, 111 356" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-rose)"/>
+        <rect x="759" y="492" width="176" height="48" rx="0" fill="#fff" stroke="#fff" stroke-width="0"/>
+      </svg>
+      <span class="m" style="left:105px;top:312px;font-size:30px;color:#142b28">\((\mathbf{x}_0, 0)\)</span>
+      <span class="m" style="left:741px;top:312px;font-size:30px;color:#142b28">\((\mathbf{x}_t, t)\)</span>
+      <span class="m" style="left:1165px;top:312px;font-size:30px;color:#142b28">\((\mathbf{x}_{t'}, t')\)</span>
+      <span class="m" style="left:1589px;top:312px;font-size:30px;color:#142b28">\((\mathbf{x}_T, T)\)</span>
+      <span class="m" style="left:423px;top:402px;font-size:31px;color:#b3364a">\(\boldsymbol{f}_{\boldsymbol\theta}(\mathbf{x}_t, t)\)</span>
+      <span class="m" style="left:635px;top:458px;font-size:31px;color:#b3364a">\(\boldsymbol{f}_{\boldsymbol\theta}(\mathbf{x}_{t'}, t')\)</span>
+      <span class="m" style="left:847px;top:516px;font-size:31px;color:#b3364a">\(\boldsymbol{f}_{\boldsymbol\theta}(\mathbf{x}_T, T)\)</span>
+    </div>
+    <div class="callout" style="font-size:33px;padding:18px 34px">PF ODE 把資料平滑地變成雜訊。我們要學的是把上面任何一點（\(\mathbf{x}_t\)、\(\mathbf{x}_{t'}\)、\(\mathbf{x}_T\)）對應回起點 <span style="white-space:nowrap">\(\mathbf{x}_0\)。</span>訓練的目標是：<em>同一條軌跡上的點，輸出要一致（consistent）</em>。</div>
+    <p class="src">依 Song et al., 2023 的 Figure 1 重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Consistency Models</p>
+  <h2>每一點都對應回同一張圖</h2>
+  <div class="body fill">
+    <figure style="--h:640px;width:1400px;align-self:center"><img src="img/cm-fig1.webp" alt="Consistency Models 的 Figure 1：一張狗的圖沿著 probability flow ODE 變成雜訊，箭頭把軌跡上的三個點對應回這張圖"><figcaption style="white-space:nowrap">Song, Dhariwal, Chen, Sutskever, “Consistency Models”, 2023, Figure 1, <a href="https://arxiv.org/abs/2303.01469">arXiv:2303.01469</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Consistency Models</p>
+  <h2>Self-consistency：自己和自己一致</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 640px;gap:50px">
+      <div class="stack" style="gap:34px">
+    <div class="card green stack">
+      <h4>同一條軌跡上的每一點，輸出都一樣</h4>
+      <p class="eq" style="font-size:42px">\[ \boldsymbol{f}(\boldsymbol{x}_t, t) = \boldsymbol{f}(\boldsymbol{x}_{t'}, t'),\ \forall t, t' \in [\epsilon, T]. \]</p>
+    </div>
+    <div class="card stack" data-step="1">
+      <h4>為了做到這一點，模型參數化成</h4>
+      <p class="eq" style="font-size:40px">\[ \boldsymbol{f}_{\boldsymbol{\theta}}(\boldsymbol{x}, t) = c_{\text{skip}}(t)\,\boldsymbol{x} + c_{\text{out}}(t)\,\boldsymbol{F}_{\boldsymbol{\theta}}(\boldsymbol{x}, t) \]</p>
+      <p class="center">其中 \(c_{\text{skip}}(\epsilon) = 1\)、\(c_{\text{out}}(\epsilon) = 0\)</p>
+    </div>
+  </div>
+      <figure><canvas data-demo="selfcons" width="640" height="690" role="img" aria-label="三條軌跡上的點；同一條軌跡上的每個點都對應到同一個輸出"></canvas></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Consistency Models</p>
+  <h2>訓練 consistency model 的兩種方法</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:50px">
+      <div class="algo">
+        <h4>Algorithm 2 · Consistency Distillation (CD)</h4>
+        <p><b>輸入：</b>資料集 \(\mathcal{D}\)、模型的初始參數 \(\boldsymbol\theta\)、learning rate \(\eta\)、ODE solver \(\Phi(\cdot,\cdot;\boldsymbol\phi)\)、\(d(\cdot,\cdot)\)、\(\lambda(\cdot)\) 和 \(\mu\)</p>
+        <p>\(\boldsymbol\theta^- \leftarrow \boldsymbol\theta\)</p>
+        <p><b>repeat</b></p>
+        <p class="i1">取樣 \(\mathbf{x} \sim \mathcal{D}\) 和 \(n \sim \mathcal{U}[\![1, N-1]\!]\)</p>
+        <p class="i1">取樣 \(\mathbf{x}_{t_{n+1}} \sim \mathcal{N}(\mathbf{x}; t_{n+1}^2 \boldsymbol{I})\)</p>
+        <p class="i1">\(\hat{\mathbf{x}}^{\boldsymbol\phi}_{t_n} \leftarrow \mathbf{x}_{t_{n+1}} + (t_n - t_{n+1})\Phi(\mathbf{x}_{t_{n+1}}, t_{n+1}; \boldsymbol\phi)\)</p>
+        <p class="i1">\(\mathcal{L}(\boldsymbol\theta, \boldsymbol\theta^-; \boldsymbol\phi) \leftarrow\)</p>
+        <p class="i2">\(\lambda(t_n)\, d(\boldsymbol{f}_{\boldsymbol\theta}(\mathbf{x}_{t_{n+1}}, t_{n+1}), \boldsymbol{f}_{\boldsymbol\theta^-}(\hat{\mathbf{x}}^{\boldsymbol\phi}_{t_n}, t_n))\)</p>
+        <p class="i1">\(\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta\nabla_{\boldsymbol\theta}\mathcal{L}(\boldsymbol\theta, \boldsymbol\theta^-; \boldsymbol\phi)\)</p>
+        <p class="i1">\(\boldsymbol\theta^- \leftarrow \text{stopgrad}(\mu\boldsymbol\theta^- + (1-\mu)\boldsymbol\theta)\)</p>
+        <p><b>until</b> 收斂</p>
+      </div>
+      <div class="algo">
+        <h4>Algorithm 3 · Consistency Training (CT)</h4>
+        <p><b>輸入：</b>資料集 \(\mathcal{D}\)、模型的初始參數 \(\boldsymbol\theta\)、learning rate \(\eta\)、step schedule \(N(\cdot)\)、EMA decay rate schedule \(\mu(\cdot)\)、\(d(\cdot,\cdot)\) 和 \(\lambda(\cdot)\)</p>
+        <p>\(\boldsymbol\theta^- \leftarrow \boldsymbol\theta\)，\(k \leftarrow 0\)</p>
+        <p><b>repeat</b></p>
+        <p class="i1">取樣 \(\mathbf{x} \sim \mathcal{D}\) 和 \(n \sim \mathcal{U}[\![1, N(k)-1]\!]\)</p>
+        <p class="i1">取樣 \(\mathbf{z} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{I})\)</p>
+        <p class="i1">\(\mathcal{L}(\boldsymbol\theta, \boldsymbol\theta^-) \leftarrow\)</p>
+        <p class="i2">\(\lambda(t_n)\, d(\boldsymbol{f}_{\boldsymbol\theta}(\mathbf{x} + t_{n+1}\mathbf{z}, t_{n+1}), \boldsymbol{f}_{\boldsymbol\theta^-}(\mathbf{x} + t_n\mathbf{z}, t_n))\)</p>
+        <p class="i1">\(\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta\nabla_{\boldsymbol\theta}\mathcal{L}(\boldsymbol\theta, \boldsymbol\theta^-)\)</p>
+        <p class="i1">\(\boldsymbol\theta^- \leftarrow \text{stopgrad}(\mu(k)\boldsymbol\theta^- + (1-\mu(k))\boldsymbol\theta)\)</p>
+        <p class="i1">\(k \leftarrow k + 1\)</p>
+        <p><b>until</b> 收斂</p>
+      </div>
+    </div>
+    <p class="src">Song et al., 2023, Algorithm 2 和 3</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Consistency Models</p>
+  <h2>512 × 512 的結果</h2>
+  <div class="body">
+    <table style="font-size:30px;white-space:nowrap">
+      <thead>
+        <tr><th rowspan="2" style="vertical-align:bottom">模型（512 × 512）</th><th colspan="4" class="center">FID ↓</th><th colspan="4" class="center">CLIP score ↑</th></tr>
+        <tr><th class="r">1 步</th><th class="r">2 步</th><th class="r">4 步</th><th class="r">8 步</th><th class="r">1 步</th><th class="r">2 步</th><th class="r">4 步</th><th class="r">8 步</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>DDIM <span class="muted">Song et al., 2020a</span></td><td class="r">183.29</td><td class="r">81.05</td><td class="r">22.38</td><td class="r">13.83</td><td class="r">6.03</td><td class="r">14.13</td><td class="r">25.89</td><td class="r">29.29</td></tr>
+        <tr><td>DPM <span class="muted">Lu et al., 2022a</span></td><td class="r">185.78</td><td class="r">72.81</td><td class="r">18.53</td><td class="r">12.24</td><td class="r">6.35</td><td class="r">15.10</td><td class="r">26.64</td><td class="r">29.54</td></tr>
+        <tr><td>DPM++ <span class="muted">Lu et al., 2022b</span></td><td class="r">185.78</td><td class="r">72.81</td><td class="r">18.43</td><td class="r">12.20</td><td class="r">6.35</td><td class="r">15.10</td><td class="r">26.64</td><td class="r"><b>29.55</b></td></tr>
+        <tr><td>Guided-Distill <span class="muted">Meng et al., 2023</span></td><td class="r">108.21</td><td class="r">33.25</td><td class="r">15.12</td><td class="r">13.89</td><td class="r">12.08</td><td class="r">22.71</td><td class="r">27.25</td><td class="r">28.17</td></tr>
+        <tr class="hl"><td>LCM（論文的方法）</td><td class="r"><b>35.36</b></td><td class="r"><b>13.31</b></td><td class="r"><b>11.10</b></td><td class="r"><b>11.84</b></td><td class="r"><b>24.14</b></td><td class="r"><b>27.83</b></td><td class="r"><b>28.69</b></td><td class="r">28.84</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="font-size:36px">在 LAION-Aesthetic-6+ 上，<em>1 到 4 步</em>的時候 LCM 明顯勝過其他方法。</div>
+    <p class="src">ω = 8 的量化結果，LCM 用 DDIM solver，skipping step 是 k = 20。Luo et al., 2023, Table 1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Consistency Models</p>
+  <h2>768 × 768 的結果</h2>
+  <div class="body">
+    <table style="font-size:30px;white-space:nowrap">
+      <thead>
+        <tr><th rowspan="2" style="vertical-align:bottom">模型（768 × 768）</th><th colspan="4" class="center">FID ↓</th><th colspan="4" class="center">CLIP score ↑</th></tr>
+        <tr><th class="r">1 步</th><th class="r">2 步</th><th class="r">4 步</th><th class="r">8 步</th><th class="r">1 步</th><th class="r">2 步</th><th class="r">4 步</th><th class="r">8 步</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>DDIM <span class="muted">Song et al., 2020a</span></td><td class="r">186.83</td><td class="r">77.26</td><td class="r">24.28</td><td class="r">15.66</td><td class="r">6.93</td><td class="r">16.32</td><td class="r">26.48</td><td class="r">29.49</td></tr>
+        <tr><td>DPM <span class="muted">Lu et al., 2022a</span></td><td class="r">188.92</td><td class="r">67.14</td><td class="r">20.11</td><td class="r"><b>14.08</b></td><td class="r">7.40</td><td class="r">17.11</td><td class="r">27.25</td><td class="r">29.80</td></tr>
+        <tr><td>DPM++ <span class="muted">Lu et al., 2022b</span></td><td class="r">188.91</td><td class="r">67.14</td><td class="r">20.08</td><td class="r">14.11</td><td class="r">7.41</td><td class="r">17.11</td><td class="r">27.26</td><td class="r"><b>29.84</b></td></tr>
+        <tr><td>Guided-Distill <span class="muted">Meng et al., 2023</span></td><td class="r">120.28</td><td class="r">30.70</td><td class="r">16.70</td><td class="r">14.12</td><td class="r">12.88</td><td class="r">24.88</td><td class="r">28.45</td><td class="r">29.16</td></tr>
+        <tr class="hl"><td>LCM（論文的方法）</td><td class="r"><b>34.22</b></td><td class="r"><b>16.32</b></td><td class="r"><b>13.53</b></td><td class="r">14.97</td><td class="r"><b>25.32</b></td><td class="r"><b>27.92</b></td><td class="r"><b>28.60</b></td><td class="r">28.49</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="font-size:36px">LAION-Aesthetic-6.5+ 也一樣：<em>1 到 4 步</em>的時候進步最多。</div>
+    <p class="src">ω = 8 的量化結果，LCM 用 DDIM solver，skipping step 是 k = 20。Luo et al., 2023, Table 2</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Consistency Models</p>
+  <h2>Guidance scale 也蒸餾進模型裡</h2>
+  <div class="body fill">
+    <figure style="--h:640px;width:1500px;align-self:center"><img src="img/lcm-fig5.webp" alt="LCM 論文的 Figure 5：六個 prompt，guidance scale 分別是 2、4、8、12。數字越大，圖越銳利、越鮮明"><figcaption style="white-space:nowrap">4 步的 LCM，CFG scale ω = 2、4、8、12。ω 越大，圖片品質越好。<br>Luo et al., “Latent Consistency Models”, 2023, Figure 5, <a href="https://arxiv.org/abs/2310.04378">arXiv:2310.04378</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Consistency Models</p>
+  <h2>Guidance scale 變大會怎樣</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:960px 1fr;gap:60px">
+      <figure><canvas data-demo="cfg" width="660" height="290" style="width:960px;height:422px" role="img" aria-label="guidance scale 越大，這一類的樣本離另一類越遠"></canvas><figcaption>二維的模擬：ω 變大時，某一類的樣本</figcaption></figure>
+      <div class="stack">
+        <div class="card green"><h4>一階段的 guided distillation</h4><p class="big">LCM 直接把 CFG scale \(\omega\) 放進模型裡。</p></div>
+        <div class="card blue"><h4>效果</h4><p class="big">\(\omega\) 越大，圖片品質越好，這裡是 4 步的 LCM。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== LCM-LoRA ==================== -->
+<section class="slide section">
+  <p class="no">3 · LCM-LoRA</p>
+  <h1 style="font-size:84px">LCM-LoRA: A Universal Stable-Diffusion Acceleration Module</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">Simian Luo, Yiqin Tan, Suraj Patil, Daniel Gu, Patrick von Platen, Apolinário Passos, Longbo Huang, Jian Li, Hang Zhao<br><span class="muted">IIIS, Tsinghua University; Hugging Face · 2023</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://arxiv.org/abs/2311.05556">arXiv:2311.05556</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M40 566H610" stroke="#142b28" stroke-width="9" stroke-linecap="round"/>
+    <g class="a-bob"><path d="M96 300H16M84 344H30M96 388H40" stroke="#8aa39b" stroke-width="9" stroke-linecap="round"/><path class="k" fill="#d98200" d="M150 246L70 262L104 290L52 316L104 336L76 368L150 372Z"/><path fill="#ffd76a" d="M150 270L112 286L130 304L100 316L130 328L118 346L150 350Z"/>
+      <path class="k" fill="#c98f4e" d="M190 470V530Q190 546 206 546H234Q250 546 250 530V470ZM390 470V530Q390 546 406 546H434Q450 546 450 530V470Z"/>
+      <path class="k" fill="#ffd76a" d="M440 396C480 380 480 340 500 316C522 284 584 288 596 330C606 372 570 398 540 402C514 430 480 470 430 474Z"/><circle class="eye" cx="558" cy="330" r="10"/><path class="k f" d="M552 366Q570 372 584 358"/>
+      <path class="k" fill="#ffd76a" d="M150 432H466Q486 432 480 456C470 490 440 496 410 496H214C176 496 146 480 144 450Q142 432 150 432Z"/>
+      <path class="k" fill="#2f9d80" d="M146 436C150 320 220 250 312 250C404 250 470 320 474 436Z"/><path class="k f" d="M312 252V434M220 288L250 434M404 288L374 434M170 356H454"/>
+      <rect class="k" x="146" y="238" width="196" height="96" rx="40" fill="#b3364a" transform="rotate(-6 244 286)"/><path class="k" fill="#fff" d="M336 226C380 232 396 258 392 276C388 300 366 316 344 322Z"/><path d="M214 240L222 330M286 232L296 322" stroke="#142b28" stroke-width="10" stroke-linecap="round"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LCM-LoRA</p>
+  <h2>加速向量加上風格向量</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:690px">
+      <svg viewBox="0 0 1696 690" width="1696" height="690" role="img" aria-label="LCM-LoRA 總覽">
+        <defs>
+        <marker id="s3-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d5fae"/></marker>
+        <marker id="s3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b3364a"/></marker>
+        <marker id="s3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6a45b0"/></marker>
+        </defs>
+        <rect data-step="1" x="190" y="70" width="430" height="130" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text data-step="1" x="405" y="123.2" font-size="32" text-anchor="middle" font-weight="700" fill="#1d5fae">客製化的 LDM</text>
+        <rect data-step="3" x="1130" y="70" width="430" height="130" rx="14" fill="#f4effc" stroke="#b79fe0" stroke-width="3"/>
+        <text data-step="3" x="1345" y="123.2" font-size="32" text-anchor="middle" font-weight="700" fill="#6a45b0">客製化的 LCM</text>
+        <rect x="60" y="480" width="430" height="130" rx="14" fill="#f6f9f8" stroke="#b9cbc4" stroke-width="3"/>
+        <text x="275" y="533.2" font-size="32" text-anchor="middle" font-weight="700" fill="#142b28">原本的 LDM</text>
+        <rect data-step="2" x="990" y="480" width="430" height="130" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text data-step="2" x="1205" y="533.2" font-size="32" text-anchor="middle" font-weight="700" fill="#b3364a">LCM</text>
+        <text data-step="1" x="300" y="45.1" font-size="26" text-anchor="start" fill="#2b423e">風格</text>
+        <text data-step="1" x="372" y="46.5" font-size="30" text-anchor="start" font-weight="700" fill="#087d66">✓</text>
+        <text data-step="1" x="430" y="45.1" font-size="26" text-anchor="start" fill="#2b423e">快</text>
+        <text data-step="1" x="490" y="46.5" font-size="30" text-anchor="start" font-weight="700" fill="#b3364a">✕</text>
+        <text data-step="3" x="1240" y="45.1" font-size="26" text-anchor="start" fill="#2b423e">風格</text>
+        <text data-step="3" x="1312" y="46.5" font-size="30" text-anchor="start" font-weight="700" fill="#087d66">✓</text>
+        <text data-step="3" x="1370" y="45.1" font-size="26" text-anchor="start" fill="#2b423e">快</text>
+        <text data-step="3" x="1430" y="46.5" font-size="30" text-anchor="start" font-weight="700" fill="#087d66">✓</text>
+        <text x="165" y="659.1" font-size="26" text-anchor="start" fill="#2b423e">風格</text>
+        <text x="237" y="660.5" font-size="30" text-anchor="start" font-weight="700" fill="#b3364a">✕</text>
+        <text x="295" y="659.1" font-size="26" text-anchor="start" fill="#2b423e">快</text>
+        <text x="355" y="660.5" font-size="30" text-anchor="start" font-weight="700" fill="#b3364a">✕</text>
+        <text data-step="2" x="1095" y="659.1" font-size="26" text-anchor="start" fill="#2b423e">風格</text>
+        <text data-step="2" x="1167" y="660.5" font-size="30" text-anchor="start" font-weight="700" fill="#b3364a">✕</text>
+        <text data-step="2" x="1225" y="659.1" font-size="26" text-anchor="start" fill="#2b423e">快</text>
+        <text data-step="2" x="1285" y="660.5" font-size="30" text-anchor="start" font-weight="700" fill="#087d66">✓</text>
+        <path data-step="1" d="M265 478 L365 206" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s3-blue)"/>
+        <path data-step="3" d="M1240 478 L1330 206" fill="none" stroke="#1d5fae" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 12" marker-end="url(#s3-blue)"/>
+        <path data-step="3" d="M622 135 L1124 135" fill="none" stroke="#b3364a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 12" marker-end="url(#s3-rose)"/>
+        <path data-step="2" d="M492 545 L984 545" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s3-rose)"/>
+        <path data-step="3" d="M420 478 L1160 206" fill="none" stroke="#6a45b0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s3-violet)"/>
+        <text data-step="1" x="275" y="327.8" font-size="28" text-anchor="end" font-weight="700" fill="#1d5fae">風格向量</text>
+        <text data-step="1" x="345" y="359.1" font-size="26" text-anchor="start" fill="#1d5fae">Style-LoRA</text>
+        <text data-step="2" x="738" y="599.8" font-size="28" text-anchor="middle" font-weight="700" fill="#b3364a">LCM-LoRA 加速向量</text>
+        <text data-step="3" x="770" y="401.8" font-size="28" text-anchor="start" font-weight="700" fill="#6a45b0">合起來</text>
+      </svg>
+      <span data-step="1" class="m" style="left:405px;top:162px;font-size:32px;color:#1d5fae">\(\boldsymbol\theta'\)</span>
+      <span data-step="3" class="m" style="left:1345px;top:162px;font-size:32px;color:#6a45b0">\(\boldsymbol\theta'_{\text{LCM}}\)</span>
+      <span class="m" style="left:275px;top:572px;font-size:32px;color:#142b28">\(\boldsymbol\theta_{\text{base}}\)</span>
+      <span data-step="2" class="m" style="left:1205px;top:572px;font-size:32px;color:#b3364a">\(\boldsymbol\theta_{\text{LCM}}\)</span>
+      <span data-step="1" class="m" style="left:275px;top:360px;font-size:28px;color:#1d5fae;transform:translate(-100%,-50%)">\(\boldsymbol\tau' = \boldsymbol\theta' - \boldsymbol\theta_{\text{base}}\)</span>
+      <span data-step="2" class="m" style="left:738px;top:636px;font-size:28px;color:#b3364a">\(\boldsymbol\tau_{\text{LCM}} = \boldsymbol\theta_{\text{LCM}} - \boldsymbol\theta_{\text{base}}\)</span>
+      <span data-step="3" class="m" style="left:770px;top:436px;font-size:30px;color:#6a45b0;transform:translate(0,-50%)">\(\boldsymbol\tau'_{\text{LCM}} = \lambda_1\boldsymbol\tau' + \lambda_2\boldsymbol\tau_{\text{LCM}}\)</span>
+    </div>
+    <p class="src">重畫自 Luo et al., 2023（LCM-LoRA）的 Figure 1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LCM-LoRA</p>
+  <h2>做 consistency distillation，LoRA 幫了什麼忙</h2>
+  <div class="body">
+    <div class="cols" style="--n:2">
+      <div class="card green"><h3>省記憶體</h3><p>蒸餾 LCM 的時候用 LoRA，記憶體用量少很多，所以資源有限也能訓練 SDXL、SSD-1B 這種比較大的模型。</p></div>
+      <div class="card violet"><h3>隨插即用</h3><p>LCM-LoRA 的參數（加速向量），可以直接和在某個風格的資料集上 fine-tune 出來的 LoRA 參數（風格向量）合在一起。</p></div>
+    </div>
+    <div data-step="1" class="callout">完全不用再訓練，線性組合之後，就能用<em>很少的取樣步數</em>生成特定畫風的圖。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LCM-LoRA</p>
+  <h2>三個 base model 的 4 步生成結果</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 440px;gap:40px">
+      <div class="grid" style="--n:5;--w:236px;gap:12px 14px">
+        <b>LCM-LoRA-<br>SD-V1.5</b>
+        <img src="img/lora-000.webp" alt="4 步生成的圖">
+        <img src="img/lora-001.webp" alt="4 步生成的圖">
+        <img src="img/lora-002.webp" alt="4 步生成的圖">
+        <img src="img/lora-003.webp" alt="4 步生成的圖">
+        <b>LCM-LoRA-<br>SDXL</b>
+        <img src="img/lora-004.webp" alt="4 步生成的圖">
+        <img src="img/lora-005.webp" alt="4 步生成的圖">
+        <img src="img/lora-006.webp" alt="4 步生成的圖">
+        <img src="img/lora-007.webp" alt="4 步生成的圖">
+        <b>LCM-LoRA-<br>SSD-1B</b>
+        <img src="img/lora-008.webp" alt="4 步生成的圖">
+        <img src="img/lora-009.webp" alt="4 步生成的圖">
+        <img src="img/lora-010.webp" alt="4 步生成的圖">
+        <img src="img/lora-011.webp" alt="4 步生成的圖">
+      </div>
+      <div class="stack">
+        <div class="card"><h4>解析度</h4><p>SD-V1.5 是 512 × 512<br>SDXL 和 SSD-1B 是 1024 × 1024</p></div>
+        <div class="card"><h4>Guidance</h4><p>蒸餾時，所有模型都固定 \(\omega = 7.5\)</p></div>
+        <p class="src">Luo et al., “LCM-LoRA”, 2023, Figure 2，圖來自作者的 <a href="https://github.com/luosiallen/latent-consistency-model">repo</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LCM-LoRA</p>
+  <h2>風格 LoRA，有沒有加 LCM-LoRA：prompt 1</h2>
+  <div class="body fill">
+    <div class="grid" style="--n:6;--w:252px">
+      <span></span> <b>2 步</b> <b>4 步</b> <b>8 步</b> <b>16 步</b> <b>32 步</b> <b style="text-align:right">PaperCut LoRA</b>
+      <img src="img/papercut-p1-style-2.webp" alt="只有風格，2 步">
+      <img src="img/papercut-p1-style-4.webp" alt="只有風格，4 步">
+      <img src="img/papercut-p1-style-8.webp" alt="只有風格，8 步">
+      <img src="img/papercut-p1-style-16.webp" alt="只有風格，16 步">
+      <img src="img/papercut-p1-style-32.webp" alt="只有風格，32 步">
+      <b style="text-align:right">PaperCut LoRA<br><em>+ LCM-LoRA</em></b>
+      <img src="img/papercut-p1-both-2.webp" alt="兩個都加，2 步">
+      <img src="img/papercut-p1-both-4.webp" alt="兩個都加，4 步">
+      <img src="img/papercut-p1-both-8.webp" alt="兩個都加，8 步">
+      <img src="img/papercut-p1-both-16.webp" alt="兩個都加，16 步">
+      <img src="img/papercut-p1-both-32.webp" alt="兩個都加，32 步">
+    </div>
+    <div class="callout" style="font-size:34px">加了 LCM-LoRA，<em>2 步</em>圖就出來了；只有風格 LoRA 的話要 8 步以上。</div>
+    <p class="src">Luo et al., 2023（LCM-LoRA）, Figure 3，第一個 prompt，圖來自作者的 <a href="https://github.com/luosiallen/latent-consistency-model">repo</a></p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">LCM-LoRA</p>
+  <h2>風格 LoRA，有沒有加 LCM-LoRA：prompt 2</h2>
+  <div class="body fill">
+    <div class="grid" style="--n:6;--w:252px">
+      <span></span> <b>2 步</b> <b>4 步</b> <b>8 步</b> <b>16 步</b> <b>32 步</b> <b style="text-align:right">PaperCut LoRA</b>
+      <img src="img/papercut-style-2.webp" alt="只有風格，2 步">
+      <img src="img/papercut-style-4.webp" alt="只有風格，4 步">
+      <img src="img/papercut-style-8.webp" alt="只有風格，8 步">
+      <img src="img/papercut-style-16.webp" alt="只有風格，16 步">
+      <img src="img/papercut-style-32.webp" alt="只有風格，32 步">
+      <b style="text-align:right">PaperCut LoRA<br><em>+ LCM-LoRA</em></b>
+      <img src="img/papercut-both-2.webp" alt="兩個都加，2 步">
+      <img src="img/papercut-both-4.webp" alt="兩個都加，4 步">
+      <img src="img/papercut-both-8.webp" alt="兩個都加，8 步">
+      <img src="img/papercut-both-16.webp" alt="兩個都加，16 步">
+      <img src="img/papercut-both-32.webp" alt="兩個都加，32 步">
+    </div>
+    <div class="callout" style="font-size:34px">加了 LCM-LoRA，<em>2 步</em>就看得到大象；只有風格 LoRA 的話還是一片雜訊。</div>
+    <p class="src">Luo et al., 2023（LCM-LoRA）, Figure 3，第二個 prompt，圖來自作者的 <a href="https://github.com/luosiallen/latent-consistency-model">repo</a></p>
+  </div>
+</section>
+
+<!-- ==================== Consistency Trajectory Models ==================== -->
+<section class="slide section">
+  <p class="no">4 · Consistency Trajectory Models</p>
+  <h1 style="font-size:68px">Consistency Trajectory Models: Learning Probability Flow ODE Trajectory of Diffusion</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">Dongjun Kim, Chieh-Hsin Lai, Wei-Hsiang Liao, Naoki Murata, Yuhta Takida, Toshimitsu Uesaka, Yutong He, Yuki Mitsufuji, Stefano Ermon<br><span class="muted">Sony AI; Sony Group Corporation; Carnegie Mellon University; Stanford University · ICLR 2024</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://consistencytrajectorymodel.github.io/CTM">Project page</a> · <a href="https://arxiv.org/abs/2310.02279">arXiv:2310.02279</a> · <a href="https://github.com/sony/ctm">github.com/sony/ctm</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <g stroke="#a8743a" stroke-width="10" stroke-linecap="round"><path d="M60 470V600M150 330V600M240 210V600M330 300V600M420 440V600M510 380V600M590 250V600"/><path d="M60 560L150 480M150 560L240 450M240 540L330 440M330 560L420 500M420 570L510 480M510 540L590 440" stroke-width="6"/></g>
+    <path d="M30 516C120 420 130 200 240 200C350 200 350 450 430 450C500 450 540 260 616 210" fill="none" stroke="#142b28" stroke-width="26" stroke-linecap="round"/><path d="M30 516C120 420 130 200 240 200C350 200 350 450 430 450C500 450 540 260 616 210" fill="none" stroke="#6a45b0" stroke-width="14" stroke-linecap="round"/>
+    <path d="M30 610H616" stroke="#142b28" stroke-width="9" stroke-linecap="round"/>
+    <g class="a-bob"><g transform="rotate(4 240 150)"><path class="k f" stroke-width="9" d="M196 92C172 72 160 48 164 24M284 92C308 72 320 48 316 24"/><path class="k" fill="#ffd76a" d="M186.0 156V100.0C186.0 33 294.0 33 294.0 100.0V156Q294.0 176 274.0 176H206.0Q186.0 176 186.0 156Z"/><circle class="eye" cx="219" cy="96" r="9"/><circle class="eye" cx="261" cy="96" r="9"/><path class="k" fill="#b3364a" d="M224 116H256Q256 138 240 138Q224 138 224 116Z"/><circle class="k" cx="164" cy="22" r="13" fill="#ffd76a"/><circle class="k" cx="316" cy="22" r="13" fill="#ffd76a"/>
+      <path class="k" fill="#2f9d80" d="M160 128H320L306 180H174Z"/><circle class="k" cx="196" cy="186" r="15" fill="#fff"/><circle class="k" cx="284" cy="186" r="15" fill="#fff"/></g></g>
+    <g class="a-pop" style="--d:.6s"><path class="k" fill="#d98200" d="M430 356C454 356 470 374 470 394C470 416 446 430 430 446C414 430 390 416 390 394C390 374 406 356 430 356Z"/><circle cx="430" cy="392" r="13" fill="#fff"/></g>
+    <g class="a-pop" style="--d:.9s"><path class="k" fill="#1d5fae" d="M572 150C592 150 606 166 606 182C606 202 586 214 572 228C558 214 538 202 538 182C538 166 552 150 572 150Z"/><circle cx="572" cy="181" r="11" fill="#fff"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Consistency Trajectory Models</p>
+  <h2>訓練：每一類模型在估計什麼</h2>
+  <div class="body">
+    <div class="stage" style="width:1696px;height:540px">
+      <svg viewBox="0 0 1696 540" width="1696" height="540" role="img" aria-label="Score-based、蒸餾和 CTM 三類模型，訓練時各自在估計什麼">
+        <defs>
+        <marker id="s4-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#a85a00"/></marker>
+        <marker id="s4-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d5fae"/></marker>
+        <marker id="s4-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        </defs>
+        <rect x="20" y="8" width="500" height="500" rx="22" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <text x="270" y="63.9" font-size="34" text-anchor="middle" font-weight="700" fill="#087d66">Score-based 模型</text>
+        <text x="270" y="109.5" font-size="27" text-anchor="middle" fill="#2b423e">估計 score</text>
+        <rect data-step="1" x="598" y="8" width="500" height="500" rx="22" fill="#edf4fc" stroke="#8db7e4" stroke-width="2"/>
+        <text data-step="1" x="848" y="63.9" font-size="34" text-anchor="middle" font-weight="700" fill="#1d5fae">蒸餾模型</text>
+        <text data-step="1" x="848" y="109.5" font-size="27" text-anchor="middle" fill="#2b423e">估計 PF ODE 的終點</text>
+        <rect data-step="2" x="1176" y="8" width="500" height="500" rx="22" fill="#fff7e6" stroke="#e3b565" stroke-width="2"/>
+        <text data-step="2" x="1426" y="63.9" font-size="34" text-anchor="middle" font-weight="700" fill="#a85a00">CTM</text>
+        <text data-step="2" x="1426" y="109.5" font-size="27" text-anchor="middle" fill="#2b423e">估計整條 PF ODE 軌跡</text>
+        <path d="M80 450 C148.4 310.8 171.2 165.8 205.4 165.8 239.6 165.8 254.8 380.4 304.2 380.4 346 380.4 353.6 258.6 460 270.2" fill="none" stroke="#a9bab4" stroke-width="6" stroke-linecap="round"/>
+        <path d="M106.6 374.6 L152.2 258.6" fill="none" stroke="#087d66" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M235.8 218 L262.4 310.8" fill="none" stroke="#087d66" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M315.6 374.6 L361.2 299.2" fill="none" stroke="#087d66" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="277.6" y="233.6" font-size="28" text-anchor="start" font-weight="700" fill="#087d66">Score</text>
+        <path data-step="1" d="M658 450 C726.4 310.8 749.2 165.8 783.4 165.8 817.6 165.8 832.8 380.4 882.2 380.4 924 380.4 931.6 258.6 1038 270.2" fill="none" stroke="#a9bab4" stroke-width="6" stroke-linecap="round"/>
+        <circle data-step="1" cx="749.2" cy="212.2" r="9" fill="#1d5fae" stroke="#1d5fae" stroke-width="3"/>
+        <path data-step="1" d="M749.2 212.2 C658 247 627.6 334 661 444" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-blue)"/>
+        <circle data-step="1" cx="935.4" cy="302.1" r="9" fill="#1d5fae" stroke="#1d5fae" stroke-width="3"/>
+        <path data-step="1" d="M935.4 302.1 C848 276 734 363 661 444" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-blue)"/>
+        <path data-step="2" d="M1236 450 C1304.4 310.8 1327.2 165.8 1361.4 165.8 1395.6 165.8 1410.8 380.4 1460.2 380.4 1502 380.4 1509.6 258.6 1616 270.2" fill="none" stroke="#a9bab4" stroke-width="6" stroke-linecap="round"/>
+        <path data-step="2" d="M1616 270.2 C1388 183.2 1205.6 189 1232.2 438.4" fill="none" stroke="#a85a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-amber)"/>
+        <path data-step="2" d="M1616 270.2 C1540 351.4 1494.4 351.4 1437.4 322.4" fill="none" stroke="#a85a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-amber)"/>
+        <path data-step="2" d="M1429.8 316.6 C1494.4 287.6 1456.4 264.4 1414.6 267.3" fill="none" stroke="#a85a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-amber)"/>
+        <path data-step="2" d="M1407 264.4 C1350 287.6 1296.8 374.6 1247.4 441.3" fill="none" stroke="#a85a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-amber)"/>
+        <circle data-step="2" cx="1616" cy="270.2" r="9" fill="#a85a00" stroke="#a85a00" stroke-width="3"/>
+        <circle data-step="2" cx="1407" cy="264.4" r="8" fill="#a85a00" stroke="#a85a00" stroke-width="3"/>
+        <circle data-step="2" cx="1429.8" cy="322.4" r="8" fill="#a85a00" stroke="#a85a00" stroke-width="3"/>
+      </svg>
+    </div>
+    <p class="src">重畫自 <a href="https://consistencytrajectorymodel.github.io/CTM">CTM 的專案網頁</a>，Kim et al., 2024</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Consistency Trajectory Models</p>
+  <h2>取樣：誤差從哪裡來</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:690px">
+      <svg viewBox="0 0 1696 690" width="1696" height="690" role="img" aria-label="用一次或很多次函數計算來取樣">
+        <defs>
+        <marker id="s5-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#a85a00"/></marker>
+        <marker id="s5-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d5fae"/></marker>
+        <marker id="s5-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        <marker id="s5-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b3364a"/></marker>
+        </defs>
+        <rect x="150" y="58" width="1546" height="300" rx="18" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+        <rect data-step="1" x="150" y="374" width="1546" height="312" rx="18" fill="#fff" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="70" y="219.2" font-size="32" text-anchor="middle" font-weight="700" fill="#142b28">NFE = 1</text>
+        <text data-step="1" x="70" y="541.2" font-size="32" text-anchor="middle" font-weight="700" fill="#142b28">NFE &gt; 1</text>
+        <text x="390" y="39.9" font-size="34" text-anchor="middle" font-weight="700" fill="#087d66">Score-based 模型</text>
+        <text x="920" y="39.9" font-size="34" text-anchor="middle" font-weight="700" fill="#1d5fae">蒸餾模型</text>
+        <text x="1450" y="39.9" font-size="34" text-anchor="middle" font-weight="700" fill="#a85a00">CTM</text>
+        <path d="M230 310 C293 204.4 314 94.4 345.5 94.4 377 94.4 391 257.2 436.5 257.2 475 257.2 482 164.8 580 173.6" fill="none" stroke="#a9bab4" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="580" cy="173.6" r="9" fill="#087d66" stroke="#087d66" stroke-width="3"/>
+        <path d="M573 171.4 L233.5 125.2" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-green)"/>
+        <path d="M219.5 129.6 L219.5 305.6" fill="none" stroke="#b3364a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-rose)" marker-start="url(#s5-rose)"/>
+        <text x="300" y="321.3" font-size="26" text-anchor="start" font-weight="600" fill="#b3364a">離散化誤差！</text>
+        <path d="M1010 310 C1073 204.4 1094 94.4 1125.5 94.4 1157 94.4 1171 257.2 1216.5 257.2 1255 257.2 1262 164.8 1360 173.6" fill="none" stroke="#a9bab4" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="1360" cy="173.6" r="9" fill="#a85a00" stroke="#a85a00" stroke-width="3"/>
+        <path d="M1360 173.6 C1150 129.6 1017 142.8 1010 299" fill="none" stroke="#a85a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-amber)"/>
+        <text x="860" y="186.2" font-size="27" text-anchor="middle" fill="#2b423e">蒸餾模型</text>
+        <text x="860" y="219.1" font-size="27" text-anchor="middle" fill="#2b423e">和 CTM：一次跳到底</text>
+        <path data-step="1" d="M230 630 C293 538.8 314 443.8 345.5 443.8 377 443.8 391 584.4 436.5 584.4 475 584.4 482 504.6 580 512.2" fill="none" stroke="#a9bab4" stroke-width="6" stroke-linecap="round"/>
+        <circle data-step="1" cx="580" cy="512.2" r="9" fill="#087d66" stroke="#087d66" stroke-width="3"/>
+        <path data-step="1" d="M573 510.3 L352.5 487.5" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-green)"/>
+        <path data-step="1" d="M345.5 489.4 L237 529.3" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-green)"/>
+        <path data-step="1" d="M219.5 535 L219.5 626.2" fill="none" stroke="#b3364a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-rose)" marker-start="url(#s5-rose)"/>
+        <text data-step="1" x="300" y="641" font-size="26" text-anchor="start" font-weight="600" fill="#b3364a">離散化誤差！</text>
+        <text data-step="1" x="405" y="412.4" font-size="24" text-anchor="middle" fill="#2b423e">用模型的 score 配 SDE/ODE solver</text>
+        <path data-step="1" d="M760 630 C823 538.8 844 443.8 875.5 443.8 907 443.8 921 584.4 966.5 584.4 1005 584.4 1012 504.6 1110 512.2" fill="none" stroke="#a9bab4" stroke-width="6" stroke-linecap="round"/>
+        <ellipse data-step="1" cx="760" cy="576.8" rx="10" ry="68" fill="#8db7e4" opacity=".5"/>
+        <ellipse data-step="1" cx="875.5" cy="459" rx="10" ry="46" fill="#8db7e4" opacity=".5"/>
+        <circle data-step="1" cx="1110" cy="512.2" r="9" fill="#1d5fae" stroke="#1d5fae" stroke-width="3"/>
+        <path data-step="1" d="M1110 512.2 C1089 614.8 900 633.8 770.5 631.9" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-blue)"/>
+        <path data-step="1" d="M770.5 622.4 L872 470.4" fill="none" stroke="#1d5fae" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 9" marker-end="url(#s5-blue)"/>
+        <path data-step="1" d="M868.5 462.8 C809 455.2 774 478 763.5 527.4" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-blue)"/>
+        <path data-step="1" d="M739 519.8 L739 630" fill="none" stroke="#b3364a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-rose)" marker-start="url(#s5-rose)"/>
+        <text data-step="1" x="914" y="464.3" font-size="26" text-anchor="start" fill="#1d5fae">加雜訊</text>
+        <text data-step="1" x="830" y="669.5" font-size="26" text-anchor="start" font-weight="600" fill="#b3364a">誤差會累積！</text>
+        <path data-step="1" d="M1290 630 C1353 538.8 1374 443.8 1405.5 443.8 1437 443.8 1451 584.4 1496.5 584.4 1535 584.4 1542 504.6 1640 512.2" fill="none" stroke="#a9bab4" stroke-width="6" stroke-linecap="round"/>
+        <circle data-step="1" cx="1640" cy="512.2" r="9" fill="#a85a00" stroke="#a85a00" stroke-width="3"/>
+        <path data-step="1" d="M1640 512.2 C1535 504.6 1465 497 1412.5 451.4" fill="none" stroke="#a85a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-amber)"/>
+        <path data-step="1" d="M1398.5 445.7 C1325 470.4 1290 504.6 1290 618.6" fill="none" stroke="#a85a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-amber)"/>
+      </svg>
+    </div>
+    <p class="src">重畫自 <a href="https://consistencytrajectorymodel.github.io/CTM">CTM 的專案網頁</a>，Kim et al., 2024。NFE：計算函數的次數（number of function evaluations）</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Consistency Trajectory Models</p>
+  <h2>CTM 把兩類都包進來</h2>
+  <div class="body fill">
+    <div class="card" style="background:#fff;border:4px solid var(--ink);padding:26px 40px 40px">
+      <h3 style="margin-bottom:18px">Diffusion model</h3>
+      <div class="card amber" style="border-width:4px;padding:26px 40px 40px">
+        <h3 class="amber" style="font-size:48px;margin-bottom:22px">Consistency Trajectory Model (CTM)</h3>
+        <div class="cols">
+          <div class="card green" style="background:#fff"><h3 class="green">Score-based 模型</h3>
+            <ul><li>Score SDE <span class="muted">Song et al., 2020a</span></li><li>DDIM <span class="muted">Song et al., 2020a</span></li><li>DDPM <span class="muted">Ho et al., 2020</span></li><li>EDM <span class="muted">Karras et al., 2022</span> 等</li></ul></div>
+          <div class="card blue" style="background:#fff"><h3 class="blue">蒸餾模型</h3>
+            <ul><li>KD <span class="muted">Luhman &amp; Luhman, 2021</span></li><li>DFNO <span class="muted">Zheng et al., 2023</span></li><li>CM <span class="muted">Song et al., 2023</span> 等</li></ul></div>
+        </div>
+      </div>
+    </div>
+    <p class="src">重畫自 <a href="https://consistencytrajectorymodel.github.io/CTM">CTM 的專案網頁</a>，Kim et al., 2024</p>
+  </div>
+</section>
+
+<!-- ==================== Continuous-Time Consistency Models ==================== -->
+<section class="slide section">
+  <p class="no">5 · Continuous-Time Consistency Models</p>
+  <h1 style="font-size:78px">Simplifying, stabilizing, and scaling continuous-time consistency models</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">連續時間的 consistency model，只要取樣兩步，品質就能和頂尖的 diffusion model 相比。<br><span class="muted">Cheng Lu, Yang Song · OpenAI · October 23, 2024</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://arxiv.org/abs/2410.11081">arXiv:2410.11081</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#c98f4e" d="M20 430H96V610H20ZM544 430H620V610H544Z"/><path d="M20 434C160 470 480 470 620 434" fill="none" stroke="#142b28" stroke-width="10" stroke-linecap="round"/>
+    <g class="a-bob"><circle class="k" cx="320" cy="400" r="56" fill="#edf4fc" stroke-width="10"/><path class="k f h" d="M320 346V454M266 400H374M282 362L358 438M358 362L282 438"/><circle class="k" cx="320" cy="400" r="11" fill="#d98200"/>
+      <path class="k f" stroke-width="10" d="M320 400V306"/><path class="k f" stroke-width="9" d="M296 280C262 310 268 360 300 382M344 280C380 310 374 366 342 418"/>
+      <path class="k" fill="#a8743a" d="M280 296H360V312H280Z"/><path class="k" fill="#bfe0d3" d="M260.0 280V184.0C260.0 110 380.0 110 380.0 184.0V280Q380.0 300 360.0 300H280.0Q260.0 300 260.0 280Z"/><circle class="eye" cx="297" cy="196" r="9"/><circle class="eye" cx="343" cy="196" r="9"/><path class="k f h" d="M306 216Q320 230 334 216"/><path class="k" fill="#6a45b0" d="M282 140L320 62L358 140Q320 156 282 140Z"/><circle class="k" cx="320" cy="58" r="13" fill="#ffd76a"/>
+      <path d="M40 252C160 226 480 226 600 252" fill="none" stroke="#a85a00" stroke-width="12" stroke-linecap="round"/><path class="k f" stroke-width="9" d="M262 262C240 262 226 252 220 238M378 262C400 262 414 252 420 238"/><circle class="k" cx="218" cy="234" r="13" fill="#bfe0d3"/><circle class="k" cx="422" cy="234" r="13" fill="#bfe0d3"/><circle class="k" cx="40" cy="254" r="22" fill="#b3364a"/><circle class="k" cx="600" cy="254" r="22" fill="#b3364a"/></g>
+    <path d="M200 560C250 590 390 590 440 560" fill="none" stroke="#dbe8e2" stroke-width="12" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Continuous-Time Consistency Models</p>
+  <h2>沿著軌跡慢慢走，或是直接跳過去</h2>
+  <div class="body fill">
+    <canvas data-demo="jump" width="1696" height="690" role="img" aria-label="Diffusion 取樣沿著軌跡走，consistency 取樣沿著軌跡跳"></canvas>
+    <p class="src">依 OpenAI 的公告 “Simplifying, stabilizing, and scaling continuous-time consistency models”, 2024 的圖重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Continuous-Time Consistency Models</p>
+  <h2>從離散時間到連續時間</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1000px 1fr;gap:50px">
+      <canvas data-demo="dt" width="1000" height="700" role="img" aria-label="離散時間的 consistency model，間隔越來越小，最後到連續時間的極限"></canvas>
+      <div class="stack">
+        <div class="card amber"><h4>離散時間的 CM（上、中）</h4><p>數值 ODE solver 有離散化誤差，所以訓練時的預測不準。</p></div>
+        <div class="card green"><h4>連續時間的 CM（下）</h4><p>每次只沿著切線方向走無窮小的一步，所以會留在 ODE 軌跡上。</p></div>
+        <p class="src">重畫自 Lu and Song, 2024 的 Figure 3</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Continuous-Time Consistency Models</p>
+  <h2>兩種訓練的目標函數</h2>
+  <div class="body fill">
+    <div class="card amber stack">
+      <h4>離散時間的 CM：相鄰的兩個時間點，間隔是有限的</h4>
+      <p class="eq">\[ \mathbb{E}_{\boldsymbol{x}_t,t}\left[ w(t)\, d(\boldsymbol{f}_\theta(\boldsymbol{x}_t, t), \boldsymbol{f}_{\theta^-}(\boldsymbol{x}_{t-\Delta t}, t-\Delta t)) \right], \tag{1} \]</p>
+    </div>
+    <div data-step="1" class="card green stack">
+      <h4>連續時間的 CM：取 \(d(\boldsymbol{x},\boldsymbol{y}) = \|\boldsymbol{x}-\boldsymbol{y}\|_2^2\)，當 \(\Delta t \to 0\)，(1) 的梯度會收斂到</h4>
+      <p class="eq">\[ \nabla_\theta \mathbb{E}_{\boldsymbol{x}_t,t}\left[ w(t)\, \boldsymbol{f}_\theta^\top(\boldsymbol{x}_t, t)\, \frac{\mathrm{d}\boldsymbol{f}_{\theta^-}(\boldsymbol{x}_t, t)}{\mathrm{d}t} \right], \tag{2} \]</p>
+    </div>
+    <p class="src">Lu and Song, 2024, Eqs. (1) 和 (2)；極限的結果來自 Song et al., 2023, Remark 10</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Continuous-Time Consistency Models</p>
+  <h2>Tangent：為什麼很難訓練</h2>
+  <div class="body fill">
+    <div class="card stack">
+      <h4>\(\boldsymbol{f}_{\theta^-}\) 在 \((\boldsymbol{x}_t, t)\)，沿著 PF-ODE \(\frac{\mathrm{d}\boldsymbol{x}_t}{\mathrm{d}t}\) 軌跡的 tangent</h4>
+      <p class="eq" style="font-size:44px">\[ \frac{\mathrm{d}\boldsymbol{f}_{\theta^-}(\boldsymbol{x}_t, t)}{\mathrm{d}t} = \nabla_{\boldsymbol{x}_t}\boldsymbol{f}_{\theta^-}(\boldsymbol{x}_t, t)\,\frac{\mathrm{d}\boldsymbol{x}_t}{\mathrm{d}t} + \partial_t \boldsymbol{f}_{\theta^-}(\boldsymbol{x}_t, t) \]</p>
+    </div>
+    <div class="cols">
+      <div data-step="1" class="card green"><h4>好處</h4><p>不用 ODE solver，就沒有離散化誤差，訓練時的監督訊號更準確。</p></div>
+      <div data-step="2" class="card rose"><h4>壞處</h4><p>連續時間的 CM，或是 \(\Delta t\) 非常小的離散時間 CM，最佳化的時候非常不穩定。</p></div>
+    </div>
+    <p class="src">Lu and Song, 2024. 不穩定的現象由 Song et al., 2023 和 Geng et al., 2024 發現</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Continuous-Time Consistency Models</p>
+  <h2>TrigFlow：把 diffusion 看成旋轉</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 620px;gap:50px">
+      <div class="stack">
+        <div class="card green stack"><h4>Diffusion process</h4>
+          <p>給定 \(\boldsymbol{x}_0 \sim p_d(\boldsymbol{x}_0)\) 和 \(\boldsymbol{z} \sim \mathcal{N}(\boldsymbol{0}, \sigma_d^2\boldsymbol{I})\)，加雜訊後是</p>
+          <p class="eq">\[ \boldsymbol{x}_t = \cos(t)\,\boldsymbol{x}_0 + \sin(t)\,\boldsymbol{z}, \quad t \in \left[0, \tfrac{\pi}{2}\right] \]</p>
+          <p>特例：prior 的樣本 \(\boldsymbol{x}_{\frac{\pi}{2}} \sim \mathcal{N}(\boldsymbol{0}, \sigma_d^2\boldsymbol{I})\)。</p></div>
+        <div class="card stack"><h4>係數</h4>
+          <p class="center" style="font-size:33px;white-space:nowrap">\(c_{\text{skip}}(t) = \cos(t),\ c_{\text{out}}(t) = -\sigma_d\sin(t),\ c_{\text{in}}(t) \equiv 1/\sigma_d\)</p></div>
+        <p class="src">Lu and Song, 2024, Section 3</p>
+      </div>
+      <canvas data-demo="trig" width="620" height="600" role="img" aria-label="TrigFlow 是資料和雜訊之間的旋轉"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Continuous-Time Consistency Models</p>
+  <h2>TrigFlow：PF-ODE 和 diffusion 的目標函數</h2>
+  <div class="body fill">
+    <div class="card blue stack">
+      <h4>Diffusion model 和 PF-ODE</h4>
+      <p>Diffusion model 是 \(\boldsymbol{f}_\theta^{\text{DM}}(\boldsymbol{x}_t, t) = \boldsymbol{F}_\theta(\boldsymbol{x}_t/\sigma_d, c_{\text{noise}}(t))\)，其中 \(\boldsymbol{F}_\theta\) 是神經網路，\(c_{\text{noise}}(t)\) 對 \(t\) 做轉換，方便模型用時間當條件。</p>
+      <p class="eq">\[ \frac{\mathrm{d}\boldsymbol{x}_t}{\mathrm{d}t} = \sigma_d \boldsymbol{F}_\theta\left(\frac{\boldsymbol{x}_t}{\sigma_d}, c_{\text{noise}}(t)\right). \tag{3} \]</p>
+    </div>
+    <div data-step="1" class="card green stack">
+      <h4>Diffusion 的目標函數，訓練目標是 \(\boldsymbol{v}_t = \cos(t)\,\boldsymbol{z} - \sin(t)\,\boldsymbol{x}_0\)</h4>
+      <p class="eq">\[ \mathcal{L}_{\text{Diff}}(\theta) = \mathbb{E}_{\boldsymbol{x}_0,\boldsymbol{z},t}\left[ \left\| \sigma_d \boldsymbol{F}_\theta\left(\frac{\boldsymbol{x}_t}{\sigma_d}, c_{\text{noise}}(t)\right) - \boldsymbol{v}_t \right\|_2^2 \right], \tag{4} \]</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Continuous-Time Consistency Models</p>
+  <h2>TrigFlow：consistency model</h2>
+  <div class="body">
+    <p>CM 要滿足邊界條件 \(\boldsymbol{f}_\theta(\boldsymbol{x}, 0) \equiv \boldsymbol{x}\)。做法：CM 就是用一階 ODE solver 解 PF-ODE (3) 的<em>單步解</em>：</p>
+    <div class="card green">
+      <p class="eq" style="font-size:50px">\[ \boldsymbol{f}_\theta(\boldsymbol{x}_t, t) = \cos(t)\,\boldsymbol{x}_t - \sin(t)\,\sigma_d \boldsymbol{F}_\theta\left(\frac{\boldsymbol{x}_t}{\sigma_d}, c_{\text{noise}}(t)\right), \tag{5} \]</p>
+    </div>
+    <p>其中 \(c_{\text{noise}}(t)\) 是對時間的轉換。</p>
+    <div data-step="1" class="callout blue"><b>SANA-Sprint</b> 就用了這個方法：用連續時間的 consistency distillation 做 one-step diffusion。<a href="https://arxiv.org/pdf/2503.09641">arxiv.org/pdf/2503.09641</a></div>
+    <p class="src">Lu and Song, 2024, Eq. (5)</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Continuous-Time Consistency Models</p>
+  <h2>TrigFlow 之下的 tangent</h2>
+  <div class="body fill">
+    <p>訓練連續時間的 CM，關鍵是 Eq. (2) 裡的 tangent function。用 TrigFlow 來寫，它是</p>
+    <div class="card">
+      <p class="eq" style="font-size:34px">\[ \frac{\mathrm{d}\boldsymbol{f}_{\theta^-}(\boldsymbol{x}_t, t)}{\mathrm{d}t} = -\cos(t)\left( \sigma_d \boldsymbol{F}_{\theta^-}\left(\frac{\boldsymbol{x}_t}{\sigma_d}, t\right) - \frac{\mathrm{d}\boldsymbol{x}_t}{\mathrm{d}t} \right) - \sin(t)\left( \boldsymbol{x}_t + \sigma_d \frac{\mathrm{d}\boldsymbol{F}_{\theta^-}\left(\frac{\boldsymbol{x}_t}{\sigma_d}, t\right)}{\mathrm{d}t} \right), \tag{6} \]</p>
+    </div>
+    <div data-step="1" class="callout rose">
+      <b>不穩定：</b>
+      <p class="eq" style="margin-top:14px">\[ \sin(t)\,\partial_t \boldsymbol{F}_{\theta^-} = \sin(t)\, \frac{\partial c_{\text{noise}}(t)}{\partial t} \cdot \frac{\partial \text{emb}(c_{\text{noise}})}{\partial c_{\text{noise}}} \cdot \frac{\partial \boldsymbol{F}_{\theta^-}}{\partial \text{emb}(c_{\text{noise}})}, \]</p>
+    </div>
+    <p class="src">Lu and Song, 2024, Eq. (6) 和 Section 4.1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Continuous-Time Consistency Models</p>
+  <h2>訓練的目標函數</h2>
+  <div class="body fill">
+    <div class="card stack">
+      <h4>用 TrigFlow，Eq. (2) 裡訓練連續時間 CM 的梯度變成</h4>
+      <p class="eq" style="font-size:44px">\[ \nabla_\theta \mathbb{E}_{\boldsymbol{x}_t,t}\left[ -w(t)\,\sigma_d \sin(t)\, \boldsymbol{F}_\theta^\top\left(\frac{\boldsymbol{x}_t}{\sigma_d}, t\right) \frac{\mathrm{d}\boldsymbol{f}_{\theta^-}(\boldsymbol{x}_t, t)}{\mathrm{d}t} \right]. \]</p>
+    </div>
+    <div data-step="1" class="card green stack">
+      <h4>sCM loss</h4>
+      <p class="eq" style="font-size:32.5px">\[ \mathcal{L}_{\text{sCM}}(\theta, \phi) := \mathbb{E}_{\boldsymbol{x}_t,t}\left[ \frac{e^{w_\phi(t)}}{D} \left\| \boldsymbol{F}_\theta\left(\frac{\boldsymbol{x}_t}{\sigma_d}, t\right) - \boldsymbol{F}_{\theta^-}\left(\frac{\boldsymbol{x}_t}{\sigma_d}, t\right) - \cos(t)\,\frac{\mathrm{d}\boldsymbol{f}_{\theta^-}(\boldsymbol{x}_t, t)}{\mathrm{d}t} \right\|_2^2 - w_\phi(t) \right], \tag{8} \]</p>
+    </div>
+    <p class="src">Lu and Song, 2024, Section 4</p>
+  </div>
+</section>
+
+<!-- ==================== Latent Adversarial Diffusion Distillation ==================== -->
+<section class="slide section">
+  <p class="no">6 · Latent Adversarial Diffusion Distillation</p>
+  <h1 style="font-size:74px">Fast High-Resolution Image Synthesis with Latent Adversarial Diffusion Distillation</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">Axel Sauer, Frederic Boesel, Tim Dockhorn, Andreas Blattmann, Patrick Esser, Robin Rombach<br><span class="muted">Stability AI · 2024 · LADD</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://arxiv.org/abs/2403.12015">arXiv:2403.12015</a> (LADD) · <a href="https://arxiv.org/abs/2311.17042">arXiv:2311.17042</a> (ADD)</p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k f" d="M30 380L84 150M250 380L196 150" stroke-width="10"/><g transform="translate(46 176) scale(1.12)"><rect class="k" width="170" height="140" rx="8" fill="#dcebfa"/><circle cx="136" cy="34" r="16" fill="#ffd76a"/><path fill="#7cc9b1" d="M3 137V108Q60 78 167 106V137Z"/><path class="k h" fill="#b3364a" d="M72 26C102 26 112 52 104 70C98 84 88 90 84 98H60C56 90 46 84 40 70C32 52 42 26 72 26Z"/><path class="k h" fill="#d98200" d="M62 106H82V120H62Z"/></g><path d="M36 336H246" stroke="#142b28" stroke-width="12" stroke-linecap="round"/>
+    <path class="k" fill="#ffd76a" d="M135.0 592V463.0C135.0 382 265.0 382 265.0 463.0V592Q265.0 612 245.0 612H155.0Q135.0 612 135.0 592Z"/><path class="k" fill="#b3364a" d="M140 424C132 384 170 370 214 376C262 382 278 404 262 424C230 434 170 436 140 424Z"/><path class="k h" d="M212 376L220 358"/><circle class="eye" cx="183" cy="470" r="9"/><circle class="eye" cx="225" cy="470" r="9"/><path class="k f h" d="M190 490Q204 504 218 490"/><path class="k f" stroke-width="9" d="M138 530C104 510 104 440 128 392"/><path d="M128 398L146 330" stroke="#a8743a" stroke-width="10" stroke-linecap="round"/><path d="M144 338L150 316" stroke="#b3364a" stroke-width="16" stroke-linecap="round"/><circle class="k" cx="128" cy="396" r="14" fill="#ffd76a"/>
+    <path class="k" fill="#c6dcf3" d="M413.0 592V427.0C413.0 334 563.0 334 563.0 427.0V592Q563.0 612 543.0 612H433.0Q413.0 612 413.0 592Z"/><path class="k" fill="#a8743a" d="M400 398Q488 372 578 398L566 414Q488 394 412 414Z"/><path class="k" fill="#a8743a" d="M426 392C424 330 454 318 488 330C524 318 552 330 550 392Q488 376 426 392Z"/>
+    <circle class="eye" cx="516" cy="452" r="9"/><path class="k f" d="M470 494Q488 484 506 494"/>
+    <path class="k f" stroke-width="9" d="M414 540C372 540 356 510 366 480"/><g class="a-bob"><path d="M366 486L400 462" stroke="#142b28" stroke-width="14" stroke-linecap="round"/><circle cx="440" cy="446" r="46" fill="#fff" opacity=".75"/><circle class="k" cx="440" cy="446" r="46" fill="none" stroke-width="9"/><circle class="eye" cx="440" cy="450" r="17"/></g><circle class="k" cx="366" cy="484" r="14" fill="#c6dcf3"/>
+    <text x="590" y="330" font-size="90" font-weight="800" fill="#d98200" text-anchor="middle">?</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Adversarial Diffusion Distillation</p>
+  <h2>LADD 生成的圖</h2>
+  <div class="body fill">
+    <figure style="--h:700px;width:1172px;align-self:center"><img src="img/ladd-teaser.webp" alt="LADD 論文的開頭圖：十二張生成的圖，有電影海報、火箭、貓熊、浣熊，還有奔跑的巫師"><figcaption style="white-space:nowrap">Sauer et al., “Fast High-Resolution Image Synthesis with Latent Adversarial Diffusion Distillation”, 2024, Figure 1, <a href="https://arxiv.org/abs/2403.12015">arXiv:2403.12015</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Adversarial Diffusion Distillation</p>
+  <h2>ADD：adversarial loss 加上 distillation loss</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:700px">
+      <svg viewBox="0 0 1696 700" width="1696" height="700" role="img" aria-label="Adversarial diffusion distillation：student、teacher 和 discriminator">
+        <defs>
+        <marker id="s9-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        <marker id="s9-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#56716a"/></marker>
+        <marker id="s9-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b3364a"/></marker>
+        </defs>
+        <image href="img/scene.webp" x="780" y="0" width="170" height="170" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="780" y="0" width="170" height="170" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <image href="img/scene-noisy.webp" x="60" y="240" width="170" height="170" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="60" y="240" width="170" height="170" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <image href="img/student.webp" x="780" y="240" width="170" height="170" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="780" y="240" width="170" height="170" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <image href="img/student-noisy.webp" x="60" y="476" width="170" height="170" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="60" y="476" width="170" height="170" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <image href="img/teacher.webp" x="780" y="476" width="170" height="170" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="780" y="476" width="170" height="170" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M780 150 L700 150 L700 205 L145 205 L145 234" fill="none" stroke="#56716a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8" marker-end="url(#s9-muted)"/>
+        <rect x="296" y="186" width="348" height="38" rx="0" fill="#fff" stroke="#fff" stroke-width="0"/>
+        <text x="470" y="213.8" font-size="25" text-anchor="middle" fill="#56716a">forward diffusion process</text>
+        <path d="M800 414 L800 455 L145 455 L145 470" fill="none" stroke="#56716a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8" marker-end="url(#s9-muted)"/>
+        <polygon points="390,240 505,291 620,240 620,410 505,359 390,410" fill="#edf4fc" stroke="#8db7e4" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="390,476 505,527 620,476 620,646 505,595 390,646" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3" stroke-linejoin="round"/>
+        <text x="505" y="589.7" font-size="22" text-anchor="middle" fill="#087d66">固定不訓練</text>
+        <path d="M236 325 L382 325" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <path d="M626 325 L772 325" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <path d="M236 561 L382 561" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <path d="M626 561 L772 561" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <text x="505" y="437.8" font-size="28" text-anchor="middle" font-weight="700" fill="#1d5fae">ADD-student</text>
+        <text x="505" y="685.8" font-size="28" text-anchor="middle" font-weight="700" fill="#087d66">DM-teacher</text>
+        <polygon points="1180,110 1310,162.5 1310,267.5 1180,320" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3" stroke-linejoin="round"/>
+        <text x="1245" y="351.8" font-size="28" text-anchor="middle" font-weight="700" fill="#b3364a">Discriminator</text>
+        <text x="1245" y="91.8" font-size="28" text-anchor="middle" fill="#b3364a">adversarial loss</text>
+        <path d="M1025 85 L1100 85 L1100 175 L1172 175" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <path d="M956 290 L1100 290 L1100 255 L1172 255" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <path d="M1316 215 L1390 215" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <text x="1404" y="225.5" font-size="30" text-anchor="start" font-weight="700" fill="#142b28">real / fake</text>
+        <path d="M956 390 L1060 390 L1060 470 L1292 470" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <path d="M956 561 L1060 561 L1060 502 L1292 502" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s9-ink)"/>
+        <path d="M1086 486 L1108 518" fill="none" stroke="#b3364a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M1102 486 L1124 518" fill="none" stroke="#b3364a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="1180" y="449.8" font-size="28" text-anchor="middle" fill="#142b28">distillation loss</text>
+        <text x="1140" y="549.1" font-size="26" text-anchor="start" fill="#b3364a">stop grad</text>
+      </svg>
+      <span class="m" style="left:20px;top:26px;font-size:26px;color:#142b28;transform:translate(0,-50%)">\(s \in T_{\text{student}} = \{\tau_1, \ldots \tau_n\}\)</span>
+      <span class="m" style="left:20px;top:70px;font-size:26px;color:#142b28;transform:translate(0,-50%)">\(t \in T_{\text{teacher}} = \{1, \ldots 1000\}\)</span>
+      <span class="m" style="left:20px;top:114px;font-size:26px;color:#142b28;transform:translate(0,-50%)">\(\epsilon, \epsilon' \sim \mathcal N(0, [I])\)</span>
+      <span class="m" style="left:990px;top:85px;font-size:32px;color:#142b28">\(x_0\)</span>
+      <span class="m" style="left:505px;top:325px;font-size:42px;color:#1d5fae">\(\theta\)</span>
+      <span class="m" style="left:505px;top:548px;font-size:38px;color:#087d66">\(\psi\)</span>
+      <span class="m" style="left:145px;top:430px;font-size:25px;color:#142b28">\(x_s = \alpha_s x_0 + \sigma_s\epsilon\)</span>
+      <span class="m" style="left:145px;top:676px;font-size:26px;color:#142b28">\(\hat x_{\theta,t} = \alpha_t\hat x_\theta + \sigma_t\epsilon'\)</span>
+      <span class="m" style="left:890px;top:432px;font-size:28px;color:#142b28">\(\hat x_\theta(x_s, s)\)</span>
+      <span class="m" style="left:865px;top:676px;font-size:28px;color:#142b28">\(\hat x_\psi(\hat x_{\theta,t}, t)\)</span>
+      <span class="m" style="left:1245px;top:215px;font-size:40px;color:#b3364a">\(\phi\)</span>
+      <span class="m" style="left:1306px;top:486px;font-size:36px;color:#142b28;transform:translate(0,-50%)">\(c(t)\,d(\hat x_\theta, \hat x_\psi)\)</span>
+      <span class="m" style="left:1306px;top:612px;font-size:26px;color:#2b423e">\(d(x,y)\ \text{distance metric, e.g.}\ \|x-y\|_2^2\)</span>
+    </div>
+    <p class="src">依 Sauer et al., “Adversarial Diffusion Distillation”, 2023 重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Adversarial Diffusion Distillation</p>
+  <h2>ADD：論文的 Figure 2</h2>
+  <div class="body fill">
+    <figure style="--h:710px;width:862px;align-self:center"><img src="img/add-fig2.webp" alt="Adversarial Diffusion Distillation 的 Figure 2：太空人騎馬的圖加上雜訊，先由 student、再由 teacher 去噪，discriminator 把 student 的圖和真實的圖拿來比較"><figcaption style="white-space:nowrap">Sauer et al., “Adversarial Diffusion Distillation”, 2023, Figure 2, <a href="https://arxiv.org/abs/2311.17042">arXiv:2311.17042</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Adversarial Diffusion Distillation</p>
+  <h2>SDXL-Turbo：和 ADD 一起發表的模型</h2>
+  <div class="body fill">
+    <figure style="--h:710px"><img src="img/sdxl-turbo.webp" alt="SDXL-Turbo 生成的六張圖：拿魔杖的豬、夕陽下的峽谷、穿長袍的浣熊、戴草帽的蜥蜴、機器老鷹，還有拿火把的貓"><figcaption>圖來自 Stability AI 的 <a href="https://github.com/Stability-AI/generative-models">generative-models</a> repo，2023 年 11 月 28 日</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Adversarial Diffusion Distillation</p>
+  <h2>ADD 在 pixel space 訓練</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:690px">
+      <svg viewBox="0 0 1696 690" width="1696" height="690" role="img" aria-label="ADD 在 pixel space 裡運作">
+        <defs>
+        <marker id="s10-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        <marker id="s10-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        </defs>
+        <image href="img/scene.webp" x="60" y="20" width="150" height="150" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="60" y="20" width="150" height="150" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M214 95 L322 95" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <polygon points="330,20 500,45.5 500,144.5 330,170" fill="#edf4fc" stroke="#8db7e4" stroke-width="3" stroke-linejoin="round"/>
+        <text x="415" y="88.2" font-size="26" text-anchor="middle" font-weight="700" fill="#1d5fae">Encode</text>
+        <text x="415" y="120" font-size="26" text-anchor="middle" font-weight="700" fill="#1d5fae">成 latent</text>
+        <path d="M504 95 L528 95" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="552" cy="95" r="20" fill="#fff" stroke="#142b28" stroke-width="3"/>
+        <path d="M538 95 L566 95" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M552 81 L552 109" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M552 118 L552 138" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <image href="img/noise.webp" x="522" y="138" width="60" height="60" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="522" y="138" width="60" height="60" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M574 95 L610 95" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <image href="img/latent-noisy.webp" x="616" y="20" width="150" height="150" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="616" y="20" width="150" height="150" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M770 95 L800 95" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <rect x="806" y="20" width="190" height="150" rx="14" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="901" y="87.2" font-size="30" text-anchor="middle" font-weight="700" fill="#a85a00">Student</text>
+        <text x="901" y="123.8" font-size="30" text-anchor="middle" font-weight="700" fill="#a85a00"></text>
+        <text x="901" y="140.1" font-size="23" text-anchor="middle" fill="#a85a00">要訓練</text>
+        <path d="M1000 95 L1030 95" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <image href="img/latent.webp" x="1036" y="20" width="150" height="150" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1036" y="20" width="150" height="150" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M1190 95 L1220 95" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <polygon points="1226,45.5 1396,20 1396,170 1226,144.5" fill="#edf4fc" stroke="#8db7e4" stroke-width="3" stroke-linejoin="round"/>
+        <text x="1311" y="88.2" font-size="26" text-anchor="middle" font-weight="700" fill="#1d5fae">Decode</text>
+        <text x="1311" y="120" font-size="26" text-anchor="middle" font-weight="700" fill="#1d5fae">成 pixel</text>
+        <path d="M1400 95 L1436 95" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <image href="img/student.webp" x="1442" y="20" width="150" height="150" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1442" y="20" width="150" height="150" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <polygon points="330,330 500,355.5 500,454.5 330,480" fill="#edf4fc" stroke="#8db7e4" stroke-width="3" stroke-linejoin="round"/>
+        <text x="415" y="398.2" font-size="26" text-anchor="middle" font-weight="700" fill="#1d5fae">Encode</text>
+        <text x="415" y="430" font-size="26" text-anchor="middle" font-weight="700" fill="#1d5fae">成 latent</text>
+        <path d="M504 405 L528 405" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="552" cy="405" r="20" fill="#fff" stroke="#142b28" stroke-width="3"/>
+        <path d="M538 405 L566 405" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M552 391 L552 419" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M552 428 L552 448" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <image href="img/noise.webp" x="522" y="448" width="60" height="60" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="522" y="448" width="60" height="60" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M574 405 L610 405" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <image href="img/latent-noisy.webp" x="616" y="330" width="150" height="150" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="616" y="330" width="150" height="150" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M770 405 L800 405" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <rect x="806" y="330" width="190" height="150" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="901" y="397.2" font-size="30" text-anchor="middle" font-weight="700" fill="#1d5fae">Teacher</text>
+        <text x="901" y="433.8" font-size="30" text-anchor="middle" font-weight="700" fill="#1d5fae"></text>
+        <text x="901" y="450.1" font-size="23" text-anchor="middle" fill="#1d5fae">固定不訓練</text>
+        <path d="M1000 405 L1030 405" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <image href="img/latent.webp" x="1036" y="330" width="150" height="150" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1036" y="330" width="150" height="150" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M1190 405 L1220 405" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <polygon points="1226,355.5 1396,330 1396,480 1226,454.5" fill="#edf4fc" stroke="#8db7e4" stroke-width="3" stroke-linejoin="round"/>
+        <text x="1311" y="398.2" font-size="26" text-anchor="middle" font-weight="700" fill="#1d5fae">Decode</text>
+        <text x="1311" y="430" font-size="26" text-anchor="middle" font-weight="700" fill="#1d5fae">成 pixel</text>
+        <path d="M1400 405 L1436 405" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <image href="img/teacher.webp" x="1442" y="330" width="150" height="150" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1442" y="330" width="150" height="150" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="135" y="202.4" font-size="24" text-anchor="middle" fill="#2b423e">真實圖片</text>
+        <path d="M1517 174 L1517 250 L270 250 L270 405 L322 405" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <rect x="760" y="232" width="330" height="36" rx="0" fill="#fff" stroke="#fff" stroke-width="0"/>
+        <text x="925" y="258.8" font-size="25" text-anchor="middle" fill="#2b423e">student 的輸出（fake）</text>
+        <path d="M1640 95 L1640 405" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-green)" marker-start="url(#s10-green)"/>
+        <path d="M1596 95 L1640 95" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M1596 405 L1640 405" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="1546" y="210" width="150" height="72" rx="0" fill="#fff" stroke="#fff" stroke-width="0"/>
+        <text x="1622" y="239.5" font-size="25" text-anchor="middle" font-weight="700" fill="#087d66">Distillation</text>
+        <text x="1622" y="270" font-size="25" text-anchor="middle" font-weight="700" fill="#087d66">loss</text>
+        <rect x="40" y="330" width="190" height="150" rx="14" fill="#f4effc" stroke="#b79fe0" stroke-width="3"/>
+        <text x="135" y="397.2" font-size="30" text-anchor="middle" font-weight="700" fill="#6a45b0">DINOv2</text>
+        <text x="135" y="433.8" font-size="30" text-anchor="middle" font-weight="700" fill="#6a45b0"></text>
+        <text x="135" y="450.1" font-size="23" text-anchor="middle" fill="#6a45b0">固定不訓練</text>
+        <path d="M110 214 L110 322" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <path d="M270 270 L165 270 L165 322" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <text x="82" y="277.7" font-size="22" text-anchor="middle" fill="#2b423e">real</text>
+        <text x="200" y="297.7" font-size="22" text-anchor="middle" fill="#2b423e">fake</text>
+        <path d="M135 484 L135 536" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s10-ink)"/>
+        <rect x="20" y="542" width="230" height="100" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="135" y="585.5" font-size="25" text-anchor="middle" font-weight="700" fill="#b3364a">Adversarial loss</text>
+        <text x="135" y="616" font-size="25" text-anchor="middle" font-weight="700" fill="#b3364a">N × head</text>
+        <text x="1000" y="600.5" font-size="30" text-anchor="middle" font-weight="700" fill="#142b28">兩個 loss 都要用 decode 出來的 pixel：</text>
+        <text x="1000" y="642.5" font-size="30" text-anchor="middle" fill="#2b423e">從 latent space 解回 pixel space，很花計算量</text>
+      </svg>
+    </div>
+    <p class="src">依 Sauer et al., 2024 的 Figure 3 重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Adversarial Diffusion Distillation</p>
+  <h2>LADD 全程待在 latent space</h2>
+  <div class="body">
+    <div class="stage" style="width:1696px;height:540px">
+      <svg viewBox="0 0 1696 540" width="1696" height="540" role="img" aria-label="LADD 完全在 latent space 裡運作">
+        <defs>
+        <marker id="s11-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        <marker id="s11-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        </defs>
+        <image href="img/noise.webp" x="20" y="110" width="150" height="150" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="20" y="110" width="150" height="150" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M174 185 L204 185" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s11-ink)"/>
+        <rect x="210" y="110" width="190" height="150" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="305" y="177.2" font-size="30" text-anchor="middle" font-weight="700" fill="#1d5fae">Teacher</text>
+        <text x="305" y="213.8" font-size="30" text-anchor="middle" font-weight="700" fill="#1d5fae"></text>
+        <text x="305" y="230.1" font-size="23" text-anchor="middle" fill="#1d5fae">固定不訓練</text>
+        <path d="M404 185 L434 185" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s11-ink)"/>
+        <image href="img/latent.webp" x="440" y="110" width="150" height="150" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="440" y="110" width="150" height="150" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M596 185 L604 185" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="624" cy="185" r="20" fill="#fff" stroke="#142b28" stroke-width="3"/>
+        <path d="M610 185 L638 185" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M624 171 L624 199" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M624 208 L624 228" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <image href="img/noise.webp" x="594" y="228" width="60" height="60" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="594" y="228" width="60" height="60" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M646 185 L682 185" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s11-ink)"/>
+        <image href="img/latent-noisy.webp" x="688" y="110" width="150" height="150" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="688" y="110" width="150" height="150" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M842 185 L872 185" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s11-ink)"/>
+        <rect x="878" y="110" width="190" height="150" rx="14" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="973" y="177.2" font-size="30" text-anchor="middle" font-weight="700" fill="#a85a00">Student</text>
+        <text x="973" y="213.8" font-size="30" text-anchor="middle" font-weight="700" fill="#a85a00"></text>
+        <text x="973" y="230.1" font-size="23" text-anchor="middle" fill="#a85a00">要訓練</text>
+        <path d="M1072 185 L1080 185" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="1100" cy="185" r="20" fill="#fff" stroke="#142b28" stroke-width="3"/>
+        <path d="M1086 185 L1114 185" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M1100 171 L1100 199" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M1100 208 L1100 228" fill="none" stroke="#142b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <image href="img/noise.webp" x="1070" y="228" width="60" height="60" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1070" y="228" width="60" height="60" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M1122 185 L1158 185" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s11-ink)"/>
+        <image href="img/latent-noisy.webp" x="1164" y="110" width="150" height="150" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1164" y="110" width="150" height="150" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M1318 185 L1500 185" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s11-ink)"/>
+        <rect x="1506" y="110" width="180" height="150" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="1596" y="177.2" font-size="30" text-anchor="middle" font-weight="700" fill="#1d5fae">Teacher</text>
+        <text x="1596" y="213.8" font-size="30" text-anchor="middle" font-weight="700" fill="#1d5fae"></text>
+        <text x="1596" y="230.1" font-size="23" text-anchor="middle" fill="#1d5fae">固定不訓練</text>
+        <text x="1400" y="218.4" font-size="24" text-anchor="middle" fill="#2b423e">fake</text>
+        <path d="M763 106 L763 36 L1410 36 L1410 140 L1500 140" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s11-ink)"/>
+        <text x="1455" y="126.4" font-size="24" text-anchor="middle" fill="#2b423e">real</text>
+        <path d="M1596 264 L1596 306" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s11-ink)"/>
+        <rect x="1500" y="310" width="192" height="90" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <text x="1596" y="349" font-size="23" text-anchor="middle" font-weight="700" fill="#b3364a">Discriminator</text>
+        <text x="1596" y="377.1" font-size="23" text-anchor="middle" font-weight="700" fill="#b3364a">head, N ×</text>
+        <path d="M20 430 L20 446 L590 446 L590 430" fill="none" stroke="#087d66" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="305" y="492.1" font-size="29" text-anchor="middle" font-weight="700" fill="#087d66">用 teacher 生成合成資料</text>
+        <path d="M600 430 L600 446 L1070 446 L1070 430" fill="none" stroke="#087d66" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="835" y="492.1" font-size="29" text-anchor="middle" font-weight="700" fill="#087d66">student 的預測</text>
+        <path d="M1080 430 L1080 446 L1692 446 L1692 430" fill="none" stroke="#087d66" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="1386" y="492.1" font-size="29" text-anchor="middle" font-weight="700" fill="#087d66">teacher feature 上的 projected GAN loss</text>
+      </svg>
+    </div>
+    <p class="src">依 Sauer et al., 2024 的 Figure 3 重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Adversarial Diffusion Distillation</p>
+  <h2>ADD 和 LADD：論文的 Figure 3</h2>
+  <div class="body fill">
+    <figure style="--h:700px;width:1118px;align-self:center"><img src="img/ladd-fig3.webp" alt="LADD 論文的 Figure 3：上面是 pixel space 裡的 ADD，下面是 latent space 裡的 LADD，用一張烏龜的圖當例子"><figcaption style="white-space:nowrap">Sauer et al., 2024（LADD）, Figure 3, <a href="https://arxiv.org/abs/2403.12015">arXiv:2403.12015</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Latent Adversarial Diffusion Distillation</p>
+  <h2>ADD 和 LADD 的比較</h2>
+  <div class="body">
+    <table style="font-size:32px">
+      <thead><tr><th style="width:20%"></th><th style="width:40%">ADD</th><th>LADD</th></tr></thead>
+      <tbody>
+        <tr><td><b>Distillation loss</b></td><td>在 pixel space 算</td><td>不使用</td></tr>
+        <tr><td><b>Adversarial loss</b></td><td>用 DINOv2 的 feature</td><td>用 teacher 模型自己的 feature</td></tr>
+        <tr><td><b>訓練資料</b></td><td>真實圖片</td><td>teacher 生成的合成資料</td></tr>
+        <tr class="hl"><td><b>結果</b></td><td>要從 latent 解回 pixel space，很花計算量</td><td>完全在 latent space 裡訓練</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">LADD 的 teacher 身兼兩職：<em>生成資料</em>，還有<em>提供 feature</em> 給 discriminator。</div>
+    <p class="src">Sauer et al., 2024, Figure 3</p>
+  </div>
+</section>
+
+<!-- ==================== Distribution Matching Distillation ==================== -->
+<section class="slide section">
+  <p class="no">7 · Distribution Matching Distillation</p>
+  <h1 style="font-size:80px">One-step Diffusion with Distribution Matching Distillation</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">Tianwei Yin, Michaël Gharbi, Richard Zhang, Eli Shechtman, Frédo Durand, William T. Freeman, Taesung Park<br><span class="muted">Massachusetts Institute of Technology; Adobe Research · 2023 · DMD</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://tianweiy.github.io/dmd/">tianweiy.github.io/dmd</a> · <a href="https://arxiv.org/abs/2311.18828">arXiv:2311.18828</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#ffe9bd" d="M20 560L20 558L32 556L44 554L56 549L68 542L80 533L92 520L104 503L116 483L128 459L140 434L152 410L164 388L176 371L188 361L200 359L212 366L224 380L236 399L248 421L260 444L272 465L284 483L296 497L308 505L320 510L332 510L344 508L356 503L368 496L380 489L392 482L404 477L416 472L428 469L440 468L452 469L464 472L476 477L488 483L500 491L512 499L524 507L536 515L548 523L560 530L572 536L584 542L596 546L608 550L620 553L624 560Z"/><path d="M20 555L32 552L44 547L56 540L68 530L80 516L92 500L104 480L116 457L128 433L140 408L152 386L164 368L176 355L188 350L200 352L212 362L224 378L236 398L248 421L260 443L272 464L284 481L296 494L308 502L320 505L332 503L344 497L356 487L368 475L380 462L392 449L404 436L416 425L428 416L440 411L452 410L464 413L476 419L488 429L500 441L512 454L524 469L536 484L548 498L560 510L572 521L584 531L596 539L608 545L620 549" fill="none" stroke="#087d66" stroke-width="9" stroke-dasharray="20 16" stroke-linecap="round"/><path d="M14 562H626" stroke="#142b28" stroke-width="10" stroke-linecap="round"/>
+    <g fill="#d98200"><circle cx="160" cy="470" r="6"/><circle cx="210" cy="430" r="6"/><circle cx="240" cy="510" r="6"/><circle cx="130" cy="530" r="6"/><circle cx="400" cy="526" r="6"/><circle cx="470" cy="506" r="6"/><circle cx="540" cy="544" r="6"/><circle cx="300" cy="544" r="6"/></g>
+    <path class="k" fill="#c6dcf3" d="M278.0 450V330.0C278.0 261 390.0 261 390.0 330.0V450Q390.0 470 370.0 470H298.0Q278.0 470 278.0 450Z"/><circle class="eye" cx="324" cy="340" r="9"/><circle class="eye" cx="364" cy="340" r="9"/><path class="k f h" d="M330 360Q344 374 358 360"/>
+    <path class="k f" stroke-width="9" d="M320 470V500M352 470V502"/><path d="M306 506H326M346 508H368" stroke="#142b28" stroke-width="14" stroke-linecap="round"/>
+    <g class="a-bob"><path class="k f" stroke-width="9" d="M388 400C420 400 432 380 436 356M284 404C300 428 360 432 392 410"/><path d="M374 432L494 268" stroke="#a8743a" stroke-width="13" stroke-linecap="round"/><path class="k" fill="#8aa39b" d="M470 256L520 212C552 222 560 262 540 292L502 308Z"/><path class="k" fill="#ffe9bd" d="M486 252C492 208 536 200 556 236C566 262 548 286 524 284Z"/><circle class="k" cx="436" cy="352" r="13" fill="#c6dcf3"/><circle class="k" cx="392" cy="410" r="13" fill="#c6dcf3"/></g>
+    <g class="a-stagger" fill="#d98200"><circle cx="560" cy="318" r="6"/><circle cx="540" cy="344" r="6"/><circle cx="572" cy="360" r="6"/></g>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Distribution Matching Distillation</p>
+  <h2>DMD：方法總覽</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:690px">
+      <svg viewBox="0 0 1696 690" width="1696" height="690" role="img" aria-label="DMD 總覽">
+        <defs>
+        <marker id="s12-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d5fae"/></marker>
+        <marker id="s12-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        <marker id="s12-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        <marker id="s12-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#56716a"/></marker>
+        <marker id="s12-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b3364a"/></marker>
+        </defs>
+        <rect x="730" y="50" width="722" height="630" rx="20" fill="#f6f9f8" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1050" y="93.8" font-size="28" text-anchor="middle" font-weight="700" fill="#142b28">計算 distribution matching 的梯度</text>
+        <image href="img/noise.webp" x="10" y="120" width="180" height="180" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="10" y="120" width="180" height="180" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="100" y="337.1" font-size="26" text-anchor="middle" fill="#2b423e">隨機的 latent z</text>
+        <path d="M194 210 L244 210" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="250" y="135" width="26" height="150" rx="4" fill="#b3364a"/>
+        <rect x="286" y="157.5" width="26" height="105" rx="4" fill="#b3364a"/>
+        <rect x="322" y="176.2" width="26" height="67.5" rx="4" fill="#b3364a"/>
+        <rect x="358" y="157.5" width="26" height="105" rx="4" fill="#b3364a"/>
+        <rect x="394" y="135" width="26" height="150" rx="4" fill="#b3364a"/>
+        <text x="338" y="119.1" font-size="26" text-anchor="middle" font-weight="700" fill="#b3364a">one-step generator</text>
+        <path d="M432 210 L454 210" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-ink)"/>
+        <image href="img/student.webp" x="460" y="120" width="180" height="180" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="460" y="120" width="180" height="180" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="536" y="337.1" font-size="26" text-anchor="middle" fill="#2b423e">假圖</text>
+        <path d="M644 210 L748 210" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 8" marker-end="url(#s12-ink)"/>
+        <text x="695" y="191.7" font-size="22" text-anchor="middle" fill="#2b423e">diffusion</text>
+        <image href="img/student-noisy.webp" x="754" y="120" width="180" height="180" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="754" y="120" width="180" height="180" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="844" y="337.1" font-size="26" text-anchor="middle" fill="#2b423e">加了雜訊的圖</text>
+        <path d="M938 210 L964 210" fill="none" stroke="#56716a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-muted)"/>
+        <rect x="972" y="135" width="26" height="150" rx="4" fill="#8aa39b"/>
+        <rect x="1008" y="157.5" width="26" height="105" rx="4" fill="#8aa39b"/>
+        <rect x="1044" y="176.2" width="26" height="67.5" rx="4" fill="#8aa39b"/>
+        <rect x="1080" y="157.5" width="26" height="105" rx="4" fill="#8aa39b"/>
+        <rect x="1116" y="135" width="26" height="150" rx="4" fill="#8aa39b"/>
+        <text x="1060" y="305.8" font-size="24" text-anchor="middle" fill="#56716a">真實資料的 score</text>
+        <text x="1060" y="335" font-size="24" text-anchor="middle" fill="#56716a">function（固定）</text>
+        <path d="M1152 210 L1186 210" fill="none" stroke="#56716a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-muted)"/>
+        <image href="img/teacher.webp" x="1192" y="120" width="180" height="180" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1192" y="120" width="180" height="180" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1282" y="335.4" font-size="27" text-anchor="middle" font-weight="700" fill="#142b28">real score</text>
+        <path d="M844 346 L844 510 L964 510" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-blue)"/>
+        <rect x="972" y="435" width="26" height="150" rx="4" fill="#1d5fae"/>
+        <rect x="1008" y="457.5" width="26" height="105" rx="4" fill="#1d5fae"/>
+        <rect x="1044" y="476.2" width="26" height="67.5" rx="4" fill="#1d5fae"/>
+        <rect x="1080" y="457.5" width="26" height="105" rx="4" fill="#1d5fae"/>
+        <rect x="1116" y="435" width="26" height="150" rx="4" fill="#1d5fae"/>
+        <text x="1060" y="611.8" font-size="24" text-anchor="middle" fill="#1d5fae">假資料的 score</text>
+        <text x="1060" y="641" font-size="24" text-anchor="middle" fill="#1d5fae">function</text>
+        <path d="M1152 510 L1186 510" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-blue)"/>
+        <image href="img/fake-score.webp" x="1192" y="420" width="180" height="180" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1192" y="420" width="180" height="180" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1282" y="643.5" font-size="27" text-anchor="middle" font-weight="700" fill="#142b28">fake score</text>
+        <path d="M1376 510 L1488 510" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-blue)"/>
+        <rect x="1494" y="466" width="196" height="88" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="1592" y="519.1" font-size="26" text-anchor="middle" font-weight="700" fill="#1d5fae">diffusion loss</text>
+        <path d="M1376 270 L1402 340" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-rose)"/>
+        <path d="M1376 440 L1402 384" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-rose)"/>
+        <circle cx="1416" cy="362" r="20" fill="#fff" stroke="#b3364a" stroke-width="3"/>
+        <path d="M1406 362 L1426 362" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M1440 362 L1594 362 L1594 306" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-rose)"/>
+        <image href="img/gradient.webp" x="1504" y="120" width="180" height="180" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1504" y="120" width="180" height="180" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1594" y="399.7" font-size="22" text-anchor="middle" fill="#2b423e">算出來的梯度</text>
+        <path d="M1594 116 L1594 24 L550 24 L550 112" fill="none" stroke="#b3364a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-rose)"/>
+        <rect x="170" y="2" width="376" height="46" rx="0" fill="#fff" stroke="#fff" stroke-width="0"/>
+        <text x="534" y="33.5" font-size="27" text-anchor="end" font-weight="700" fill="#b3364a">distribution matching 梯度</text>
+        <rect x="10" y="430" width="330" height="236" rx="16" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="2"/>
+        <image href="img/noise.webp" x="34" y="450" width="120" height="120" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="34" y="450" width="120" height="120" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <image href="img/teacher.webp" x="196" y="450" width="120" height="120" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="196" y="450" width="120" height="120" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="175" y="524" font-size="40" text-anchor="middle" fill="#142b28">,</text>
+        <text x="175" y="611.5" font-size="27" text-anchor="middle" font-weight="700" fill="#087d66">成對的資料集</text>
+        <text x="175" y="644.4" font-size="24" text-anchor="middle" fill="#2b423e">事先生成好</text>
+        <path d="M228 426 L228 225 L244 225" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-green)"/>
+        <path d="M344 510 L454 510" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-green)"/>
+        <rect x="460" y="466" width="200" height="88" rx="14" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="560" y="519.1" font-size="26" text-anchor="middle" font-weight="700" fill="#087d66">regression loss</text>
+        <path d="M625 304 L625 460" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s12-green)"/>
+      </svg>
+      <span class="m" style="left:338px;top:316px;font-size:32px;color:#b3364a">\(G_\theta\)</span>
+    </div>
+    <p class="src">依 Yin et al., 2023 的 Figure 2 重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Distribution Matching Distillation</p>
+  <h2>DMD：論文的 Figure 2</h2>
+  <div class="body fill">
+    <figure style="--h:640px;width:1660px;align-self:center"><img src="img/dmd-fig2.webp" alt="DMD 的 Figure 2：one-step generator 從雜訊生成一隻老鷹；real 和 fake 兩個 score function 看加了雜訊的版本，兩者的差就是梯度"><figcaption style="white-space:nowrap">Yin et al., “One-step Diffusion with Distribution Matching Distillation”, 2023, Figure 2, <a href="https://arxiv.org/abs/2311.18828">arXiv:2311.18828</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Distribution Matching Distillation</p>
+  <h2>三種訊號一起訓練 one-step generator</h2>
+  <div class="body fill">
+    <div class="cols" style="--n:3;font-size:33px">
+      <div class="card green"><h3 class="green">Regression loss</h3><p>先用 diffusion model 算好一批雜訊和圖片的配對。訓練時偶爾拿這些雜訊，用 LPIPS 要求 generator 的輸出接近 diffusion 的輸出。</p></div>
+      <div class="card rose"><h3 class="rose">Distribution matching 梯度</h3><p>\(\nabla_\theta D_{KL}\) 讓圖更真實。先把假圖加雜訊，再讓兩個 diffusion model 去噪。</p></div>
+      <div class="card blue"><h3 class="blue">Diffusion loss</h3><p>一個 score model 先用真實資料訓練好，另一個一直用假圖來訓練。</p></div>
+    </div>
+    <div data-step="1" class="callout">兩個去噪 score 的差，就是<em>更真、更不假</em>的方向，再 backpropagate 給 generator。</div>
+    <p class="src">Yin et al., 2023, Figure 2</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Distribution Matching Distillation</p>
+  <h2>Distribution matching loss</h2>
+  <div class="body fill">
+    <div class="cols mid" style="grid-template-columns:1fr 620px;gap:44px">
+      <div class="stack" style="gap:28px">
+    <div class="card stack" style="gap:14px;padding:24px 26px">
+      <h4>讓假圖和真圖兩個分佈的 KL divergence 越小越好</h4>
+      <p class="eq" style="font-size:31px">\[ \begin{aligned} D_{KL}\left(p_{\text{fake}} \,\|\, p_{\text{real}}\right) &= \mathop{\mathbb{E}}\limits_{x\sim p_{\text{fake}}}\left(\log\left(\frac{p_{\text{fake}}(x)}{p_{\text{real}}(x)}\right)\right) \\ &= \mathop{\mathbb{E}}\limits_{\substack{z\sim\mathcal{N}(0;\mathbf{I}) \\ x=G_\theta(z)}} -\big(\log\, p_{\text{real}}(x) - \log\, p_{\text{fake}}(x)\big). \end{aligned} \]</p>
+    </div>
+    <div class="card rose stack" data-step="1" style="gap:14px;padding:24px 26px">
+      <h4>它的梯度只需要兩個 score</h4>
+      <p class="eq" style="font-size:33px">\[ \nabla_\theta D_{KL} = \mathop{\mathbb{E}}\limits_{\substack{z\sim\mathcal{N}(0;\mathbf{I}) \\ x=G_\theta(z)}} \left[ -\big(s_{\text{real}}(x) - s_{\text{fake}}(x)\big)\, \frac{dG}{d\theta} \right], \]</p>
+    </div>
+    <p class="src">Yin et al., 2023</p>
+  </div>
+      <figure><canvas data-demo="dmd" width="620" height="660" role="img" aria-label="生成的點沿著兩個 score 的差移動，直到蓋滿真實的分佈"></canvas><figcaption>二維的模擬，兩個 score 都是精確算出來的</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DMD2 ==================== -->
+<section class="slide section">
+  <p class="no">8 · DMD2</p>
+  <h1 style="font-size:84px">Improved Distribution Matching Distillation for Fast Image Synthesis</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">Tianwei Yin, Michaël Gharbi, Taesung Park, Richard Zhang, Eli Shechtman, Frédo Durand, William T. Freeman<br><span class="muted">Massachusetts Institute of Technology; Adobe Research · 2024 · DMD2</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://tianweiy.github.io/dmd2/">tianweiy.github.io/dmd2</a> · <a href="https://arxiv.org/abs/2405.14867">arXiv:2405.14867</a> · <a href="https://github.com/tianweiy/DMD2">github.com/tianweiy/DMD2</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <path class="k" fill="#f2c9cf" d="M403 372L430 377L430 403L403 408L397 438L420 452L410 476L384 470L367 496L382 518L364 536L342 521L316 538L322 564L298 574L284 551L254 557L249 584L223 584L218 557L188 551L174 574L150 564L156 538L130 521L108 536L90 518L105 496L88 470L62 476L52 452L75 438L69 408L42 403L42 377L69 372L75 342L52 328L62 304L88 310L105 284L90 262L108 244L130 259L156 242L150 216L174 206L188 229L218 223L223 196L249 196L254 223L284 229L298 206L322 216L316 242L342 259L364 244L382 262L367 284L384 310L410 304L420 328L397 342Z"/><circle class="k h" cx="236" cy="390" r="121" fill="#fff"/><circle class="eye" cx="190" cy="368" r="13"/><circle class="eye" cx="282" cy="368" r="13"/><path class="k f" d="M206 412Q236 440 266 412"/>
+    <path class="k" fill="#c6dcf3" d="M560 180L587 183L587 209L560 212L550 236L567 257L549 275L528 258L504 268L501 295L475 295L472 268L448 258L427 275L409 257L426 236L416 212L389 209L389 183L416 180L426 156L409 135L427 117L448 134L472 124L475 97L501 97L504 124L528 134L549 117L567 135L550 156Z"/><circle class="k h" cx="488" cy="196" r="53" fill="#fff"/><circle class="eye" cx="466" cy="186" r="9"/><circle class="eye" cx="510" cy="186" r="9"/><path class="k f h" d="M474 206Q488 220 502 206"/>
+    <path d="M386 92C420 50 500 30 556 62M556 62L520 34M556 62L516 84" fill="none" stroke="#1d5fae" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M610 130C628 170 626 222 604 258M604 258L642 236M604 258L596 214" fill="none" stroke="#1d5fae" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 226C22 250 14 276 12 300M12 300L34 270M12 300L-4 268" fill="none" stroke="#b3364a" stroke-width="0"/><path d="M448 520C432 550 410 574 384 592M384 592L426 588M384 592L398 552" fill="none" stroke="#b3364a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DMD2</p>
+  <h2>DMD2 生成的圖</h2>
+  <div class="body fill">
+    <figure style="--h:715px"><img src="img/dmd2-teaser.webp" alt="DMD2 生成的十張圖：小孩和化石、騎師、摩天大樓上的大猩猩、老人、溜滑板的泰迪熊等等"><figcaption>圖來自作者的 <a href="https://github.com/tianweiy/DMD2">repo</a>。Yin et al., 2024, <a href="https://arxiv.org/abs/2405.14867">arXiv:2405.14867</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DMD2</p>
+  <h2>Regression loss 的問題</h2>
+  <div class="body">
+    <p class="big">實際上為了穩定訓練，DMD 需要多一個 regression loss，用一大批雜訊和圖片的配對來算。這些配對是 teacher 用 deterministic sampler 跑很多步生成的。</p>
+    <div class="cols">
+      <div class="card rose"><h3 class="rose">太貴</h3><p>要做大規模的 text-to-image，計算量太大。</p></div>
+      <div class="card rose"><h3 class="rose">限制品質</h3><p>Student 被綁在 teacher 原本的取樣路徑上，品質因此受限。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DMD2</p>
+  <h2>改進 1：拿掉 regression loss</h2>
+  <div class="body fill">
+    <div class="callout">不用 regression loss，也就不必花大錢建資料集。</div>
+    <div class="cols mid" style="grid-template-columns:1fr 720px;gap:60px">
+      <div class="stack">
+        <div class="card rose"><h4>拿掉之後為什麼不穩定</h4><p>「fake」的 critic 對生成圖片的分佈估計得不夠準。</p></div>
+        <div data-step="1" class="card green"><h4>解法</h4><p>Two time-scale update rule：critic 更新得比 generator 頻繁。</p></div>
+      </div>
+      <div class="stage" style="width:720px;height:430px">
+      <svg viewBox="0 0 720 430" width="720" height="430" role="img" aria-label="Two time-scale update rule：fake critic 更新得比 generator 頻繁">
+        <defs>
+        <marker id="s13-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#56716a"/></marker>
+        </defs>
+        <text x="0" y="46.5" font-size="30" text-anchor="start" font-weight="700" fill="#142b28">Two time-scale update rule</text>
+        <text x="0" y="139.8" font-size="28" text-anchor="start" font-weight="700" fill="#1d5fae">Fake critic</text>
+        <text x="0" y="299.8" font-size="28" text-anchor="start" font-weight="700" fill="#b3364a">Generator</text>
+        <rect x="180" y="100" width="42" height="60" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="232" y="100" width="42" height="60" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="284" y="100" width="42" height="60" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="336" y="100" width="42" height="60" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="388" y="100" width="42" height="60" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="440" y="100" width="42" height="60" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="492" y="100" width="42" height="60" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="544" y="100" width="42" height="60" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="596" y="100" width="42" height="60" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="648" y="100" width="42" height="60" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <rect x="388" y="260" width="42" height="60" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <path d="M409 166 L409 252" fill="none" stroke="#56716a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s13-muted)"/>
+        <rect x="648" y="260" width="42" height="60" rx="14" fill="#fdf0f1" stroke="#e19aa5" stroke-width="3"/>
+        <path d="M669 166 L669 252" fill="none" stroke="#56716a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s13-muted)"/>
+        <path d="M180 372 L700 372" fill="none" stroke="#56716a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s13-muted)"/>
+        <text x="440" y="413.1" font-size="26" text-anchor="middle" fill="#56716a">訓練的 iteration</text>
+      </svg>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DMD2</p>
+  <h2>改進 2：加上 GAN loss</h2>
+  <div class="body">
+    <div class="cols mid" style="grid-template-columns:1fr 760px;gap:60px">
+      <div class="stack">
+        <p class="big">蒸餾的過程裡加入 GAN loss，分辨生成的圖和真實的圖。</p>
+        <div data-step="1" class="card green"><h4>為什麼有用</h4><p>Student 看得到<em>真實資料</em>，可以補救 teacher 估計得不完美的「real」score，品質更好。</p></div>
+      </div>
+      <div class="stage" style="width:760px;height:480px">
+      <svg viewBox="0 0 760 480" width="760" height="480" role="img" aria-label="discriminator 比較生成的圖和真實的圖">
+        <defs>
+        <marker id="s14-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        <marker id="s14-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        </defs>
+        <image href="img/student.webp" x="10" y="20" width="180" height="180" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="10" y="20" width="180" height="180" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="100" y="235.1" font-size="26" text-anchor="middle" fill="#2b423e">生成的圖</text>
+        <image href="img/scene.webp" x="10" y="270" width="180" height="180" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="10" y="270" width="180" height="180" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="100" y="479.1" font-size="26" text-anchor="middle" fill="#2b423e">真實的圖</text>
+        <path d="M196 110 L300 180" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s14-ink)"/>
+        <path d="M196 360 L300 290" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s14-ink)"/>
+        <polygon points="306,130 496,177.2 496,292.8 306,340" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3" stroke-linejoin="round"/>
+        <text x="401" y="227.7" font-size="28" text-anchor="middle" font-weight="700" fill="#087d66">Discrimi-</text>
+        <text x="401" y="261.9" font-size="28" text-anchor="middle" font-weight="700" fill="#087d66">nator</text>
+        <path d="M502 235 L570 235" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s14-green)"/>
+        <rect x="576" y="185" width="176" height="100" rx="14" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="664" y="245.5" font-size="30" text-anchor="middle" font-weight="700" fill="#087d66">GAN loss</text>
+      </svg>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DMD2</p>
+  <h2>改進 3：student 也能多步取樣</h2>
+  <div class="body fill">
+    <p class="big">新的訓練流程讓 student 可以多步取樣，也解決了以前方法<em>訓練和 inference 輸入不一致</em>的問題。</p>
+    <div class="stage" style="width:1696px;height:330px">
+      <svg viewBox="0 0 1696 330" width="1696" height="330" role="img" aria-label="以前方法訓練時的輸入，和模擬 inference 時的輸入，兩者比較">
+        <defs>
+        <marker id="s15-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        <marker id="s15-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b3364a"/></marker>
+        </defs>
+        <text x="20" y="111.2" font-size="32" text-anchor="start" font-weight="700" fill="#b3364a">以前的方法</text>
+        <image href="img/scene-noisy.webp" x="330" y="40" width="120" height="120" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="330" y="40" width="120" height="120" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="470" y="109.8" font-size="28" text-anchor="start" fill="#2b423e">真實圖片加雜訊</text>
+        <path d="M850 100 L960 100" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s15-rose)"/>
+        <rect x="966" y="50" width="250" height="100" rx="14" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="1091" y="110.5" font-size="30" text-anchor="middle" font-weight="700" fill="#a85a00">Generator</text>
+        <text x="1260" y="110.5" font-size="30" text-anchor="start" font-weight="700" fill="#b3364a">≠ inference 時的輸入</text>
+        <text x="20" y="271.2" font-size="32" text-anchor="start" font-weight="700" fill="#087d66">DMD2</text>
+        <image href="img/student-noisy.webp" x="330" y="200" width="120" height="120" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="330" y="200" width="120" height="120" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="470" y="269.8" font-size="28" text-anchor="start" fill="#2b423e">生成的圖再加雜訊</text>
+        <path d="M850 260 L960 260" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s15-green)"/>
+        <rect x="966" y="210" width="250" height="100" rx="14" fill="#fff7e6" stroke="#e3b565" stroke-width="3"/>
+        <text x="1091" y="270.5" font-size="30" text-anchor="middle" font-weight="700" fill="#a85a00">Generator</text>
+        <text x="1260" y="270.5" font-size="30" text-anchor="start" font-weight="700" fill="#087d66">= inference 時的輸入</text>
+      </svg>
+    </div>
+    <div class="callout">訓練時就模擬 inference 時 generator 會產生的樣本。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DMD2</p>
+  <h2>DMD2：方法總覽</h2>
+  <div class="body fill">
+    <div class="stage" style="width:1696px;height:690px">
+      <svg viewBox="0 0 1696 690" width="1696" height="690" role="img" aria-label="DMD2 總覽">
+        <defs>
+        <marker id="s16-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d5fae"/></marker>
+        <marker id="s16-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        <marker id="s16-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        <marker id="s16-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#56716a"/></marker>
+        <marker id="s16-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b3364a"/></marker>
+        </defs>
+        <image href="img/scene-noisy.webp" x="10" y="130" width="168" height="168" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="10" y="130" width="168" height="168" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="94" y="333.1" font-size="26" text-anchor="middle" fill="#2b423e">輸入</text>
+        <path d="M182 214 L228 214" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="234" y="144" width="24" height="140" rx="4" fill="#b3364a"/>
+        <rect x="267" y="165" width="24" height="98" rx="4" fill="#b3364a"/>
+        <rect x="300" y="182.5" width="24" height="63" rx="4" fill="#b3364a"/>
+        <rect x="333" y="165" width="24" height="98" rx="4" fill="#b3364a"/>
+        <rect x="366" y="144" width="24" height="140" rx="4" fill="#b3364a"/>
+        <text x="312" y="113.1" font-size="26" text-anchor="middle" font-weight="700" fill="#b3364a">few-step generator</text>
+        <path d="M396 214 L434 214" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-ink)"/>
+        <image href="img/student.webp" x="440" y="130" width="168" height="168" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="440" y="130" width="168" height="168" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="524" y="333.1" font-size="26" text-anchor="middle" fill="#2b423e">假圖</text>
+        <path d="M612 214 L712 214" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 8" marker-end="url(#s16-ink)"/>
+        <text x="660" y="194.4" font-size="24" text-anchor="middle" fill="#2b423e">diffusion</text>
+        <image href="img/student-noisy.webp" x="718" y="130" width="168" height="168" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="718" y="130" width="168" height="168" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <image href="img/teacher.webp" x="440" y="400" width="168" height="168" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="440" y="400" width="168" height="168" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="524" y="603.1" font-size="26" text-anchor="middle" fill="#087d66">真實圖片</text>
+        <path d="M612 484 L712 484" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 8" marker-end="url(#s16-green)"/>
+        <text x="660" y="464.4" font-size="24" text-anchor="middle" fill="#2b423e">diffusion</text>
+        <image href="img/scene-noisy.webp" x="718" y="400" width="168" height="168" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="718" y="400" width="168" height="168" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <path d="M890 190 L964 190" fill="none" stroke="#56716a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-muted)"/>
+        <rect x="972" y="120" width="24" height="140" rx="4" fill="#8aa39b"/>
+        <rect x="1005" y="141" width="24" height="98" rx="4" fill="#8aa39b"/>
+        <rect x="1038" y="158.5" width="24" height="63" rx="4" fill="#8aa39b"/>
+        <rect x="1071" y="141" width="24" height="98" rx="4" fill="#8aa39b"/>
+        <rect x="1104" y="120" width="24" height="140" rx="4" fill="#8aa39b"/>
+        <text x="1050" y="289.8" font-size="24" text-anchor="middle" fill="#56716a">real score</text>
+        <text x="1050" y="319" font-size="24" text-anchor="middle" fill="#56716a">function（固定）</text>
+        <path d="M1134 190 L1180 190" fill="none" stroke="#56716a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-muted)"/>
+        <image href="img/teacher.webp" x="1186" y="106" width="168" height="168" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1186" y="106" width="168" height="168" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1270" y="309.1" font-size="26" text-anchor="middle" font-weight="700" fill="#142b28">real score</text>
+        <path d="M890 250 L926 250 L926 440 L964 440" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-blue)"/>
+        <path d="M890 484 L964 484" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 8" marker-end="url(#s16-green)"/>
+        <rect x="972" y="392" width="24" height="140" rx="4" fill="#1d5fae"/>
+        <rect x="1005" y="413" width="24" height="98" rx="4" fill="#1d5fae"/>
+        <rect x="1038" y="430.5" width="24" height="63" rx="4" fill="#1d5fae"/>
+        <rect x="1071" y="413" width="24" height="98" rx="4" fill="#1d5fae"/>
+        <rect x="1104" y="392" width="24" height="140" rx="4" fill="#1d5fae"/>
+        <text x="1050" y="374.4" font-size="24" text-anchor="middle" fill="#1d5fae">fake score function</text>
+        <path d="M1134 440 L1180 440" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-blue)"/>
+        <image href="img/fake-score.webp" x="1186" y="356" width="168" height="168" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1186" y="356" width="168" height="168" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1270" y="559.1" font-size="26" text-anchor="middle" font-weight="700" fill="#142b28">fake score</text>
+        <path d="M1358 440 L1480 440" fill="none" stroke="#1d5fae" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-blue)"/>
+        <rect x="1486" y="398" width="200" height="84" rx="14" fill="#edf4fc" stroke="#8db7e4" stroke-width="3"/>
+        <text x="1586" y="449.1" font-size="26" text-anchor="middle" font-weight="700" fill="#1d5fae">diffusion loss</text>
+        <path d="M1050 506 L1050 620 L1140 620" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-green)"/>
+        <rect x="1146" y="580" width="210" height="80" rx="14" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="1251" y="629.1" font-size="26" text-anchor="middle" font-weight="700" fill="#087d66">discriminator</text>
+        <path d="M1360 620 L1480 620" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-green)"/>
+        <rect x="1486" y="578" width="200" height="84" rx="14" fill="#eaf6f1" stroke="#7cc4ae" stroke-width="3"/>
+        <text x="1586" y="629.1" font-size="26" text-anchor="middle" font-weight="700" fill="#087d66">GAN loss</text>
+        <path d="M1358 250 L1392 304" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-rose)"/>
+        <path d="M1358 380 L1392 344" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-rose)"/>
+        <circle cx="1406" cy="324" r="20" fill="#fff" stroke="#b3364a" stroke-width="3"/>
+        <path d="M1396 324 L1416 324" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M1430 324 L1590 324 L1590 280" fill="none" stroke="#b3364a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-rose)"/>
+        <image href="img/gradient.webp" x="1506" y="106" width="168" height="168" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="1506" y="106" width="168" height="168" fill="none" stroke="#dbe8e2" stroke-width="2"/>
+        <text x="1606" y="358.4" font-size="24" text-anchor="middle" fill="#2b423e">梯度</text>
+        <path d="M1590 102 L1590 26 L524 26 L524 122" fill="none" stroke="#b3364a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s16-rose)"/>
+        <text x="506" y="35.5" font-size="27" text-anchor="end" font-weight="700" fill="#b3364a">distribution matching 梯度</text>
+      </svg>
+      <span class="m" style="left:312px;top:312px;font-size:32px;color:#b3364a">\(G_\theta\)</span>
+      <span class="m" style="left:610px;top:66px;font-size:30px;color:#b3364a">\(\nabla_\theta D_{KL}\)</span>
+    </div>
+    <p class="src">依 Yin et al., 2024 的 Figure 3 重畫</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DMD2</p>
+  <h2>DMD2：論文的 Figure 3</h2>
+  <div class="body fill">
+    <figure style="--h:640px;width:1690px;align-self:center"><img src="img/dmd2-fig3.webp" alt="DMD2 的 Figure 3：few-step generator、real 和 fake 兩個 score function，還有一個也會看到真實松鼠照片的 discriminator"><figcaption style="white-space:nowrap">Yin et al., “Improved Distribution Matching Distillation for Fast Image Synthesis”, 2024, Figure 3, <a href="https://arxiv.org/abs/2405.14867">arXiv:2405.14867</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">DMD2</p>
+  <h2>訓練時兩個步驟輪流做</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="card rose"><div class="num rose">1</div><h3>訓練 generator</h3><p>用隱含的 distribution matching 目標函數的梯度，加上 GAN loss。</p></div>
+      <div class="card blue"><div class="num blue">2</div><h3>訓練 critic</h3><p>一個 score function 學 generator 產生的「fake」樣本的分佈；GAN 的 discriminator 分辨假樣本和真實圖片。</p></div>
+    </div>
+    <div data-step="1" class="callout">把計算昂貴的 diffusion model，蒸餾成<em>一步或幾步</em>就能生成的 generator。</div>
+    <p class="src">Yin et al., 2024, Figure 3</p>
+  </div>
+</section>
+
+<!-- ==================== Decoupled DMD ==================== -->
+<section class="slide section">
+  <p class="no">9 · Decoupled DMD</p>
+  <h1 style="font-size:70px">Decoupled DMD: CFG Augmentation as the Spear, Distribution Matching as the Shield</h1>
+  <div class="rule"></div>
+  <p class="by" style="font-size:32px;max-width:1500px">Dongyang Liu, Peng Gao, David Liu, Ruoyi Du, Zhen Li, Qilong Wu, Xin Jin, Sihan Cao, Shifeng Zhang, Hongsheng Li, Steven Hoi<br><span class="muted">Tongyi Lab, Alibaba Group; The Chinese University of Hong Kong · 2025</span></p>
+  <p style="margin-top:26px;font-size:30px"><a href="https://github.com/Tongyi-MAI/Z-Image">github.com/Tongyi-MAI/Z-Image</a> · <a href="https://arxiv.org/abs/2511.22677">arXiv:2511.22677</a></p>
+  <svg class="art ill" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="a-bob"><path d="M476 600L564 60" stroke="#142b28" stroke-width="24" stroke-linecap="round"/><path d="M476 600L564 60" stroke="#a8743a" stroke-width="12" stroke-linecap="round"/><path class="k" fill="#d98200" d="M572 8L604 92L564 118L532 80Z"/><path class="k" fill="#b3364a" d="M556 120L614 142L588 158L606 184L544 172Z"/></g>
+    <path class="k" fill="#dbe8e2" d="M225.0 586V341.0C225.0 211 435.0 211 435.0 341.0V586Q435.0 606 415.0 606H245.0Q225.0 606 225.0 586Z"/><path class="k" fill="#8aa39b" d="M225 360C216 200 444 200 435 360Q330 386 225 360Z"/><path class="k" fill="#fff" d="M250 326H410V368Q330 384 250 368Z"/><circle class="eye" cx="295" cy="350" r="11"/><circle class="eye" cx="365" cy="350" r="11"/><path class="k" fill="#6a45b0" d="M322 244C290 190 320 140 380 138C360 160 372 176 392 186C366 192 350 216 344 244Z"/><path class="k f" d="M306 408Q330 428 354 408"/>
+    <path class="k f" stroke-width="10" d="M434 470C470 474 494 452 506 420"/><circle class="k" cx="506" cy="414" r="18" fill="#dbe8e2"/>
+    <path class="k" fill="#2f9d80" d="M40 330C100 330 130 312 160 288C190 312 220 330 280 330C284 470 250 560 160 604C70 560 36 470 40 330Z"/><path class="k h" fill="#bfe0d3" d="M74 360C112 356 138 346 160 330C182 346 208 356 246 360C244 466 218 528 160 562C102 528 76 466 74 360Z"/><path d="M96 480C116 480 118 412 136 412S156 480 160 480S176 430 190 430S206 480 226 480" fill="none" stroke="#087d66" stroke-width="9" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Decoupled DMD</p>
+  <h2>實際跑 DMD 會用 classifier-free guidance</h2>
+  <div class="body fill">
+    <figure style="--h:700px;width:1600px;align-self:center"><img src="img/decoupled-dmd-fig1.webp" alt="Decoupled DMD 的 Figure 1：生成的貓再加雜訊，real 模型有條件、沒條件各跑一次，fake 模型有條件跑一次；右邊是傳統觀點和拆開來看的觀點"><figcaption style="white-space:nowrap">Liu et al., “Decoupled DMD”, 2025, Figure 1，圖來自作者的 <a href="https://github.com/Tongyi-MAI/Z-Image">repo</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Decoupled DMD</p>
+  <h2>同一個演算法，兩種看法</h2>
+  <div class="body fill">
+    <div class="cols" style="gap:40px">
+      <div class="card" style="background:#fff;padding:24px 20px"><h3 class="center">傳統觀點</h3><div class="stage" style="width:780px;height:420px">
+      <svg viewBox="0 0 780 420" width="780" height="420" role="img" aria-label="傳統觀點">
+        <defs>
+        <marker id="s18-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#142b28"/></marker>
+        <marker id="s18-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6a45b0"/></marker>
+        </defs>
+        <rect x="210" y="95" width="130" height="90" rx="14" fill="#f4effc" stroke="#b79fe0" stroke-width="3"/>
+        <text x="275" y="151.2" font-size="32" text-anchor="middle" font-weight="700" fill="#6a45b0">CFG</text>
+        <path d="M130 60 L275 60 L275 89" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s18-ink)"/>
+        <path d="M140 220 L275 220 L275 191" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s18-ink)"/>
+        <path d="M346 140 L400 140" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s18-ink)"/>
+        <path d="M500 160 L530 230" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s18-ink)"/>
+        <path d="M380 350 L530 266" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s18-ink)"/>
+        <circle cx="556" cy="248" r="26" fill="#f4effc" stroke="#6a45b0" stroke-width="3"/>
+        <path d="M545 248 L567 248" fill="none" stroke="#6a45b0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M586 248 L626 248" fill="none" stroke="#142b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s18-ink)"/>
+      </svg>
+      <span class="m" style="left:80px;top:60px;font-size:36px;color:#142b28">\(s^{\text{real}}_{\text{cond}}\)</span>
+      <span class="m" style="left:80px;top:220px;font-size:36px;color:#142b28">\(s^{\text{real}}_{\text{uncond}}\)</span>
+      <span class="m" style="left:330px;top:370px;font-size:36px;color:#142b28">\(s^{\text{fake}}_{\text{cond}}\)</span>
+      <span class="m" style="left:450px;top:140px;font-size:36px;color:#142b28">\(s^{\text{real}}_{\text{cfg}}\)</span>
+      <span class="m" style="left:708px;top:248px;font-size:29px;color:#142b28">\(\nabla_\theta\mathcal L_{\text{DMD}}\)</span>
+    </div></div>
+      <div class="card" style="background:#fff;padding:24px 20px"><h3 class="center">拆開來看</h3><div class="stage" style="width:780px;height:420px">
+      <svg viewBox="0 0 780 420" width="780" height="420" role="img" aria-label="拆開來看">
+        <defs>
+        <marker id="s19-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#a85a00"/></marker>
+        <marker id="s19-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#087d66"/></marker>
+        </defs>
+        <circle cx="310" cy="130" r="26" fill="#fff7e6" stroke="#a85a00" stroke-width="3"/>
+        <path d="M299 130 L321 130" fill="none" stroke="#a85a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="310" cy="310" r="26" fill="#eaf6f1" stroke="#087d66" stroke-width="3"/>
+        <path d="M299 310 L321 310" fill="none" stroke="#087d66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M135 72 L276 122" fill="none" stroke="#a85a00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s19-amber)"/>
+        <path d="M140 214 L276 142" fill="none" stroke="#a85a00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s19-amber)"/>
+        <path d="M135 86 L286 290" fill="none" stroke="#087d66" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s19-green)"/>
+        <path d="M135 364 L276 322" fill="none" stroke="#087d66" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s19-green)"/>
+        <text x="352" y="141.2" font-size="32" text-anchor="start" font-weight="700" fill="#a85a00">CA:</text>
+        <text x="352" y="321.2" font-size="32" text-anchor="start" font-weight="700" fill="#087d66">DM:</text>
+        <path d="M580 90 Q604 90 604 150 T626 220 Q604 220 604 290 T580 350" fill="none" stroke="#142b28" stroke-width="4"/>
+      </svg>
+      <span class="m" style="left:80px;top:70px;font-size:36px;color:#142b28">\(s^{\text{real}}_{\text{cond}}\)</span>
+      <span class="m" style="left:80px;top:220px;font-size:36px;color:#142b28">\(s^{\text{real}}_{\text{uncond}}\)</span>
+      <span class="m" style="left:80px;top:370px;font-size:36px;color:#142b28">\(s^{\text{fake}}_{\text{cond}}\)</span>
+      <span class="m" style="left:420px;top:130px;font-size:36px;color:#a85a00;transform:translate(0,-50%)">\(\Delta^{\text{real}}_{\text{cfg}}\)</span>
+      <span class="m" style="left:424px;top:310px;font-size:36px;color:#087d66;transform:translate(0,-50%)">\(\Delta^{\text{real-fake}}\)</span>
+      <span class="m" style="left:708px;top:220px;font-size:29px;color:#142b28">\(\nabla_\theta\mathcal L_{\text{DMD}}\)</span>
+    </div></div>
+    </div>
+    <div class="cols" style="gap:40px;font-size:29px">
+      <p>CFG 是對理論的經驗式放寬，成功全部歸功於這個（放寬過的）distribution matching 機制。</p>
+      <p><b class="amber">CFG Augmentation（CA）</b>才是讓模型變成幾步就能生成的引擎。<b class="green">Distribution Matching（DM）</b>是 regularizer，讓訓練保持穩定。</p>
+    </div>
+    <p class="src">重畫自 Liu et al., 2025 的 Figure 1</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Decoupled DMD</p>
+  <h2>拆開之後的梯度</h2>
+  <div class="body fill">
+    <div class="card">
+      <p class="eq" style="font-size:30px">\[ \nabla_\theta\mathcal{L}_{\text{d-DMD}} = \mathbb{E}\left[ -\left( {\color{#087d66}\left(s^{\text{real}}_{\text{cond}}(\mathbf{x}_{\tau_{\text{DM}}}) - s^{\text{fake}}_{\text{cond}}(\mathbf{x}_{\tau_{\text{DM}}})\right)} + {\color{#a85a00}(\alpha-1)\left(s^{\text{real}}_{\text{cond}}(\mathbf{x}_{\tau_{\text{CA}}}) - s^{\text{real}}_{\text{uncond}}(\mathbf{x}_{\tau_{\text{CA}}})\right)} \right) \frac{\partial G_\theta(z_t)}{\partial\theta} \right] \]</p>
+    </div>
+    <div class="cols">
+      <div class="card green"><h3 class="green">Distribution matching：盾</h3><p>Real score 減 fake score。完全照著理論推導，讓訓練保持穩定。</p></div>
+      <div class="card amber"><h3 class="amber">CFG augmentation：矛</h3><p>有條件減沒條件的 real score，權重 \(\alpha - 1\)。模型能變成幾步生成，靠的是這一項。</p></div>
+    </div>
+    <div class="callout">拆開：兩項各用自己的重新加雜訊時間，\(\tau_{\text{DM}}\) 和 \(\tau_{\text{CA}}\)。</div>
+    <p class="src">Liu et al., 2025</p>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Decoupled DMD</p>
+  <h2>結果</h2>
+  <div class="body">
+    <table style="font-size:34px">
+      <thead><tr><th>方法</th><th class="r">FID ↓</th><th class="r">CLIP-S ↑</th><th class="r">ImageReward ↑</th><th class="r">HPS V2.1 ↑</th><th class="r">HPS V3 ↑</th></tr></thead>
+      <tbody>
+        <tr><td><b>LCM</b> <span class="muted">Luo et al., 2023a</span></td><td class="r">22.27</td><td class="r">31.71</td><td class="r">39.56</td><td class="r">28.00</td><td class="r">6.45</td></tr>
+        <tr><td><b>Turbo</b> <span class="muted">Sauer et al., 2024b</span></td><td class="r">27.27</td><td class="r">32.16</td><td class="r">46.09</td><td class="r">29.83</td><td class="r">9.09</td></tr>
+        <tr><td><b>Lightning</b> <span class="muted">Lin et al., 2024</span></td><td class="r">24.49</td><td class="r">32.31</td><td class="r">57.48</td><td class="r">30.30</td><td class="r">9.48</td></tr>
+        <tr><td><b>Flash</b> <span class="muted">Chadebec et al., 2025</span></td><td class="r">22.96</td><td class="r">31.84</td><td class="r">19.04</td><td class="r">27.71</td><td class="r">6.49</td></tr>
+        <tr><td><b>PCM</b> <span class="muted">Wang et al., 2024</span></td><td class="r">24.13</td><td class="r">32.52</td><td class="r">64.73</td><td class="r"><b>30.76</b></td><td class="r">9.46</td></tr>
+        <tr><td><b>DMD2</b> <span class="muted">Yin et al., 2024a</span></td><td class="r"><u>18.95</u></td><td class="r"><u>33.14</u></td><td class="r"><u>71.01</u></td><td class="r"><u>30.64</u></td><td class="r"><u>9.64</u></td></tr>
+        <tr class="hl"><td><b>Decoupled（論文的方法）</b> <span class="muted"></span></td><td class="r"><b>17.80</b></td><td class="r"><b>33.62</b></td><td class="r"><b>78.61</b></td><td class="r">30.34</td><td class="r"><b>9.79</b></td></tr>
+      </tbody>
+    </table>
+    <p class="src">粗體：最好。底線：第二好。Liu et al., 2025</p>
+  </div>
+</section>
+
+</main>
+<script src="../../assets/deck.js"></script>
+<script src="../../assets/anim.js"></script>
+<script src="demos.zh.js"></script>
+</body>
+</html>
