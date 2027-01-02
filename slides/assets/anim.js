@@ -39,7 +39,7 @@
         o.raf = requestAnimationFrame(tick);
       } };
     el.addEventListener('click', e => { e.stopPropagation(); if (slide.classList.contains('on')) o.play(); });
-    el.style.cursor = 'pointer'; el.title ||= 'click to replay';
+    el.style.cursor = 'pointer'; el.title ||= /^zh/i.test(document.documentElement.lang) ? '點一下重播' : 'click to replay';
     live.set(el, o); return o;
   };
   const each = (root, f) => root.querySelectorAll('[data-demo]').forEach(el => { const o = get(el); if (o) f(o); });
